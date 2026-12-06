@@ -10,6 +10,14 @@ import {
 import { isObjectId } from "../git/ref-name.js";
 import type { MarkdownSyntax } from "../markdown/parse-markdown.js";
 import type { PrepareSkipReason } from "../prepare/prepare-doc.js";
+import { templateHash } from "../templates/count-templates.js";
+import {
+  MAX_SAVED_TEMPLATE_TYPE_ROWS,
+  MAX_SAVED_TEMPLATES,
+  MAX_TEMPLATE_LENGTH,
+  type TemplateCount,
+  type TemplateCounts,
+} from "../templates/template-types.js";
 import type {
   DimensionCounts,
   DocTypeCounts,
@@ -26,7 +34,7 @@ import {
 } from "./build-index.js";
 import type { DocListingWarning } from "./list-docs.js";
 
-export const SAVED_INDEX_VERSION = 2;
+export const SAVED_INDEX_VERSION = 3;
 export const MAX_SAVED_LISTING_WARNINGS = 10_000;
 
 /** Longest string (UTF-16 code units) a saved index may hold. */
@@ -41,6 +49,8 @@ export interface SavedIndex {
   /** Sorted by key, at most MAX_PROPER_NOUNS; keys are learned proper nouns or marked forms used like one. */
   readonly properNounForms: ReadonlyMap<string, string>;
   readonly counts: IndexCounts;
+  /** Template counts; the text is saved once, in the repo list. */
+  readonly templates: TemplateCounts;
   readonly stats: IndexStats;
   readonly warnings: readonly IndexWarning[];
   readonly moreWarnings: number;
@@ -162,6 +172,21 @@ function encodeCounts(counts: IndexCounts): unknown {
   };
 }
 
+function encodeTemplates(templates: TemplateCounts): unknown {
+  return {
+    repo: [...templates.repo].map(([hash, count]) => [
+      hash,
+      count.text,
+      count.uses,
+      count.docs,
+    ]),
+    docTypes: [...templates.docTypes].map(([name, scope]) => [
+      name,
+      [...scope].map(([hash, count]) => [hash, count.uses, count.docs]),
+    ]),
+  };
+}
+
 /**
  * Plain JSON data (Maps become arrays of pairs, in their order). Throws Error
  * for a value that parseSavedIndex would not read back.
@@ -180,6 +205,7 @@ export function savedIndexData(saved: SavedIndex): unknown {
     properNouns: [...saved.properNouns],
     properNounForms: [...saved.properNounForms],
     counts: encodeCounts(saved.counts),
+    templates: encodeTemplates(saved.templates),
     stats: { ...saved.stats },
     warnings: saved.warnings.map(encodeWarning),
     moreWarnings: saved.moreWarnings,
@@ -509,6 +535,110 @@ function parseCounts(value: unknown): IndexCounts | undefined {
   return { repo, docTypes, untypedDocs };
 }
 
+/** A count of 1 or more, as uses and docs of a template. */
+function positiveCount(value: unknown): number | undefined {
+  const result = count(value);
+  return result === undefined || result < 1 ? undefined : result;
+}
+
+function isHash(value: unknown): value is string {
+  return typeof value === "string" && /^[0-9a-f]{64}$/.test(value);
+}
+
+/** [hash, text, uses, docs] rows: sorted by hash, no repeats, hash matches text. */
+function parseRepoTemplates(
+  value: unknown,
+): Map<string, TemplateCount> | undefined {
+  const rows = list(value, MAX_SAVED_TEMPLATES);
+  if (rows === undefined) return undefined;
+  const result = new Map<string, TemplateCount>();
+  let previous: string | undefined;
+  for (const row of rows) {
+    if (!Array.isArray(row) || row.length !== 4) return undefined;
+    const [hash, templateText, uses, docs] = row as readonly unknown[];
+    if (
+      !isHash(hash) ||
+      typeof templateText !== "string" ||
+      templateText.length < 1 ||
+      templateText.length > MAX_TEMPLATE_LENGTH ||
+      (previous !== undefined && !(previous < hash)) ||
+      templateHash(templateText) !== hash
+    ) {
+      return undefined;
+    }
+    const usesCount = positiveCount(uses);
+    const docsCount = positiveCount(docs);
+    if (
+      usesCount === undefined ||
+      docsCount === undefined ||
+      docsCount > usesCount
+    ) {
+      return undefined;
+    }
+    previous = hash;
+    result.set(hash, { text: templateText, uses: usesCount, docs: docsCount });
+  }
+  return result;
+}
+
+/** [hash, uses, docs] rows of one doc type (at most `maxRows`): sorted, no repeats, each known to the repo and not above it. */
+function parseTypeTemplates(
+  value: unknown,
+  repo: ReadonlyMap<string, TemplateCount>,
+  maxRows: number,
+): Map<string, TemplateCount> | undefined {
+  const rows = list(value, maxRows);
+  if (rows === undefined) return undefined;
+  const result = new Map<string, TemplateCount>();
+  let previous: string | undefined;
+  for (const row of rows) {
+    if (!Array.isArray(row) || row.length !== 3) return undefined;
+    const [hash, uses, docs] = row as readonly unknown[];
+    if (!isHash(hash) || (previous !== undefined && !(previous < hash))) {
+      return undefined;
+    }
+    const inRepo = repo.get(hash);
+    const usesCount = positiveCount(uses);
+    const docsCount = positiveCount(docs);
+    if (
+      inRepo === undefined ||
+      usesCount === undefined ||
+      docsCount === undefined ||
+      docsCount > usesCount ||
+      usesCount > inRepo.uses ||
+      docsCount > inRepo.docs
+    ) {
+      return undefined;
+    }
+    previous = hash;
+    result.set(hash, { text: inRepo.text, uses: usesCount, docs: docsCount });
+  }
+  return result;
+}
+
+function parseTemplates(value: unknown): TemplateCounts | undefined {
+  const plain = exact(value, ["repo", "docTypes"]);
+  if (plain === undefined) return undefined;
+  const repo = parseRepoTemplates(plain["repo"]);
+  const entries = pairs(plain["docTypes"], NO_LIMIT);
+  if (repo === undefined || entries === undefined) return undefined;
+  const docTypes = new Map<string, ReadonlyMap<string, TemplateCount>>();
+  let previous: string | undefined;
+  let rowsLeft = MAX_SAVED_TEMPLATE_TYPE_ROWS;
+  for (const [rawName, rawRows] of entries) {
+    const name = text(rawName);
+    if (name === undefined || (previous !== undefined && !(previous < name))) {
+      return undefined;
+    }
+    const rows = parseTypeTemplates(rawRows, repo, rowsLeft);
+    if (rows === undefined) return undefined;
+    rowsLeft -= rows.size;
+    previous = name;
+    docTypes.set(name, rows);
+  }
+  return { repo, docTypes };
+}
+
 function parseStats(value: unknown): IndexStats | undefined {
   const plain = exact(value, STAT_KEYS);
   if (plain === undefined) return undefined;
@@ -674,6 +804,7 @@ export function parseSavedIndex(data: unknown): SavedIndex | undefined {
     "properNouns",
     "properNounForms",
     "counts",
+    "templates",
     "stats",
     "warnings",
     "moreWarnings",
@@ -693,6 +824,7 @@ export function parseSavedIndex(data: unknown): SavedIndex | undefined {
   const properNouns = parseProperNouns(plain["properNouns"]);
   const properNounForms = parseProperNounForms(plain["properNounForms"]);
   const counts = parseCounts(plain["counts"]);
+  const templates = parseTemplates(plain["templates"]);
   const stats = parseStats(plain["stats"]);
   const warnings = parseWarnings(
     plain["warnings"],
@@ -713,6 +845,7 @@ export function parseSavedIndex(data: unknown): SavedIndex | undefined {
     properNouns === undefined ||
     properNounForms === undefined ||
     counts === undefined ||
+    templates === undefined ||
     stats === undefined ||
     warnings === undefined ||
     moreWarnings === undefined ||
@@ -726,6 +859,7 @@ export function parseSavedIndex(data: unknown): SavedIndex | undefined {
     properNouns,
     properNounForms,
     counts,
+    templates,
     stats,
     warnings,
     moreWarnings,

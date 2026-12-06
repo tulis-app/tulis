@@ -16,6 +16,10 @@ import type { MarkdownSyntax } from "../markdown/parse-markdown.js";
 import type { ProductNameMatcher } from "../markdown/product-names.js";
 import { prepareDoc, type PreparedDoc } from "../prepare/prepare-doc.js";
 import {
+  buildTemplates,
+  type TemplateTerms,
+} from "../templates/build-templates.js";
+import {
   MAX_TITLE_HEADING_KEYS,
   type DocAnalysis,
   type StoredFrontmatter,
@@ -28,6 +32,8 @@ export interface AnalyseOptions {
   /** Built once from createBuiltInExtractors({ groups }) with no properNouns. */
   readonly registry: ExtractorRegistry;
   readonly productNames?: ProductNameMatcher;
+  /** Built once from the same groups as the registry (createTemplateTerms). */
+  readonly templateTerms: TemplateTerms;
 }
 
 function storeFrontmatter(
@@ -173,6 +179,7 @@ export function analyseDocWithWarnings(
       wordCase,
       wordForms,
       problems,
+      templates: buildTemplates(doc, options.templateTerms),
     },
     ignoreWarnings,
     moreIgnoreWarnings: doc.moreWarnings,

@@ -20,6 +20,11 @@ import {
 import type { MarkdownSyntax } from "../markdown/parse-markdown.js";
 import type { PrepareSkipReason } from "../prepare/prepare-doc.js";
 import {
+  MAX_TEMPLATES_PER_DOC,
+  MAX_TEMPLATE_LENGTH,
+  type StoredTemplate,
+} from "../templates/template-types.js";
+import {
   MAX_TITLE_HEADING_KEYS,
   type AnalysedDoc,
   type DocAnalysis,
@@ -335,6 +340,56 @@ function readWordForms(value: unknown): WordFormEntry[] | undefined {
   return result;
 }
 
+/** Offsets [start, end) pairs inside the text: ascending, not overlapping. */
+function isNameList(value: unknown, textLength: number): value is number[] {
+  const list = asList(value, textLength * 2);
+  if (list === undefined || list.length % 2 !== 0) {
+    return false;
+  }
+  let previousEnd = 0;
+  for (let i = 0; i < list.length; i += 2) {
+    const start = list[i];
+    const end = list[i + 1];
+    if (
+      !isCount(start, 0) ||
+      !isCount(end, 0) ||
+      start < previousEnd ||
+      start >= end ||
+      end > textLength
+    ) {
+      return false;
+    }
+    previousEnd = end;
+  }
+  return true;
+}
+
+function readTemplates(value: unknown): StoredTemplate[] | undefined {
+  const list = asList(value, MAX_TEMPLATES_PER_DOC);
+  if (list === undefined) {
+    return undefined;
+  }
+  const result: StoredTemplate[] = [];
+  for (const item of list) {
+    const tuple = asList(item, 3);
+    if (tuple === undefined || tuple.length !== 3) {
+      return undefined;
+    }
+    const [templateText, line, names] = tuple;
+    if (
+      typeof templateText !== "string" ||
+      templateText.length === 0 ||
+      templateText.length > MAX_TEMPLATE_LENGTH ||
+      !isCount(line, 1) ||
+      !isNameList(names, templateText.length)
+    ) {
+      return undefined;
+    }
+    result.push(Object.freeze([templateText, line, Object.freeze([...names])]));
+  }
+  return result;
+}
+
 function readFrontmatter(value: unknown): StoredFrontmatter | undefined {
   const obj = asPlain(value);
   if (obj === undefined || !hasKeys(obj, ["format", "fields"])) {
@@ -391,11 +446,13 @@ function readAnalysed(
   const wordCase = readWordCase(field(obj, "wordCase"));
   const wordForms = readWordForms(field(obj, "wordForms"));
   const problems = readProblems(field(obj, "problems"));
+  const templates = readTemplates(field(obj, "templates"));
   if (
     titleHeadings === undefined ||
     wordCase === undefined ||
     wordForms === undefined ||
-    problems === undefined
+    problems === undefined ||
+    templates === undefined
   ) {
     return undefined;
   }
@@ -408,6 +465,7 @@ function readAnalysed(
     wordCase: Object.freeze(wordCase),
     wordForms: Object.freeze(wordForms),
     problems: Object.freeze(problems),
+    templates: Object.freeze(templates),
   });
 }
 
@@ -473,6 +531,7 @@ export function parseDocAnalysis(data: unknown): DocAnalysis | undefined {
         "wordCase",
         "wordForms",
         "problems",
+        "templates",
       ],
       ["frontmatter"],
     )

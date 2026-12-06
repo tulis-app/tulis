@@ -4,6 +4,7 @@ import { createBuiltInExtractors } from "../extract/built-in-extractors.js";
 import { createExtractorRegistry } from "../extract/registry.js";
 import { createProductNameMatcher } from "../markdown/product-names.js";
 import type { MarkdownSyntax } from "../markdown/parse-markdown.js";
+import { createTemplateTerms } from "../templates/build-templates.js";
 import { analyseDoc } from "./analyse-doc.js";
 import { createDocAnalyser, type DocAnalyser } from "./doc-analyser.js";
 
@@ -23,6 +24,7 @@ const groups: VariantGroup[] = [
   },
 ];
 const registry = createExtractorRegistry(createBuiltInExtractors({ groups }));
+const templateTerms = createTemplateTerms(groups);
 
 const open: DocAnalyser[] = [];
 
@@ -58,7 +60,9 @@ describe("createDocAnalyser", () => {
     const analyser = newAnalyser();
     for (const doc of docs) {
       const result = await analyser.analyse(doc.text, doc.syntax);
-      expect(result).toEqual(analyseDoc(doc.text, doc.syntax, { registry }));
+      expect(result).toEqual(
+        analyseDoc(doc.text, doc.syntax, { registry, templateTerms }),
+      );
     }
     const first = await analyser.analyse(docs[0]?.text ?? "", "markdown");
     if (first.kind !== "analysed") throw new Error("not analysed");
@@ -70,9 +74,15 @@ describe("createDocAnalyser", () => {
     const names = ["Acme Cloud"];
     const text = "# Title\n\nAcme Cloud is fast. It runs on Acme Cloud.\n";
     const result = await newAnalyser(names).analyse(text, "markdown");
-    const options = { registry, productNames: createProductNameMatcher(names) };
+    const options = {
+      registry,
+      templateTerms,
+      productNames: createProductNameMatcher(names),
+    };
     expect(result).toEqual(analyseDoc(text, "markdown", options));
-    expect(result).not.toEqual(analyseDoc(text, "markdown", { registry }));
+    expect(result).not.toEqual(
+      analyseDoc(text, "markdown", { registry, templateTerms }),
+    );
   });
 
   it("returns docs in order, in a row and in parallel", async () => {
@@ -81,7 +91,7 @@ describe("createDocAnalyser", () => {
       docs.map((doc) => analyser.analyse(doc.text, doc.syntax)),
     );
     const expected = docs.map((doc) =>
-      analyseDoc(doc.text, doc.syntax, { registry }),
+      analyseDoc(doc.text, doc.syntax, { registry, templateTerms }),
     );
     expect(parallel).toEqual(expected);
     for (const [index, doc] of docs.entries()) {

@@ -1,4 +1,11 @@
+import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
+import { countTemplates } from "../templates/count-templates.js";
+import {
+  MAX_SAVED_TEMPLATES,
+  MAX_SAVED_TEMPLATE_TYPE_ROWS,
+  type TemplateDoc,
+} from "../templates/template-types.js";
 import {
   MAX_SAVED_LISTING_WARNINGS,
   parseSavedIndex,
@@ -8,6 +15,18 @@ import {
 
 const HASH = "cd".repeat(32);
 const BLOB = "2".repeat(40);
+
+function sha(value: string): string {
+  return createHash("sha256").update(value, "utf8").digest("hex");
+}
+
+const TEXT_A = "Click {UI} to save the file.";
+const TEXT_B = "Open the {PRODUCT} portal now.";
+const [FIRST, SECOND] = [TEXT_A, TEXT_B].sort((a, b) =>
+  sha(a) < sha(b) ? -1 : 1,
+);
+const FIRST_HASH = sha(FIRST ?? "");
+const SECOND_HASH = sha(SECOND ?? "");
 
 const GOOD: SavedIndex = {
   settingsHash: HASH,
@@ -53,6 +72,22 @@ const GOOD: SavedIndex = {
       ],
     ]),
     untypedDocs: 0,
+  },
+  templates: {
+    repo: new Map([
+      [FIRST_HASH, { text: FIRST ?? "", uses: 5, docs: 3 }],
+      [SECOND_HASH, { text: SECOND ?? "", uses: 4, docs: 4 }],
+    ]),
+    docTypes: new Map([
+      ["cli", new Map([[FIRST_HASH, { text: FIRST ?? "", uses: 2, docs: 1 }]])],
+      [
+        "guides",
+        new Map([
+          [FIRST_HASH, { text: FIRST ?? "", uses: 3, docs: 2 }],
+          [SECOND_HASH, { text: SECOND ?? "", uses: 4, docs: 4 }],
+        ]),
+      ],
+    ]),
   },
   stats: {
     docs: 2,
@@ -116,7 +151,8 @@ describe("parseSavedIndex control", () => {
 describe("top level", () => {
   it("refuses a wrong version", () => {
     refused(["version"], 1);
-    refused(["version"], 3);
+    refused(["version"], 2);
+    refused(["version"], 4);
     refused(["version"], "2");
     refused(["version"], undefined);
   });
@@ -641,5 +677,205 @@ describe("savedIndexData", () => {
   it("never holds undefined", () => {
     const text = JSON.stringify(savedIndexData(GOOD));
     expect(JSON.parse(text)).toEqual(savedIndexData(GOOD));
+  });
+});
+
+describe("templates", () => {
+  const repoRow = (index: number): (string | number)[] => [
+    "templates",
+    "repo",
+    index,
+  ];
+
+  it("writes the text once, in the repo list", () => {
+    const data = good();
+    const templates = data["templates"] as {
+      repo: unknown[][];
+      docTypes: [string, unknown[][]][];
+    };
+    expect(templates.repo[0]).toEqual([FIRST_HASH, FIRST, 5, 3]);
+    expect(templates.docTypes[0]).toEqual(["cli", [[FIRST_HASH, 2, 1]]]);
+  });
+
+  it("round trips empty counts", () => {
+    const empty = {
+      ...GOOD,
+      templates: { repo: new Map(), docTypes: new Map() },
+    };
+    expect(
+      parseSavedIndex(JSON.parse(JSON.stringify(savedIndexData(empty)))),
+    ).toEqual(empty);
+  });
+
+  it("refuses a missing or extra templates key", () => {
+    const missing = good();
+    delete missing["templates"];
+    expect(parseSavedIndex(missing)).toBeUndefined();
+    refused(["templates", "more"], 1);
+    refused(["templates"], null);
+    refused(["templates"], []);
+  });
+
+  it("refuses a hash that does not match its text", () => {
+    refused([...repoRow(0), 1], "Another sentence entirely.");
+    refused([...repoRow(0), 0], "ab".repeat(32));
+  });
+
+  it("refuses a bad hash shape", () => {
+    refused([...repoRow(0), 0], FIRST_HASH.toUpperCase());
+    refused([...repoRow(0), 0], FIRST_HASH.slice(1));
+    refused([...repoRow(0), 0], 5);
+  });
+
+  it("refuses empty, long or non-string text", () => {
+    refused([...repoRow(0), 1], "");
+    refused([...repoRow(0), 1], 7);
+    const long = "x".repeat(501);
+    const data = good();
+    set(data, [...repoRow(0), 0], sha(long));
+    set(data, [...repoRow(0), 1], long);
+    expect(parseSavedIndex(data)).toBeUndefined();
+  });
+
+  it("refuses unsorted and duplicate hashes", () => {
+    const swapped = good();
+    const repo = (swapped["templates"] as { repo: unknown[] }).repo;
+    repo.reverse();
+    expect(parseSavedIndex(swapped)).toBeUndefined();
+    const twice = good();
+    const rows = (twice["templates"] as { repo: unknown[] }).repo;
+    rows[1] = rows[0];
+    expect(parseSavedIndex(twice)).toBeUndefined();
+  });
+
+  it("refuses unsorted or duplicate doc type names and rows", () => {
+    const names = good();
+    (names["templates"] as { docTypes: unknown[] }).docTypes.reverse();
+    expect(parseSavedIndex(names)).toBeUndefined();
+    const sameName = good();
+    const types = (sameName["templates"] as { docTypes: unknown[] }).docTypes;
+    types[1] = types[0];
+    expect(parseSavedIndex(sameName)).toBeUndefined();
+    const rows = good();
+    const guide = (rows["templates"] as { docTypes: [string, unknown[]][] })
+      .docTypes[1];
+    guide?.[1].reverse();
+    expect(parseSavedIndex(rows)).toBeUndefined();
+    const sameRow = good();
+    const cli = (sameRow["templates"] as { docTypes: [string, unknown[]][] })
+      .docTypes[0];
+    cli?.[1].push(cli[1][0]);
+    expect(parseSavedIndex(sameRow)).toBeUndefined();
+  });
+
+  it("refuses a doc type hash that is not in the repo list", () => {
+    refused(["templates", "docTypes", 0, 1, 0, 0], "ab".repeat(32));
+  });
+
+  it("refuses doc type numbers above the repo's", () => {
+    refused(["templates", "docTypes", 1, 1, 0, 1], 6);
+    refused(["templates", "docTypes", 1, 1, 0, 2], 4);
+  });
+
+  it("refuses docs above uses, in either list", () => {
+    refused([...repoRow(0), 3], 6);
+    refused(["templates", "docTypes", 0, 1, 0, 2], 3);
+  });
+
+  it("refuses zero, negative, fractional and unsafe counts", () => {
+    for (const value of [0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1, "3", null]) {
+      refused([...repoRow(0), 2], value);
+      refused([...repoRow(0), 3], value);
+      refused(["templates", "docTypes", 0, 1, 0, 1], value);
+      refused(["templates", "docTypes", 0, 1, 0, 2], value);
+    }
+  });
+
+  it("refuses rows of the wrong length", () => {
+    refused([...repoRow(0)], [FIRST_HASH, FIRST, 5]);
+    refused(["templates", "docTypes", 0, 1, 0], [FIRST_HASH, 2]);
+  });
+
+  /** Valid repo rows (used once, in one doc), sorted by hash. */
+  function repoRows(count: number): (string | number)[][] {
+    return Array.from({ length: count }, (_, i) => {
+      const text = "Open item " + String(i) + " now.";
+      return [sha(text), text, 1, 1];
+    }).sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
+  }
+
+  // About 0.5 to 0.8 s here; Ubuntu CI runs several times slower than the 5 s default allows.
+  it(
+    "accepts the most repo templates and refuses one more",
+    { timeout: 30_000 },
+    () => {
+      const data = good();
+      set(data, ["templates"], {
+        repo: repoRows(MAX_SAVED_TEMPLATES),
+        docTypes: [],
+      });
+      expect(parseSavedIndex(data)).toBeDefined();
+      set(data, ["templates"], {
+        repo: repoRows(MAX_SAVED_TEMPLATES + 1),
+        docTypes: [],
+      });
+      expect(parseSavedIndex(data)).toBeUndefined();
+    },
+  );
+
+  // About 0.5 to 0.8 s here; Ubuntu CI runs several times slower than the 5 s default allows.
+  it(
+    "accepts the most doc type rows and refuses one more",
+    { timeout: 30_000 },
+    () => {
+      const repo = repoRows(MAX_SAVED_TEMPLATES);
+      const rows = repo.map(([hash]) => [hash, 1, 1]);
+      const types = ["a", "b", "c", "d", "e"].map((name) => [name, rows]);
+      expect(types.length * rows.length).toBe(MAX_SAVED_TEMPLATE_TYPE_ROWS);
+      const data = good();
+      set(data, ["templates"], { repo, docTypes: types });
+      expect(parseSavedIndex(data)).toBeDefined();
+      set(data, ["templates"], {
+        repo,
+        docTypes: [...types, ["f", [rows[0]]]],
+      });
+      expect(parseSavedIndex(data)).toBeUndefined();
+    },
+  );
+
+  // About 0.5 to 0.8 s here; Ubuntu CI runs several times slower than the 5 s default allows.
+  it(
+    "reads back what countTemplates writes at both caps",
+    { timeout: 30_000 },
+    () => {
+      const types = ["t0", "t1", "t2", "t3", "t4", "t5"];
+      const docs: TemplateDoc[] = types.map((type) => ({
+        docType: { from: "folder", type },
+        templates: Array.from({ length: MAX_SAVED_TEMPLATES + 5 }, (_, i) => [
+          "Open item " + String(i) + " now.",
+          1,
+          [],
+        ]),
+      }));
+      const templates = countTemplates(docs, new Set());
+      expect(templates.repo.size).toBe(MAX_SAVED_TEMPLATES);
+      const saved = { ...GOOD, templates };
+      const back = parseSavedIndex(
+        JSON.parse(JSON.stringify(savedIndexData(saved))),
+      );
+      expect(back).toEqual(saved);
+    },
+  );
+
+  it("refuses a non-writable value in the writer", () => {
+    expect(() =>
+      savedIndexData({
+        ...GOOD,
+        templates: {
+          repo: new Map([[FIRST_HASH, { text: "other", uses: 1, docs: 1 }]]),
+          docTypes: new Map(),
+        },
+      }),
+    ).toThrow();
   });
 });

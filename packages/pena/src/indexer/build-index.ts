@@ -31,6 +31,11 @@ import type { FrontmatterData } from "../markdown/frontmatter-data.js";
 import type { MarkdownSyntax } from "../markdown/parse-markdown.js";
 import type { PrepareSkipReason } from "../prepare/prepare-doc.js";
 import { PREPARE_TIME_LIMIT_MS } from "../prepare/doc-preparer.js";
+import { countTemplates } from "../templates/count-templates.js";
+import type {
+  TemplateCounts,
+  TemplateDoc,
+} from "../templates/template-types.js";
 import {
   countDocs,
   settleCounts,
@@ -155,6 +160,8 @@ export interface BuiltIndex {
   /** Key to how it is written: every learned proper noun that has a recorded form, and keys used in a marked form (GitLab, SSH) like a proper noun. */
   readonly properNounForms: ReadonlyMap<string, string>;
   readonly counts: IndexCounts;
+  /** Templates used in at least two docs, counted per doc path like the observations. */
+  readonly templates: TemplateCounts;
   readonly stats: IndexStats;
   readonly warnings: readonly IndexWarning[];
   readonly moreWarnings: number;
@@ -324,6 +331,7 @@ export async function buildIndex(
         properNouns: new Set(value.properNouns),
         properNounForms: value.properNounForms,
         counts: value.counts,
+        templates: value.templates,
         stats: {
           ...value.stats,
           fromCache: value.stats.fromCache + value.stats.analysed,
@@ -471,6 +479,7 @@ export async function buildIndex(
   }
   const mergedTypes = mergePluralFolderTypes(resolvedTypes);
   let nextType = 0;
+  const templateDocs: TemplateDoc[] = [];
   function* countedDocs(): Generator<CountedDoc> {
     for (const doc of listing.docs) {
       const summary = summaries.get(summaryKey(doc.blobId, doc.syntax));
@@ -485,6 +494,7 @@ export async function buildIndex(
         if (countedBlobs.has(doc.blobId)) sameContent += 1;
         else countedBlobs.add(doc.blobId);
         indexed.push({ ...base, outcome: "analysed", docType });
+        templateDocs.push({ docType, templates: summary.templates });
         yield { docType, counts: settleCounts(summary, properNouns) };
         for (const problem of summary.problems) {
           warnings.add({
@@ -525,6 +535,7 @@ export async function buildIndex(
     }
   }
   const counts = countDocs(countedDocs());
+  const templates = countTemplates(templateDocs, properNounForms);
 
   const files = new Map<string, string>();
   for (const doc of listing.docs) files.set(doc.path, doc.blobId);
@@ -550,6 +561,7 @@ export async function buildIndex(
         properNouns: [...properNouns].sort(),
         properNounForms,
         counts,
+        templates,
         stats,
         warnings: warnings.warnings,
         moreWarnings: warnings.more(),
@@ -564,6 +576,7 @@ export async function buildIndex(
     properNouns,
     properNounForms,
     counts,
+    templates,
     stats,
     warnings: warnings.warnings,
     moreWarnings: warnings.more(),

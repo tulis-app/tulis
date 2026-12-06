@@ -2,6 +2,7 @@ import type { DocType } from "../doc-types/resolve-doc-type.js";
 import type { ExtractionProblem } from "../extract/run-extractors.js";
 import type { WordCaseCount, WordForm } from "../headings/proper-nouns.js";
 import type { AnalysedDoc, StoredFrontmatter } from "./doc-analysis.js";
+import type { StoredTemplate } from "../templates/template-types.js";
 import { isStillTitle } from "./settle-heading-case.js";
 
 export interface ValueCount {
@@ -57,6 +58,8 @@ export interface AnalysedSummary {
   readonly wordForms: ReadonlyMap<string, WordForm>;
   readonly frontmatter: StoredFrontmatter | undefined;
   readonly problems: readonly ExtractionProblem[];
+  /** The doc's templates, kept until product names are known. */
+  readonly templates: readonly StoredTemplate[];
 }
 
 function increment(
@@ -102,6 +105,7 @@ export function summariseAnalysis(analysis: AnalysedDoc): AnalysedSummary {
     wordForms,
     frontmatter: analysis.frontmatter,
     problems: analysis.problems,
+    templates: analysis.templates,
   };
 }
 

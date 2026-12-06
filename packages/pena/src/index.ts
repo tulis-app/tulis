@@ -630,3 +630,29 @@ export type {
   SeedSkipReason,
   SeedMergeResult,
 } from "./discovery/review-types.js";
+export {
+  MIN_TEMPLATE_WORDS,
+  MAX_TEMPLATE_LENGTH,
+  MAX_TEMPLATES_PER_DOC,
+  MIN_SAVED_TEMPLATE_DOCS,
+  MAX_SAVED_TEMPLATES,
+  MAX_SAVED_TEMPLATE_TYPE_ROWS,
+} from "./templates/template-types.js";
+export type {
+  StoredTemplate,
+  ProductNames,
+  TemplateCount,
+  TemplateCounts,
+  TemplateDoc,
+} from "./templates/template-types.js";
+export {
+  buildTemplates,
+  createTemplateTerms,
+  groupPlaceholder,
+} from "./templates/build-templates.js";
+export type { TemplateTerms } from "./templates/build-templates.js";
+export {
+  countTemplates,
+  settleTemplate,
+  templateHash,
+} from "./templates/count-templates.js";

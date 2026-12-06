@@ -22,6 +22,7 @@ import {
   type IndexedDoc,
 } from "../indexer/build-index.js";
 import { SafePathError } from "../paths/safe-path.js";
+import { createTemplateTerms } from "../templates/build-templates.js";
 import { loadProdCopy, type LoadProdCopyOptions } from "./prod-copy.js";
 import { subtractDoc } from "./subtract-doc.js";
 
@@ -229,6 +230,7 @@ describe("loadProdCopy", () => {
           registry: createExtractorRegistry(
             createBuiltInExtractors({ groups: GROUPS }),
           ),
+          templateTerms: createTemplateTerms(GROUPS),
         },
       );
       const blobId = docOf("guides/a.md").blobId;

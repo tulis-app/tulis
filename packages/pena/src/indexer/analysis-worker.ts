@@ -3,6 +3,7 @@ import type { VariantGroup } from "../config/variants-types.js";
 import { createBuiltInExtractors } from "../extract/built-in-extractors.js";
 import { createExtractorRegistry } from "../extract/registry.js";
 import { createProductNameMatcher } from "../markdown/product-names.js";
+import { createTemplateTerms } from "../templates/build-templates.js";
 import { isPrepareRequest } from "../prepare/worker-messages.js";
 import { analyseDoc, type AnalyseOptions } from "./analyse-doc.js";
 
@@ -72,13 +73,17 @@ function readProductNames(data: unknown): string[] | undefined {
 const port = parentPort;
 if (port !== null) {
   const names = readProductNames(workerData);
-  const registry = createExtractorRegistry(
-    createBuiltInExtractors({ groups: readGroups(workerData) }),
-  );
+  const groups = readGroups(workerData);
+  const registry = createExtractorRegistry(createBuiltInExtractors({ groups }));
+  const templateTerms = createTemplateTerms(groups);
   const options: AnalyseOptions =
     names === undefined
-      ? { registry }
-      : { registry, productNames: createProductNameMatcher(names) };
+      ? { registry, templateTerms }
+      : {
+          registry,
+          templateTerms,
+          productNames: createProductNameMatcher(names),
+        };
   port.on("message", (message: unknown) => {
     if (!isPrepareRequest(message)) return;
     const result = analyseDoc(message.text, message.syntax, options);

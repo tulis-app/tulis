@@ -110,6 +110,7 @@ function makeIndex(
     properNouns: new Set(properNounForms.keys()),
     properNounForms,
     counts: indexCounts,
+    templates: { repo: new Map(), docTypes: new Map() },
     stats: {
       docs: 40,
       blobs: 40,

@@ -5,6 +5,7 @@ import type { TulisConfig } from "../config/config-types.js";
 import { findGit, type GitExecutable } from "../git/find-git.js";
 import { createGitRunner } from "../git/git-runner.js";
 import type { DocTypeCounts, IndexCounts, ScopeCounts } from "./aggregate.js";
+import { templateHash } from "../templates/count-templates.js";
 import { buildIndex, type IndexedDoc } from "./build-index.js";
 import {
   MAX_SAVED_LISTING_WARNINGS,
@@ -106,6 +107,7 @@ describe("a real index", () => {
       properNouns: [...built.properNouns].sort(),
       properNounForms: built.properNounForms,
       counts: built.counts,
+      templates: built.templates,
       stats: built.stats,
       warnings: built.warnings,
       moreWarnings: built.moreWarnings,
@@ -204,6 +206,7 @@ describe("a hand-made index", () => {
       ["z", "Z"],
     ]),
     counts,
+    templates: { repo: new Map(), docTypes: new Map() },
     stats: {
       docs: 7,
       blobs: 1,
@@ -249,6 +252,21 @@ describe("a hand-made index", () => {
     moreWarnings: 4,
     listingWarnings: null,
   };
+
+  it("round trips with templates", () => {
+    const text = "To begin, {SIGN_IN} to the {PRODUCT} portal.";
+    const hash = templateHash(text);
+    const withTemplates: SavedIndex = {
+      ...base,
+      templates: {
+        repo: new Map([[hash, { text, uses: 5, docs: 3 }]]),
+        docTypes: new Map([
+          ["guides", new Map([[hash, { text, uses: 4, docs: 2 }]])],
+        ]),
+      },
+    };
+    expect(roundTrip(withTemplates)).toEqual(withTemplates);
+  });
 
   it("round trips with null listing warnings", () => {
     expect(roundTrip(base)).toEqual(base);
@@ -338,6 +356,7 @@ describe("a large index", () => {
       properNouns: [],
       properNounForms: new Map(),
       counts: { repo: scope(0, []), docTypes: new Map(), untypedDocs: 0 },
+      templates: { repo: new Map(), docTypes: new Map() },
       stats: {
         docs: 20_000,
         blobs: 20_000,

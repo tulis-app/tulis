@@ -141,6 +141,7 @@ const ANALYSIS: AnalysedDoc = {
   wordCase: [["kubernetes", 3, 1]],
   wordForms: [["kubernetes", "Kubernetes", 3, 0, 0]],
   problems: [],
+  templates: [],
 };
 
 describe("dimensionDocs", () => {
