@@ -637,6 +637,7 @@ export {
   MIN_SAVED_TEMPLATE_DOCS,
   MAX_SAVED_TEMPLATES,
   MAX_SAVED_TEMPLATE_TYPE_ROWS,
+  MAX_TEMPLATE_CANDIDATES,
 } from "./templates/template-types.js";
 export type {
   StoredTemplate,
@@ -644,6 +645,10 @@ export type {
   TemplateCount,
   TemplateCounts,
   TemplateDoc,
+  IndexedTemplate,
+  TemplatePosting,
+  TemplateWordIndex,
+  TemplateCandidate,
 } from "./templates/template-types.js";
 export {
   buildTemplates,
@@ -656,3 +661,8 @@ export {
   settleTemplate,
   templateHash,
 } from "./templates/count-templates.js";
+export { templateWords, templateWordKey } from "./templates/template-words.js";
+export {
+  buildTemplateWordIndex,
+  findTemplateCandidates,
+} from "./templates/template-index.js";

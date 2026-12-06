@@ -83,3 +83,45 @@ export interface TemplateDoc {
   readonly docType: DocType;
   readonly templates: readonly StoredTemplate[];
 }
+
+/** Most candidates one word index lookup returns (the closest first). */
+export const MAX_TEMPLATE_CANDIDATES = 50;
+
+/** One template in the word index. */
+export interface IndexedTemplate {
+  /** templateHash(text), the key in the TemplateCounts maps. */
+  readonly hash: string;
+  /** The settled template text. */
+  readonly text: string;
+  /** templateWords(text): the word keys, in order. */
+  readonly words: readonly string[];
+}
+
+/** One template that holds a word, and how many times it holds it. */
+export interface TemplatePosting {
+  /** Position in TemplateWordIndex.templates. */
+  readonly template: number;
+  /** How many of the template's words have this key (at least 1). */
+  readonly count: number;
+}
+
+/**
+ * Word index over one scope's templates, for near-match candidate lookup.
+ * Built in memory from the saved counts when a page is checked; never saved.
+ */
+export interface TemplateWordIndex {
+  /** Every template of the scope, in the order of the counts map (by hash). */
+  readonly templates: readonly IndexedTemplate[];
+  /** Word key to the templates that hold it, in ascending template position. */
+  readonly postings: ReadonlyMap<string, readonly TemplatePosting[]>;
+}
+
+/** A template that could be within the allowed number of word edits of a sentence. */
+export interface TemplateCandidate {
+  readonly hash: string;
+  readonly text: string;
+  /** The template's word keys, in order. */
+  readonly words: readonly string[];
+  /** Word keys the sentence and the template share, counted with repeats (min of the two counts per key, summed). */
+  readonly sharedWords: number;
+}
