@@ -53,6 +53,7 @@ function analysis(
     wordCase: [],
     wordForms: [],
     problems: [],
+    templates: [],
   };
 }
 

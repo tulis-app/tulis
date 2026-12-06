@@ -59,6 +59,7 @@ function analysed(): AnalysedDoc {
     ],
     wordForms: [["docker", "Docker", 3, 0, 0]],
     problems: [{ extractorId: "term.synonym", kind: "bad-finding", count: 2 }],
+    templates: [],
   };
 }
 
@@ -139,6 +140,7 @@ describe("round trip", () => {
       "observations",
       "problems",
       "syntax",
+      "templates",
       "titleHeadings",
       "wordCase",
       "wordForms",

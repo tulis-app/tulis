@@ -2,6 +2,7 @@ import type { ExtractionProblem } from "../extract/run-extractors.js";
 import type { Observation } from "../extract/observation.js";
 import type { MarkdownSyntax } from "../markdown/parse-markdown.js";
 import type { PrepareSkipReason } from "../prepare/prepare-doc.js";
+import type { StoredTemplate } from "../templates/template-types.js";
 
 /**
  * What the indexer keeps about one blob. Plain JSON data (no Maps, Sets or
@@ -39,6 +40,12 @@ export interface AnalysedDoc {
    */
   readonly wordForms: readonly WordFormEntry[];
   readonly problems: readonly ExtractionProblem[];
+  /**
+   * The doc's prose sentences as templates, in document order, before
+   * product names are known (see StoredTemplate). At most
+   * MAX_TEMPLATES_PER_DOC.
+   */
+  readonly templates: readonly StoredTemplate[];
 }
 
 export interface SkippedAnalysis {

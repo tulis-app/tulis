@@ -36,6 +36,7 @@ const DOC: AnalysedDoc = {
   wordCase: [],
   wordForms: [],
   problems: [],
+  templates: [],
 };
 
 describe("isStillTitle", () => {

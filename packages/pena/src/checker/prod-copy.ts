@@ -17,6 +17,7 @@ import type { BuiltIndex, IndexedDoc } from "../indexer/build-index.js";
 import type { AnalysedDoc } from "../indexer/doc-analysis.js";
 import type { ProductNameMatcher } from "../markdown/product-names.js";
 import { checkRelativePath } from "../paths/safe-path.js";
+import { createTemplateTerms } from "../templates/build-templates.js";
 import type { ProdCopyResult } from "./scope-model.js";
 
 export interface LoadProdCopyOptions {
@@ -108,6 +109,7 @@ export async function loadProdCopy(
     );
     const analysis = analyseDoc(blob.content.toString("utf8"), doc.syntax, {
       registry,
+      templateTerms: createTemplateTerms(options.groups),
       ...(options.productNames === undefined
         ? {}
         : { productNames: options.productNames }),

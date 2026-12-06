@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { MAX_OBSERVATIONS_PER_EXTRACTOR } from "../extract/observation.js";
+import {
+  MAX_TEMPLATES_PER_DOC,
+  MAX_TEMPLATE_LENGTH,
+} from "../templates/template-types.js";
 import { MAX_STORED_OBSERVATIONS, parseDocAnalysis } from "./analysis-entry.js";
 
 type Json = Record<string, unknown>;
@@ -23,6 +27,7 @@ function doc(extra: Json = {}): Json {
     wordCase: [],
     wordForms: [],
     problems: [],
+    templates: [],
     ...extra,
   };
 }
@@ -197,5 +202,114 @@ describe("hostile data", () => {
       50_000,
     );
     expect(elapsed).toBeLessThan(500);
+  });
+});
+
+describe("templates", () => {
+  const TEXT = "Open the portal and sign in.";
+  const refusedTemplate = (template: unknown): void => {
+    expect(parseDocAnalysis(doc({ templates: [template] }))).toBeUndefined();
+  };
+
+  it("accepts good templates, frozen", () => {
+    const result = parseDocAnalysis(
+      doc({
+        templates: [
+          [TEXT, 1, []],
+          [TEXT, 7, [0, 4, 9, 15]],
+          [TEXT, 2, [0, 4, 4, 8]],
+        ],
+      }),
+    );
+    if (result?.kind !== "analysed") throw new Error("expected analysed");
+    expect(result.templates).toEqual([
+      [TEXT, 1, []],
+      [TEXT, 7, [0, 4, 9, 15]],
+      [TEXT, 2, [0, 4, 4, 8]],
+    ]);
+    expect(Object.isFrozen(result.templates)).toBe(true);
+    expect(Object.isFrozen(result.templates[1])).toBe(true);
+    expect(Object.isFrozen(result.templates[1]?.[2])).toBe(true);
+  });
+
+  it("accepts text of any characters and exactly the longest length", () => {
+    const odd = "\ttab \u0001 \ud83d\ude00 \u0645";
+    expect(parseDocAnalysis(doc({ templates: [[odd, 1, []]] }))).toBeDefined();
+    const longest = "x".repeat(MAX_TEMPLATE_LENGTH);
+    expect(
+      parseDocAnalysis(doc({ templates: [[longest, 1, [0, 500]]] })),
+    ).toBeDefined();
+  });
+
+  it("refuses a missing templates field and a non-list", () => {
+    const data = doc();
+    delete data["templates"];
+    expect(parseDocAnalysis(data)).toBeUndefined();
+    for (const value of [null, {}, "x", 1]) {
+      expect(parseDocAnalysis(doc({ templates: value }))).toBeUndefined();
+    }
+  });
+
+  it("refuses a tuple of the wrong length or kind", () => {
+    refusedTemplate([TEXT, 1]);
+    refusedTemplate([TEXT, 1, [], 0]);
+    refusedTemplate([]);
+    refusedTemplate({ 0: TEXT, 1: 1, 2: [], length: 3 });
+    refusedTemplate(TEXT);
+  });
+
+  it("refuses empty or too long text, or text that is not a string", () => {
+    refusedTemplate(["", 1, []]);
+    refusedTemplate(["x".repeat(MAX_TEMPLATE_LENGTH + 1), 1, []]);
+    refusedTemplate([5, 1, []]);
+    refusedTemplate([null, 1, []]);
+  });
+
+  it("refuses a line that is not a positive safe integer", () => {
+    for (const line of [0, 1.5, -1, "1", null, Number.MAX_SAFE_INTEGER + 1]) {
+      refusedTemplate([TEXT, line, []]);
+    }
+  });
+
+  it("refuses an odd number of name offsets", () => {
+    refusedTemplate([TEXT, 1, [0]]);
+    refusedTemplate([TEXT, 1, [0, 4, 6]]);
+    refusedTemplate([TEXT, 1, "0,4"]);
+    refusedTemplate([TEXT, 1, null]);
+  });
+
+  it("refuses a pair with start at or after end", () => {
+    refusedTemplate([TEXT, 1, [4, 4]]);
+    refusedTemplate([TEXT, 1, [5, 4]]);
+  });
+
+  it("refuses an end beyond the text", () => {
+    refusedTemplate([TEXT, 1, [0, TEXT.length + 1]]);
+    refusedTemplate([TEXT, 1, [TEXT.length, TEXT.length + 1]]);
+    expect(
+      parseDocAnalysis(doc({ templates: [[TEXT, 1, [0, TEXT.length]]] })),
+    ).toBeDefined();
+  });
+
+  it("refuses overlapping or unsorted pairs", () => {
+    refusedTemplate([TEXT, 1, [0, 5, 4, 8]]);
+    refusedTemplate([TEXT, 1, [5, 8, 0, 4]]);
+    refusedTemplate([TEXT, 1, [0, 4, 0, 4]]);
+  });
+
+  it("refuses offsets that are not whole, safe, non-negative numbers", () => {
+    for (const bad of [1.5, -1, "1", null, Number.MAX_SAFE_INTEGER + 1]) {
+      refusedTemplate([TEXT, 1, [bad, 4]]);
+      refusedTemplate([TEXT, 1, [0, bad]]);
+    }
+  });
+
+  it("accepts the most templates and refuses one more", () => {
+    const item = [TEXT, 1, []];
+    const atLimit = new Array<unknown>(MAX_TEMPLATES_PER_DOC).fill(item);
+    expect(parseDocAnalysis(doc({ templates: atLimit }))).toBeDefined();
+    expect(
+      parseDocAnalysis(doc({ templates: [...atLimit, item] })),
+    ).toBeUndefined();
   });
 });

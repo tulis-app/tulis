@@ -5,6 +5,7 @@ import { createExtractorRegistry } from "../extract/registry.js";
 import { runExtractors } from "../extract/run-extractors.js";
 import { countWordCase } from "../headings/proper-nouns.js";
 import { prepareDoc } from "../prepare/prepare-doc.js";
+import { createTemplateTerms } from "../templates/build-templates.js";
 import { analyseDoc } from "./analyse-doc.js";
 import { parseDocAnalysis } from "./analysis-entry.js";
 import { MAX_TITLE_HEADING_KEYS, type DocAnalysis } from "./doc-analysis.js";
@@ -18,9 +19,10 @@ const groups: VariantGroup[] = [
   },
 ];
 const registry = createExtractorRegistry(createBuiltInExtractors({ groups }));
+const templateTerms = createTemplateTerms(groups);
 
 function analysed(text: string, syntax: "markdown" | "mdx" = "markdown") {
-  const result = analyseDoc(text, syntax, { registry });
+  const result = analyseDoc(text, syntax, { registry, templateTerms });
   if (result.kind !== "analysed") throw new Error("not analysed");
   return result;
 }
@@ -195,7 +197,7 @@ describe("analyseDoc", () => {
     for (const [text, syntax] of cases) {
       const prepared = prepareDoc(text, syntax);
       if (prepared.kind !== "skipped") throw new Error("not skipped");
-      expect(analyseDoc(text, syntax, { registry })).toEqual({
+      expect(analyseDoc(text, syntax, { registry, templateTerms })).toEqual({
         kind: "skipped",
         syntax,
         reason: prepared.reason,
@@ -210,7 +212,10 @@ describe("analyseDoc", () => {
     const results: DocAnalysis[] = [
       analysed(DOC),
       analysed(DOC, "mdx"),
-      analyseDoc("Text.\n\n<div>\n\nMore.\n", "mdx", { registry }),
+      analyseDoc("Text.\n\n<div>\n\nMore.\n", "mdx", {
+        registry,
+        templateTerms,
+      }),
     ];
     for (const result of results) {
       expect(JSON.parse(JSON.stringify(result))).toEqual(result);
@@ -235,7 +240,7 @@ describe("analyseDoc", () => {
       ["---\nlang: ja\n---\n\nText.\n", "markdown"],
     ];
     for (const [source, syntax] of docs) {
-      const analysis = analyseDoc(source, syntax, { registry });
+      const analysis = analyseDoc(source, syntax, { registry, templateTerms });
       const stored = JSON.parse(JSON.stringify(analysis)) as unknown;
       expect(parseDocAnalysis(stored)).toEqual(analysis);
     }
@@ -308,6 +313,7 @@ describe("analyseDoc", () => {
       }
       const analysis = analyseDoc(paragraphs.join("\n\n") + "\n", "markdown", {
         registry,
+        templateTerms,
       });
       if (analysis.kind === "analysed" && analysis.wordForms.length > 0) {
         withForms += 1;
@@ -422,5 +428,41 @@ describe("analyseDoc with ignore comments that name checks", () => {
     );
     expect(h2?.keys).toEqual(titleKeysOf(result, 6));
     expect(titleKeysOf(result, 4)).toBeUndefined();
+  });
+
+  it("holds the doc's templates, and a skipped doc has none", () => {
+    const result = analysed(
+      "# Setup\n\nTo begin, log in to the portal.\n\nSecond paragraph here today.\n",
+    );
+    expect(result.templates.map((template) => template[0])).toEqual([
+      "To begin, {SIGN_IN} to the portal.",
+      "Second paragraph here today.",
+    ]);
+    const skipped = analyseDoc("<div", "mdx", { registry, templateTerms });
+    expect(skipped.kind).toBe("skipped");
+    expect("templates" in skipped).toBe(false);
+  });
+
+  it("stores templates the entry check reads back equal, for odd text", () => {
+    const long = Array.from({ length: 83 }, () => "abcde").join(" ") + " a.";
+    const emoji = String.fromCodePoint(0x1f600);
+    const tab = "\t";
+    const nbsp = String.fromCodePoint(0xa0);
+    const control = String.fromCodePoint(0x1);
+    const text =
+      "# Odd\n\n" +
+      `Press the Start button ${emoji} and Wait for Acme${tab}Cloud to load.\n\n` +
+      `Open${nbsp}the${nbsp}Settings page and then log in here.\n\n` +
+      "\u0645\u0631\u062d\u0628\u0627 Please log in to Acme before you begin.\n\n" +
+      `Check the Odd${control}Name field before you continue today.\n\n` +
+      long +
+      "\n";
+    const analysis = analyseDoc(text, "markdown", { registry, templateTerms });
+    if (analysis.kind !== "analysed") throw new Error("not analysed");
+    expect(analysis.templates.length).toBeGreaterThanOrEqual(4);
+    expect(analysis.templates.some((t) => t[0].length === 500)).toBe(true);
+    expect(analysis.templates.some((t) => t[2].length > 0)).toBe(true);
+    const stored = JSON.parse(JSON.stringify(analysis)) as unknown;
+    expect(parseDocAnalysis(stored)).toEqual(analysis);
   });
 });

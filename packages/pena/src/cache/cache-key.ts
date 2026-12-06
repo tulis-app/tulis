@@ -9,7 +9,7 @@ export const CACHE_FORMAT_VERSION = 1;
  * `word-forms.ts` and the term matcher rules. A UI-only release must not
  * change it.
  */
-export const ANALYSIS_VERSION = 3;
+export const ANALYSIS_VERSION = 4;
 
 export interface CacheKey {
   readonly formatVersion: number;

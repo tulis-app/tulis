@@ -18,6 +18,7 @@ import type { IgnoreWarning } from "../markdown/ignored-ranges.js";
 import type { MarkdownSyntax } from "../markdown/parse-markdown.js";
 import type { ProductNameMatcher } from "../markdown/product-names.js";
 import { checkRelativePath } from "../paths/safe-path.js";
+import { createTemplateTerms } from "../templates/build-templates.js";
 import { checkObservations } from "./check-observations.js";
 import type { CheckOutcome } from "./check-model.js";
 import { limitToChangedLines } from "./check-scope.js";
@@ -89,6 +90,7 @@ export function checkPage(options: CheckPageOptions): PageCheck {
   );
   const prepared = analyseDocWithWarnings(options.text, options.syntax, {
     registry,
+    templateTerms: createTemplateTerms(options.groups),
     ...(options.productNames === undefined
       ? {}
       : { productNames: options.productNames }),

@@ -1,0 +1,85 @@
+import type { DocType } from "../doc-types/resolve-doc-type.js";
+
+/** A sentence needs at least this many word tokens (placeholders not counted) to become a template. */
+export const MIN_TEMPLATE_WORDS = 3;
+
+/** Longer template texts (in UTF-16 code units) are not patterns; the sentence is left out. */
+export const MAX_TEMPLATE_LENGTH = 500;
+
+/** Most templates kept for one doc; later sentences are left out. */
+export const MAX_TEMPLATES_PER_DOC = 10_000;
+
+/** The saved counts keep only templates used in at least this many docs across the repo. */
+export const MIN_SAVED_TEMPLATE_DOCS = 2;
+
+/**
+ * Most templates kept in the repo scope: those used in the most docs, then by
+ * hash. Keeps the saved index well under its file size limit (GitLab keeps
+ * about 7,200).
+ */
+export const MAX_SAVED_TEMPLATES = 20_000;
+
+/**
+ * Most doc type rows kept over all doc types together. Rows are added
+ * template by template in the repo order above; once the next template's rows
+ * would pass the limit, no more rows are added (the templates stay in the
+ * repo scope).
+ */
+export const MAX_SAVED_TEMPLATE_TYPE_ROWS = 100_000;
+
+/**
+ * One prose sentence as a template, before product names are known. Plain
+ * JSON data: stored in the blob's cache entry, so it must never depend on
+ * other docs.
+ *
+ * - `text`: the masked sentence with every run of whitespace turned into one
+ *   space and no space at either end; built-in placeholders (`{CODE}`,
+ *   `{UI}`, ...) stay as they are, and each variant group match is replaced
+ *   by the group's placeholder (`{SIGN_IN}`). Product names are not masked
+ *   yet. 1 to MAX_TEMPLATE_LENGTH code units.
+ * - `line`: 1-based line of the sentence's first character in the source.
+ * - `names`: flat list of [start, end) code-unit offsets into `text`
+ *   (start1, end1, start2, end2, ...), one pair per word token that holds at
+ *   least one upper-case letter and is not part of a group placeholder.
+ *   Ascending, not overlapping. Settling turns those whose properNounKey is a
+ *   product name into `{PRODUCT}`.
+ */
+export type StoredTemplate = readonly [
+  text: string,
+  line: number,
+  names: readonly number[],
+];
+
+/** Anything that says whether a properNounKey is a product name (a Set, or the properNounForms Map). */
+export interface ProductNames {
+  has(key: string): boolean;
+}
+
+/** One settled template's totals in one scope. */
+export interface TemplateCount {
+  /** The settled template text. */
+  readonly text: string;
+  /** Sentences that use it. */
+  readonly uses: number;
+  /** Doc paths that use it at least once. */
+  readonly docs: number;
+}
+
+/**
+ * Template totals keyed by templateHash(text). Only templates used in at
+ * least MIN_SAVED_TEMPLATE_DOCS docs across the repo are kept, in every
+ * scope, at most MAX_SAVED_TEMPLATES of them and at most
+ * MAX_SAVED_TEMPLATE_TYPE_ROWS doc type rows in all. Every map is sorted by
+ * key, so output is deterministic.
+ */
+export interface TemplateCounts {
+  readonly repo: ReadonlyMap<string, TemplateCount>;
+  /** By doc type name. A doc of type none counts in the repo only. */
+  readonly docTypes: ReadonlyMap<string, ReadonlyMap<string, TemplateCount>>;
+}
+
+/** One analysed doc path's templates, as counting reads them. */
+export interface TemplateDoc {
+  readonly docType: DocType;
+  readonly templates: readonly StoredTemplate[];
+}
