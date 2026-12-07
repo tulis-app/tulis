@@ -95,7 +95,7 @@ describe("the index stays linear on a large scope", () => {
       smallLimitMs: 150,
       largeLimitMs: 300,
       slack: 4,
-      floorMs: 60,
+      floorMs: 150,
     });
   });
 

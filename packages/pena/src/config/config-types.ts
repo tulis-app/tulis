@@ -30,7 +30,7 @@ export interface TuningConfig {
   readonly historyMaxCommits: number;
   /** A commit touching more files than this is treated as a bulk commit. */
   readonly bulkCommitMaxFiles: number;
-  /** Most words two templates may differ by and still suggest a new variant group. */
+  /** Most words a common sentence pattern may add to a writer's sentence and still count as a near match (0 to 5). Variant discovery will use it for how many words two patterns may differ by. */
   readonly templateMaxEditDistance: number;
   /** Days after which a doc's recency weight halves. */
   readonly recencyHalfLifeDays: number;

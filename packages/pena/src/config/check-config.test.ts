@@ -575,7 +575,7 @@ describe("tuning", () => {
     ["docTypeMinDocs", 1, 1000000],
     ["historyMaxCommits", 1, 1000000],
     ["bulkCommitMaxFiles", 1, 1000000],
-    ["templateMaxEditDistance", 1, 5],
+    ["templateMaxEditDistance", 0, 5],
     ["recencyHalfLifeDays", 1, 36500],
   ];
 
@@ -600,6 +600,13 @@ describe("tuning", () => {
       });
       expect(result.config.tuning).toEqual(DEFAULT_CONFIG.tuning);
     }
+  });
+
+  it("tuning.templateMaxEditDistance accepts 0 and keeps 1 as the default", () => {
+    const result = runWith({ tuning: { templateMaxEditDistance: 0 } });
+    expect(result.errors).toEqual([]);
+    expect(result.config.tuning.templateMaxEditDistance).toBe(0);
+    expect(DEFAULT_CONFIG.tuning.templateMaxEditDistance).toBe(1);
   });
 
   it("fills partial weights from the defaults", () => {

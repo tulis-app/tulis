@@ -638,6 +638,7 @@ export {
   MAX_SAVED_TEMPLATES,
   MAX_SAVED_TEMPLATE_TYPE_ROWS,
   MAX_TEMPLATE_CANDIDATES,
+  MAX_RANKED_WORD_EDITS,
 } from "./templates/template-types.js";
 export type {
   StoredTemplate,
@@ -649,6 +650,10 @@ export type {
   TemplatePosting,
   TemplateWordIndex,
   TemplateCandidate,
+  KeptWords,
+  NearMatchOptions,
+  NearMatch,
+  NearMatchResult,
 } from "./templates/template-types.js";
 export {
   buildTemplates,
@@ -666,3 +671,9 @@ export {
   buildTemplateWordIndex,
   findTemplateCandidates,
 } from "./templates/template-index.js";
+export {
+  isPlaceholderKey,
+  wordEditDistance,
+  compareKeptWords,
+} from "./templates/word-compare.js";
+export { countOwnTemplates, findNearMatch } from "./templates/near-match.js";
