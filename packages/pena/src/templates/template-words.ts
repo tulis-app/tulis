@@ -2,6 +2,11 @@ const KEPT_CHARACTER = /[\p{L}\p{N}{}]/u;
 const WHOLE_PLACEHOLDER = /^\{[A-Z0-9_]+\}$/;
 const WHITESPACE = /\s+/;
 
+/** True when a word key is a whole placeholder such as {UI} or {SIGN_IN}. */
+export function isPlaceholderKey(key: string): boolean {
+  return WHOLE_PLACEHOLDER.test(key);
+}
+
 /**
  * The template's word keys, in order: split on whitespace, edge punctuation
  * removed, lower case, placeholders ({PRODUCT}, {SIGN_IN}) kept as written.
@@ -25,7 +30,7 @@ export function templateWordKey(word: string): string {
   while (start < end && !isKept(characters[start])) start += 1;
   while (end > start && !isKept(characters[end - 1])) end -= 1;
   const trimmed = characters.slice(start, end).join("");
-  if (WHOLE_PLACEHOLDER.test(trimmed)) return trimmed;
+  if (isPlaceholderKey(trimmed)) return trimmed;
   return trimmed.toLowerCase();
 }
 

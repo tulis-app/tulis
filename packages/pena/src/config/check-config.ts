@@ -305,7 +305,7 @@ function checkTuning(
       value,
       path,
       "templateMaxEditDistance",
-      1,
+      0,
       5,
       defaults.templateMaxEditDistance,
     ),

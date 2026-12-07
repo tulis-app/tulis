@@ -125,3 +125,54 @@ export interface TemplateCandidate {
   /** Word keys the sentence and the template share, counted with repeats (min of the two counts per key, summed). */
   readonly sharedWords: number;
 }
+
+/** Word edits above this rank as equal among near matches (keeps the distance cheap). */
+export const MAX_RANKED_WORD_EDITS = 10;
+
+/** How a template keeps every word of a writer's sentence (from compareKeptWords). */
+export interface KeptWords {
+  /** Words the template adds: template length minus sentence length (0 or more). */
+  readonly addedWords: number;
+  /** True when the sentence's words are not in the template in the same order. */
+  readonly reordered: boolean;
+}
+
+/** Settings for the near-match decision. */
+export interface NearMatchOptions {
+  /** Most words a template may add to the sentence (tuning.templateMaxEditDistance, 0 to 5). */
+  readonly maxAddedWords: number;
+  /** Docs a template needs to count as common (config.minDocs), after leaving out the page's own prod copy. */
+  readonly minDocs: number;
+}
+
+/** A common template that keeps every word of the writer's sentence. */
+export interface NearMatch {
+  /** templateHash(text). */
+  readonly hash: string;
+  /** The settled template text. */
+  readonly text: string;
+  /** Sentences that use it, not counting the page's own prod copy. */
+  readonly uses: number;
+  /** Docs that use it, not counting the page's own prod copy. */
+  readonly docs: number;
+  /** Words the template adds to the writer's words. */
+  readonly addedWords: number;
+  /** True when the template puts the writer's words in another order. */
+  readonly reordered: boolean;
+  /** Word edit distance between the two, at most MAX_RANKED_WORD_EDITS + 1. */
+  readonly wordEdits: number;
+}
+
+/**
+ * The near-match decision for one settled sentence: "exact" when it already
+ * is a common template (no flag), "near" with the best match, or "none".
+ */
+export type NearMatchResult =
+  | {
+      readonly kind: "exact";
+      readonly hash: string;
+      readonly uses: number;
+      readonly docs: number;
+    }
+  | { readonly kind: "near"; readonly match: NearMatch }
+  | { readonly kind: "none" };
