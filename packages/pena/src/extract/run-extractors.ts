@@ -109,7 +109,11 @@ function isGoodFinding(
   );
 }
 
-function evidenceFor(
+/**
+ * Evidence text for a unit of source: the unit's text with whitespace runs
+ * collapsed and trimmed, cut to MAX_EVIDENCE_LENGTH around rangeStart.
+ */
+export function evidenceFor(
   source: string,
   unit: SourceRange,
   rangeStart: number,

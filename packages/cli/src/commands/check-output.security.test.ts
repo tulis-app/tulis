@@ -80,6 +80,7 @@ function observation(dimension: string, value: string): Observation {
 function hostileRun(): CheckRun {
   const dimension = hostile("term.");
   const flag: ReportedFlag = {
+    kind: "check",
     flag: {
       observation: observation(dimension, hostile("found")),
       winner: hostile("winner"),
@@ -281,14 +282,14 @@ describe("tulis check text output is safe for a terminal", () => {
   });
 });
 
-function hostileFlag(): ReportedFlag {
+function hostileFlag(): Extract<ReportedFlag, { kind: "check" }> {
   const result = hostileRun().result;
   if (result.kind !== "checked") {
     throw new Error("expected a checked run");
   }
   const first = result.flags[0];
-  if (first === undefined) {
-    throw new Error("expected a flag");
+  if (first?.kind !== "check") {
+    throw new Error("expected a check flag");
   }
   return first;
 }
@@ -322,5 +323,81 @@ describe("tulis check JSON output", () => {
     expect(parsed.file).toBe(hostile("docs/page"));
     expect(parsed.flags[0]?.found).toBe(hostile("found"));
     expect(parsed.flags[0]?.evidence[0]?.text).toBe(hostile("evidence text"));
+  });
+});
+
+/** A rewrite with hostile text in every field that came from the repo. */
+function hostileRewriteRun(longText = ""): CheckRun {
+  const flag: ReportedFlag = {
+    kind: "rewrite",
+    rewrite: {
+      range: { start: 0, end: 10 },
+      line: 6,
+      text: hostile(`sentence${longText}`),
+      rewrite: hostile(`rewrite${longText}`),
+      match: {
+        hash: "b".repeat(64),
+        text: hostile("{PRODUCT} template"),
+        uses: 3,
+        docs: 3,
+        addedWords: 0,
+        reordered: false,
+        wordEdits: 1,
+      },
+    },
+    range: { start: { line: 6, column: 1 }, end: { line: 6, column: 9 } },
+    evidence: [
+      { file: hostile("docs/e"), line: 2, text: hostile("example text") },
+    ],
+  };
+  return withResult({
+    kind: "checked",
+    linesChecked: { kind: "changed" },
+    docType: undefined,
+    flags: [flag],
+    noClearConvention: [],
+  });
+}
+
+describe("tulis check rewrite output is safe", () => {
+  it("makes every repo string in a rewrite block safe", () => {
+    const text = renderCheckText(hostileRewriteRun());
+    expect(unsafeCharacters(text)).toEqual([]);
+    expect(text).toContain("You wrote:    sentence?[31m??end");
+    expect(text).toContain("Suggestion:   rewrite?[31m??end");
+    expect(text).toContain("docs/e?[31m??end, line 2");
+    expect(text).toContain('"example text?[31m??end"');
+    expect(text).not.toContain(ESC);
+  });
+
+  it("cuts a very long sentence and rewrite", () => {
+    const text = renderCheckText(hostileRewriteRun("x".repeat(5000)));
+    expect(text.length).toBeLessThan(3000);
+    expect(text).toContain("...");
+    expect(unsafeCharacters(text)).toEqual([]);
+  });
+
+  it("keeps the raw text in JSON, with no raw control characters", () => {
+    const output = renderCheckJson(hostileRewriteRun(), {
+      tulisVersion: "1.0.0",
+    });
+    expect(unsafeCharacters(output).filter((code) => code < "U+0080")).toEqual(
+      [],
+    );
+    const parsed = JSON.parse(output) as {
+      flags: {
+        found: string;
+        expected: string;
+        suggestion: string;
+        counts: Record<string, number>;
+        evidence: { file: string; text: string }[];
+      }[];
+    };
+    const entry = parsed.flags[0];
+    expect(entry?.found).toBe(hostile("sentence"));
+    expect(entry?.expected).toBe(hostile("rewrite"));
+    expect(entry?.suggestion).toBe(hostile("rewrite"));
+    expect(entry?.counts).toEqual({ [hostile("{PRODUCT} template")]: 3 });
+    expect(entry?.evidence[0]?.text).toBe(hostile("example text"));
   });
 });

@@ -17,6 +17,7 @@ import type { BuiltIndex, IndexedDoc } from "../indexer/build-index.js";
 import type { AnalysedDoc } from "../indexer/doc-analysis.js";
 import type { ProductNameMatcher } from "../markdown/product-names.js";
 import { checkRelativePath } from "../paths/safe-path.js";
+import { settleTemplate } from "../templates/count-templates.js";
 import { createTemplateTerms } from "../templates/build-templates.js";
 import type { ProdCopyResult } from "./scope-model.js";
 
@@ -77,6 +78,9 @@ export async function loadProdCopy(
     copy: {
       docType: doc.docType ?? { from: "none" },
       counts: settled(analysis, options),
+      templates: analysis.templates.map((template) =>
+        settleTemplate(template, options.index.properNounForms),
+      ),
     },
   });
 

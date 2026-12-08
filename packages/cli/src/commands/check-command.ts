@@ -22,6 +22,7 @@ import { createProgress } from "../progress.js";
 import { openRepo, type RepoContext } from "../repo-context.js";
 import { readCliVersion } from "../version.js";
 import {
+  orderReportedFlags,
   CheckFileError,
   type CheckFormat,
   type CheckResult,
@@ -217,14 +218,18 @@ export async function runCheckCommand(
   }
 
   const requests = evidenceRequestsFor(page.outcome);
+  const templateHashes = [
+    ...new Set(page.rewrites.map((rewrite) => rewrite.match.hash)),
+  ];
   const evidence = await collectCheckEvidence({
     runner: repo.runner,
     groups: repo.groups,
     index,
     pagePath: read.path,
     requests,
+    templates: { hashes: templateHashes, maxFileSize: repo.config.maxFileSize },
   });
-  if (requests.length > 0) {
+  if (requests.length > 0 || templateHashes.length > 0) {
     if (evidence.datesStatus !== "complete") {
       warnings.push({ kind: "evidence-history", status: evidence.datesStatus });
     }
@@ -246,7 +251,8 @@ export async function runCheckCommand(
   }
 
   const locate = createPageLocator(read.text);
-  const flags: ReportedFlag[] = page.outcome.flags.map((flag) => ({
+  const checkFlags = page.outcome.flags.map((flag): ReportedFlag => ({
+    kind: "check",
     flag,
     range: locate(flag.observation.range),
     evidence: evidence.get({
@@ -255,6 +261,13 @@ export async function runCheckCommand(
       scope: flag.verdict.scope,
     }),
   }));
+  const rewriteFlags = page.rewrites.map((rewrite): ReportedFlag => ({
+    kind: "rewrite",
+    rewrite,
+    range: locate(rewrite.range),
+    evidence: evidence.getTemplate(rewrite.match.hash),
+  }));
+  const flags = orderReportedFlags([...checkFlags, ...rewriteFlags]);
   return finish(
     {
       kind: "checked",

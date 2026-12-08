@@ -98,6 +98,8 @@ describe("regex characters in variants", () => {
       "Use axb and {ODD} and {ODD} and x and {ODD} here today.",
       1,
       [0, 3],
+      0,
+      47,
     ]);
     expect(result[1]?.[0]).toBe("Plain words stay put.");
   });

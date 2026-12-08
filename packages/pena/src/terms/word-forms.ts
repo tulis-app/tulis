@@ -1,3 +1,5 @@
+import { termKey } from "./term-key.js";
+
 const WORD = /^[a-z]+(?:-[a-z]+)*$/;
 const WHITESPACE = /\s+/gu;
 const VOWELS = "aeiou";
@@ -140,27 +142,78 @@ function doublesLastLetter(word: string): boolean {
   );
 }
 
-function verbForms(word: string): readonly string[] {
+interface VerbForms {
+  readonly third: string;
+  /** Every accepted past form; the first is the one to write. */
+  readonly past: readonly string[];
+  readonly ing: string;
+  /** The doubled-letter forms ("logged", "logging"), when the word doubles. */
+  readonly doubledPast?: string;
+  readonly doubledIng?: string;
+}
+
+function verbForms(word: string): VerbForms {
   const irregular = IRREGULAR_VERBS.get(word);
-  const forms = [irregular?.third ?? addS(word)];
-  if (irregular === undefined) {
-    forms.push(addEd(word));
-  } else {
-    forms.push(...irregular.past);
+  const base = {
+    third: irregular?.third ?? addS(word),
+    past: irregular === undefined ? [addEd(word)] : irregular.past,
+    ing: addIng(word),
+  };
+  if (!doublesLastLetter(word)) {
+    return base;
   }
-  forms.push(addIng(word));
-  if (doublesLastLetter(word)) {
-    const last = word.slice(-1);
-    if (irregular === undefined) {
-      forms.push(word + last + "ed");
-    }
-    forms.push(word + last + "ing");
-  }
-  return forms;
+  const last = word.slice(-1);
+  const doubledIng = word + last + "ing";
+  return irregular === undefined
+    ? { ...base, doubledPast: word + last + "ed", doubledIng }
+    : { ...base, doubledIng };
 }
 
 function isInflectable(word: string): boolean {
   return word.length >= 2 && WORD.test(word);
+}
+
+export type WordForm = "base" | "third" | "past" | "ing" | "plural";
+
+/** Lower case words of a variant, whitespace collapsed. */
+function wordsOf(variant: string): string[] {
+  return variant.toLowerCase().replace(WHITESPACE, " ").trim().split(" ");
+}
+
+/**
+ * Every spelling a variant takes, labelled with its form, in the order
+ * `inflectedForms` lists them (may repeat the variant itself).
+ */
+function labelledForms(
+  variant: string,
+): readonly (readonly [WordForm, string])[] {
+  const words = wordsOf(variant);
+  const first = words[0] ?? "";
+  const rest = words.slice(1);
+  const found: (readonly [WordForm, string])[] = [];
+  const add = (form: WordForm, word: string): void => {
+    found.push([form, [word, ...rest].join(" ")]);
+  };
+
+  if (isInflectable(first)) {
+    const forms = verbForms(first);
+    add("third", forms.third);
+    for (const past of forms.past) {
+      add("past", past);
+    }
+    add("ing", forms.ing);
+    if (forms.doubledPast !== undefined) {
+      add("past", forms.doubledPast);
+    }
+    if (forms.doubledIng !== undefined) {
+      add("ing", forms.doubledIng);
+    }
+  }
+  const last = words[words.length - 1] ?? "";
+  if (words.length >= 2 && isInflectable(last)) {
+    found.push(["plural", [...words.slice(0, -1), addS(last)].join(" ")]);
+  }
+  return found;
 }
 
 /**
@@ -168,20 +221,88 @@ function isInflectable(word: string): boolean {
  * repeats, never the variant's own spelling.
  */
 export function inflectedForms(variant: string): readonly string[] {
-  const lowered = variant.toLowerCase().replace(WHITESPACE, " ").trim();
-  const words = lowered.split(" ");
-  const first = words[0] ?? "";
-  const found = new Set<string>();
-
-  if (isInflectable(first)) {
-    for (const form of verbForms(first)) {
-      found.add([form, ...words.slice(1)].join(" "));
-    }
-  }
-  const last = words[words.length - 1] ?? "";
-  if (words.length >= 2 && isInflectable(last)) {
-    found.add([...words.slice(0, -1), addS(last)].join(" "));
-  }
+  const lowered = wordsOf(variant).join(" ");
+  const found = new Set(labelledForms(variant).map(([, text]) => text));
   found.delete(lowered);
   return [...found];
+}
+
+/**
+ * Which form of `base` the writer typed in `written`, comparing spelling
+ * keys (hyphens, spaces and case do not matter). Undefined when it is none
+ * of them. The base spelling wins over a form that looks the same
+ * ("set up" past "set up").
+ */
+export function wordFormOf(
+  base: string,
+  written: string,
+): WordForm | undefined {
+  const key = termKey(written);
+  if (key === termKey(base)) {
+    return "base";
+  }
+  for (const [form, text] of labelledForms(base)) {
+    if (termKey(text) === key) {
+      return form;
+    }
+  }
+  return undefined;
+}
+
+/**
+ * One vowel group, so a final consonant doubles ("log", not "open").
+ * `inflectedForms` accepts both spellings, but writing needs one, and the
+ * winners we write are short common verbs, so a simple syllable count is
+ * enough: a longer word ("submit") gets no doubled letter ("submited").
+ */
+function isOneSyllable(word: string): boolean {
+  let groups = 0;
+  let inVowels = false;
+  for (const char of word) {
+    const isVowel = VOWELS.includes(char) || char === "y";
+    if (isVowel && !inVowels) {
+      groups += 1;
+    }
+    inVowels = isVowel;
+  }
+  return groups === 1;
+}
+
+function writtenVerbForm(word: string, form: WordForm): string | undefined {
+  const forms = verbForms(word);
+  const doubles = isOneSyllable(word);
+  if (form === "third") {
+    return forms.third;
+  }
+  if (form === "past") {
+    return (doubles ? forms.doubledPast : undefined) ?? forms.past[0];
+  }
+  return (doubles ? forms.doubledIng : undefined) ?? forms.ing;
+}
+
+/**
+ * The variant in the given form, for writing: the first word takes the verb
+ * endings, the last word takes the plural. Other words keep their spelling.
+ * The variant comes back unchanged for "base", for a plural of a single word
+ * (the matcher only lists plurals of multi-word variants), and when the word
+ * that must change is not plain lower case letters ("API" has no plural here).
+ */
+export function applyWordForm(variant: string, form: WordForm): string {
+  if (form === "base") {
+    return variant;
+  }
+  const words = variant.trim().replace(WHITESPACE, " ").split(" ");
+  if (form === "plural" && words.length < 2) {
+    return variant;
+  }
+  const index = form === "plural" ? words.length - 1 : 0;
+  const word = words[index] ?? "";
+  if (!isInflectable(word)) {
+    return variant;
+  }
+  const changed = form === "plural" ? addS(word) : writtenVerbForm(word, form);
+  if (changed === undefined) {
+    return variant;
+  }
+  return words.with(index, changed).join(" ");
 }

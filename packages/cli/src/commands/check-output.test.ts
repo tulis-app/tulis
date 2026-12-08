@@ -1,5 +1,6 @@
 import type {
   CountsScope,
+  NearMatch,
   EvidenceLine,
   Observation,
   ReportDimension,
@@ -20,6 +21,7 @@ import type {
   NotCheckedReason,
   ReportedFlag,
 } from "./check-result.js";
+import { orderReportedFlags } from "./check-result.js";
 
 function value(name: string, docs: number): ReportValue {
   return {
@@ -79,6 +81,7 @@ function flag(options: {
 }): ReportedFlag {
   const column = options.column ?? 9;
   return {
+    kind: "check",
     flag: {
       observation: observation(options.dimension, options.found, options.line),
       winner: options.winner,
@@ -815,5 +818,223 @@ describe("renderCheckJson", () => {
     const counts = parsed.flags[0]?.counts ?? {};
     expect(Object.keys(counts)).toEqual(["constructor", "__proto__"]);
     expect(Object.getOwnPropertyNames(counts)).toContain("__proto__");
+  });
+});
+
+const COMMON_TEMPLATE = "To begin, {LOG_IN} to the {PRODUCT} portal.";
+
+function rewriteFlag(
+  options: {
+    readonly line?: number;
+    readonly column?: number;
+    readonly docs?: number;
+    readonly text?: string;
+    readonly rewrite?: string;
+    readonly templateText?: string;
+    readonly evidence?: readonly EvidenceLine[];
+  } = {},
+): ReportedFlag {
+  const line = options.line ?? 12;
+  const column = options.column ?? 1;
+  const match: NearMatch = {
+    hash: "a".repeat(64),
+    text: options.templateText ?? COMMON_TEMPLATE,
+    uses: 45,
+    docs: options.docs ?? 40,
+    addedWords: 0,
+    reordered: true,
+    wordEdits: 2,
+  };
+  return {
+    kind: "rewrite",
+    rewrite: {
+      range: { start: 100, end: 140 },
+      line,
+      text: options.text ?? "login to the SAP portal to begin",
+      rewrite: options.rewrite ?? "To begin, log in to the SAP portal.",
+      match,
+    },
+    range: {
+      start: { line, column },
+      end: { line, column: column + 32 },
+    },
+    evidence: options.evidence ?? [],
+  };
+}
+
+const OKTA_EXAMPLE: EvidenceLine = {
+  file: "docs/admin/okta.md",
+  line: 8,
+  text: "To begin, log in to the Okta portal.",
+};
+
+describe("renderCheckText for a rewrite", () => {
+  const text = (flags: readonly ReportedFlag[]): string =>
+    renderCheckText(run(checked({ flags })));
+
+  it("prints a rewrite with no examples", () => {
+    expect(text([rewriteFlag()])).toBe(
+      [
+        "Tulis checked docs/guides/sso.md against 120 docs on origin/main.",
+        "It looked only at the lines you changed, and found 1 place that differs from your house style.",
+        "",
+        SEP,
+        "1. Line 12: Common sentence pattern",
+        "   You wrote:    login to the SAP portal to begin",
+        "   Suggestion:   To begin, log in to the SAP portal.",
+        "   Why:          40 of your docs write this kind of sentence this way.",
+        "   Check name: template.rewrite",
+        SEP,
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("prints one example", () => {
+    const output = text([rewriteFlag({ evidence: [OKTA_EXAMPLE] })]);
+    expect(output).toContain(
+      [
+        "   Examples from your docs:",
+        '     docs/admin/okta.md, line 8: "To begin, log in to the Okta portal."',
+        "   Check name: template.rewrite",
+      ].join("\n"),
+    );
+  });
+
+  it("prints five examples in the given order", () => {
+    const evidence = [1, 2, 3, 4, 5].map((n): EvidenceLine => ({
+      file: `docs/d${String(n)}.md`,
+      line: n,
+      text: `Example ${String(n)}.`,
+    }));
+    const lines = text([rewriteFlag({ evidence })]).split("\n");
+    const heading = lines.indexOf("   Examples from your docs:");
+    expect(lines.slice(heading + 1, heading + 6)).toEqual(
+      evidence.map(
+        (e) => `     ${e.file}, line ${String(e.line)}: "${e.text}"`,
+      ),
+    );
+    expect(lines[heading + 6]).toBe("   Check name: template.rewrite");
+  });
+
+  it("says 1 of your docs writes, for exactly one doc", () => {
+    expect(text([rewriteFlag({ docs: 1 })])).toContain(
+      "   Why:          1 of your docs writes this kind of sentence this way.",
+    );
+    expect(text([rewriteFlag({ docs: 2 })])).toContain(
+      "   Why:          2 of your docs write this kind of sentence this way.",
+    );
+  });
+
+  it("numbers a rewrite with the Layer 1 flags, in the order given", () => {
+    const output = text([signInFlag(), rewriteFlag({ line: 52 })]);
+    expect(output).toContain("1. Line 40: Wording: Sign in");
+    expect(output).toContain("2. Line 52: Common sentence pattern");
+    expect(output).toContain("found 2 places that differ");
+  });
+});
+
+describe("orderReportedFlags", () => {
+  const titles = (flags: readonly ReportedFlag[]): string[] =>
+    flags.map((f) =>
+      f.kind === "rewrite"
+        ? `rewrite ${String(f.range.start.line)}`
+        : f.flag.observation.dimension,
+    );
+
+  it("sorts by line, then column", () => {
+    const early = rewriteFlag({ line: 3 });
+    const lateSameLine = rewriteFlag({ line: 40, column: 20 });
+    const earlySameLine = rewriteFlag({ line: 40, column: 2 });
+    expect(
+      titles(
+        orderReportedFlags([signInFlag(), lateSameLine, early, earlySameLine]),
+      ),
+    ).toEqual(["rewrite 3", "rewrite 40", "term.sign-in", "rewrite 40"]);
+  });
+
+  it("puts a word-choice flag before the rewrite that starts at the same place", () => {
+    const rewrite = rewriteFlag({ line: 40, column: 9 });
+    const word = signInFlag();
+    expect(titles(orderReportedFlags([rewrite, word]))).toEqual([
+      "term.sign-in",
+      "rewrite 40",
+    ]);
+    expect(titles(orderReportedFlags([word, rewrite]))).toEqual([
+      "term.sign-in",
+      "rewrite 40",
+    ]);
+  });
+
+  it("keeps the given order for equal positions of the same kind and does not change the input", () => {
+    const flags = [rewriteFlag({ line: 5 }), rewriteFlag({ line: 5, docs: 7 })];
+    const ordered = orderReportedFlags(flags);
+    expect(ordered).toEqual(flags);
+    expect(ordered).not.toBe(flags);
+  });
+});
+
+describe("renderCheckJson for a rewrite", () => {
+  const render = (flags: readonly ReportedFlag[]): { flags: unknown[] } =>
+    JSON.parse(
+      renderCheckJson(run(checked({ flags })), { tulisVersion: "1.2.3" }),
+    ) as { flags: unknown[] };
+
+  it("gives the fields of a rewrite", () => {
+    expect(render([rewriteFlag({ evidence: [OKTA_EXAMPLE] })]).flags).toEqual([
+      {
+        file: "docs/guides/sso.md",
+        range: {
+          start: { line: 12, col: 1 },
+          end: { line: 12, col: 33 },
+        },
+        checkId: "template.rewrite",
+        name: "Common sentence pattern",
+        found: "login to the SAP portal to begin",
+        expected: "To begin, log in to the SAP portal.",
+        suggestion: "To begin, log in to the SAP portal.",
+        counts: { [COMMON_TEMPLATE]: 40 },
+        countsFrom: { kind: "repo" },
+        evidence: [OKTA_EXAMPLE],
+      },
+    ]);
+  });
+
+  it("keeps the key order of the existing flags, with suggestion after expected", () => {
+    const [entry] = render([rewriteFlag()]).flags;
+    expect(Object.keys(entry as object)).toEqual([
+      "file",
+      "range",
+      "checkId",
+      "name",
+      "found",
+      "expected",
+      "suggestion",
+      "counts",
+      "countsFrom",
+      "evidence",
+    ]);
+  });
+
+  it("adds the suggestion of a word-choice flag, and leaves it out when there is none", () => {
+    const plain = signInFlag();
+    if (plain.kind !== "check") {
+      throw new Error("expected a check flag");
+    }
+    const suggested: ReportedFlag = {
+      ...plain,
+      flag: { ...plain.flag, suggestion: "log in" },
+    };
+    const [withSuggestion, without] = render([suggested, plain]).flags;
+    expect(withSuggestion).toMatchObject({ suggestion: "log in" });
+    expect(without).not.toHaveProperty("suggestion");
+  });
+
+  it("keeps the schema version at 1", () => {
+    expect(
+      renderCheckJson(run(checked({ flags: [rewriteFlag()] })), {
+        tulisVersion: "1.2.3",
+      }),
+    ).toContain('"schemaVersion": 1,');
   });
 });

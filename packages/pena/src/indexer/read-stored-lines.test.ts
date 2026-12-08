@@ -21,6 +21,7 @@ const SKIPPED = "b".repeat(40);
 const DAMAGED = "c".repeat(40);
 const MISSING = "d".repeat(40);
 const SETTLED = "e".repeat(40);
+const TEMPLATED = "f".repeat(40);
 
 let root: string;
 let cache: OpenCache;
@@ -96,6 +97,15 @@ beforeAll(async () => {
       ],
     ),
   );
+  await writeBlobEntry(cache, TEMPLATED, {
+    ...analysis([]),
+    templates: [
+      ["Open the {CODE} now", 2, [], 10, 30],
+      ["Open Acme now please", 4, [5, 9], 40, 60],
+      ["Open the {CODE} now", 8, [], 80, 100],
+      ["Other words in here", 9, [], 120, 140],
+    ],
+  });
   // A damaged entry: a file that is not an entry.
   await writeBlobEntry(cache, DAMAGED, analysis([]));
   const folder = join(root, "tulis", "cache", "blobs", DAMAGED.slice(0, 2));
@@ -193,5 +203,43 @@ describe("readStoredLines", () => {
         NONE,
       ),
     ).toBeUndefined();
+  });
+});
+
+describe("readStoredLines templates", () => {
+  const productNames = new Set(["acme"]);
+  const wantedTexts = new Map([
+    ["Open the {CODE} now", "hash-code"],
+    ["Open {PRODUCT} now please", "hash-product"],
+    ["Never stored here", "hash-absent"],
+  ]);
+
+  it("keeps the first stored sentence of each wanted settled template", async () => {
+    const result = await readStoredLines(cache, TEMPLATED, NONE, NONE, {
+      hashByText: wantedTexts,
+      productNames,
+    });
+    expect([...(result?.templates ?? [])]).toEqual([
+      ["hash-code", { line: 2, start: 10, end: 30 }],
+      ["hash-product", { line: 4, start: 40, end: 60 }],
+    ]);
+  });
+
+  it("settles with the product names it is given", async () => {
+    const result = await readStoredLines(cache, TEMPLATED, NONE, NONE, {
+      hashByText: wantedTexts,
+      productNames: new Set(),
+    });
+    expect([...(result?.templates?.keys() ?? [])]).toEqual(["hash-code"]);
+  });
+
+  it("gives no templates when none are wanted", async () => {
+    const asked = await readStoredLines(cache, TEMPLATED, NONE, NONE, {
+      hashByText: new Map(),
+      productNames,
+    });
+    const notAsked = await readStoredLines(cache, TEMPLATED, NONE, NONE);
+    expect(asked?.templates).toBeUndefined();
+    expect(notAsked?.templates).toBeUndefined();
   });
 });

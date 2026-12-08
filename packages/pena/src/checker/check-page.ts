@@ -20,8 +20,12 @@ import type { ProductNameMatcher } from "../markdown/product-names.js";
 import { checkRelativePath } from "../paths/safe-path.js";
 import { createTemplateTerms } from "../templates/build-templates.js";
 import { checkObservations } from "./check-observations.js";
-import type { CheckOutcome } from "./check-model.js";
-import { limitToChangedLines } from "./check-scope.js";
+import type { CheckOutcome, TemplateRewrite } from "./check-model.js";
+import {
+  limitRewritesToChangedLines,
+  limitToChangedLines,
+} from "./check-scope.js";
+import { addTermSuggestions, findPageRewrites } from "./page-rewrites.js";
 import type { ChangedLines, ProdCopy } from "./scope-model.js";
 import { subtractDoc } from "./subtract-doc.js";
 
@@ -47,6 +51,8 @@ export type PageCheck =
       readonly kind: "checked";
       readonly docType: DocType;
       readonly outcome: CheckOutcome;
+      /** Rewrite suggestions in page order, limited to the changed lines like the flags. */
+      readonly rewrites: readonly TemplateRewrite[];
       /** Page order, as the scan produced them; columns point into the text as given. */
       readonly ignoreWarnings: readonly IgnoreWarning[];
       /** Warnings the scan dropped after keeping the first MAX_IGNORE_WARNINGS. */
@@ -88,19 +94,23 @@ export function checkPage(options: CheckPageOptions): PageCheck {
   const registry = createExtractorRegistry(
     createBuiltInExtractors({ groups: options.groups }),
   );
+  const terms = createTemplateTerms(options.groups);
   const prepared = analyseDocWithWarnings(options.text, options.syntax, {
     registry,
-    templateTerms: createTemplateTerms(options.groups),
+    templateTerms: terms,
     ...(options.productNames === undefined
       ? {}
       : { productNames: options.productNames }),
   });
-  const { analysis } = prepared;
+  const { analysis, doc } = prepared;
   if (analysis.kind === "skipped") return { kind: "skipped", analysis };
+  // The preparation is kept for every analysed page; this only narrows its type.
+  if (doc === undefined)
+    throw new Error("An analysed page has no preparation.");
 
   const docType = resolvePageDocType(options, analysis.frontmatter);
   const observations = settleHeadingCase(analysis, options.index.properNouns);
-  const checkedOutcome = checkObservations(
+  const checked = checkObservations(
     observations,
     options.prodCopy === undefined
       ? options.index.counts
@@ -108,6 +118,18 @@ export function checkPage(options: CheckPageOptions): PageCheck {
     docType.from === "none" ? undefined : docType.type,
     { threshold: options.config.threshold, minDocs: options.config.minDocs },
   );
+  const checkedOutcome: CheckOutcome = {
+    ...checked,
+    flags: addTermSuggestions(checked.flags, doc.parsed.source),
+  };
+  const rewrites = findPageRewrites({
+    doc,
+    terms,
+    index: options.index,
+    config: options.config,
+    ownTemplates: options.prodCopy?.templates ?? [],
+    flags: checkedOutcome.flags,
+  });
   const outcome =
     options.changedLines === undefined
       ? checkedOutcome
@@ -116,6 +138,14 @@ export function checkPage(options: CheckPageOptions): PageCheck {
     kind: "checked",
     docType,
     outcome,
+    rewrites:
+      options.changedLines === undefined
+        ? rewrites
+        : limitRewritesToChangedLines(
+            rewrites,
+            options.text,
+            options.changedLines,
+          ),
     ignoreWarnings: prepared.ignoreWarnings.map((warning) =>
       prepared.hasBom && warning.line === 1
         ? { ...warning, column: warning.column + BOM_LENGTH }

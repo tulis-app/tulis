@@ -23,6 +23,9 @@ import {
   discoverNotFoundMessage,
   discoverSavedMessage,
   discoverTookMessage,
+  checkRewriteSuggestionMessage,
+  checkRewriteWhyMessage,
+  checkRewriteYouWroteMessage,
   checkWhyMessages,
   notJudgedMessage,
   observationLines,
@@ -829,6 +832,38 @@ describe("check messages", () => {
     expect(plainCheckName("term.sign-in")).toBe("Wording: Sign in");
     expect(plainCheckName("term.sign-in.verb")).toBe("Wording: Sign in (verb)");
     expect(plainCheckName("heading.case.h1")).toBe("Page title case");
+  });
+
+  it("names the sentence pattern check", () => {
+    expect(plainCheckName("template.rewrite")).toBe("Common sentence pattern");
+  });
+
+  it("words the rewrite lines", () => {
+    expect(checkRewriteYouWroteMessage("a b")).toBe("   You wrote:    a b");
+    expect(checkRewriteSuggestionMessage("B a.")).toBe("   Suggestion:   B a.");
+    expect(checkRewriteWhyMessage(40)).toBe(
+      "   Why:          40 of your docs write this kind of sentence this way.",
+    );
+    expect(checkRewriteWhyMessage(1)).toBe(
+      "   Why:          1 of your docs writes this kind of sentence this way.",
+    );
+    expect(checkRewriteWhyMessage(1200)).toContain("1,200 of your docs write");
+  });
+
+  it("makes rewrite text safe and cuts it at 300 characters", () => {
+    const hostile = `a${ESC}[31m${String.fromCodePoint(0x202e)}b`;
+    expect(checkRewriteYouWroteMessage(hostile)).toBe(
+      "   You wrote:    a?[31m?b",
+    );
+    expect(checkRewriteSuggestionMessage(hostile)).toBe(
+      "   Suggestion:   a?[31m?b",
+    );
+    expect(checkRewriteYouWroteMessage("a".repeat(400))).toBe(
+      `   You wrote:    ${"a".repeat(300)}...`,
+    );
+    expect(checkRewriteSuggestionMessage("a".repeat(400))).toBe(
+      `   Suggestion:   ${"a".repeat(300)}...`,
+    );
   });
 
   it("lists each observation line once, in order", () => {

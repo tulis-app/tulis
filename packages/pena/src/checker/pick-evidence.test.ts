@@ -515,3 +515,81 @@ describe("pickCheckEvidence", () => {
     }
   });
 });
+
+describe("pickCheckEvidence templates", () => {
+  const hash = "h".repeat(64);
+
+  function withTemplates(
+    docs: readonly IndexedDoc[],
+  ): Map<string, StoredLines> {
+    return new Map(
+      docs.map((d, i) => [
+        d.blobId,
+        {
+          syntax: "markdown",
+          lines: new Map(),
+          templates: new Map([[hash, { line: i + 1, start: i, end: i + 9 }]]),
+        },
+      ]),
+    );
+  }
+
+  it("picks five example sentences in doc order, from picked docs only", async () => {
+    const docs = manyDocs(12);
+    const reader = fakeReader(withTemplates(docs));
+    const texts: string[] = [];
+    const evidence = await pickCheckEvidence({
+      docs,
+      requests: [],
+      readLines: reader.read,
+      maxReadsInFlight: 2,
+      templateHashes: [hash, hash],
+      readTemplateText: (picked, found) => {
+        texts.push(picked.path);
+        return Promise.resolve(`sentence ${String(found.line)}`);
+      },
+    });
+    expect(evidence.getTemplate(hash)).toEqual(
+      docs.slice(0, MAX_CHECK_EVIDENCE).map((d, i) => ({
+        file: d.path,
+        line: i + 1,
+        text: `sentence ${String(i + 1)}`,
+      })),
+    );
+    expect(texts).toEqual(docs.slice(0, MAX_CHECK_EVIDENCE).map((d) => d.path));
+    expect(evidence.getTemplate("other")).toEqual([]);
+  });
+
+  it("counts a doc whose text cannot be read once and moves on", async () => {
+    const docs = manyDocs(7);
+    const reader = fakeReader(withTemplates(docs));
+    const evidence = await pickCheckEvidence({
+      docs,
+      requests: [],
+      readLines: reader.read,
+      templateHashes: [hash],
+      readTemplateText: (picked) =>
+        Promise.resolve(picked.path === "d/1.md" ? undefined : "ok"),
+    });
+    expect(evidence.getTemplate(hash).map((l) => l.file)).toEqual([
+      "d/0.md",
+      "d/2.md",
+      "d/3.md",
+      "d/4.md",
+      "d/5.md",
+    ]);
+    expect(evidence.unavailableDocs).toBe(1);
+  });
+
+  it("gives nothing and reads nothing when no hash is asked for", async () => {
+    const docs = manyDocs(3);
+    const reader = fakeReader(withTemplates(docs));
+    const evidence = await pickCheckEvidence({
+      docs,
+      requests: [],
+      readLines: reader.read,
+    });
+    expect(evidence.getTemplate(hash)).toEqual([]);
+    expect(reader.calls).toEqual([]);
+  });
+});

@@ -1,4 +1,5 @@
 import type { DocType } from "../doc-types/resolve-doc-type.js";
+import type { SourceRange } from "../markdown/ignored-ranges.js";
 
 /** A sentence needs at least this many word tokens (placeholders not counted) to become a template. */
 export const MIN_TEMPLATE_WORDS = 3;
@@ -43,11 +44,16 @@ export const MAX_SAVED_TEMPLATE_TYPE_ROWS = 100_000;
  *   least one upper-case letter and is not part of a group placeholder.
  *   Ascending, not overlapping. Settling turns those whose properNounKey is a
  *   product name into `{PRODUCT}`.
+ * - `start`, `end`: the sentence's [start, end) code-unit offsets into the
+ *   parsed source (the doc text without a leading byte order mark), so
+ *   evidence can quote the sentence as written.
  */
 export type StoredTemplate = readonly [
   text: string,
   line: number,
   names: readonly number[],
+  start: number,
+  end: number,
 ];
 
 /** Anything that says whether a properNounKey is a product name (a Set, or the properNounForms Map). */
@@ -83,6 +89,9 @@ export interface TemplateDoc {
   readonly docType: DocType;
   readonly templates: readonly StoredTemplate[];
 }
+
+/** The check ID of rewrite suggestions; ignore comments name it to silence them. */
+export const TEMPLATE_REWRITE_CHECK = "template.rewrite";
 
 /** Most candidates one word index lookup returns (the closest first). */
 export const MAX_TEMPLATE_CANDIDATES = 50;
@@ -176,3 +185,41 @@ export type NearMatchResult =
     }
   | { readonly kind: "near"; readonly match: NearMatch }
   | { readonly kind: "none" };
+
+/** One placeholder in a page sentence's settled template, and where the writer's words for it sit. */
+export interface TemplateSlot {
+  /** The placeholder exactly as it appears in the settled text: "{PRODUCT}", "{CODE}", "{SIGN_IN}". */
+  readonly placeholder: string;
+  /**
+   * What the writer wrote there, as offsets into the parsed source (the page
+   * text without a leading byte order mark). For a merged product name, from
+   * the first word's start to the last word's end.
+   */
+  readonly range: SourceRange;
+  /** Set only when a variant group matched here: the group's id (VariantGroup.id). */
+  readonly groupId?: string;
+}
+
+/**
+ * One page sentence as a settled template, with the writer's words for each
+ * placeholder. Built for the page being checked, never stored.
+ */
+export interface PageSentenceTemplate {
+  /** Exactly settleTemplate(<the StoredTemplate buildTemplates makes>, productNames). */
+  readonly text: string;
+  /** 1-based line of the sentence's first character. */
+  readonly line: number;
+  /** The sentence, as offsets into the parsed source. */
+  readonly range: SourceRange;
+  /** One per placeholder in `text`, in the order they appear there. */
+  readonly slots: readonly TemplateSlot[];
+  /**
+   * True when, inside the sentence's source range, every token that is not
+   * covered by a slot reads in the source exactly as its token text, and the
+   * source between consecutive tokens outside slots is whitespace only. So
+   * links, emphasis, entities, escapes and HTML outside slots make it false.
+   * A rewrite rebuilds the words outside slots from the template, so it is
+   * only safe for a plain sentence.
+   */
+  readonly plain: boolean;
+}

@@ -11,6 +11,7 @@ import type {
   PageRange,
   ProdCopyProblem,
   SkippedAnalysis,
+  TemplateRewrite,
   UndecidedCheck,
   WholeFileReason,
 } from "@tulis/pena";
@@ -36,11 +37,39 @@ export type LinesChecked =
   | { readonly kind: "whole-page-fallback"; readonly reason: WholeFileReason };
 
 /** One flag, placed in the page, with its evidence. */
-export interface ReportedFlag {
-  readonly flag: CheckFlag;
-  readonly range: PageRange;
-  /** Up to MAX_CHECK_EVIDENCE lines; empty when none could be read. */
-  readonly evidence: readonly EvidenceLine[];
+export type ReportedFlag =
+  /** A Layer 1 check: the writer's value differs from the house style. */
+  | {
+      readonly kind: "check";
+      readonly flag: CheckFlag;
+      readonly range: PageRange;
+      /** Up to MAX_CHECK_EVIDENCE lines; empty when none could be read. */
+      readonly evidence: readonly EvidenceLine[];
+    }
+  /** A sentence that nearly follows a common sentence pattern. */
+  | {
+      readonly kind: "rewrite";
+      readonly rewrite: TemplateRewrite;
+      readonly range: PageRange;
+      /** Example sentences from prod docs; empty when none could be read. */
+      readonly evidence: readonly EvidenceLine[];
+    };
+
+/**
+ * Page order: by where the flag starts. On a tie the Layer 1 flag comes
+ * first, so a word-choice flag at the start of a sentence is read before the
+ * rewrite of that sentence. Returns a new list; the sort is stable.
+ */
+export function orderReportedFlags(
+  flags: readonly ReportedFlag[],
+): ReportedFlag[] {
+  const rank = (flag: ReportedFlag): number => (flag.kind === "check" ? 0 : 1);
+  return [...flags].sort(
+    (a, b) =>
+      a.range.start.line - b.range.start.line ||
+      a.range.start.column - b.range.start.column ||
+      rank(a) - rank(b),
+  );
 }
 
 /** A problem worth telling the writer about; never changes the exit code. */
