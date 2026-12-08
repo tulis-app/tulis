@@ -34,10 +34,18 @@ function oneLongList(size: number): string {
   return "Text.\n\n".repeat(size) + "1. Run it.\n" + items;
 }
 
+// Timing numbers (ms, local Mac, best of three; macOS CI runs about 5 times
+// slower): findProcedures takes 0.2 to 0.4 at the small sizes and 1.7 to 2.0
+// for 5,000 items. A growth limit built from a sub-millisecond small size is
+// only 5 to 13 ms, which CI noise reached (8.4 against 7.7, 9.8 against 9.6),
+// so every limit is 50 ms, 25 times the local time at the largest size. A
+// quadratic version (one scan of the blocks per item) takes 123 ms at 5,000
+// items, so it still fails the one-list test.
 describe("findProcedures is linear", () => {
   // Guard only: an `indexOf` for the previous sibling would be quadratic, but
   // prepareDoc is already quadratic in sibling blocks, so no input here is big
-  // enough to show it. This checks growth, not that mutant.
+  // enough to show it. This checks growth, not that mutant; the per-item
+  // block-scan mutant takes only 11 ms at 1,000 lists, under the 50 ms limits.
   it("many sibling lists separated by paragraphs", () => {
     expectLinearTime({
       prepare: prepareCheck(siblingLists),
@@ -46,7 +54,7 @@ describe("findProcedures is linear", () => {
       smallLimitMs: 50,
       largeLimitMs: 50,
       slack: 4,
-      floorMs: 5,
+      floorMs: 50,
     });
   });
 
@@ -60,7 +68,7 @@ describe("findProcedures is linear", () => {
       smallLimitMs: 50,
       largeLimitMs: 50,
       slack: 4,
-      floorMs: 5,
+      floorMs: 50,
     });
   });
 
