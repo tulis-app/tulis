@@ -39,11 +39,20 @@ export interface StoredLine {
   readonly text: string;
 }
 
+/** Where a doc's first sentence for a wanted template sits (offsets into the parsed source). */
+export interface StoredTemplateLine {
+  readonly line: number;
+  readonly start: number;
+  readonly end: number;
+}
+
 /** What evidence needs from one blob's stored analysis. */
 export interface StoredLines {
   readonly syntax: string;
   /** Keyed by storedLineKey(dimension, value). */
   readonly lines: ReadonlyMap<string, StoredLine>;
+  /** Keyed by templateHash of a wanted template; absent when none were wanted. */
+  readonly templates?: ReadonlyMap<string, StoredTemplateLine>;
 }
 
 /** Lookup key for a (dimension, value) pair; never a joined string. */
@@ -55,6 +64,13 @@ export function storedLineKey(dimension: string, value: string): string {
 export interface CheckEvidence {
   /** Up to MAX_CHECK_EVIDENCE lines, in the order picked; empty when none. */
   get(request: CheckEvidenceRequest): readonly EvidenceLine[];
+  /**
+   * Up to MAX_CHECK_EVIDENCE docs that use the template with this
+   * templateHash, repo-wide evidence order, each with its first sentence
+   * that settles to it (`text` is that sentence as written, made like
+   * Observation.text); empty when none or not asked for.
+   */
+  getTemplate(hash: string): readonly EvidenceLine[];
   /** Docs read for evidence whose stored analysis was missing, damaged or of another syntax. */
   readonly unavailableDocs: number;
   /** How far the history read got when ordering the docs. */

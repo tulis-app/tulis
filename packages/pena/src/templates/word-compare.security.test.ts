@@ -95,7 +95,9 @@ describe("word comparison timing", () => {
     const small = run(5000);
     const large = run(20000);
     // A nested-loop containment check would be 16x slower here.
-    expect(large).toBeLessThan(Math.max(small, 0.5) * 8);
+    // The floor keeps a sub-millisecond small time from setting a limit that CI noise breaks (macOS CI, 2-10);
+    // a per-word scan of the sentence takes over a second at the large size and fails both checks.
+    expect(large).toBeLessThan(Math.max(small, 5) * 8);
     expect(large).toBeLessThan(300);
   });
 });

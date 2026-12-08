@@ -9,7 +9,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import type { TestRepo } from "@tulis/testkit";
+import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import { runCli } from "./run-cli.js";
 import { capture, checkPageText, repoForCheck } from "./test-support.js";
 
@@ -405,6 +405,100 @@ describe("tulis check: progress", () => {
         0,
       );
       expect(run.stderrWrites()).toContain("\r\u001b[K");
+    },
+  );
+});
+
+const REWRITE_PAGE = "docs/guides/new-page.md";
+
+/**
+ * Eight prod docs that all say "To begin, log in to the SAP portal." (and so
+ * teach "SAP" as a product name and "log in" as the verb), on a branch that
+ * adds a page with "login to the SAP portal to begin".
+ */
+async function rewriteRepo(): Promise<TestRepo> {
+  const repo = await createTestRepo();
+  repos.push(repo);
+  const files: Record<string, string> = {
+    ".tulis/variants.yaml":
+      "version: 1\ngroups:\n  - id: log-in\n    kind: verb-noun\n    noun: login\n    verb: log in\n",
+  };
+  for (let i = 1; i <= 8; i++) {
+    files[`docs/guides/guide-${String(i)}.md`] = [
+      "# Set up the agent",
+      "",
+      "To begin, log in to the SAP portal.",
+      "",
+      `Then read part ${"x".repeat(i)} of the guide.`,
+      "",
+    ].join("\n");
+  }
+  await repo.commit({
+    message: "prod docs",
+    files,
+    date: new Date("2026-01-01T12:00:00Z"),
+  });
+  await repo.createBranch("work");
+  await repo.checkout("work");
+  await commitEdit(repo, {
+    [REWRITE_PAGE]: "# New page\n\nlogin to the SAP portal to begin\n",
+  });
+  return repo;
+}
+
+// Needs Pena to return rewrites (runs 2-10-1 to 2-10-4); until then this fails.
+describe("tulis check: sentence rewrites", () => {
+  it(
+    "shows the rewrite and its examples in text",
+    { timeout: 30_000 },
+    async () => {
+      const repo = await rewriteRepo();
+      const text = capture(repo.dir);
+      expect(await runCli(["check", REWRITE_PAGE], text.io)).toBe(0);
+      const out = text.stdout();
+      expect(out).toContain("Common sentence pattern");
+      expect(out).toContain(
+        "   You wrote:    login to the SAP portal to begin",
+      );
+      expect(out).toContain(
+        "   Suggestion:   To begin, log in to the SAP portal.",
+      );
+      expect(out).toContain(
+        "   Why:          8 of your docs write this kind of sentence this way.",
+      );
+      expect(out).toContain("   Examples from your docs:");
+      expect(out).toContain('"To begin, log in to the SAP portal."');
+      expect(out).toContain("   Check name: template.rewrite");
+      expect(out.indexOf("Wording: Log in")).toBeLessThan(
+        out.indexOf("Common sentence pattern"),
+      );
+    },
+  );
+
+  it(
+    "gives the rewrite and the word suggestion in JSON",
+    { timeout: 30_000 },
+    async () => {
+      const repo = await rewriteRepo();
+      const json = capture(repo.dir);
+      expect(
+        await runCli(["check", REWRITE_PAGE, "--format", "json"], json.io),
+      ).toBe(0);
+      const flags = jsonFlags(json.stdout());
+      const word = flags.find((flag) => flag["checkId"] === "term.log-in.verb");
+      expect(word?.["suggestion"]).toBe("log in");
+      const rewrite = flags.find(
+        (flag) => flag["checkId"] === "template.rewrite",
+      );
+      expect(rewrite).toMatchObject({
+        name: "Common sentence pattern",
+        found: "login to the SAP portal to begin",
+        expected: "To begin, log in to the SAP portal.",
+        suggestion: "To begin, log in to the SAP portal.",
+        counts: { "To begin, {LOG_IN} to the {PRODUCT} portal.": 8 },
+      });
+      expect(asList(rewrite?.["evidence"]).length).toBeGreaterThan(0);
+      expect(parseJson(json.stdout())["schemaVersion"]).toBe(1);
     },
   );
 });

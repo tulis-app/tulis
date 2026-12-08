@@ -855,6 +855,8 @@ describe("templates", () => {
           "Open item " + String(i) + " now.",
           1,
           [],
+          0,
+          1,
         ]),
       }));
       const templates = countTemplates(docs, new Set());

@@ -100,6 +100,12 @@ export interface AnalysisWithWarnings {
   readonly moreIgnoreWarnings: number;
   /** True when the text began with a byte order mark that parsing removed. */
   readonly hasBom: boolean;
+  /**
+   * The preparation this analysis came from, undefined when the page was
+   * skipped. For the checker, so it can build page templates without
+   * preparing twice. Never stored: it is not plain JSON data.
+   */
+  readonly doc: PreparedDoc | undefined;
 }
 
 /** Prepares one doc and keeps everything the indexer needs. Plain JSON data out. */
@@ -137,6 +143,7 @@ export function analyseDocWithWarnings(
       ignoreWarnings: [],
       moreIgnoreWarnings: 0,
       hasBom: false,
+      doc: undefined,
     };
   }
   const extracted = runExtractors(options.registry, doc);
@@ -184,5 +191,6 @@ export function analyseDocWithWarnings(
     ignoreWarnings,
     moreIgnoreWarnings: doc.moreWarnings,
     hasBom: doc.parsed.hasBom,
+    doc,
   };
 }

@@ -2,6 +2,7 @@ import {
   MAX_IGNORE_CHECKS,
   plainDimensionLabel,
   plainValueLabel,
+  TEMPLATE_REWRITE_CHECK,
   toSafeText,
   type CheckVerdict,
   type EvidenceLine,
@@ -316,8 +317,14 @@ const MAX_EVIDENCE_CHARACTERS = 100;
 const MAX_NOT_JUDGED_LINES = 5;
 const EVIDENCE_OPTIONS = { maxLength: 300 };
 
+/** The writer-facing name of the sentence rewrite check. */
+export const REWRITE_CHECK_NAME = "Common sentence pattern";
+
 /** The check's plain name, raw: "Wording: Sign in" for a term, else its label. */
 export function plainCheckName(dimension: string): string {
+  if (dimension === TEMPLATE_REWRITE_CHECK) {
+    return REWRITE_CHECK_NAME;
+  }
   const label = plainDimensionLabel(dimension);
   return dimension.startsWith("term.") ? `Wording: ${label}` : label;
 }
@@ -385,6 +392,22 @@ export function checkHouseStyleMessage(
   winner: string,
 ): string {
   return `   House style:  ${safeValueText(dimension, winner)}`;
+}
+
+/** The writer's sentence in a rewrite block. */
+export function checkRewriteYouWroteMessage(text: string): string {
+  return `   You wrote:    ${toSafeText(text, EVIDENCE_OPTIONS)}`;
+}
+
+/** The suggested sentence in a rewrite block. */
+export function checkRewriteSuggestionMessage(rewrite: string): string {
+  return `   Suggestion:   ${toSafeText(rewrite, EVIDENCE_OPTIONS)}`;
+}
+
+/** Why a rewrite is suggested: how many docs write this kind of sentence. */
+export function checkRewriteWhyMessage(docs: number): string {
+  const verb = docs === 1 ? "writes" : "write";
+  return `   Why:          ${formatCount(docs)} of your docs ${verb} this kind of sentence this way.`;
 }
 
 const WHY_CONTINUATION_INDENT = " ".repeat(17);

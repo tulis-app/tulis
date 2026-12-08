@@ -7,6 +7,12 @@ export interface ProdCopy {
   readonly docType: DocType;
   /** The copy's counts with heading case settled on `index.properNouns`. */
   readonly counts: ObservationCounts;
+  /**
+   * The copy's sentence templates, settled with `index.properNounForms`, in
+   * document order (spec 6.9: the page's own sentences, left out of the
+   * common-pattern counts).
+   */
+  readonly templates: readonly string[];
 }
 
 /** Why there is no prod copy to subtract. */

@@ -103,7 +103,7 @@ describe("createCacheKey", () => {
       variantsHash: hashVariantGroups(groups),
     });
     expect(CACHE_FORMAT_VERSION).toBe(1);
-    expect(ANALYSIS_VERSION).toBe(4);
+    expect(ANALYSIS_VERSION).toBe(5);
   });
 });
 

@@ -39,7 +39,7 @@ describe("buildTemplates", () => {
   it("masks a group match and records the capitalised words", () => {
     // "To" is 0 to 2; "To begin, {SIGN_IN} to the " is 27 long, so "SAP" is 27 to 30.
     expect(build("To begin, log in to the SAP portal.\n", [signIn])).toEqual([
-      ["To begin, {SIGN_IN} to the SAP portal.", 1, [0, 2, 27, 30]],
+      ["To begin, {SIGN_IN} to the SAP portal.", 1, [0, 2, 27, 30], 0, 35],
     ]);
   });
 
@@ -65,10 +65,10 @@ describe("buildTemplates", () => {
   it("turns soft wraps and extra spaces into single spaces", () => {
     const templates = build("First line   has\nsecond    line here.\n");
     expect(templates).toEqual([
-      ["First line has second line here.", 1, [0, 5]],
+      ["First line has second line here.", 1, [0, 5], 0, 37],
     ]);
     const later = build("Intro sentence here.\n\nSecond   line\nwraps over.\n");
-    expect(later[1]).toEqual(["Second line wraps over.", 3, [0, 6]]);
+    expect(later[1]).toEqual(["Second line wraps over.", 3, [0, 6], 22, 47]);
   });
 
   it("leaves out headings and table cells, keeps list and quote paragraphs", () => {
@@ -93,7 +93,9 @@ describe("buildTemplates", () => {
   it("leaves out sentences with fewer than three words", () => {
     expect(build("For example:\n\nSee `code`.\n")).toEqual([]);
     expect(build("Use `x` now please.\n").length).toBe(1);
-    expect(build("One two three.\n")).toEqual([["One two three.", 1, [0, 3]]]);
+    expect(build("One two three.\n")).toEqual([
+      ["One two three.", 1, [0, 3], 0, 14],
+    ]);
   });
 
   it("applies the length limit in code units", () => {
@@ -119,10 +121,10 @@ describe("buildTemplates", () => {
       source: "team",
     };
     expect(build("Please log in to the portal.\n", [short, long])).toEqual([
-      ["Please {LONG} the portal.", 1, [0, 6]],
+      ["Please {LONG} the portal.", 1, [0, 6], 0, 28],
     ]);
     expect(build("Please log in to the portal.\n", [long, short])).toEqual([
-      ["Please {LONG} the portal.", 1, [0, 6]],
+      ["Please {LONG} the portal.", 1, [0, 6], 0, 28],
     ]);
   });
 
@@ -138,7 +140,13 @@ describe("buildTemplates", () => {
     ]);
     // "{GIT_HUB} in GitLab's iOS and SSH today."
     expect(templates).toEqual([
-      ["{GIT_HUB} in GitLab's iOS and SSH today.", 1, [13, 21, 22, 25, 30, 33]],
+      [
+        "{GIT_HUB} in GitLab's iOS and SSH today.",
+        1,
+        [13, 21, 22, 25, 30, 33],
+        0,
+        40,
+      ],
     ]);
   });
 

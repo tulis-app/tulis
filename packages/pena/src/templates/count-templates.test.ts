@@ -24,7 +24,7 @@ function tpl(text: string, names: readonly string[]): StoredTemplate {
     offsets.push(start, start + name.length);
     from = start + name.length;
   }
-  return [text, 1, offsets];
+  return [text, 1, offsets, 0, text.length];
 }
 
 function doc(docType: DocType, ...templates: StoredTemplate[]): TemplateDoc {
@@ -41,7 +41,7 @@ describe("settleTemplate", () => {
   it("masks a product word and keeps the rest", () => {
     const text = "To begin, {SIGN_IN} to the SAP portal.";
     expect(text.indexOf("SAP")).toBe(27);
-    expect(settleTemplate([text, 1, [0, 2, 27, 30]], sap)).toBe(
+    expect(settleTemplate([text, 1, [0, 2, 27, 30], 0, 38], sap)).toBe(
       "To begin, {SIGN_IN} to the {PRODUCT} portal.",
     );
   });
@@ -49,7 +49,9 @@ describe("settleTemplate", () => {
   it("returns the text unchanged with no product words", () => {
     const template = tpl("Open the Menu now.", ["Open", "Menu"]);
     expect(settleTemplate(template, sap)).toBe("Open the Menu now.");
-    expect(settleTemplate(["open the menu", 1, []], sap)).toBe("open the menu");
+    expect(settleTemplate(["open the menu", 1, [], 0, 13], sap)).toBe(
+      "open the menu",
+    );
   });
 
   it("accepts a Map as the product names", () => {
@@ -126,13 +128,13 @@ describe("settleTemplate", () => {
   it("skips name pairs outside the text without throwing", () => {
     const names = new Set(["sap"]);
     const text = "Use SAP now.";
-    expect(settleTemplate([text, 1, [-1, 3, 4, 7, 40, 50, 9, 3]], names)).toBe(
+    expect(
+      settleTemplate([text, 1, [-1, 3, 4, 7, 40, 50, 9, 3], 0, 12], names),
+    ).toBe("Use {PRODUCT} now.");
+    expect(settleTemplate([text, 1, [4, 7, 5, 6], 0, 12], names)).toBe(
       "Use {PRODUCT} now.",
     );
-    expect(settleTemplate([text, 1, [4, 7, 5, 6]], names)).toBe(
-      "Use {PRODUCT} now.",
-    );
-    expect(settleTemplate([text, 1, [4]], names)).toBe(text);
+    expect(settleTemplate([text, 1, [4], 0, 12], names)).toBe(text);
   });
 });
 
@@ -153,6 +155,8 @@ describe("countTemplates", () => {
       "To begin, {SIGN_IN} to the SAP portal.",
       1,
       [0, 2, 27, 30],
+      0,
+      38,
     ];
     const settled = "To begin, {SIGN_IN} to the {PRODUCT} portal.";
     const result = countTemplates(
@@ -272,7 +276,13 @@ describe("countTemplates caps", () => {
     "Open item " + String(index) + " now.";
   const hashOf = (index: number): string => templateHash(textOf(index));
   const stored = (from: number, to: number): StoredTemplate[] =>
-    Array.from({ length: to - from }, (_, i) => [textOf(from + i), 1, []]);
+    Array.from({ length: to - from }, (_, i) => [
+      textOf(from + i),
+      1,
+      [],
+      0,
+      1,
+    ]);
   const sorted = (hashes: string[]): string[] => [...hashes].sort();
 
   // About 0.5 to 0.8 s here; Ubuntu CI runs several times slower than the 5 s default allows.

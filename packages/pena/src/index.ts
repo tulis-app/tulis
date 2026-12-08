@@ -323,6 +323,7 @@ export type {
 } from "./terms/term-matcher.js";
 export { createSynonymExtractor } from "./terms/synonym-extractor.js";
 export { createVerbNounExtractor } from "./terms/verb-noun-extractor.js";
+export { rewriteTerm } from "./terms/term-rewrite.js";
 export { termRole } from "./terms/verb-noun-role.js";
 export type { TermRole } from "./terms/verb-noun-role.js";
 export { findPurposeClause } from "./phrasing/purpose-clause.js";
@@ -499,7 +500,9 @@ export type {
   RepoFallbackReason,
   PagePosition,
   PageRange,
+  TemplateRewrite,
 } from "./checker/check-model.js";
+export { TEMPLATE_REWRITE_CHECK } from "./checker/check-model.js";
 export { readPageFile } from "./checker/read-page-file.js";
 export { createPageLocator } from "./checker/page-locator.js";
 export type {
@@ -654,6 +657,8 @@ export type {
   NearMatchOptions,
   NearMatch,
   NearMatchResult,
+  TemplateSlot,
+  PageSentenceTemplate,
 } from "./templates/template-types.js";
 export {
   buildTemplates,
@@ -677,3 +682,6 @@ export {
   compareKeptWords,
 } from "./templates/word-compare.js";
 export { countOwnTemplates, findNearMatch } from "./templates/near-match.js";
+export { buildPageTemplates } from "./templates/page-templates.js";
+export { fillBackTemplate } from "./templates/fill-back.js";
+export type { SlotValue } from "./templates/fill-back.js";

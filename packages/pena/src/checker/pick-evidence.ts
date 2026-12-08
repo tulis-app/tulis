@@ -8,6 +8,7 @@ import {
   type CheckEvidenceRequest,
   type EvidenceLine,
   type StoredLines,
+  type StoredTemplateLine,
 } from "./evidence-model.js";
 
 const DEFAULT_MAX_READS_IN_FLIGHT = 16;
@@ -119,6 +120,17 @@ export interface PickCheckEvidenceOptions {
   readonly readLines: (blobId: string) => Promise<StoredLines | undefined>;
   /** Default 16. Integer, 1 or more. */
   readonly maxReadsInFlight?: number;
+  /** templateHash of each template to find example sentences for (repo-wide). */
+  readonly templateHashes?: readonly string[];
+  /**
+   * The sentence as written for a doc's stored template line, or undefined
+   * when it cannot be read (the doc then counts as unavailable). Only called
+   * for docs that are picked.
+   */
+  readonly readTemplateText?: (
+    doc: IndexedDoc,
+    line: StoredTemplateLine,
+  ) => Promise<string | undefined>;
 }
 
 /** What a request looks at: its (dimension, value) line key and the docs its scope takes. */
@@ -167,13 +179,23 @@ export async function pickCheckEvidence(
   }
   const slotList = [...slots.values()];
 
+  const templateSlots = new Map<string, EvidenceLine[]>();
+  for (const hash of options.templateHashes ?? []) {
+    if (!templateSlots.has(hash)) templateSlots.set(hash, []);
+  }
+  const openTemplateHashes = (): string[] =>
+    [...templateSlots].flatMap(([hash, lines]) =>
+      lines.length < MAX_CHECK_EVIDENCE ? [hash] : [],
+    );
+
   const openSlotsFor = (doc: IndexedDoc): Slot[] =>
     slotList.filter(
       (slot) =>
         slot.lines.length < MAX_CHECK_EVIDENCE && matchesScope(doc, slot.scope),
     );
   const allFull = (): boolean =>
-    slotList.every((slot) => slot.lines.length >= MAX_CHECK_EVIDENCE);
+    slotList.every((slot) => slot.lines.length >= MAX_CHECK_EVIDENCE) &&
+    openTemplateHashes().length === 0;
 
   const reads = new Map<string, Promise<StoredLines | undefined>>();
   const readOnce = (blobId: string): Promise<StoredLines | undefined> => {
@@ -185,6 +207,10 @@ export async function pickCheckEvidence(
     return read;
   };
 
+  // Template examples come from any analysed doc, whatever its doc type.
+  const wantsTemplates = (doc: IndexedDoc): boolean =>
+    doc.outcome === "analysed" && openTemplateHashes().length > 0;
+
   let unavailableDocs = 0;
   let next = 0;
   while (next < options.docs.length && !allFull()) {
@@ -192,7 +218,8 @@ export async function pickCheckEvidence(
     while (next < options.docs.length && window.length < maxReads) {
       const doc = options.docs[next];
       next += 1;
-      if (doc !== undefined && openSlotsFor(doc).length > 0) window.push(doc);
+      if (doc === undefined) continue;
+      if (openSlotsFor(doc).length > 0 || wantsTemplates(doc)) window.push(doc);
     }
     const results = await Promise.all(
       window.map((doc) => readOnce(doc.blobId)),
@@ -201,7 +228,8 @@ export async function pickCheckEvidence(
       if (allFull()) break;
       // Slots can fill inside the window; judge each doc as if read alone.
       const open = openSlotsFor(doc);
-      if (open.length === 0) continue;
+      const openHashes = wantsTemplates(doc) ? openTemplateHashes() : [];
+      if (open.length === 0 && openHashes.length === 0) continue;
       const stored = results[index];
       if (stored === undefined || stored.syntax !== doc.syntax) {
         unavailableDocs += 1;
@@ -216,6 +244,21 @@ export async function pickCheckEvidence(
           text: found.text,
         });
       }
+      let textFailed = false;
+      for (const hash of openHashes) {
+        const found = stored.templates?.get(hash);
+        if (found === undefined) continue;
+        const text = await options.readTemplateText?.(doc, found);
+        if (text === undefined) {
+          textFailed = true;
+          continue;
+        }
+        templateSlots
+          .get(hash)
+          ?.push({ file: doc.path, line: found.line, text });
+      }
+      // One doc counts once, however many of its templates could not be read.
+      if (textFailed) unavailableDocs += 1;
     }
   }
 
@@ -223,6 +266,9 @@ export async function pickCheckEvidence(
     unavailableDocs,
     get(request: CheckEvidenceRequest): readonly EvidenceLine[] {
       return slots.get(slotKey(request))?.lines ?? [];
+    },
+    getTemplate(hash: string): readonly EvidenceLine[] {
+      return templateSlots.get(hash) ?? [];
     },
   };
 }

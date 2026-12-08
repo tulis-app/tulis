@@ -30,7 +30,7 @@ function doc(docType: DocType, spec: Spec): CountedDoc {
 }
 
 function copyOf(counted: CountedDoc): ProdCopy {
-  return { docType: counted.docType, counts: counted.counts };
+  return { docType: counted.docType, counts: counted.counts, templates: [] };
 }
 
 /** Maps as nested arrays, so key order is compared too. */

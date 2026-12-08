@@ -15,10 +15,29 @@ import type {
 
 const PRODUCT = "{PRODUCT}";
 
+/** One {PRODUCT} made by settling: where it starts in the unsettled text, and which name pairs it covers. */
+export interface ProductSpan {
+  readonly at: number;
+  readonly firstName: number;
+  lastName: number;
+}
+
 /** The template's final text: name words that are product names become {PRODUCT}. */
 export function settleTemplate(
   template: StoredTemplate,
   productNames: ProductNames,
+): string {
+  return settleWithProducts(template, productNames, undefined);
+}
+
+/**
+ * settleTemplate, and when `products` is given, one entry for each {PRODUCT}
+ * made, in order. Name pair `n` is names[2n] and names[2n + 1].
+ */
+export function settleWithProducts(
+  template: StoredTemplate,
+  productNames: ProductNames,
+  products: ProductSpan[] | undefined,
 ): string {
   const text = template[0];
   const names = template[2];
@@ -45,12 +64,16 @@ export function settleTemplate(
     }
     previousEnd = end;
     if (!productNames.has(properNounKey(text.slice(start, end)))) continue;
+    const pair = index / 2;
+    const last = products?.[products.length - 1];
     if (productEnd === start - 1 && text[productEnd] === " ") {
       // Exactly one space after a product word: one {PRODUCT} for both.
       copied = end;
+      if (last !== undefined) last.lastName = pair;
     } else {
       parts.push(text.slice(copied, start), PRODUCT);
       copied = end;
+      products?.push({ at: start, firstName: pair, lastName: pair });
     }
     productEnd = end;
   }

@@ -2,8 +2,10 @@
  * The two outputs of `tulis check`: plain text for writers and JSON for
  * scripts. All wording lives in `messages.ts`; this file lays it out.
  */
+import type { PageRange } from "@tulis/pena";
 import type { CheckRun, ReportedFlag } from "./check-result.js";
 import { CHECK_SCHEMA_VERSION } from "./check-result.js";
+import { TEMPLATE_REWRITE_CHECK } from "@tulis/pena";
 import { shortRef } from "../format.js";
 import {
   CHECK_EXAMPLES_HEADING,
@@ -13,6 +15,9 @@ import {
   checkFlagTitleMessage,
   checkHouseStyleMessage,
   checkIntroMessage,
+  checkRewriteSuggestionMessage,
+  checkRewriteWhyMessage,
+  checkRewriteYouWroteMessage,
   checkScopeMessage,
   checkWarningMessage,
   checkWhyMessages,
@@ -26,31 +31,47 @@ import {
 
 const SEPARATOR = "-".repeat(60);
 
+/**
+ * Template counts always come from the whole repo, never one doc type, so
+ * there is no fallback reason to give (unlike the Layer 1 `countsFrom`).
+ */
+const REPO_COUNTS_FROM = { kind: "repo" };
+
+/** The "Examples from your docs" block, or nothing when there are none. */
+function exampleLines(evidence: ReportedFlag["evidence"]): string[] {
+  if (evidence.length === 0) {
+    return [];
+  }
+  return [CHECK_EXAMPLES_HEADING, ...evidence.map(checkExampleMessage)];
+}
+
 function flagBlock(
-  flag: ReportedFlag,
+  reported: ReportedFlag,
   position: number,
   docType: string | undefined,
   prodBranch: string,
 ): string[] {
-  const { observation, winner, verdict } = flag.flag;
-  const lines = [
-    checkFlagTitleMessage(
-      position,
-      flag.range.start.line,
-      observation.dimension,
-    ),
+  const line = reported.range.start.line;
+  if (reported.kind === "rewrite") {
+    const { rewrite } = reported;
+    return [
+      checkFlagTitleMessage(position, line, TEMPLATE_REWRITE_CHECK),
+      checkRewriteYouWroteMessage(rewrite.text),
+      checkRewriteSuggestionMessage(rewrite.rewrite),
+      checkRewriteWhyMessage(rewrite.match.docs),
+      ...exampleLines(reported.evidence),
+      checkCheckNameMessage(TEMPLATE_REWRITE_CHECK),
+    ];
+  }
+  const { observation, winner, verdict } = reported.flag;
+  return [
+    checkFlagTitleMessage(position, line, observation.dimension),
     checkYouWroteMessage(observation),
     checkHouseStyleMessage(observation.dimension, winner),
     ...checkWhyMessages(verdict, winner, docType, prodBranch),
+    ...exampleLines(reported.evidence),
+    checkCheckNameMessage(observation.dimension),
   ];
-  if (flag.evidence.length > 0) {
-    lines.push(CHECK_EXAMPLES_HEADING);
-    for (const evidence of flag.evidence) {
-      lines.push(checkExampleMessage(evidence));
-    }
-  }
-  lines.push(checkCheckNameMessage(observation.dimension));
-  return lines;
 }
 
 /** stdout for --format text, ending with one line break. */
@@ -111,6 +132,52 @@ function countsOf(
   return Object.fromEntries(values.map((entry) => [entry.value, entry.docs]));
 }
 
+function jsonRange(range: PageRange) {
+  return {
+    start: { line: range.start.line, col: range.start.column },
+    end: { line: range.end.line, col: range.end.column },
+  };
+}
+
+/** One entry of `flags` in the JSON output, for either kind of flag. */
+function jsonFlag(file: string, reported: ReportedFlag) {
+  const evidence = reported.evidence.map((line) => ({
+    file: line.file,
+    line: line.line,
+    text: line.text,
+  }));
+  if (reported.kind === "rewrite") {
+    const { rewrite } = reported;
+    return {
+      file,
+      range: jsonRange(reported.range),
+      checkId: TEMPLATE_REWRITE_CHECK,
+      name: plainCheckName(TEMPLATE_REWRITE_CHECK),
+      found: rewrite.text,
+      expected: rewrite.rewrite,
+      suggestion: rewrite.rewrite,
+      counts: countsOf([
+        { value: rewrite.match.text, docs: rewrite.match.docs },
+      ]),
+      countsFrom: REPO_COUNTS_FROM,
+      evidence,
+    };
+  }
+  const { observation, winner, verdict } = reported.flag;
+  return {
+    file,
+    range: jsonRange(reported.range),
+    checkId: observation.dimension,
+    name: plainCheckName(observation.dimension),
+    found: observation.value,
+    expected: winner,
+    suggestion: reported.flag.suggestion,
+    counts: countsOf(verdict.decision.values),
+    countsFrom: verdict.scope,
+    evidence,
+  };
+}
+
 /** stdout for --format json: two-space indent and one line break. */
 export function renderCheckJson(
   run: CheckRun,
@@ -141,33 +208,9 @@ export function renderCheckJson(
             message: notCheckedMessages(run.file, notChecked.reason).join(" "),
           },
     warnings: checkWarningLines(run),
-    flags: (checked?.flags ?? []).map((reported) => {
-      const { observation, winner, verdict } = reported.flag;
-      return {
-        file: run.file,
-        range: {
-          start: {
-            line: reported.range.start.line,
-            col: reported.range.start.column,
-          },
-          end: {
-            line: reported.range.end.line,
-            col: reported.range.end.column,
-          },
-        },
-        checkId: observation.dimension,
-        name: plainCheckName(observation.dimension),
-        found: observation.value,
-        expected: winner,
-        counts: countsOf(verdict.decision.values),
-        countsFrom: verdict.scope,
-        evidence: reported.evidence.map((line) => ({
-          file: line.file,
-          line: line.line,
-          text: line.text,
-        })),
-      };
-    }),
+    flags: (checked?.flags ?? []).map((reported) =>
+      jsonFlag(run.file, reported),
+    ),
     noClearConvention: (checked?.noClearConvention ?? []).map((check) => ({
       checkId: check.verdict.dimension,
       name: plainCheckName(check.verdict.dimension),

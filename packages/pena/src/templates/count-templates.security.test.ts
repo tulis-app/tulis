@@ -12,7 +12,7 @@ function manyDocs(count: number): TemplateDoc[] {
     const templates: StoredTemplate[] = [];
     for (let slot = 0; slot < 5; slot += 1) {
       const id = slot < 2 ? String(slot) : String(index) + "-" + String(slot);
-      templates.push(["Open SAP item " + id + " now.", 1, [0, 4, 5, 8]]);
+      templates.push(["Open SAP item " + id + " now.", 1, [0, 4, 5, 8], 0, 1]);
     }
     docs.push({
       docType: { from: "folder", type: "type" + String(index % 20) },
@@ -48,7 +48,7 @@ describe("countTemplates security", () => {
         }
         const docs: TemplateDoc[] = [0, 1].map(() => ({
           docType: { from: "folder", type: "guides" },
-          templates: [[text, 1, names]],
+          templates: [[text, 1, names, 0, 1]],
         }));
         const products = new Set(["aa"]);
         return () => countTemplates(docs, products);
@@ -69,7 +69,7 @@ describe("countTemplates security", () => {
       for (let copy = 0; copy < 2; copy += 1) {
         docs.push({
           docType: { from: "folder", type: name },
-          templates: [[name, 1, []]],
+          templates: [[name, 1, [], 0, 1]],
         });
       }
     }

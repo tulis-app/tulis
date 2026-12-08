@@ -371,21 +371,32 @@ function readTemplates(value: unknown): StoredTemplate[] | undefined {
   }
   const result: StoredTemplate[] = [];
   for (const item of list) {
-    const tuple = asList(item, 3);
-    if (tuple === undefined || tuple.length !== 3) {
+    const tuple = asList(item, 5);
+    if (tuple === undefined || tuple.length !== 5) {
       return undefined;
     }
-    const [templateText, line, names] = tuple;
+    const [templateText, line, names, start, end] = tuple;
     if (
       typeof templateText !== "string" ||
       templateText.length === 0 ||
       templateText.length > MAX_TEMPLATE_LENGTH ||
       !isCount(line, 1) ||
-      !isNameList(names, templateText.length)
+      !isNameList(names, templateText.length) ||
+      !isCount(start, 0) ||
+      !isCount(end, 1) ||
+      start >= end
     ) {
       return undefined;
     }
-    result.push(Object.freeze([templateText, line, Object.freeze([...names])]));
+    result.push(
+      Object.freeze([
+        templateText,
+        line,
+        Object.freeze([...names]),
+        start,
+        end,
+      ] as const),
+    );
   }
   return result;
 }

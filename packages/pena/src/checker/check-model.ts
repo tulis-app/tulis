@@ -1,5 +1,7 @@
 import type { Observation } from "../extract/observation.js";
+import type { SourceRange } from "../markdown/ignored-ranges.js";
 import type { ReportDimension } from "../report/report-model.js";
+import type { NearMatch } from "../templates/template-types.js";
 
 /** Why a check used whole-repo counts instead of the page's doc type. */
 export type RepoFallbackReason =
@@ -29,6 +31,28 @@ export interface CheckFlag {
   /** Equal to verdict.decision.winner, never the observation's value. */
   readonly winner: string;
   readonly verdict: CheckVerdict;
+  /**
+   * The text to put in place of the flagged words, when Tulis can say:
+   * for word-choice checks (`term.`), the winner with the writer's word
+   * ending (rewriteTerm). Absent for every other check.
+   */
+  readonly suggestion?: string;
+}
+
+export { TEMPLATE_REWRITE_CHECK } from "../templates/template-types.js";
+
+/** A page sentence that nearly follows a common sentence pattern, and the rewrite. */
+export interface TemplateRewrite {
+  /** The writer's sentence, as offsets into the parsed source (like Observation.range). */
+  readonly range: SourceRange;
+  /** 1-based line of range.start. */
+  readonly line: number;
+  /** The writer's sentence: source text, whitespace runs collapsed to one space, trimmed. */
+  readonly text: string;
+  /** The suggested sentence: the matched template with the writer's words filled back in. */
+  readonly rewrite: string;
+  /** The common template it matched, with counts that leave out the page's own prod copy. */
+  readonly match: NearMatch;
 }
 
 /** A check the page uses that has no clear convention or too few docs. */
