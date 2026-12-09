@@ -13,6 +13,7 @@
     "test": "vitest run",
     "corpora": "node scripts/corpora/main.ts",
     "bench": "node scripts/bench/main.ts",
+    "snapshots": "node scripts/snapshots/main.ts",
     "seeds:apply": "node scripts/seeds/main.ts"
   },
   "devDependencies": {

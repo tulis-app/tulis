@@ -162,6 +162,11 @@ describe("readLastChangedDates security", () => {
       const repo = await newRepo();
       await repo.git(["config", "diff.relative", "true"]);
       await repo.commit({
+        message: "zero",
+        files: { "other.txt": "o\n" },
+        date: when(-1),
+      });
+      await repo.commit({
         message: "one",
         files: { "top.md": "t\n", "docs/x.md": "x\n" },
         date: when(0),
@@ -201,6 +206,11 @@ describe("readLastChangedDates security", () => {
       await repo.git(["config", "log.showSignature", "true"]);
       repo.writeFile("gpg.sh", `#!/bin/sh\ntouch "${join(repo.dir, "RAN")}"\n`);
       await repo.git(["config", "gpg.program", join(repo.dir, "gpg.sh")]);
+      await repo.commit({
+        message: "zero",
+        files: { "other.txt": "o\n" },
+        date: when(-1),
+      });
       await repo.commit({
         message: "one",
         files: { "a.md": "a\n" },
@@ -299,6 +309,13 @@ interface Fake {
   readonly exit: (exit: Partial<GitExit>) => void;
 }
 
+/** Lets the parent check finish, so `git log` has been started. */
+async function gitStarted(): Promise<void> {
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
+}
+
 function makeFake(git: GitExecutable): Fake {
   const stdout = new PassThrough();
   const stdin = new PassThrough();
@@ -311,6 +328,8 @@ function makeFake(git: GitExecutable): Fake {
   const real = createGitRunner(git, process.cwd());
   const runner: GitRunner = {
     ...real,
+    // The commit has a parent, so the history is read.
+    run: () => Promise.resolve(`${"e".repeat(40)}\n`),
     start: () => {
       starts += 1;
       return {
@@ -387,14 +406,17 @@ describe("readLastChangedDates input checks and limits", () => {
       written += block.length;
       setImmediate(pump);
     };
-    pump();
     const started = Date.now();
-    const result = await readLastChangedDates(
+    const pending = readLastChangedDates(
       fake.runner,
       "a".repeat(40),
       new Set(["wanted.md"]),
       { timeLimitMs: 100 },
     );
+    // Start the stream only once git has started, or a backlog builds up.
+    await gitStarted();
+    pump();
+    const result = await pending;
     running = false;
     expect(result).toEqual({ dates: new Map(), status: "limited" });
     expect(Date.now() - started).toBeLessThan(3000);
@@ -410,6 +432,7 @@ describe("readLastChangedDates input checks and limits", () => {
       new Set(["wanted.md"]),
       { timeLimitMs: 20_000 },
     );
+    await gitStarted();
     const chunk = Buffer.alloc(16 * 1024, 0x61);
     for (let i = 0; i < 8; i += 1) {
       fake.stdout.write(chunk);

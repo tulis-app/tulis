@@ -65,3 +65,36 @@ jobs:
         run: pnpm typecheck
       - name: Run tests
         run: pnpm test
+
+  snapshots:
+    # Linux only: the corpus snapshots are the same on every system, and
+    # fetching and checking six docs repos three times would only be slow.
+    name: Corpus snapshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up pnpm (version from package.json)
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Set up Node (version from .node-version)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Type check (also builds the CLI the snapshots use)
+        run: pnpm typecheck
+      # The key comes only from the pin list, so a changed pin refetches.
+      - name: Cache the docs corpora
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/corpora
+          key: corpora-${{ hashFiles('scripts/corpora/corpora.json') }}
+      - name: Fetch the docs corpora (does nothing when cached)
+        run: pnpm corpora
+      - name: Compare corpus snapshots with the approved ones
+        run: pnpm snapshots
