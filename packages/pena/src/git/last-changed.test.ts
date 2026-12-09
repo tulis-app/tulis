@@ -34,6 +34,22 @@ function meta(status: string, id: string = ID1, id2: string = ID2): string {
   return `\n:100644 100644 ${id} ${id2} ${status}`;
 }
 
+/** Wraps a runner and counts how many times `git log` was started. */
+function watchStarts(real: GitRunner): {
+  runner: GitRunner;
+  started: () => number;
+} {
+  let count = 0;
+  const runner: GitRunner = {
+    ...real,
+    start: (command, args, options) => {
+      count += 1;
+      return real.start(command, args, options);
+    },
+  };
+  return { runner, started: () => count };
+}
+
 describe("readLastChangedDates with real git", () => {
   let git: GitExecutable;
   let repos: TestRepo[] = [];
@@ -199,6 +215,11 @@ describe("readLastChangedDates with real git", () => {
     async () => {
       const repo = await newRepo();
       await repo.commit({
+        message: "zero",
+        files: { "other.txt": "o\n" },
+        date: when(-1),
+      });
+      await repo.commit({
         message: "one",
         files: { "a.md": "a\n" },
         date: when(0),
@@ -206,6 +227,138 @@ describe("readLastChangedDates with real git", () => {
       const result = await read(repo, ["a.md", "never.md"]);
       expect(result.status).toBe("complete");
       expect([...result.dates]).toEqual([["a.md", at(0)]]);
+    },
+    T,
+  );
+
+  it(
+    "skips the history for a one-commit repo",
+    async () => {
+      const repo = await newRepo();
+      await repo.commit({
+        message: "one",
+        files: { "a.md": "a\n" },
+        date: when(0),
+      });
+      const { runner, started } = watchStarts(createGitRunner(git, repo.dir));
+      const result = await readLastChangedDates(
+        runner,
+        await head(repo),
+        new Set(["a.md"]),
+        { timeLimitMs: 20_000 },
+      );
+      expect(result.status).toBe("complete");
+      expect(result.dates.size).toBe(0);
+      expect(started()).toBe(0);
+    },
+    T,
+  );
+
+  it(
+    "skips the history for a depth-1 clone of a three-commit repo",
+    async () => {
+      const source = await newRepo();
+      for (const day of [0, 1, 2]) {
+        await source.commit({
+          message: `c${String(day)}`,
+          files: { "a.md": `a${String(day)}\n` },
+          date: when(day),
+        });
+      }
+      const clone = await cloneTestRepo(source, { depth: 1 });
+      repos.push(clone);
+      const { runner, started } = watchStarts(createGitRunner(git, clone.dir));
+      const result = await readLastChangedDates(
+        runner,
+        await head(clone),
+        new Set(["a.md"]),
+        { timeLimitMs: 20_000 },
+      );
+      expect(result.status).toBe("complete");
+      expect(result.dates.size).toBe(0);
+      expect(started()).toBe(0);
+    },
+    T,
+  );
+
+  it(
+    "still reads the history for a two-commit repo and a full clone",
+    async () => {
+      const source = await newRepo();
+      await source.commit({
+        message: "one",
+        files: { "a.md": "a\n" },
+        date: when(0),
+      });
+      await source.commit({
+        message: "two",
+        files: { "a.md": "a2\n" },
+        date: when(1),
+      });
+      const clone = await cloneTestRepo(source);
+      repos.push(clone);
+      for (const repo of [source, clone]) {
+        const { runner, started } = watchStarts(createGitRunner(git, repo.dir));
+        const result = await readLastChangedDates(
+          runner,
+          await head(repo),
+          new Set(["a.md"]),
+          { timeLimitMs: 20_000 },
+        );
+        expect(result.dates.get("a.md")).toBe(at(1));
+        expect(started()).toBe(1);
+      }
+    },
+    T,
+  );
+
+  it(
+    "gives the parent check no more time than the read's own limit",
+    async () => {
+      const repo = await newRepo();
+      await repo.commit({
+        message: "one",
+        files: { "a.md": "a\n" },
+        date: when(0),
+      });
+      const real = createGitRunner(git, repo.dir);
+      const limits: (number | undefined)[] = [];
+      const runner: GitRunner = {
+        ...real,
+        run: (command, args, options) => {
+          limits.push(options?.timeoutMs);
+          return real.run(command, args, options);
+        },
+      };
+      await readLastChangedDates(runner, await head(repo), new Set(["a.md"]), {
+        timeLimitMs: 20_000,
+      });
+      expect(limits).toEqual([20_000]);
+    },
+    T,
+  );
+
+  it(
+    "falls through to the normal read when the parent check fails",
+    async () => {
+      const repo = await newRepo();
+      await repo.commit({
+        message: "one",
+        files: { "a.md": "a\n" },
+        date: when(0),
+      });
+      const real = createGitRunner(git, repo.dir);
+      const runner: GitRunner = {
+        ...real,
+        run: () => Promise.reject(new Error("no git today")),
+      };
+      const result = await readLastChangedDates(
+        runner,
+        await head(repo),
+        new Set(["a.md"]),
+        { timeLimitMs: 20_000 },
+      );
+      expect(result.dates.get("a.md")).toBe(at(0));
     },
     T,
   );
@@ -281,7 +434,7 @@ describe("readLastChangedDates with real git", () => {
   );
 
   it(
-    "gives the boundary commit time to files untouched in a shallow clone",
+    "gives no dates for a depth-1 clone and the boundary commit time to untouched files in a depth-2 clone",
     async () => {
       const source = await newRepo();
       await source.commit({
@@ -303,10 +456,9 @@ describe("readLastChangedDates with real git", () => {
       const depth1 = await cloneTestRepo(source, { depth: 1 });
       repos.push(depth1);
       const one = await read(depth1, ["a.md", "b.md", "c.md"]);
+      // The boundary commit has no parent here, so the read is skipped.
       expect(one.status).toBe("complete");
-      expect(one.dates.get("a.md")).toBe(at(2));
-      expect(one.dates.get("b.md")).toBe(at(2));
-      expect(one.dates.get("c.md")).toBe(at(2));
+      expect(one.dates.size).toBe(0);
 
       const depth2 = await cloneTestRepo(source, { depth: 2 });
       repos.push(depth2);
@@ -340,6 +492,8 @@ function makeFake(git: GitExecutable): Fake {
   const real = createGitRunner(git, process.cwd());
   const runner: GitRunner = {
     ...real,
+    // The commit has a parent, so the history is read.
+    run: () => Promise.resolve(`${"e".repeat(40)}\n`),
     start: (_command, args) => {
       seen = args;
       return {
@@ -362,6 +516,13 @@ function makeFake(git: GitExecutable): Fake {
       resolveExit({ exitCode: 0, signal: null, stderr: "", ...exit });
     },
   };
+}
+
+/** Lets the parent check finish, so `git log` has been started. */
+async function gitStarted(): Promise<void> {
+  await new Promise<void>((resolve) => {
+    setImmediate(resolve);
+  });
 }
 
 /** Tokens as git writes them: each one ends with a NUL. */
@@ -542,6 +703,7 @@ describe("readLastChangedDates with a stand-in git", () => {
       wanted("a.md", "gone.md"),
       { maxCommits: 3 },
     );
+    await gitStarted();
     fake.stdout.write(tokens("1000", meta("M"), "a.md", "900"));
     fake.stdout.end();
     fake.exit({ exitCode: 0 });
@@ -558,6 +720,7 @@ describe("readLastChangedDates with a stand-in git", () => {
       wanted("a.md", "b.md"),
       { maxCommits: 2 },
     );
+    await gitStarted();
     fake.stdout.write(tokens("1000", meta("M"), "a.md", "900"));
     fake.exit({ exitCode: 0 });
     const result = await pending;
@@ -659,6 +822,7 @@ describe("readLastChangedDates with a stand-in git", () => {
       COMMIT,
       wanted("a.md", "b.md"),
     );
+    await gitStarted();
     fake.stdout.write(tokens("1000", meta("M")));
     fake.exit({ exitCode: 0 });
     expect((await pending).status).toBe("unavailable");

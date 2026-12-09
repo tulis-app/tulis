@@ -121,11 +121,40 @@ class LogParser {
 }
 
 /**
+ * True when the commit has no parent in this clone: a depth-1 shallow clone
+ * (git hides the parents of the boundary commit) or a repo with one commit.
+ * Any git problem answers false, so the normal read runs and nothing new can fail.
+ */
+async function hasNoParent(
+  runner: GitRunner,
+  prodCommit: string,
+  timeLimitMs: number,
+): Promise<boolean> {
+  try {
+    // `<commit>^@` lists every parent; the output is empty when there are none.
+    // A hung git stops at the read's own time limit, so the answer stays in time.
+    const parents = await runner.run("rev-parse", [`${prodCommit}^@`], {
+      timeoutMs: timeLimitMs,
+    });
+    return parents.trim() === "";
+  } catch {
+    return false;
+  }
+}
+
+/**
  * When each wanted doc last changed on the prod branch: the committer time (Unix
  * seconds) of the newest first-parent commit that touched it. Reads the history
  * once, newest first, and stops as soon as every path is dated or the time or
  * commit limit is reached. A merge counts as a change relative to its first
  * parent. Reads trees only, so a partial clone downloads nothing.
+ *
+ * Skips the history when the prod commit has no parent in this clone (depth-1
+ * checkouts, one-commit repos): git shows that commit as a root that adds
+ * every file, so all docs would get one date and nothing is learned. That read
+ * can also be slow on a big tree and hit the time limit, giving a false
+ * "limited". The answer is then { dates: empty, status: "complete" }, which
+ * orders evidence the same way as one date for every doc.
  *
  * Rejects with Error, before git starts, only for a `prodCommit` that is not a
  * full object ID or a bad limit. Never rejects for git or output problems: those
@@ -145,6 +174,10 @@ export async function readLastChangedDates(
   checkLimit("timeLimitMs", timeLimitMs);
   checkLimit("maxCommits", maxCommits);
   if (paths.size === 0) {
+    return { dates: new Map(), status: "complete" };
+  }
+
+  if (await hasNoParent(runner, prodCommit, timeLimitMs)) {
     return { dates: new Map(), status: "complete" };
   }
 

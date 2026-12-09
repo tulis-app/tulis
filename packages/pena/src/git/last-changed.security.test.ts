@@ -162,6 +162,11 @@ describe("readLastChangedDates security", () => {
       const repo = await newRepo();
       await repo.git(["config", "diff.relative", "true"]);
       await repo.commit({
+        message: "zero",
+        files: { "other.txt": "o\n" },
+        date: when(-1),
+      });
+      await repo.commit({
         message: "one",
         files: { "top.md": "t\n", "docs/x.md": "x\n" },
         date: when(0),
@@ -201,6 +206,11 @@ describe("readLastChangedDates security", () => {
       await repo.git(["config", "log.showSignature", "true"]);
       repo.writeFile("gpg.sh", `#!/bin/sh\ntouch "${join(repo.dir, "RAN")}"\n`);
       await repo.git(["config", "gpg.program", join(repo.dir, "gpg.sh")]);
+      await repo.commit({
+        message: "zero",
+        files: { "other.txt": "o\n" },
+        date: when(-1),
+      });
       await repo.commit({
         message: "one",
         files: { "a.md": "a\n" },
