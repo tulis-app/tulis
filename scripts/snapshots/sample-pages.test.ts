@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { join, sep } from "node:path";
+import { resolve, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import { resolvePageInside, samplePages } from "./sample-pages.ts";
 
@@ -40,11 +40,12 @@ describe("samplePages", () => {
 });
 
 describe("resolvePageInside", () => {
-  const root = join(sep, "tmp", "copy");
+  // resolve adds the drive letter on Windows, as resolvePageInside does.
+  const root = resolve(sep, "tmp", "copy");
 
   it("resolves a normal page under the root", () => {
     expect(resolvePageInside(root, "docs/a/b.md")).toBe(
-      join(root, "docs", "a", "b.md"),
+      resolve(root, "docs", "a", "b.md"),
     );
   });
 

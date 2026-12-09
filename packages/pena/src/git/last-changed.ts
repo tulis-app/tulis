@@ -124,6 +124,7 @@ class LogParser {
  * True when the commit has no parent in this clone: a depth-1 shallow clone
  * (git hides the parents of the boundary commit) or a repo with one commit.
  * Any git problem answers false, so the normal read runs and nothing new can fail.
+ * Its time is not part of the history read's time limit.
  */
 async function hasNoParent(
   runner: GitRunner,
@@ -167,7 +168,6 @@ export async function readLastChangedDates(
   paths: ReadonlySet<string>,
   options: ReadLastChangedOptions = {},
 ): Promise<LastChangedDates> {
-  const startedAt = Date.now();
   checkObjectId(prodCommit);
   const timeLimitMs = options.timeLimitMs ?? DEFAULT_LAST_CHANGED_TIME_LIMIT_MS;
   const maxCommits = options.maxCommits ?? DEFAULT_LAST_CHANGED_MAX_COMMITS;
@@ -177,9 +177,12 @@ export async function readLastChangedDates(
     return { dates: new Map(), status: "complete" };
   }
 
+  // The parent check has its own limit of the same length. It does not count
+  // toward the history read's limit, which starts after it.
   if (await hasNoParent(runner, prodCommit, timeLimitMs)) {
     return { dates: new Map(), status: "complete" };
   }
+  const startedAt = Date.now();
 
   const parser = new LogParser(paths);
 
@@ -209,7 +212,8 @@ export async function readLastChangedDates(
       finish({ dates: parser.dates, status });
     };
 
-    // The limit counts from the call, including git's start-up.
+    // The limit counts from the start of the history read, including git's
+    // start-up; the parent check before it has its own limit of the same length.
     const remaining = Math.max(0, timeLimitMs - (Date.now() - startedAt));
     const timer = setTimeout(() => {
       finishDated("limited");

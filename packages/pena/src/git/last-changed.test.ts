@@ -539,6 +539,34 @@ describe("readLastChangedDates with a stand-in git", () => {
 
   const wanted = (...paths: string[]): ReadonlySet<string> => new Set(paths);
 
+  it("does not count the parent check toward the history read's time limit", async () => {
+    const fake = makeFake(git);
+    const slowParentCheck: GitRunner = {
+      ...fake.runner,
+      run: async () => {
+        await new Promise<void>((resolve) => {
+          setTimeout(resolve, 500);
+        });
+        return `${"e".repeat(40)}\n`;
+      },
+    };
+    const pending = readLastChangedDates(
+      slowParentCheck,
+      COMMIT,
+      wanted("a.md"),
+      { timeLimitMs: 1000 },
+    );
+    // 1200 ms after the call: past the 1000 ms limit counted from the call, but
+    // well inside the limit counted from the log start (about 1500 ms). The wide
+    // gaps keep this steady on a slow Windows runner.
+    setTimeout(() => {
+      fake.stdout.write(tokens("1000", meta("M"), "a.md"));
+    }, 1200);
+    const result = await pending;
+    expect(result.status).toBe("complete");
+    expect([...result.dates]).toEqual([["a.md", 1000]]);
+  });
+
   it("stops git as soon as every path is dated, without waiting for the rest", async () => {
     const fake = makeFake(git);
     const pending = readLastChangedDates(
