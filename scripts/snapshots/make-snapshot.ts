@@ -23,7 +23,7 @@ export interface MakeSnapshotOptions {
   readonly log?: (line: string) => void;
 }
 
-interface CliRun {
+export interface CliRun {
   readonly exitCode: number;
   readonly stdout: string;
   readonly stderr: string;
@@ -46,7 +46,7 @@ function cliEnv(): Record<string, string | undefined> {
   return env;
 }
 
-async function runTulis(cwd: string, args: string[]): Promise<CliRun> {
+export async function runTulis(cwd: string, args: string[]): Promise<CliRun> {
   let stdout = "";
   let stderr = "";
   const exitCode = await runCli(args, {
@@ -82,12 +82,12 @@ export function failIfTimedOut(
 ): void {
   if (run.stderr.includes(TIME_LIMIT_PHRASE)) {
     throw new Error(
-      `${corpus}: a doc hit Tulis's time limit, so the snapshot would depend on machine speed. Rerun on a quieter machine.`,
+      `${corpus}: a doc hit Tulis's time limit, so the results would depend on machine speed. Rerun on a quieter machine.`,
     );
   }
 }
 
-async function runRequired(
+export async function runRequired(
   corpus: string,
   cwd: string,
   args: string[],
@@ -122,7 +122,7 @@ async function isFile(path: string): Promise<boolean> {
 }
 
 /** Makes the copy look like the corpus: shallow, on main, index filled in. */
-async function prepareCopy(
+export async function prepareCopy(
   git: GitRunner,
   corpusDir: string,
   copyDir: string,
@@ -145,7 +145,7 @@ async function prepareCopy(
   return commit.trim();
 }
 
-async function listDocPages(
+export async function listDocPages(
   git: GitRunner,
   copyDir: string,
   docsPath: string,
