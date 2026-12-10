@@ -298,11 +298,12 @@ describe("pruneCache", () => {
     expect(names(dir, "manifests")).toEqual([`${c2}.json`]);
   });
 
-  // The whole test (10,000 files written, then pruned) takes about 3 s here, so
-  // slow CI needs far more than the 5 s default.
+  // A guard against a runaway prune, not a speed proof: the whole test takes
+  // about 2 s on a Mac, but Windows CI deletes files far more slowly (the
+  // prune alone took 27 s there once), so the limit leaves room for that.
   it(
     "prunes 10,000 blob entries well within the time limit",
-    { timeout: 60_000 },
+    { timeout: 120_000 },
     async () => {
       const { cache, dir } = await newCache();
       await manifest(cache, c1, [shared]);
@@ -316,7 +317,7 @@ describe("pruneCache", () => {
       const started = Date.now();
       const result = await pruneCache(cache, [c1]);
       expect(result.blobs).toBe(total);
-      expect(Date.now() - started).toBeLessThan(20_000);
+      expect(Date.now() - started).toBeLessThan(60_000);
     },
   );
 
