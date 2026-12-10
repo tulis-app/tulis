@@ -804,70 +804,55 @@ describe("templates", () => {
     }).sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
   }
 
-  // About 0.5 to 0.8 s here; Ubuntu CI runs several times slower than the 5 s default allows.
-  it(
-    "accepts the most repo templates and refuses one more",
-    { timeout: 30_000 },
-    () => {
-      const data = good();
-      set(data, ["templates"], {
-        repo: repoRows(MAX_SAVED_TEMPLATES),
-        docTypes: [],
-      });
-      expect(parseSavedIndex(data)).toBeDefined();
-      set(data, ["templates"], {
-        repo: repoRows(MAX_SAVED_TEMPLATES + 1),
-        docTypes: [],
-      });
-      expect(parseSavedIndex(data)).toBeUndefined();
-    },
-  );
+  it("accepts the most repo templates and refuses one more", () => {
+    const data = good();
+    set(data, ["templates"], {
+      repo: repoRows(MAX_SAVED_TEMPLATES),
+      docTypes: [],
+    });
+    expect(parseSavedIndex(data)).toBeDefined();
+    set(data, ["templates"], {
+      repo: repoRows(MAX_SAVED_TEMPLATES + 1),
+      docTypes: [],
+    });
+    expect(parseSavedIndex(data)).toBeUndefined();
+  });
 
-  // About 0.5 to 0.8 s here; Ubuntu CI runs several times slower than the 5 s default allows.
-  it(
-    "accepts the most doc type rows and refuses one more",
-    { timeout: 30_000 },
-    () => {
-      const repo = repoRows(MAX_SAVED_TEMPLATES);
-      const rows = repo.map(([hash]) => [hash, 1, 1]);
-      const types = ["a", "b", "c", "d", "e"].map((name) => [name, rows]);
-      expect(types.length * rows.length).toBe(MAX_SAVED_TEMPLATE_TYPE_ROWS);
-      const data = good();
-      set(data, ["templates"], { repo, docTypes: types });
-      expect(parseSavedIndex(data)).toBeDefined();
-      set(data, ["templates"], {
-        repo,
-        docTypes: [...types, ["f", [rows[0]]]],
-      });
-      expect(parseSavedIndex(data)).toBeUndefined();
-    },
-  );
+  it("accepts the most doc type rows and refuses one more", () => {
+    const repo = repoRows(MAX_SAVED_TEMPLATES);
+    const rows = repo.map(([hash]) => [hash, 1, 1]);
+    const types = ["a", "b", "c", "d", "e"].map((name) => [name, rows]);
+    expect(types.length * rows.length).toBe(MAX_SAVED_TEMPLATE_TYPE_ROWS);
+    const data = good();
+    set(data, ["templates"], { repo, docTypes: types });
+    expect(parseSavedIndex(data)).toBeDefined();
+    set(data, ["templates"], {
+      repo,
+      docTypes: [...types, ["f", [rows[0]]]],
+    });
+    expect(parseSavedIndex(data)).toBeUndefined();
+  });
 
-  // About 0.5 to 0.8 s here; Ubuntu CI runs several times slower than the 5 s default allows.
-  it(
-    "reads back what countTemplates writes at both caps",
-    { timeout: 30_000 },
-    () => {
-      const types = ["t0", "t1", "t2", "t3", "t4", "t5"];
-      const docs: TemplateDoc[] = types.map((type) => ({
-        docType: { from: "folder", type },
-        templates: Array.from({ length: MAX_SAVED_TEMPLATES + 5 }, (_, i) => [
-          "Open item " + String(i) + " now.",
-          1,
-          [],
-          0,
-          1,
-        ]),
-      }));
-      const templates = countTemplates(docs, new Set());
-      expect(templates.repo.size).toBe(MAX_SAVED_TEMPLATES);
-      const saved = { ...GOOD, templates };
-      const back = parseSavedIndex(
-        JSON.parse(JSON.stringify(savedIndexData(saved))),
-      );
-      expect(back).toEqual(saved);
-    },
-  );
+  it("reads back what countTemplates writes at both caps", () => {
+    const types = ["t0", "t1", "t2", "t3", "t4", "t5"];
+    const docs: TemplateDoc[] = types.map((type) => ({
+      docType: { from: "folder", type },
+      templates: Array.from({ length: MAX_SAVED_TEMPLATES + 5 }, (_, i) => [
+        "Open item " + String(i) + " now.",
+        1,
+        [],
+        0,
+        1,
+      ]),
+    }));
+    const templates = countTemplates(docs, new Set());
+    expect(templates.repo.size).toBe(MAX_SAVED_TEMPLATES);
+    const saved = { ...GOOD, templates };
+    const back = parseSavedIndex(
+      JSON.parse(JSON.stringify(savedIndexData(saved))),
+    );
+    expect(back).toEqual(saved);
+  });
 
   it("refuses a non-writable value in the writer", () => {
     expect(() =>

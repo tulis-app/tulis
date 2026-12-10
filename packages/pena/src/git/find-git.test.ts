@@ -5,7 +5,6 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { delimiter, isAbsolute, join, relative } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -15,6 +14,7 @@ import {
   parseGitVersion,
   resolveGitPath,
 } from "./find-git.js";
+import { createTempFolders } from "../test-support/temp-folders.js";
 
 const isWindows = process.platform === "win32";
 const gitName = isWindows ? "git.exe" : "git";
@@ -22,19 +22,15 @@ const gitName = isWindows ? "git.exe" : "git";
 const NOT_FOUND_MESSAGE =
   "Tulis needs Git 2.25 or later and couldn't find it on this computer. Install Git, or set TULIS_GIT to the full path of the git program.";
 
-const tempDirs: string[] = [];
+const temp = createTempFolders("tulis-find-git-");
+const cwdDirs: string[] = [];
 
 afterEach(() => {
-  for (const dir of tempDirs.splice(0)) {
+  temp.removeAll();
+  for (const dir of cwdDirs.splice(0)) {
     rmSync(dir, { recursive: true, force: true });
   }
 });
-
-function makeDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), "tulis-find-git-"));
-  tempDirs.push(dir);
-  return dir;
-}
 
 // A folder under the current folder, so a relative path to it exists on every
 // platform (on Windows CI the temp folder is on another drive).
@@ -42,11 +38,11 @@ function makeDirUnderCwd(): string {
   const parent = join(process.cwd(), ".cache");
   mkdirSync(parent, { recursive: true });
   const dir = mkdtempSync(join(parent, "tulis-find-git-"));
-  tempDirs.push(dir);
+  cwdDirs.push(dir);
   return dir;
 }
 
-function makeDirWithGit(dir = makeDir()): { dir: string; git: string } {
+function makeDirWithGit(dir = temp.make()): { dir: string; git: string } {
   const git = join(dir, gitName);
   writeFileSync(git, "fake");
   if (!isWindows) {
@@ -56,7 +52,7 @@ function makeDirWithGit(dir = makeDir()): { dir: string; git: string } {
 }
 
 function makeScript(body: string): string {
-  const dir = makeDir();
+  const dir = temp.make();
   const file = join(dir, "fake-git");
   writeFileSync(file, `#!/bin/sh\n${body}\n`);
   chmodSync(file, 0o755);
@@ -189,7 +185,7 @@ describe("resolveGitPath", () => {
   });
 
   it("skips a folder whose git is a directory", () => {
-    const bad = makeDir();
+    const bad = temp.make();
     mkdirSync(join(bad, gitName));
     const good = makeDirWithGit();
     const env = { PATH: [bad, good.dir].join(delimiter) };
@@ -199,7 +195,7 @@ describe("resolveGitPath", () => {
   it.skipIf(isWindows)(
     "skips a git file without execute permission (Windows has no execute bit)",
     () => {
-      const bad = makeDir();
+      const bad = temp.make();
       const badGit = join(bad, "git");
       writeFileSync(badGit, "fake");
       chmodSync(badGit, 0o644);
@@ -251,7 +247,7 @@ describe("resolveGitPath", () => {
 
   it("rejects a missing file and does not fall back to PATH", () => {
     const onPath = makeDirWithGit();
-    const missing = join(makeDir(), gitName);
+    const missing = join(temp.make(), gitName);
     const env = { TULIS_GIT: missing, PATH: onPath.dir };
     const error = catchError(() => resolveGitPath({ env }));
     expect(error.problem).toBe("bad-path");
@@ -261,13 +257,13 @@ describe("resolveGitPath", () => {
   });
 
   it("rejects a folder", () => {
-    const env = { TULIS_GIT: makeDir() };
+    const env = { TULIS_GIT: temp.make() };
     const error = catchError(() => resolveGitPath({ env }));
     expect(error.problem).toBe("bad-path");
   });
 
   it("names the git path when gitPath is bad", () => {
-    const missing = join(makeDir(), gitName);
+    const missing = join(temp.make(), gitName);
     const error = catchError(() =>
       resolveGitPath({ gitPath: missing, env: {} }),
     );

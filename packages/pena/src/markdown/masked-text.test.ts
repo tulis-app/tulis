@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { visit } from "unist-util-visit";
+import { expectFasterThan } from "@tulis/testkit";
 import {
   alignText,
   MaskedTextBuilder,
@@ -469,29 +470,46 @@ describe("alignText fallback", () => {
 });
 
 describe("alignText timing", () => {
+  // Alone the two 1 MB inputs take about 18 ms each and the spaces input 2 ms.
+  // The limit is 1,000 ms, more than 50 times that, for a busy machine or a
+  // slow CI runner. Only alignText is timed.
+  const LIMIT_MS = 1000;
+
   it("is fast on 1 MB with many escapes and prefixed lines", () => {
     const sourceLine = "a\\*b&amp;c\\_d  \n> ";
     const valueLine = "a*b&c_d\n";
     const count = Math.floor(1_000_000 / sourceLine.length);
     const source = sourceLine.repeat(count);
     const value = valueLine.repeat(count);
-    const started = performance.now();
-    const runs = alignText(value, source, 0, source.length);
-    const elapsed = performance.now() - started;
+    let runs: TextRun[] = [];
+    expectFasterThan(
+      () => {
+        runs = alignText(value, source, 0, source.length);
+      },
+      LIMIT_MS,
+      { label: "alignText on escapes" },
+    );
     expect(runs.length).toBeGreaterThan(count);
-    expect(elapsed).toBeLessThan(500);
   });
 
   it("is fast on a long run of ampersands and spaces", () => {
     const source = "&aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa".repeat(25_000);
-    const started = performance.now();
-    const runs = alignText(source, source, 0, source.length);
-    expect(performance.now() - started).toBeLessThan(500);
+    let runs: TextRun[] = [];
+    expectFasterThan(
+      () => {
+        runs = alignText(source, source, 0, source.length);
+      },
+      LIMIT_MS,
+      { label: "alignText on ampersands" },
+    );
     expect(runs.length).toBe(1);
     const spaces = " ".repeat(500_000) + "x";
-    const started2 = performance.now();
-    alignText("\nx", "\n" + spaces, 0, spaces.length + 1);
-    expect(performance.now() - started2).toBeLessThan(500);
+    const spacedSource = "\n" + spaces;
+    expectFasterThan(
+      () => alignText("\nx", spacedSource, 0, spaces.length + 1),
+      LIMIT_MS,
+      { label: "alignText on spaces" },
+    );
   });
 });
 

@@ -1,47 +1,36 @@
 import {
   chmodSync,
-  mkdtempSync,
   readFileSync,
   readdirSync,
-  realpathSync,
-  rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { readReviewText, writeReviewText } from "./review-file-io.js";
+import { createTempFolders } from "../test-support/temp-folders.js";
 
-const folders: string[] = [];
-
-function makeFolder(): string {
-  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "tulis-rev-")));
-  folders.push(dir);
-  return dir;
-}
+const temp = createTempFolders("tulis-rev-");
 
 afterEach(() => {
-  for (const folder of folders.splice(0)) {
-    rmSync(folder, { recursive: true, force: true });
-  }
+  temp.removeAll();
 });
 
 describe("readReviewText and writeReviewText", () => {
   it("reads back what was written, including non-ASCII text", async () => {
-    const file = join(makeFolder(), "review.yaml");
+    const file = join(temp.make(), "review.yaml");
     await writeReviewText(file, "version: 1\n# café 日本\n");
     expect(await readReviewText(file)).toBe("version: 1\n# café 日本\n");
   });
 
   it("gives null for a missing file or a missing folder", async () => {
-    const dir = makeFolder();
+    const dir = temp.make();
     expect(await readReviewText(join(dir, "none.yaml"))).toBeNull();
     expect(await readReviewText(join(dir, "none", "none.yaml"))).toBeNull();
   });
 
   it("replaces an existing file and leaves no temp file", async () => {
-    const dir = makeFolder();
+    const dir = temp.make();
     const file = join(dir, "review.yaml");
     writeFileSync(file, "old\n");
     await writeReviewText(file, "new\n");
@@ -52,7 +41,7 @@ describe("readReviewText and writeReviewText", () => {
   it.skipIf(process.platform === "win32")(
     "keeps an existing file's mode and uses 0644 for a new file",
     async () => {
-      const dir = makeFolder();
+      const dir = temp.make();
       const existing = join(dir, "a.yaml");
       writeFileSync(existing, "old\n");
       chmodSync(existing, 0o600);
@@ -66,7 +55,7 @@ describe("readReviewText and writeReviewText", () => {
   );
 
   it("reads a relative path from the current folder", async () => {
-    const dir = makeFolder();
+    const dir = temp.make();
     const before = process.cwd();
     process.chdir(dir);
     try {

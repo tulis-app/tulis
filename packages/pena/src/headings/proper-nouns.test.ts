@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { prepareDoc, type PreparedDoc } from "../prepare/prepare-doc.js";
+import { preparedDoc } from "../test-support/prepared-doc.js";
 import { headingCase } from "./heading-case.js";
 import {
   countWordCase,
@@ -15,12 +15,6 @@ import {
   type WordCaseCount,
   type WordCaseTotal,
 } from "./proper-nouns.js";
-
-function prepared(text: string): PreparedDoc {
-  const result = prepareDoc(text, "markdown");
-  if (result.kind !== "prepared") throw new Error("not prepared");
-  return result;
-}
 
 const RIGHT_QUOTE = String.fromCodePoint(0x2019);
 const ACUTE = String.fromCodePoint(0x301);
@@ -56,7 +50,7 @@ const DOC = [
 
 describe("countWordCase", () => {
   it("counts paragraph words that are not at a start position", () => {
-    const counts = countWordCase(prepared(DOC));
+    const counts = countWordCase(preparedDoc(DOC));
     const lowers = [
       "host",
       "sends",
@@ -81,7 +75,7 @@ describe("countWordCase", () => {
   });
 
   it("returns plain data that survives structuredClone", () => {
-    const counts = countWordCase(prepared(DOC));
+    const counts = countWordCase(preparedDoc(DOC));
     expect(structuredClone(counts)).toEqual(counts);
   });
 });
@@ -132,10 +126,10 @@ describe("end to end", () => {
       "We use Datadog here. Datadog sends metrics.\n",
       "Install the Datadog agent. Then open Datadog.\n",
       "Datadog is nice, and so is Datadog. Ask Datadog.\n",
-    ].map(prepared);
+    ].map((text) => preparedDoc(text));
     const names = learnProperNouns(sumWordCase(docs.map(countWordCase)));
     expect(names.has("datadog")).toBe(true);
-    const heading = prepared("## Disable Datadog\n").blocks[0]?.sentences[0];
+    const heading = preparedDoc("## Disable Datadog\n").blocks[0]?.sentences[0];
     const tokens = heading?.tokens ?? [];
     expect(headingCase(tokens)).toBe("title");
     expect(headingCase(tokens, names)).toBeUndefined();
@@ -160,7 +154,7 @@ function letters(n: number): string {
 describe("countWordForms", () => {
   it("keeps the most used form, ignoring lower case", () => {
     const forms = countWordForms(
-      prepared(
+      preparedDoc(
         [
           "We use GitLab and GitLab and Gitlab, then gitlab.",
           "Then SSH and ssh and SSH keys.",
@@ -183,7 +177,7 @@ describe("countWordForms", () => {
 
   it("counts a marked form at the start of a sentence, a capitalised one not", () => {
     const forms = countWordForms(
-      prepared("SSH is here. Kubernetes is here. We use Kubernetes.\n"),
+      preparedDoc("SSH is here. Kubernetes is here. We use Kubernetes.\n"),
     );
     expect(forms.get("ssh")).toEqual({
       form: "SSH",
@@ -201,7 +195,7 @@ describe("countWordForms", () => {
 
   it("treats a capitalised hyphenated word as capitalised, not marked", () => {
     const forms = countWordForms(
-      prepared(
+      preparedDoc(
         sentence(["Self-Managed", "Self-Managed", "Hyper-V", "GitLab-CI"]),
       ),
     );
@@ -227,7 +221,7 @@ describe("countWordForms", () => {
 
   it("breaks a tie by string order", () => {
     const forms = countWordForms(
-      prepared(sentence(["Gitlab", "GitLab", "Gitlab", "GitLab"])),
+      preparedDoc(sentence(["Gitlab", "GitLab", "Gitlab", "GitLab"])),
     );
     expect(forms.get("gitlab")).toEqual({
       form: "GitLab",
@@ -239,7 +233,7 @@ describe("countWordForms", () => {
 
   it("counts marked uses of the key apart from the form's own count", () => {
     const forms = countWordForms(
-      prepared(sentence(["Gitlab", "Gitlab", "Gitlab", "GitLab", "GITLAB"])),
+      preparedDoc(sentence(["Gitlab", "Gitlab", "Gitlab", "GitLab", "GITLAB"])),
     );
     expect(forms.get("gitlab")).toEqual({
       form: "Gitlab",
@@ -251,7 +245,9 @@ describe("countWordForms", () => {
 
   it("drops a possessive from the form", () => {
     const forms = countWordForms(
-      prepared("We open GitLab's page and GitLab" + RIGHT_QUOTE + "s docs.\n"),
+      preparedDoc(
+        "We open GitLab's page and GitLab" + RIGHT_QUOTE + "s docs.\n",
+      ),
     );
     expect(forms.get("gitlab")).toEqual({
       form: "GitLab",
@@ -262,12 +258,14 @@ describe("countWordForms", () => {
   });
 
   it("has no form for a key that was only lower case", () => {
-    const forms = countWordForms(prepared("We use gitlab and gitlab here.\n"));
+    const forms = countWordForms(
+      preparedDoc("We use gitlab and gitlab here.\n"),
+    );
     expect(forms.has("gitlab")).toBe(false);
   });
 
   it("leaves countWordCase as it was: a marked word is not counted there", () => {
-    const counts = countWordCase(prepared(sentence(["GitLab", "SSH"])));
+    const counts = countWordCase(preparedDoc(sentence(["GitLab", "SSH"])));
     expect(counts.has("gitlab")).toBe(false);
     expect(counts.has("ssh")).toBe(false);
   });
@@ -277,7 +275,9 @@ describe("countWordForms", () => {
       { length: MAX_DOC_WORD_KEYS + 50 },
       (_, i) => "Zz" + letters(i),
     );
-    const forms = countWordForms(prepared("Start " + words.join(" ") + ".\n"));
+    const forms = countWordForms(
+      preparedDoc("Start " + words.join(" ") + ".\n"),
+    );
     expect(forms.size).toBeLessThanOrEqual(MAX_DOC_WORD_KEYS);
     expect(forms.size).toBeGreaterThan(MAX_DOC_WORD_KEYS - 1);
   });
@@ -288,7 +288,9 @@ describe("countWordForms", () => {
       { length: MAX_DOC_WORD_KEYS + 50 },
       (_, i) => "qQ" + letters(i),
     );
-    const forms = countWordForms(prepared("Start " + words.join(" ") + ".\n"));
+    const forms = countWordForms(
+      preparedDoc("Start " + words.join(" ") + ".\n"),
+    );
     expect(forms.size).toBe(MAX_DOC_WORD_KEYS);
   });
 });
@@ -398,7 +400,7 @@ describe("learnProperNounForms", () => {
         6,
       );
     const docs = [1, 2, 3].map((n) =>
-      countWordForms(prepared(caps + lowerText + `Doc ${String(n)}.\n`)),
+      countWordForms(preparedDoc(caps + lowerText + `Doc ${String(n)}.\n`)),
     );
     for (const key of ["and", "or", "not", "to"]) {
       expect(docs[0]?.get(key)?.marked).toBe(1);
@@ -416,7 +418,7 @@ describe("learnProperNounForms", () => {
         4,
       );
     const docWith = (extra: string) =>
-      countWordForms(prepared(plain + extra + "\n"));
+      countWordForms(preparedDoc(plain + extra + "\n"));
 
     it("gives no form to US, GET or A when the lower-case word is common", () => {
       const docs = [
@@ -447,7 +449,7 @@ describe("learnProperNounForms", () => {
 
     it("counts lower-case uses in docs that only have a capitalised form", () => {
       const doc = countWordForms(
-        prepared(
+        preparedDoc(
           "We know Kubernetes well and we say kubernetes too. Use Kubernetes.\n",
         ),
       );
@@ -471,7 +473,7 @@ describe("learnProperNounForms", () => {
     const text =
       "We use GitLab and SSH and REST and Kubernetes here. ".repeat(10) +
       "One rest stop.\n";
-    const docs = [1, 2].map(() => countWordForms(prepared(text)));
+    const docs = [1, 2].map(() => countWordForms(preparedDoc(text)));
     const totals = new Map<string, WordCaseTotal>([
       ["kubernetes", total(10, 0)],
     ]);
@@ -486,7 +488,7 @@ describe("learnProperNounForms", () => {
 
   it("keeps GitLab and SSH when their lower-case uses are rare", () => {
     const text = "We use GitLab and SSH here. ".repeat(10) + "One ssh case.\n";
-    const docs = [1, 2].map(() => countWordForms(prepared(text)));
+    const docs = [1, 2].map(() => countWordForms(preparedDoc(text)));
     const result = learnProperNounForms(docs, none, noTotals);
     expect([...result]).toEqual([
       ["gitlab", "GitLab"],

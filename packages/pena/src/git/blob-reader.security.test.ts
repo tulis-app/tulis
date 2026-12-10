@@ -101,7 +101,7 @@ describe("blob reader security", () => {
     // Control: plain git with --filters runs the program.
     await repo.git(["cat-file", "--filters", "HEAD:a.md"]);
     expect(existsSync(markerPath)).toBe(true);
-  }, 30_000);
+  });
 
   it("does not run a textconv program from repo config", async () => {
     const { command, markerPath } = makeMarker();
@@ -117,5 +117,5 @@ describe("blob reader security", () => {
     // Control: plain git with --textconv runs the program.
     await repo.git(["cat-file", "--textconv", "HEAD:a.md"]);
     expect(existsSync(markerPath)).toBe(true);
-  }, 30_000);
+  });
 });

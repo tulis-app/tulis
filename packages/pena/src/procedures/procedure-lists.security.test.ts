@@ -1,20 +1,12 @@
 import { expectLinearTime } from "@tulis/testkit";
 import { describe, expect, it } from "vitest";
-import { prepareDoc, type PreparedDoc } from "../prepare/prepare-doc.js";
+import { preparedDoc } from "../test-support/prepared-doc.js";
 import { findProcedures } from "./procedure-lists.js";
-
-function prepared(text: string): PreparedDoc {
-  const doc = prepareDoc(text, "markdown");
-  if (doc.kind !== "prepared") {
-    throw new Error("not prepared");
-  }
-  return doc;
-}
 
 /** Each run uses a shallow copy of the doc, so the cache never answers. */
 function prepareCheck(build: (size: number) => string) {
   return (size: number) => {
-    const doc = prepared(build(size));
+    const doc = preparedDoc(build(size));
     const run = () => findProcedures({ ...doc });
     // The first run is cold (compiling, memory growth) and can take over 100 ms
     // on a busy machine; warm up so only the steady-state time is measured.
@@ -58,9 +50,7 @@ describe("findProcedures is linear", () => {
     });
   });
 
-  // Preparing the large docs takes most of a second here and several on slow
-  // CI machines; only findProcedures is timed, so the test limit is generous.
-  it("one list with many items", { timeout: 30_000 }, () => {
+  it("one list with many items", () => {
     expectLinearTime({
       prepare: prepareCheck(oneLongList),
       probe: { size: 5000, limitMs: 50 },
@@ -79,7 +69,7 @@ describe("findProcedures is linear", () => {
       lines.push("   ".repeat(level) + "1. Run it.");
       lines.push("   ".repeat(level) + "2. Stop it.");
     }
-    const doc = prepared(lines.join("\n") + "\n");
+    const doc = preparedDoc(lines.join("\n") + "\n");
     const started = performance.now();
     const procedures = findProcedures(doc);
     expect(performance.now() - started).toBeLessThan(500);

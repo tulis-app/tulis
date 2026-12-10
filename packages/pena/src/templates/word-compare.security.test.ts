@@ -1,14 +1,9 @@
+import { expectFasterThan, expectLinearTime } from "@tulis/testkit";
 import { describe, expect, it } from "vitest";
 import { compareKeptWords, wordEditDistance } from "./word-compare.js";
 
 function manyWords(count: number, prefix: string): string[] {
   return Array.from({ length: count }, (_, i) => `${prefix}${String(i)}`);
-}
-
-function timeIt(run: () => void): number {
-  const start = performance.now();
-  run();
-  return performance.now() - start;
 }
 
 describe("word comparison with odd keys", () => {
@@ -31,15 +26,18 @@ describe("word comparison with odd keys", () => {
 });
 
 describe("word comparison timing", () => {
+  // Limits are at least 20 times the time on a quiet Mac (0.3 to 7 ms), so a
+  // loaded or slow runner passes; the mutants named below take far longer.
   it("stays in the band for two long unrelated lists", () => {
     const a = manyWords(5000, "a");
     const b = manyWords(5000, "b");
     wordEditDistance(a.slice(0, 50), b.slice(0, 50), 10);
-    const elapsed = timeIt(() => {
-      expect(wordEditDistance(a, b, 10)).toBe(11);
-    });
+    expect(wordEditDistance(a, b, 10)).toBe(11);
     // Early stop ends after the first row; a full matrix is 25 million cells.
-    expect(elapsed).toBeLessThan(25);
+    expectFasterThan(() => wordEditDistance(a, b, 10), 8, {
+      label: "unrelated lists",
+      runs: 3,
+    });
   });
 
   it("fills only the band for long lists that stay close", () => {
@@ -47,57 +45,51 @@ describe("word comparison timing", () => {
     const b = [...a];
     b[2500] = "changed";
     b.splice(1200, 1);
-    const elapsed = timeIt(() => {
-      expect(wordEditDistance(a, b, 10)).toBe(2);
-    });
+    expect(wordEditDistance(a, b, 10)).toBe(2);
     // Band: 5,000 rows x 21 cells. A full matrix (25 million cells) is far slower.
-    expect(elapsed).toBeLessThan(60);
+    expectFasterThan(() => wordEditDistance(a, b, 10), 40, {
+      label: "close lists",
+      runs: 3,
+    });
   });
 
   it("grows about linearly with list length", () => {
-    const run = (size: number): number => {
-      const a = manyWords(size, "w");
-      const b = [...a];
-      b[size >> 1] = "changed";
-      let best = Infinity;
-      for (let i = 0; i < 3; i += 1) {
-        best = Math.min(
-          best,
-          timeIt(() => wordEditDistance(a, b, 10)),
-        );
-      }
-      return best;
-    };
-    run(500);
-    const small = run(1000);
-    const large = run(4000);
-    // 4x the words should be about 4x the time; a full matrix would be 16x.
-    expect(large).toBeLessThan(Math.max(small, 0.2) * 10);
+    expectLinearTime({
+      prepare: (size) => {
+        const a = manyWords(size, "w");
+        const b = [...a];
+        b[size >> 1] = "changed";
+        return () => wordEditDistance(a, b, 10);
+      },
+      probe: { size: 1000, limitMs: 15 },
+      sizes: [2000, 8000],
+      smallLimitMs: 15,
+      largeLimitMs: 40,
+      // 4x the words should be about 4x the time; a full matrix would be 16x.
+      slack: 2.5,
+      floorMs: 40,
+    });
   });
 
   it("checks kept words in linear time", () => {
-    const run = (size: number): number => {
-      const sentence = manyWords(size, "w");
-      const template = [
-        ...manyWords(size, "w"),
-        ...manyWords(size, "x"),
-      ].reverse();
-      let best = Infinity;
-      for (let i = 0; i < 3; i += 1) {
-        best = Math.min(
-          best,
-          timeIt(() => compareKeptWords(sentence, template)),
-        );
-      }
-      return best;
-    };
-    run(1000);
-    const small = run(5000);
-    const large = run(20000);
-    // A nested-loop containment check would be 16x slower here.
-    // The floor keeps a sub-millisecond small time from setting a limit that CI noise breaks (macOS CI, 2-10);
-    // a per-word scan of the sentence takes over a second at the large size and fails both checks.
-    expect(large).toBeLessThan(Math.max(small, 5) * 8);
-    expect(large).toBeLessThan(300);
+    expectLinearTime({
+      prepare: (size) => {
+        const sentence = manyWords(size, "w");
+        const template = [
+          ...manyWords(size, "w"),
+          ...manyWords(size, "x"),
+        ].reverse();
+        return () => compareKeptWords(sentence, template);
+      },
+      probe: { size: 1000, limitMs: 40 },
+      sizes: [5000, 20000],
+      smallLimitMs: 80,
+      largeLimitMs: 160,
+      // A nested-loop containment check would be 16x slower here.
+      // The floor keeps a small time from setting a limit that CI noise breaks (macOS CI, 2-10);
+      // a per-word scan of the sentence takes about 900 ms at the large size and fails both checks.
+      slack: 2,
+      floorMs: 160,
+    });
   });
 });

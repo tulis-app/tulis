@@ -96,7 +96,7 @@ describe("index-first measurement", () => {
     await measurement.run();
     await measurement.teardown?.();
     expect(await repo.git(["status", "--porcelain"])).toBe("");
-  }, 30_000);
+  });
 
   it("runs through the harness", async () => {
     const repo = await tinyCorpus();
@@ -110,7 +110,7 @@ describe("index-first measurement", () => {
       iterations: 2,
     });
     expect(result.timing.runs).toBe(2);
-  }, 30_000);
+  });
 
   it("throws with the stderr text when tulis index fails", async () => {
     const repo = await tinyCorpus();
@@ -123,7 +123,7 @@ describe("index-first measurement", () => {
     await expect(runMeasurement(measurement)).rejects.toThrow(
       /exited with code 2.*config\.yaml/s,
     );
-  }, 30_000);
+  });
 
   it("fails in setup when the corpus is missing", async () => {
     const measurement = createIndexFirstMeasurement({
@@ -142,26 +142,22 @@ describe("corpus settings", () => {
   it.each([
     ["kubernetes", CORPUS_SETTINGS.kubernetes.configYaml],
     ["gitlab", CORPUS_SETTINGS.gitlab.configYaml],
-  ])(
-    "the %s config loads with no warnings",
-    async (_name, configYaml) => {
-      const repo = await tinyCorpus();
-      repo.writeFile(".tulis/config.yaml", configYaml);
-      const err: string[] = [];
-      const code = await runCli(["index"], {
-        cwd: repo.dir,
-        env: process.env,
-        stdout: { write: () => undefined },
-        stderr: {
-          write: (text) => {
-            err.push(text);
-          },
+  ])("the %s config loads with no warnings", async (_name, configYaml) => {
+    const repo = await tinyCorpus();
+    repo.writeFile(".tulis/config.yaml", configYaml);
+    const err: string[] = [];
+    const code = await runCli(["index"], {
+      cwd: repo.dir,
+      env: process.env,
+      stdout: { write: () => undefined },
+      stderr: {
+        write: (text) => {
+          err.push(text);
         },
-      });
-      expect(code).toBe(0);
-      expect(err.join("")).not.toContain("config.yaml");
-      expect(existsSync(join(repo.dir, ".git", "tulis"))).toBe(true);
-    },
-    30_000,
-  );
+      },
+    });
+    expect(code).toBe(0);
+    expect(err.join("")).not.toContain("config.yaml");
+    expect(existsSync(join(repo.dir, ".git", "tulis"))).toBe(true);
+  });
 });

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import type { VariantGroup } from "../config/variants-types.js";
 import { createExtractorRegistry } from "../extract/registry.js";
 import { runExtractors } from "../extract/run-extractors.js";
-import { prepareDoc, type PreparedDoc } from "../prepare/prepare-doc.js";
+import { preparedDoc } from "../test-support/prepared-doc.js";
 import { createSynonymExtractor } from "./synonym-extractor.js";
 import { parseSeedGroups } from "./seed-groups.js";
 
@@ -11,16 +11,8 @@ const fixtureGroups = parseSeedGroups(
   readFileSync(new URL("./fixtures/test-seeds.yaml", import.meta.url), "utf8"),
 );
 
-function prepared(text: string): PreparedDoc {
-  const doc = prepareDoc(text, "markdown");
-  if (doc.kind !== "prepared") {
-    throw new Error("expected a prepared doc");
-  }
-  return doc;
-}
-
 function run(text: string, groups: readonly VariantGroup[] = fixtureGroups) {
-  const doc = prepared(text);
+  const doc = preparedDoc(text);
   const result = runExtractors(
     createExtractorRegistry([createSynonymExtractor(groups)]),
     doc,

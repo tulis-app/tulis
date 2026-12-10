@@ -86,6 +86,9 @@ const B = doc(GUIDE, [
 ]);
 const C = doc({ from: "folder", type: "ref" }, [["case", [["title", 1]]]]);
 
+// Every refusal uses this one message, so a different error means a bug.
+const NOT_IN_COUNTS = "The prod copy is not part of the index counts.";
+
 describe("subtractDoc", () => {
   it("lowers repo and doc type: docs, dimensionDocs, observations and docs", () => {
     const counts = countDocs([A, B, C]);
@@ -249,11 +252,11 @@ describe("subtractDoc", () => {
       noFolderDocs,
       noRule,
     ]) {
-      expect(() => subtractDoc(counts, copyOf(bad))).toThrow(Error);
+      expect(() => subtractDoc(counts, copyOf(bad))).toThrow(NOT_IN_COUNTS);
     }
     // Subtracting a doc that is there, twice, goes below zero.
     const once = subtractDoc(counts, copyOf(A));
-    expect(() => subtractDoc(once, copyOf(A))).toThrow(Error);
+    expect(() => subtractDoc(once, copyOf(A))).toThrow(NOT_IN_COUNTS);
     expect(shape(counts)).toEqual(before);
   });
 
@@ -261,15 +264,15 @@ describe("subtractDoc", () => {
     // Two docs use "sentence", so the doc count stays above zero.
     const counts = countDocs([A, B]);
     const tooMany = doc(GUIDE, [["case", [["sentence", 9]]]]);
-    expect(() => subtractDoc(counts, copyOf(tooMany))).toThrow(Error);
+    expect(() => subtractDoc(counts, copyOf(tooMany))).toThrow(NOT_IN_COUNTS);
   });
 
   it("throws for a copy with a count that is not positive", () => {
     const counts = countDocs([A, B]);
     const zero = doc(GUIDE, [["case", [["sentence", 0]]]]);
     const negative = doc(GUIDE, [["case", [["sentence", -1]]]]);
-    expect(() => subtractDoc(counts, copyOf(zero))).toThrow(Error);
-    expect(() => subtractDoc(counts, copyOf(negative))).toThrow(Error);
+    expect(() => subtractDoc(counts, copyOf(zero))).toThrow(NOT_IN_COUNTS);
+    expect(() => subtractDoc(counts, copyOf(negative))).toThrow(NOT_IN_COUNTS);
   });
 
   it("throws for names that exist only on Object.prototype", () => {
@@ -282,7 +285,7 @@ describe("subtractDoc", () => {
         ["case", [["sentence", 1]]],
       ]);
       for (const bad of [missingValue, missingDimension, missingType]) {
-        expect(() => subtractDoc(counts, copyOf(bad))).toThrow(Error);
+        expect(() => subtractDoc(counts, copyOf(bad))).toThrow(NOT_IN_COUNTS);
       }
     }
   });

@@ -178,39 +178,34 @@ describe("malformed check JSON", () => {
 });
 
 describe("a check that fails", () => {
-  // Makes a real repo and runs the CLI twice: about 1 s here, slower on CI.
-  it(
-    "names the corpus and page, not doc text, when Tulis exits with 2",
-    { timeout: 30_000 },
-    async () => {
-      const repo = await createTestRepo();
-      try {
-        const root = repo.dir;
-        await repo.commit({
-          message: "doc",
-          files: { "a.md": `# ${SECRET}\n` },
-        });
-        expect((await runTulis(root, ["index"])).exitCode).toBe(0);
-        // Control: a page that exists is checked without an error.
-        await expect(checkOnePage("c", root, "a.md")).resolves.toEqual([]);
-        const error = await checkOnePage(
-          "kubernetes-website",
-          root,
-          "gone.md",
-        ).then(
-          () => new Error("expected a failure"),
-          (caught: unknown) => caught,
-        );
-        if (!(error instanceof Error)) {
-          throw new Error("expected an Error");
-        }
-        expect(error.message).toBe(
-          "kubernetes-website: tulis check of gone.md exited with code 2.",
-        );
-        expect(error.message).not.toContain(SECRET);
-      } finally {
-        repo.cleanup();
+  it("names the corpus and page, not doc text, when Tulis exits with 2", async () => {
+    const repo = await createTestRepo();
+    try {
+      const root = repo.dir;
+      await repo.commit({
+        message: "doc",
+        files: { "a.md": `# ${SECRET}\n` },
+      });
+      expect((await runTulis(root, ["index"])).exitCode).toBe(0);
+      // Control: a page that exists is checked without an error.
+      await expect(checkOnePage("c", root, "a.md")).resolves.toEqual([]);
+      const error = await checkOnePage(
+        "kubernetes-website",
+        root,
+        "gone.md",
+      ).then(
+        () => new Error("expected a failure"),
+        (caught: unknown) => caught,
+      );
+      if (!(error instanceof Error)) {
+        throw new Error("expected an Error");
       }
-    },
-  );
+      expect(error.message).toBe(
+        "kubernetes-website: tulis check of gone.md exited with code 2.",
+      );
+      expect(error.message).not.toContain(SECRET);
+    } finally {
+      repo.cleanup();
+    }
+  });
 });

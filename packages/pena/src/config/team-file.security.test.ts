@@ -1,28 +1,20 @@
 import {
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   readdirSync,
-  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { listTeamFiles, readTeamFile, writeTeamFile } from "./team-file.js";
 import type { TeamFileError } from "./team-file.js";
+import { createTempFolders } from "../test-support/temp-folders.js";
 
 const isWindows = process.platform === "win32";
-const folders: string[] = [];
+const temp = createTempFolders("tulis-tsec-");
 const MAX = 1024;
-
-function makeFolder(): string {
-  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "tulis-tsec-")));
-  folders.push(dir);
-  return dir;
-}
 
 async function reasonOf(promise: Promise<unknown>): Promise<string> {
   try {
@@ -38,15 +30,13 @@ function write(repo: string, path: readonly string[]): Promise<void> {
 }
 
 afterEach(() => {
-  for (const dir of folders.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  temp.removeAll();
 });
 
 describe("team file links", () => {
   it("refuses to write through a .tulis link", async () => {
-    const repo = makeFolder();
-    const outside = makeFolder();
+    const repo = temp.make();
+    const outside = temp.make();
     symlinkSync(outside, join(repo, ".tulis"), "junction");
 
     // Control: a plain write follows the link.
@@ -60,8 +50,8 @@ describe("team file links", () => {
   });
 
   it("refuses to write or list through a decisions link", async () => {
-    const repo = makeFolder();
-    const outside = makeFolder();
+    const repo = temp.make();
+    const outside = temp.make();
     mkdirSync(join(repo, ".tulis"));
     symlinkSync(outside, join(repo, ".tulis", "decisions"), "junction");
     writeFileSync(join(outside, "x.yaml"), "x");
@@ -81,8 +71,8 @@ describe("team file links", () => {
   it.skipIf(isWindows)(
     "refuses to write through a target symlink",
     async () => {
-      const repo = makeFolder();
-      const outside = makeFolder();
+      const repo = temp.make();
+      const outside = temp.make();
       const secret = join(outside, "secret.yaml");
       writeFileSync(secret, "ORIGINAL");
       mkdirSync(join(repo, ".tulis"));
@@ -109,7 +99,7 @@ describe("team file links", () => {
   it.skipIf(isWindows)(
     "refuses to write through a target symlink that stays inside the repo",
     async () => {
-      const repo = makeFolder();
+      const repo = temp.make();
       const doc = join(repo, "docs", "page.md");
       mkdirSync(join(repo, "docs"));
       writeFileSync(doc, "ORIGINAL");
@@ -129,7 +119,7 @@ describe("team file links", () => {
   );
 
   it("refuses when the target is a folder", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     mkdirSync(join(repo, ".tulis", "variants.yaml"), { recursive: true });
     expect(await reasonOf(write(repo, ["variants.yaml"]))).toBe(
       "The file is not a regular file.",
@@ -138,8 +128,8 @@ describe("team file links", () => {
   });
 
   it("leaves a link entry out of a listing", async () => {
-    const repo = makeFolder();
-    const outside = makeFolder();
+    const repo = temp.make();
+    const outside = temp.make();
     mkdirSync(join(repo, ".tulis", "decisions"), { recursive: true });
     writeFileSync(join(repo, ".tulis", "decisions", "a.yaml"), "a");
     writeFileSync(join(outside, "evil.yaml"), "evil");
@@ -162,8 +152,8 @@ describe("team file links", () => {
   });
 
   it("refuses to read a link that resolves outside", async () => {
-    const repo = makeFolder();
-    const outside = makeFolder();
+    const repo = temp.make();
+    const outside = temp.make();
     writeFileSync(join(outside, "a.yaml"), "TOPSECRET");
     mkdirSync(join(repo, ".tulis"));
     symlinkSync(outside, join(repo, ".tulis", "decisions"), "junction");
@@ -177,7 +167,7 @@ describe("team file links", () => {
   });
 
   it("reads a link that resolves inside the repo", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     mkdirSync(join(repo, "real"));
     writeFileSync(join(repo, "real", "a.yaml"), "inside");
     mkdirSync(join(repo, ".tulis"));
@@ -202,7 +192,7 @@ describe("team path names", () => {
   ];
 
   it.each(bad)("rejects %j before touching the disk", async (name) => {
-    const missing = join(makeFolder(), "does-not-exist");
+    const missing = join(temp.make(), "does-not-exist");
     const options = { maxBytes: MAX, expected: null };
     await reasonOf(writeTeamFile(missing, [name], "x", options));
     await reasonOf(writeTeamFile(missing, ["decisions", name], "x", options));

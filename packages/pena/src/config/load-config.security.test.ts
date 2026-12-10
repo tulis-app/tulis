@@ -1,25 +1,12 @@
 import { execFileSync } from "node:child_process";
-import {
-  mkdirSync,
-  mkdtempSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { ConfigError, MAX_CONFIG_BYTES, loadConfig } from "./load-config.js";
+import { createTempFolders } from "../test-support/temp-folders.js";
 
 const isWindows = process.platform === "win32";
-const folders: string[] = [];
-
-function makeFolder(): string {
-  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "tulis-sec-")));
-  folders.push(dir);
-  return dir;
-}
+const temp = createTempFolders("tulis-sec-");
 
 function configPath(repo: string): string {
   return join(repo, ".tulis", "config.yaml");
@@ -64,15 +51,13 @@ function paddedFile(size: number): string {
 }
 
 afterEach(() => {
-  for (const dir of folders.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  temp.removeAll();
 });
 
 describe("loadConfig security: links", () => {
   it("refuses a .tulis folder that links outside the repo", async () => {
-    const repo = makeFolder();
-    const outside = makeFolder();
+    const repo = temp.make();
+    const outside = temp.make();
     writeFileSync(join(outside, "config.yaml"), "version: 1\n# TOPSECRET\n");
     symlinkSync(outside, join(repo, ".tulis"), "junction");
     const error = await failure(repo);
@@ -83,8 +68,8 @@ describe("loadConfig security: links", () => {
   it.skipIf(isWindows)(
     "refuses a config file that links outside the repo",
     async () => {
-      const repo = makeFolder();
-      const outside = makeFolder();
+      const repo = temp.make();
+      const outside = temp.make();
       writeFileSync(join(outside, "secret.yaml"), "TOPSECRET: [\n");
       mkdirSync(join(repo, ".tulis"));
       symlinkSync(join(outside, "secret.yaml"), configPath(repo));
@@ -95,7 +80,7 @@ describe("loadConfig security: links", () => {
   );
 
   it.skipIf(isWindows)("reads a link that stays inside the repo", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     mkdirSync(join(repo, "settings"));
     mkdirSync(join(repo, ".tulis"));
     writeFileSync(
@@ -109,7 +94,7 @@ describe("loadConfig security: links", () => {
   });
 
   it.skipIf(isWindows)("refuses a link loop", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     mkdirSync(join(repo, ".tulis"));
     symlinkSync(configPath(repo), configPath(repo));
     const error = await failure(repo);
@@ -119,7 +104,7 @@ describe("loadConfig security: links", () => {
 
 describe("loadConfig security: special files", () => {
   it("refuses a folder named config.yaml", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     mkdirSync(configPath(repo), { recursive: true });
     const error = await failure(repo);
     expect(error.message).toContain("not a regular file");
@@ -128,7 +113,7 @@ describe("loadConfig security: special files", () => {
   it.skipIf(isWindows)(
     "refuses a FIFO without hanging",
     async () => {
-      const repo = makeFolder();
+      const repo = temp.make();
       mkdirSync(join(repo, ".tulis"));
       execFileSync("mkfifo", [configPath(repo)]);
       const started = Date.now();
@@ -142,7 +127,7 @@ describe("loadConfig security: special files", () => {
 
 describe("loadConfig security: size and text", () => {
   it("loads a file of exactly the size limit", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     const text = paddedFile(MAX_CONFIG_BYTES);
     expect(Buffer.byteLength(text)).toBe(MAX_CONFIG_BYTES);
     writeConfig(repo, text);
@@ -151,21 +136,21 @@ describe("loadConfig security: size and text", () => {
   });
 
   it("refuses a file one byte over the limit", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     writeConfig(repo, paddedFile(MAX_CONFIG_BYTES + 1));
     const error = await failure(repo);
     expect(error.message).toContain("larger than 64 KB");
   });
 
   it("refuses bytes that are not UTF-8", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     writeConfig(repo, Buffer.from([0x76, 0x3a, 0xff, 0x0a]));
     const error = await failure(repo);
     expect(error.message).toContain("not valid UTF-8");
   });
 
   it("stops an alias bomb quickly", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     const lines = ["a: &a [x, x, x, x, x, x, x, x, x]"];
     let previous = "a";
     for (const name of "bcdefghi") {
@@ -182,7 +167,7 @@ describe("loadConfig security: size and text", () => {
   });
 
   it("never puts file values in a message", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     writeConfig(
       repo,
       'version: 1\nthreshold: "TOPSECRET\\e[31m"\nprodBranch: "TOPSECRET\\e[31m"\n',

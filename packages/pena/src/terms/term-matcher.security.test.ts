@@ -47,15 +47,19 @@ describe("linear time", () => {
         const input = sentenceOf("a ".repeat(words).trim() + ".");
         return () => matcher.find(...input);
       },
+      // Alone on a quiet Mac: probe 15 ms, sizes 6, 13 and 26 ms. Limits are
+      // at least 20 times that; the floor is 300 ms.
       probe: { size: 1500, limitMs: 400 },
       sizes: [1500, 3000, 6000],
       smallLimitMs: 400,
       largeLimitMs: 1000,
       slack: 3,
-      floorMs: 50,
+      floorMs: 300,
     });
   });
 
+  // Guard only: the run is one long token, so even without the length cap the
+  // search does a few binary-search steps on a long string (about 1 ms).
   it("handles one long run of joined words", () => {
     const joined = createTermMatcher([{ text: "log-log-in", group: 0 }]);
     expectLinearTime({
@@ -65,12 +69,13 @@ describe("linear time", () => {
         );
         return () => joined.find(...input);
       },
+      // Alone on a quiet Mac: probe 5 ms, sizes 3, 5 and 11 ms.
       probe: { size: 20_000, limitMs: 400 },
       sizes: [20_000, 40_000, 80_000],
       smallLimitMs: 400,
       largeLimitMs: 1000,
       slack: 3,
-      floorMs: 50,
+      floorMs: 300,
     });
   });
 
@@ -81,12 +86,14 @@ describe("linear time", () => {
         const input = sentenceOf("log - ".repeat(Math.ceil(size / 6)));
         return () => dashed.find(...input);
       },
+      // Alone on a quiet Mac: about 0.2 to 3 ms at every size, so these limits
+      // are far above 20 times.
       probe: { size: 20_000, limitMs: 400 },
       sizes: [20_000, 40_000, 80_000],
       smallLimitMs: 400,
       largeLimitMs: 1000,
       slack: 3,
-      floorMs: 50,
+      floorMs: 300,
     });
   });
 });
@@ -132,12 +139,17 @@ describe("building a matcher", () => {
         const entries = largeEntries(groups);
         return () => createTermMatcher(entries);
       },
-      probe: { size: 200, limitMs: 1500 },
-      sizes: [25, 50, 100, 200],
+      // Alone on a quiet Mac: probe (size 200) 160 ms, sizes 17, 79 and about
+      // 300 ms at 400. Limits are at least 20 times that. Size 400 against 25
+      // is 16 times the work, so a quadratic step would be about 256 times
+      // slower and fails the growth check (a `records.some` check per form
+      // takes about 3,700 ms at 400 against a growth limit near 1,200 ms).
+      probe: { size: 200, limitMs: 3300 },
+      sizes: [25, 100, 400],
       smallLimitMs: 400,
-      largeLimitMs: 1500,
+      largeLimitMs: 6400,
       slack: 3,
-      floorMs: 100,
+      floorMs: 400,
     });
   });
 });

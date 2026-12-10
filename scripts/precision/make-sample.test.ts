@@ -70,7 +70,6 @@ function options(extra: Partial<MakeSampleOptions> = {}): MakeSampleOptions {
 }
 
 beforeAll(async () => {
-  // Two full runs on a real throwaway repo: about 3 s here, slower on CI.
   repo = await createTestRepo();
   commit = await repo.commit({ message: "docs", files: FILES });
   corpus = {
@@ -153,15 +152,13 @@ describe("makeCorpusSample", () => {
     }
   });
 
-  it("flags: 1 picks the lowest key", { timeout: 30_000 }, async () => {
-    // A full run on a real repo, slower on CI.
+  it("flags: 1 picks the lowest key", async () => {
     const one = await makeCorpusSample(options({ flags: 1 }));
     expect(one.info.flagsFound).toBe(2);
     expect(one.flags).toEqual([first.flags[0]]);
   });
 
-  it("pages limits the pages checked", { timeout: 30_000 }, async () => {
-    // A full run on a real repo, slower on CI.
+  it("pages limits the pages checked", async () => {
     const lines: string[] = [];
     const few = await makeCorpusSample(
       options({ pages: 1, log: (line) => lines.push(line) }),

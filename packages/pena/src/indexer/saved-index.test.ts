@@ -1,4 +1,8 @@
-import { createTestRepo, type TestRepo } from "@tulis/testkit";
+import {
+  createTestRepo,
+  expectFasterThan,
+  type TestRepo,
+} from "@tulis/testkit";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { DEFAULT_CONFIG } from "../config/config-defaults.js";
 import type { TulisConfig } from "../config/config-types.js";
@@ -342,7 +346,7 @@ describe("a hand-made index", () => {
 });
 
 describe("a large index", () => {
-  it("parses 20,000 docs quickly", { timeout: 30_000 }, () => {
+  it("parses 20,000 docs quickly", () => {
     const docs: IndexedDoc[] = Array.from({ length: 20_000 }, (_, index) => ({
       path: `docs/d${String(index).padStart(6, "0")}.md`,
       blobId: String(index).padStart(40, "0"),
@@ -373,10 +377,12 @@ describe("a large index", () => {
       listingWarnings: [],
     };
     const data = JSON.parse(JSON.stringify(savedIndexData(saved))) as unknown;
-    const start = performance.now();
     const parsed = parseSavedIndex(data);
-    const elapsed = performance.now() - start;
     expect(parsed?.docs).toHaveLength(20_000);
-    expect(elapsed).toBeLessThan(5000);
+    // Alone on a quiet Mac: about 8 ms. The limit is at least 20 times that.
+    expectFasterThan(() => parseSavedIndex(data), 200, {
+      label: "parse 20,000 docs",
+      runs: 3,
+    });
   });
 });

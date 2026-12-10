@@ -1,18 +1,14 @@
 import {
   mkdirSync,
-  mkdtempSync,
   openSync,
   closeSync,
   ftruncateSync,
   readFileSync,
   readdirSync,
-  realpathSync,
-  rmSync,
   statSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -21,20 +17,13 @@ import {
   writeReviewText,
 } from "./review-file-io.js";
 import { MAX_REVIEW_BYTES } from "./review-types.js";
+import { createTempFolders } from "../test-support/temp-folders.js";
 
 const isWindows = process.platform === "win32";
-const folders: string[] = [];
-
-function makeFolder(): string {
-  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "tulis-revsec-")));
-  folders.push(dir);
-  return dir;
-}
+const temp = createTempFolders("tulis-revsec-");
 
 afterEach(() => {
-  for (const folder of folders.splice(0)) {
-    rmSync(folder, { recursive: true, force: true });
-  }
+  temp.removeAll();
 });
 
 async function reasonOf(promise: Promise<unknown>): Promise<string> {
@@ -63,7 +52,7 @@ describe("readReviewText refusals", () => {
   it.skipIf(isWindows)(
     "refuses a link, and does not read the target",
     async () => {
-      const dir = makeFolder();
+      const dir = temp.make();
       writeFileSync(join(dir, "secret.txt"), "SECRET\n");
       symlinkSync(join(dir, "secret.txt"), join(dir, "review.yaml"));
       expect(await reasonOf(readReviewText(join(dir, "review.yaml")))).toBe(
@@ -73,7 +62,7 @@ describe("readReviewText refusals", () => {
   );
 
   it.skipIf(isWindows)("refuses a link that points nowhere", async () => {
-    const dir = makeFolder();
+    const dir = temp.make();
     symlinkSync(join(dir, "gone"), join(dir, "review.yaml"));
     expect(await reasonOf(readReviewText(join(dir, "review.yaml")))).toContain(
       "is a link",
@@ -81,7 +70,7 @@ describe("readReviewText refusals", () => {
   });
 
   it.skipIf(isWindows)("refuses a folder", async () => {
-    const dir = makeFolder();
+    const dir = temp.make();
     mkdirSync(join(dir, "review.yaml"));
     expect(await reasonOf(readReviewText(join(dir, "review.yaml")))).toBe(
       "The review file is not a regular file, so Tulis did not read it.",
@@ -89,7 +78,7 @@ describe("readReviewText refusals", () => {
   });
 
   it("refuses a file over the size limit and reads one at the limit", async () => {
-    const dir = makeFolder();
+    const dir = temp.make();
     sparseFile(join(dir, "big.yaml"), MAX_REVIEW_BYTES + 1);
     expect(await reasonOf(readReviewText(join(dir, "big.yaml")))).toBe(
       "The review file is larger than 32 MB, so Tulis did not read it.",
@@ -101,7 +90,7 @@ describe("readReviewText refusals", () => {
   });
 
   it("refuses text that is not valid UTF-8", async () => {
-    const dir = makeFolder();
+    const dir = temp.make();
     writeFileSync(join(dir, "bad.yaml"), Buffer.from([0x76, 0xff, 0xfe, 0x0a]));
     expect(await reasonOf(readReviewText(join(dir, "bad.yaml")))).toBe(
       "The review file is not valid UTF-8 text.",
@@ -109,7 +98,7 @@ describe("readReviewText refusals", () => {
   });
 
   it("keeps a byte order mark in the text", async () => {
-    const dir = makeFolder();
+    const dir = temp.make();
     const bom = String.fromCodePoint(0xfeff);
     writeFileSync(join(dir, "bom.yaml"), `${bom}version: 1\n`);
     expect(await readReviewText(join(dir, "bom.yaml"))).toBe(
@@ -118,7 +107,7 @@ describe("readReviewText refusals", () => {
   });
 
   it("never puts the path or file text in a reason", async () => {
-    const dir = makeFolder();
+    const dir = temp.make();
     writeFileSync(join(dir, "bad.yaml"), Buffer.from([0xff]));
     expect(await reasonOf(readReviewText(join(dir, "bad.yaml")))).not.toContain(
       dir,
@@ -130,7 +119,7 @@ describe("writeReviewText refusals", () => {
   it.skipIf(isWindows)(
     "refuses a link and leaves the target alone",
     async () => {
-      const dir = makeFolder();
+      const dir = temp.make();
       const target = join(dir, "target.txt");
       writeFileSync(target, "KEEP\n");
       symlinkSync(target, join(dir, "review.yaml"));
@@ -143,7 +132,7 @@ describe("writeReviewText refusals", () => {
   );
 
   it("refuses a folder in the target's place", async () => {
-    const dir = makeFolder();
+    const dir = temp.make();
     mkdirSync(join(dir, "review.yaml"));
     expect(
       await reasonOf(writeReviewText(join(dir, "review.yaml"), "NEW\n")),
@@ -152,7 +141,7 @@ describe("writeReviewText refusals", () => {
   });
 
   it("does not create a missing folder", async () => {
-    const dir = makeFolder();
+    const dir = temp.make();
     expect(
       await reasonOf(
         writeReviewText(join(dir, "nope", "review.yaml"), "NEW\n"),
@@ -164,7 +153,7 @@ describe("writeReviewText refusals", () => {
   });
 
   it("refuses a text over the size limit and writes nothing", async () => {
-    const dir = makeFolder();
+    const dir = temp.make();
     const reason = await reasonOf(
       writeReviewText(
         join(dir, "review.yaml"),
@@ -176,7 +165,7 @@ describe("writeReviewText refusals", () => {
   });
 
   it.skipIf(isWindows)("leaves the old file when a write fails", async () => {
-    const dir = makeFolder();
+    const dir = temp.make();
     writeFileSync(join(dir, "review.yaml"), "OLD\n");
     symlinkSync(join(dir, "review.yaml"), join(dir, "link.yaml"));
     await reasonOf(writeReviewText(join(dir, "link.yaml"), "NEW\n"));
@@ -186,7 +175,7 @@ describe("writeReviewText refusals", () => {
 
 describe("paths that start with a dash", () => {
   it.skipIf(isWindows)("treats them as plain file names", async () => {
-    const dir = makeFolder();
+    const dir = temp.make();
     const before = process.cwd();
     process.chdir(dir);
     try {

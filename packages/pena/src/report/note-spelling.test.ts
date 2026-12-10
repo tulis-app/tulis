@@ -1,3 +1,4 @@
+import { expectFasterThan } from "@tulis/testkit";
 import { describe, expect, it } from "vitest";
 import { noteSpelling } from "./note-spelling.js";
 
@@ -78,13 +79,23 @@ describe("noteSpelling", () => {
   });
 
   it("handles a huge line in linear time", () => {
-    const line = "{{<" + " ".repeat(2_000_000) + "note >}}";
-    const start = performance.now();
+    const line = "{{<" + " ".repeat(8_000_000) + "note >}}";
+    const alerts = ">" + "[!".repeat(2_000_000);
+    // Marker after eight million leading spaces: the line is cut first, so this is all blanks.
+    const spaced = " ".repeat(8_000_000) + "> [!note]";
     expect(noteSpelling("hugo-shortcode", line)).toBeUndefined();
-    expect(noteSpelling("github-alert", ">" + "[!".repeat(500_000))).toBe(
-      undefined,
+    expect(noteSpelling("github-alert", alerts)).toBeUndefined();
+    expect(noteSpelling("github-alert", spaced)).toBeUndefined();
+    // Alone on a quiet Mac: about 0.2 ms. The limit is at least 20 times that.
+    expectFasterThan(
+      () => {
+        noteSpelling("hugo-shortcode", line);
+        noteSpelling("github-alert", alerts);
+        noteSpelling("github-alert", spaced);
+      },
+      10,
+      { label: "huge lines", runs: 3 },
     );
-    expect(performance.now() - start).toBeLessThan(500);
   });
 
   it("ignores other syntaxes", () => {

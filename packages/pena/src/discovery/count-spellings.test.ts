@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { prepareDoc, type PreparedDoc } from "../prepare/prepare-doc.js";
+import { preparedDoc } from "../test-support/prepared-doc.js";
 import { MAX_SPELLING_LENGTH, type DocSpellings } from "./discovery-types.js";
 import {
   countSpellings,
@@ -8,24 +8,16 @@ import {
   createSpellingTallyUpTo,
 } from "./count-spellings.js";
 
-function prepared(text: string): PreparedDoc {
-  const doc = prepareDoc(text, "markdown");
-  if (doc.kind !== "prepared") {
-    throw new Error("not prepared");
-  }
-  return doc;
-}
-
 function counts(text: string): Map<string, number> {
   const result = new Map<string, number>();
-  for (const item of countSpellings(prepared(text)).spellings) {
+  for (const item of countSpellings(preparedDoc(text)).spellings) {
     result.set(item.spelling, item.uses);
   }
   return result;
 }
 
 function lineOf(text: string, spelling: string): number | undefined {
-  return countSpellings(prepared(text)).spellings.find(
+  return countSpellings(preparedDoc(text)).spellings.find(
     (item) => item.spelling === spelling,
   )?.line;
 }
@@ -78,7 +70,7 @@ describe("countSpellings", () => {
   });
 
   it("reports the column of the first use", () => {
-    const doc = prepared("Alpha beta.\n\nGamma alpha beta.\n");
+    const doc = preparedDoc("Alpha beta.\n\nGamma alpha beta.\n");
     const found = new Map(
       countSpellings(doc).spellings.map((item) => [item.spelling, item]),
     );
@@ -126,7 +118,7 @@ describe("countSpellings", () => {
   it("makes no pair when two words touch with nothing between them", () => {
     // The tokenizer never splits a word without a visible gap, so touch two
     // tokens by hand to reach the empty gap rule.
-    const doc = prepared("ab cd");
+    const doc = preparedDoc("ab cd");
     const [first, second] = doc.blocks.flatMap((block) =>
       block.sentences.flatMap((sentence) => sentence.tokens),
     );
@@ -216,11 +208,13 @@ describe("countSpellings", () => {
 
   it("sorts in UTF-16 order", () => {
     const high = String.fromCodePoint(0xe9);
-    const names = countSpellings(prepared(`${high} zeta Beta alpha`))
+    const names = countSpellings(preparedDoc(`${high} zeta Beta alpha`))
       .spellings.map((item) => item.spelling)
       .filter((spelling) => !spelling.includes(" "));
     expect(names).toEqual(["alpha", "beta", "zeta", high]);
-    const all = countSpellings(prepared(`${high} zeta Beta alpha`)).spellings;
+    const all = countSpellings(
+      preparedDoc(`${high} zeta Beta alpha`),
+    ).spellings;
     const sorted = all
       .map((item) => item.spelling)
       .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
@@ -228,7 +222,7 @@ describe("countSpellings", () => {
   });
 
   it("keeps the first spellings met when over the cap", () => {
-    const doc = prepared("one two three four one two");
+    const doc = preparedDoc("one two three four one two");
     const result = countSpellingsUpTo(doc, 3);
     expect(result.truncated).toBe(true);
     expect(result.spellings).toEqual([
@@ -239,7 +233,7 @@ describe("countSpellings", () => {
   });
 
   it("is not truncated at exactly the cap", () => {
-    const result = countSpellingsUpTo(prepared("one two"), 3);
+    const result = countSpellingsUpTo(preparedDoc("one two"), 3);
     expect(result.truncated).toBe(false);
     expect(result.spellings).toHaveLength(3);
   });

@@ -5,7 +5,8 @@ import { MAX_OBSERVATIONS_PER_EXTRACTOR } from "../extract/observation.js";
 import { createExtractorRegistry } from "../extract/registry.js";
 import { runExtractors } from "../extract/run-extractors.js";
 import { sentenceTags } from "../prepare/sentence-tags.js";
-import { prepareDoc, type PreparedDoc } from "../prepare/prepare-doc.js";
+import { type PreparedDoc } from "../prepare/prepare-doc.js";
+import { preparedDoc } from "../test-support/prepared-doc.js";
 import { createVerbNounExtractor } from "./verb-noun-extractor.js";
 
 const groups: readonly VariantGroup[] = [
@@ -25,14 +26,6 @@ const groups: readonly VariantGroup[] = [
   },
 ];
 
-function prepared(text: string): PreparedDoc {
-  const doc = prepareDoc(text, "markdown");
-  if (doc.kind !== "prepared") {
-    throw new Error("expected a prepared doc");
-  }
-  return doc;
-}
-
 function run(doc: PreparedDoc) {
   return runExtractors(
     createExtractorRegistry([createVerbNounExtractor(groups)]),
@@ -47,7 +40,7 @@ describe("timing", () => {
   it("stays linear for a long paragraph of matches", () => {
     expectLinearTime({
       prepare: (size) => {
-        const doc = prepared(
+        const doc = preparedDoc(
           "login to the portal setup the cluster ".repeat(size) + "\n",
         );
         return () => run(doc);
@@ -71,7 +64,7 @@ describe("timing", () => {
     const extractor = createVerbNounExtractor(groups);
     expectLinearTime({
       prepare: (size) => {
-        const doc = prepared("login ".repeat(size) + "\n");
+        const doc = preparedDoc("login ".repeat(size) + "\n");
         const units = doc.blocks.flatMap((block) =>
           block.sentences.map((sentence) => {
             sentenceTags(sentence);
@@ -97,7 +90,7 @@ describe("timing", () => {
   it("handles a 256 KiB paragraph, the runner capping the findings", () => {
     const text = "login to the portal setup the cluster ".repeat(6900);
     expect(text.length).toBeGreaterThan(256 * 1024);
-    const result = run(prepared(text + "\n"));
+    const result = run(preparedDoc(text + "\n"));
     // 6,900 repeats give 13,800 findings; the runner keeps the first 10,000.
     expect(result.problems).toEqual([
       {
@@ -120,13 +113,13 @@ describe("edges", () => {
       "login. setup",
       "log-in",
     ]) {
-      const result = run(prepared(text + "\n"));
+      const result = run(preparedDoc(text + "\n"));
       expect(result.problems).toEqual([]);
     }
   });
 
   it("never throws, and carries no doc text if it did", () => {
     const secret = "SECRET-PHRASE login";
-    expect(() => run(prepared(secret + "\n"))).not.toThrow();
+    expect(() => run(preparedDoc(secret + "\n"))).not.toThrow();
   });
 });

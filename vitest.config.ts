@@ -14,6 +14,13 @@ export default defineConfig({
     },
   },
   test: {
+    // A busy machine or a slow CI runner can stretch a healthy test past the
+    // 5 s default; 30 s still stops a hung test. Speed limits live in the
+    // timing tests themselves, not here.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
+    // A test that asserts nothing can't fail, so it fails here instead.
+    expect: { requireAssertions: true },
     // Worker threads started by tests need this hook to load Pena's .ts source.
     execArgv: [
       // Pena's source uses parameter properties, which type stripping rejects.

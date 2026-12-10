@@ -104,7 +104,7 @@ describe("git runner security", () => {
     // Control: plain git takes the same text as an option and writes x.md.
     await repo.git(["log", "--output=x.md"]);
     expect(existsSync(join(repo.dir, "x.md"))).toBe(true);
-  }, 30_000);
+  });
 
   // Proves a textconv program from repo config is never run.
   it("does not run a textconv program from repo config", async () => {
@@ -125,7 +125,7 @@ describe("git runner security", () => {
     // Control: plain git runs the program.
     await repo.git(["show", "HEAD"]);
     expect(existsSync(markerPath)).toBe(true);
-  }, 30_000);
+  });
 
   // Proves an external diff program from repo config is never run. log, show
   // and diff-tree skip external diff tools by default, so this guards against
@@ -148,7 +148,7 @@ describe("git runner security", () => {
       // The script is not a real diff tool, so git may exit non-zero.
     }
     expect(existsSync(markerPath)).toBe(true);
-  }, 30_000);
+  });
 
   // Proves GIT_DIR and GIT_WORK_TREE from the caller's environment are ignored.
   it("ignores GIT_DIR and GIT_WORK_TREE from the caller", async () => {
@@ -170,7 +170,7 @@ describe("git runner security", () => {
       GIT_WORK_TREE: repoB.dir,
     });
     expect((await runner.run("rev-parse", ["HEAD"])).trim()).toBe(shaA);
-  }, 30_000);
+  });
 
   // Proves GIT_EXTERNAL_DIFF from the caller's environment is ignored. Like
   // the diff.external test, this guards against external diffs being turned on.
@@ -186,7 +186,7 @@ describe("git runner security", () => {
     await runner.run("show", ["HEAD"]);
     await runner.run("log", ["-p"]);
     expect(existsSync(markerPath)).toBe(false);
-  }, 30_000);
+  });
 
   // Proves GIT_CONFIG_PARAMETERS from the caller's environment is ignored.
   // It uses a harmless setting with visible output, because the hardening
@@ -202,7 +202,7 @@ describe("git runner security", () => {
     }).run("log", args);
     expect(injected).toBe(plain);
     expect(plain.trim().length).toBeLessThan(20);
-  }, 30_000);
+  });
 
   // Proves a partial clone never downloads missing objects.
   it("never downloads objects in a partial clone", async () => {
@@ -257,7 +257,7 @@ describe("git runner security", () => {
     // Control: plain git downloads the blob.
     expect(await clone.git(["cat-file", "-p", oldBlob])).toBe("one\n");
     expect(await countMissing(clone)).toBeLessThan(missingBefore);
-  }, 30_000);
+  });
 
   // Proves terminal escape codes in git's stderr are made safe.
   it("removes terminal escape codes from git's stderr", async () => {
@@ -273,7 +273,7 @@ describe("git runner security", () => {
     expect(error.message).not.toContain("\u001b");
     expect(error.stderr).not.toContain("\u001b");
     expect(error.stderr).toContain("?[31m");
-  }, 30_000);
+  });
 
   /** Runs cat-file --batch through start() and returns everything it printed for one object ID. */
   async function batchRead(runner: GitRunner, id: string): Promise<string> {
@@ -308,7 +308,7 @@ describe("git runner security", () => {
 
     // Control: plain git follows the replace ref.
     expect(await repo.git(["cat-file", "-p", a])).toBe("fake\n");
-  }, 30_000);
+  });
 
   // Proves GIT_CONFIG_COUNT variables from the caller are ignored by start().
   it("ignores GIT_CONFIG_COUNT from the caller in start()", async () => {
@@ -340,7 +340,7 @@ describe("git runner security", () => {
       { cwd: repo.dir, env: injected },
     );
     expect(stdout.trim()).toHaveLength(20);
-  }, 30_000);
+  });
 
   // Proves a path is matched literally, never as a glob.
   it("treats a path with glob characters literally", async () => {
@@ -375,5 +375,5 @@ describe("git runner security", () => {
       "a.md",
       "b.md",
     ]);
-  }, 30_000);
+  });
 });

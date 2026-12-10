@@ -2,6 +2,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   createTestRepo,
+  expectFasterThan,
   expectLinearTime,
   type TestRepo,
 } from "@tulis/testkit";
@@ -18,7 +19,6 @@ import {
 } from "./list-docs.js";
 import { refreshListing, type ListingBase } from "./refresh-listing.js";
 
-const T = 30_000;
 const BAD = String.fromCodePoint(0xfffd);
 const EMOJI = String.fromCodePoint(0x1f600);
 const SUB_ID = "d".repeat(40);
@@ -119,299 +119,255 @@ async function chain(
 }
 
 describe("refreshListing equals listDocs on real repos", () => {
-  it(
-    "add, modify, delete, non-doc change and executable bit",
-    async () => {
-      const repo = await newRepo();
-      const commits = await chain(repo, [
-        [
-          { path: "a.md", content: "a" },
-          { path: "b.md", content: "b" },
-          { path: "notes.txt", content: "t" },
-        ],
-        [{ path: "c.md", content: "c" }],
-        [{ path: "a.md", content: "a2" }],
-        [{ path: "b.md", remove: true }],
-        [{ path: "notes.txt", content: "t2" }],
-        [{ path: "a.md", content: "a2", mode: "100755" }],
-        [{ path: "a.md", content: "a2", mode: "100644" }],
-      ]);
-      const listings = await expectRefreshEqualsFull(
-        repo,
-        commits,
-        DEFAULT_CONFIG,
-      );
-      expect(listings[1]?.docs.map((d) => d.path)).toEqual([
-        "a.md",
-        "b.md",
-        "c.md",
-      ]);
-    },
-    T,
-  );
+  it("add, modify, delete, non-doc change and executable bit", async () => {
+    const repo = await newRepo();
+    const commits = await chain(repo, [
+      [
+        { path: "a.md", content: "a" },
+        { path: "b.md", content: "b" },
+        { path: "notes.txt", content: "t" },
+      ],
+      [{ path: "c.md", content: "c" }],
+      [{ path: "a.md", content: "a2" }],
+      [{ path: "b.md", remove: true }],
+      [{ path: "notes.txt", content: "t2" }],
+      [{ path: "a.md", content: "a2", mode: "100755" }],
+      [{ path: "a.md", content: "a2", mode: "100644" }],
+    ]);
+    const listings = await expectRefreshEqualsFull(
+      repo,
+      commits,
+      DEFAULT_CONFIG,
+    );
+    expect(listings[1]?.docs.map((d) => d.path)).toEqual([
+      "a.md",
+      "b.md",
+      "c.md",
+    ]);
+  });
 
-  it(
-    "renames, with and without an edit",
-    async () => {
-      const repo = await newRepo();
-      const commits = await chain(repo, [
-        [
-          { path: "old.md", content: "same\n" },
-          { path: "x.md", content: "x\n" },
-        ],
-        [
-          { path: "old.md", remove: true },
-          { path: "docs/new.md", content: "same\n" },
-        ],
-        [
-          { path: "x.md", remove: true },
-          { path: "y.md", content: "x edited\n" },
-        ],
-      ]);
-      await expectRefreshEqualsFull(repo, commits, DEFAULT_CONFIG);
-    },
-    T,
-  );
+  it("renames, with and without an edit", async () => {
+    const repo = await newRepo();
+    const commits = await chain(repo, [
+      [
+        { path: "old.md", content: "same\n" },
+        { path: "x.md", content: "x\n" },
+      ],
+      [
+        { path: "old.md", remove: true },
+        { path: "docs/new.md", content: "same\n" },
+      ],
+      [
+        { path: "x.md", remove: true },
+        { path: "y.md", content: "x edited\n" },
+      ],
+    ]);
+    await expectRefreshEqualsFull(repo, commits, DEFAULT_CONFIG);
+  });
 
-  it(
-    "a doc moved into an excluded folder and back",
-    async () => {
-      const repo = await newRepo();
-      const config = { ...DEFAULT_CONFIG, exclude: ["**/drafts/**"] };
-      const commits = await chain(repo, [
-        [
-          { path: "a.md", content: "a" },
-          { path: "keep.md", content: "k" },
-        ],
-        [
-          { path: "a.md", remove: true },
-          { path: "drafts/a.md", content: "a" },
-        ],
-        [
-          { path: "drafts/a.md", remove: true },
-          { path: "a.md", content: "a" },
-        ],
-      ]);
-      const listings = await expectRefreshEqualsFull(repo, commits, config);
-      expect(listings[1]?.docs.map((d) => d.path)).toEqual(["keep.md"]);
-    },
-    T,
-  );
+  it("a doc moved into an excluded folder and back", async () => {
+    const repo = await newRepo();
+    const config = { ...DEFAULT_CONFIG, exclude: ["**/drafts/**"] };
+    const commits = await chain(repo, [
+      [
+        { path: "a.md", content: "a" },
+        { path: "keep.md", content: "k" },
+      ],
+      [
+        { path: "a.md", remove: true },
+        { path: "drafts/a.md", content: "a" },
+      ],
+      [
+        { path: "drafts/a.md", remove: true },
+        { path: "a.md", content: "a" },
+      ],
+    ]);
+    const listings = await expectRefreshEqualsFull(repo, commits, config);
+    expect(listings[1]?.docs.map((d) => d.path)).toEqual(["keep.md"]);
+  });
 
-  it(
-    "a file replaced by a symlink and back",
-    async () => {
-      const repo = await newRepo();
-      const commits = await chain(repo, [
-        [{ path: "a.md", content: "a" }],
-        [{ path: "a.md", content: "target.md", mode: "120000" }],
-        [{ path: "a.md", content: "a again" }],
-      ]);
-      const listings = await expectRefreshEqualsFull(
-        repo,
-        commits,
-        DEFAULT_CONFIG,
-      );
-      expect(listings[1]?.warnings).toEqual([
-        { kind: "skipped-entry", path: "a.md", reason: "symlink" },
-      ]);
-    },
-    T,
-  );
+  it("a file replaced by a symlink and back", async () => {
+    const repo = await newRepo();
+    const commits = await chain(repo, [
+      [{ path: "a.md", content: "a" }],
+      [{ path: "a.md", content: "target.md", mode: "120000" }],
+      [{ path: "a.md", content: "a again" }],
+    ]);
+    const listings = await expectRefreshEqualsFull(
+      repo,
+      commits,
+      DEFAULT_CONFIG,
+    );
+    expect(listings[1]?.warnings).toEqual([
+      { kind: "skipped-entry", path: "a.md", reason: "symlink" },
+    ]);
+  });
 
-  it(
-    "a symlink at a doc path added, retargeted and removed",
-    async () => {
-      const repo = await newRepo();
-      const commits = await chain(repo, [
-        [{ path: "a.md", content: "a" }],
-        [{ path: "link.md", content: "a.md", mode: "120000" }],
-        [{ path: "link.md", content: "other.md", mode: "120000" }],
-        [{ path: "link.md", remove: true }],
-      ]);
-      const listings = await expectRefreshEqualsFull(
-        repo,
-        commits,
-        DEFAULT_CONFIG,
-      );
-      expect(listings[2]?.warnings).toHaveLength(1);
-      expect(listings[3]?.warnings).toEqual([]);
-    },
-    T,
-  );
+  it("a symlink at a doc path added, retargeted and removed", async () => {
+    const repo = await newRepo();
+    const commits = await chain(repo, [
+      [{ path: "a.md", content: "a" }],
+      [{ path: "link.md", content: "a.md", mode: "120000" }],
+      [{ path: "link.md", content: "other.md", mode: "120000" }],
+      [{ path: "link.md", remove: true }],
+    ]);
+    const listings = await expectRefreshEqualsFull(
+      repo,
+      commits,
+      DEFAULT_CONFIG,
+    );
+    expect(listings[2]?.warnings).toHaveLength(1);
+    expect(listings[3]?.warnings).toEqual([]);
+  });
 
-  it(
-    "a submodule at a doc path added and removed",
-    async () => {
-      const repo = await newRepo();
-      const commits = await chain(repo, [
-        [{ path: "a.md", content: "a" }],
-        [{ path: "sub.md", content: "", mode: "160000" }],
-        [{ path: "sub.md", remove: true }],
-        [{ path: "a.md", content: "", mode: "160000" }],
-        [{ path: "a.md", content: "a back" }],
-      ]);
-      const listings = await expectRefreshEqualsFull(
-        repo,
-        commits,
-        DEFAULT_CONFIG,
-      );
-      expect(listings[1]?.warnings).toEqual([
-        { kind: "skipped-entry", path: "sub.md", reason: "submodule" },
-      ]);
-      expect(listings[2]?.warnings).toEqual([]);
-    },
-    T,
-  );
+  it("a submodule at a doc path added and removed", async () => {
+    const repo = await newRepo();
+    const commits = await chain(repo, [
+      [{ path: "a.md", content: "a" }],
+      [{ path: "sub.md", content: "", mode: "160000" }],
+      [{ path: "sub.md", remove: true }],
+      [{ path: "a.md", content: "", mode: "160000" }],
+      [{ path: "a.md", content: "a back" }],
+    ]);
+    const listings = await expectRefreshEqualsFull(
+      repo,
+      commits,
+      DEFAULT_CONFIG,
+    );
+    expect(listings[1]?.warnings).toEqual([
+      { kind: "skipped-entry", path: "sub.md", reason: "submodule" },
+    ]);
+    expect(listings[2]?.warnings).toEqual([]);
+  });
 
-  it(
-    "a file replaced by a folder of the same name, and back",
-    async () => {
-      const repo = await newRepo();
-      const commits = await chain(repo, [
-        [{ path: "a.md", content: "a" }],
-        [
-          { path: "a.md", remove: true },
-          { path: "a.md/x.md", content: "x" },
-        ],
-        [
-          { path: "a.md/x.md", remove: true },
-          { path: "a.md", content: "a2" },
-        ],
-      ]);
-      await expectRefreshEqualsFull(repo, commits, DEFAULT_CONFIG);
-    },
-    T,
-  );
+  it("a file replaced by a folder of the same name, and back", async () => {
+    const repo = await newRepo();
+    const commits = await chain(repo, [
+      [{ path: "a.md", content: "a" }],
+      [
+        { path: "a.md", remove: true },
+        { path: "a.md/x.md", content: "x" },
+      ],
+      [
+        { path: "a.md/x.md", remove: true },
+        { path: "a.md", content: "a2" },
+      ],
+    ]);
+    await expectRefreshEqualsFull(repo, commits, DEFAULT_CONFIG);
+  });
 
-  it(
-    "an .md renamed to .mdx changes the syntax",
-    async () => {
-      const repo = await newRepo();
-      const commits = await chain(repo, [
-        [{ path: "a.md", content: "a" }],
-        [
-          { path: "a.md", remove: true },
-          { path: "a.mdx", content: "a" },
-        ],
-        [
-          { path: "a.mdx", remove: true },
-          { path: "a.md", content: "a" },
-        ],
-      ]);
-      const listings = await expectRefreshEqualsFull(
-        repo,
-        commits,
-        DEFAULT_CONFIG,
-      );
-      expect(listings[1]?.docs.map((d) => d.syntax)).toEqual(["mdx"]);
-    },
-    T,
-  );
+  it("an .md renamed to .mdx changes the syntax", async () => {
+    const repo = await newRepo();
+    const commits = await chain(repo, [
+      [{ path: "a.md", content: "a" }],
+      [
+        { path: "a.md", remove: true },
+        { path: "a.mdx", content: "a" },
+      ],
+      [
+        { path: "a.mdx", remove: true },
+        { path: "a.md", content: "a" },
+      ],
+    ]);
+    const listings = await expectRefreshEqualsFull(
+      repo,
+      commits,
+      DEFAULT_CONFIG,
+    );
+    expect(listings[1]?.docs.map((d) => d.syntax)).toEqual(["mdx"]);
+  });
 
-  it(
-    "keeps docs in byte order around a/, a-, a0 and astral names",
-    async () => {
-      const repo = await newRepo();
-      const emoji = `${EMOJI}.md`;
-      const high = `${String.fromCodePoint(0xffff)}.md`;
-      const commits = await chain(repo, [
-        [
-          { path: "a.md", content: "1" },
-          { path: "a/b.md", content: "2" },
-        ],
-        [
-          { path: "a-b.md", content: "3" },
-          { path: emoji, content: "4" },
-        ],
-        [
-          { path: "a0.md", content: "5" },
-          { path: high, content: "6" },
-        ],
-        [
-          { path: "a/b.md", content: "2 edited" },
-          { path: emoji, remove: true },
-        ],
-        [{ path: emoji, content: "back" }],
-      ]);
-      const listings = await expectRefreshEqualsFull(
-        repo,
-        commits,
-        DEFAULT_CONFIG,
-      );
-      // Byte order puts the astral name after U+FFFF, unlike UTF-16 order.
-      expect(listings[2]?.docs.map((d) => d.path)).toEqual([
-        "a-b.md",
-        "a.md",
-        "a/b.md",
-        "a0.md",
-        high,
-        emoji,
-      ]);
-    },
-    T,
-  );
+  it("keeps docs in byte order around a/, a-, a0 and astral names", async () => {
+    const repo = await newRepo();
+    const emoji = `${EMOJI}.md`;
+    const high = `${String.fromCodePoint(0xffff)}.md`;
+    const commits = await chain(repo, [
+      [
+        { path: "a.md", content: "1" },
+        { path: "a/b.md", content: "2" },
+      ],
+      [
+        { path: "a-b.md", content: "3" },
+        { path: emoji, content: "4" },
+      ],
+      [
+        { path: "a0.md", content: "5" },
+        { path: high, content: "6" },
+      ],
+      [
+        { path: "a/b.md", content: "2 edited" },
+        { path: emoji, remove: true },
+      ],
+      [{ path: emoji, content: "back" }],
+    ]);
+    const listings = await expectRefreshEqualsFull(
+      repo,
+      commits,
+      DEFAULT_CONFIG,
+    );
+    // Byte order puts the astral name after U+FFFF, unlike UTF-16 order.
+    expect(listings[2]?.docs.map((d) => d.path)).toEqual([
+      "a-b.md",
+      "a.md",
+      "a/b.md",
+      "a0.md",
+      high,
+      emoji,
+    ]);
+  });
 
-  it(
-    "a team include and exclude config",
-    async () => {
-      const repo = await newRepo();
-      const config = {
-        ...DEFAULT_CONFIG,
-        include: ["docs/**/*.md"],
-        exclude: ["docs/internal/**"],
-      };
-      const commits = await chain(repo, [
-        [
-          { path: "docs/a.md", content: "a" },
-          { path: "docs/internal/b.md", content: "b" },
-          { path: "other/c.md", content: "c" },
-        ],
-        [
-          { path: "other/c.md", remove: true },
-          { path: "docs/c.md", content: "c" },
-          { path: "docs/internal/b.md", remove: true },
-          { path: "docs/b.md", content: "b" },
-        ],
-        [{ path: "docs/link.md", content: "a.md", mode: "120000" }],
-        [{ path: "other/link.md", content: "a.md", mode: "120000" }],
-      ]);
-      const listings = await expectRefreshEqualsFull(repo, commits, config);
-      // A link outside the include globs gives no warning.
-      expect(listings[3]?.warnings).toHaveLength(1);
-    },
-    T,
-  );
+  it("a team include and exclude config", async () => {
+    const repo = await newRepo();
+    const config = {
+      ...DEFAULT_CONFIG,
+      include: ["docs/**/*.md"],
+      exclude: ["docs/internal/**"],
+    };
+    const commits = await chain(repo, [
+      [
+        { path: "docs/a.md", content: "a" },
+        { path: "docs/internal/b.md", content: "b" },
+        { path: "other/c.md", content: "c" },
+      ],
+      [
+        { path: "other/c.md", remove: true },
+        { path: "docs/c.md", content: "c" },
+        { path: "docs/internal/b.md", remove: true },
+        { path: "docs/b.md", content: "b" },
+      ],
+      [{ path: "docs/link.md", content: "a.md", mode: "120000" }],
+      [{ path: "other/link.md", content: "a.md", mode: "120000" }],
+    ]);
+    const listings = await expectRefreshEqualsFull(repo, commits, config);
+    // A link outside the include globs gives no warning.
+    expect(listings[3]?.warnings).toHaveLength(1);
+  });
 
-  it(
-    "an unsafe-path entry added and deleted",
-    async () => {
-      const repo = await newRepo();
-      const bad = "bad\\name.md";
-      const commits: string[] = [];
-      let parent: string | undefined;
-      for (const names of [["ok.md"], [bad, "ok.md"], ["ok.md"]]) {
-        const blob = await blobOf(repo, `content of ${names.join()}`);
-        const tree = await rawTree(repo, names, blob);
-        const args = ["commit-tree", "-m", "raw"];
-        if (parent !== undefined) {
-          args.push("-p", parent);
-        }
-        parent = (await repo.git([...args, tree])).trim();
-        commits.push(parent);
+  it("an unsafe-path entry added and deleted", async () => {
+    const repo = await newRepo();
+    const bad = "bad\\name.md";
+    const commits: string[] = [];
+    let parent: string | undefined;
+    for (const names of [["ok.md"], [bad, "ok.md"], ["ok.md"]]) {
+      const blob = await blobOf(repo, `content of ${names.join()}`);
+      const tree = await rawTree(repo, names, blob);
+      const args = ["commit-tree", "-m", "raw"];
+      if (parent !== undefined) {
+        args.push("-p", parent);
       }
-      const listings = await expectRefreshEqualsFull(
-        repo,
-        commits,
-        DEFAULT_CONFIG,
-      );
-      expect(listings[1]?.warnings).toEqual([
-        { kind: "skipped-entry", path: bad, reason: "unsafe-path" },
-      ]);
-      expect(listings[2]?.warnings).toEqual([]);
-    },
-    T,
-  );
+      parent = (await repo.git([...args, tree])).trim();
+      commits.push(parent);
+    }
+    const listings = await expectRefreshEqualsFull(
+      repo,
+      commits,
+      DEFAULT_CONFIG,
+    );
+    expect(listings[1]?.warnings).toEqual([
+      { kind: "skipped-entry", path: bad, reason: "unsafe-path" },
+    ]);
+    expect(listings[2]?.warnings).toEqual([]);
+  });
 });
 
 async function blobOf(repo: TestRepo, content: string): Promise<string> {
@@ -572,35 +528,28 @@ describe("refreshListing with hand-made diffs", () => {
 });
 
 describe("refreshListing speed", () => {
-  it(
-    "refreshes 20,000 base docs with 20 changes in well under a second",
-    { timeout: 30_000 },
-    () => {
-      const files = new Map<string, string>();
-      for (let i = 0; i < 20_000; i += 1) {
-        files.set(`docs/d${String(i).padStart(5, "0")}.md`, ID_A);
-      }
-      const changes: TreeChange[] = [];
-      for (let i = 0; i < 20; i += 1) {
-        changes.push({
-          path: `docs/d${String(i * 500).padStart(5, "0")}.md`,
-          kind: "modified",
-          oldBlobId: ID_A,
-          newBlobId: ID_B,
-        });
-      }
-      const diff = diffOf({ changes, paths: changes.map((c) => c.path) });
-      const started = performance.now();
-      const result = refreshListing(
-        { files, warnings: [] },
-        diff,
-        DEFAULT_CONFIG,
-      );
-      const elapsed = performance.now() - started;
-      expect(result.docs).toHaveLength(20_000);
-      expect(elapsed).toBeLessThan(3000);
-    },
-  );
+  // Alone on a quiet Mac: 20,000 base docs take about 180 ms (most of it the
+  // glob match on each path). Limits are at least 20 times that.
+  it("refreshes 20,000 base docs with 20 changes quickly", () => {
+    const files = new Map<string, string>();
+    for (let i = 0; i < 20_000; i += 1) {
+      files.set(`docs/d${String(i).padStart(5, "0")}.md`, ID_A);
+    }
+    const changes: TreeChange[] = [];
+    for (let i = 0; i < 20; i += 1) {
+      changes.push({
+        path: `docs/d${String(i * 500).padStart(5, "0")}.md`,
+        kind: "modified",
+        oldBlobId: ID_A,
+        newBlobId: ID_B,
+      });
+    }
+    const diff = diffOf({ changes, paths: changes.map((c) => c.path) });
+    const refresh = (): DocListing =>
+      refreshListing({ files, warnings: [] }, diff, DEFAULT_CONFIG);
+    expect(refresh().docs).toHaveLength(20_000);
+    expectFasterThan(refresh, 4_000, { label: "refreshListing" });
+  });
 
   it("grows no faster than linear with the base size", () => {
     expectLinearTime({
@@ -616,12 +565,17 @@ describe("refreshListing speed", () => {
         return () =>
           refreshListing({ files, warnings: [] }, diff, DEFAULT_CONFIG);
       },
-      probe: { size: 5_000, limitMs: 1_000 },
-      sizes: [2_500, 10_000, 20_000],
+      // Alone on a quiet Mac: probe 40 to 80 ms, sizes 20 to 40, 80 to 140
+      // and about 350 to 550 ms at 40,000. Limits are at least 20 times that.
+      // Size 40,000 against 2,500 is 16 times the work, so a quadratic step
+      // would be about 256 times slower and fails the growth check (the cheap
+      // `docs.some` duplicate check takes about 6,000 ms at 40,000).
+      probe: { size: 5_000, limitMs: 1_600 },
+      sizes: [2_500, 10_000, 40_000],
       smallLimitMs: 1_000,
-      largeLimitMs: 2_000,
-      slack: 4,
-      floorMs: 50,
+      largeLimitMs: 11_000,
+      slack: 3,
+      floorMs: 500,
     });
   });
 });

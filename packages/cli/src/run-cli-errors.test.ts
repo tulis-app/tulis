@@ -86,27 +86,22 @@ describe("could not run", () => {
     expect(run.stderr()).toContain(`Download it with "git fetch origin main"`);
   });
 
-  // Builds a real index in a worker; Ubuntu CI is about 7 times slower.
-  it(
-    "prints one unexpected-problem line and no stack when something throws",
-    { timeout: 30_000 },
-    async () => {
-      const repo = await repoWithDocs();
-      repos.push(repo);
-      const run = capture(repo.dir);
-      const io = {
-        ...run.io,
-        stdout: {
-          write(): never {
-            throw new Error("disk is full");
-          },
+  it("prints one unexpected-problem line and no stack when something throws", async () => {
+    const repo = await repoWithDocs();
+    repos.push(repo);
+    const run = capture(repo.dir);
+    const io = {
+      ...run.io,
+      stdout: {
+        write(): never {
+          throw new Error("disk is full");
         },
-      };
-      expect(await runCli(["index"], io)).toBe(2);
-      expect(run.stderr()).toContain(
-        "Tulis stopped because something went wrong that it didn't expect. Details: disk is full\n",
-      );
-      expect(run.stderr()).not.toContain("    at ");
-    },
-  );
+      },
+    };
+    expect(await runCli(["index"], io)).toBe(2);
+    expect(run.stderr()).toContain(
+      "Tulis stopped because something went wrong that it didn't expect. Details: disk is full\n",
+    );
+    expect(run.stderr()).not.toContain("    at ");
+  });
 });

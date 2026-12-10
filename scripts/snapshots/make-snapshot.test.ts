@@ -1,9 +1,15 @@
-import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 import { createGitRunner } from "../corpora/fetch-corpus.ts";
 import {
   failIfTimedOut,
@@ -28,6 +34,32 @@ const FILES: Record<string, string> = {
   "docs/odd.md": doc("Getting Started With Everything"),
   "readme.md": "# Not a doc page\n",
 };
+
+// Other test files make corpus copies in the shared temp folder at the same
+// time, and tempCopies() below counts them, so this file points the temp
+// folder at its own private one. Each Vitest worker has its own environment.
+const TEMP_VARIABLES = ["TMPDIR", "TEMP", "TMP"] as const;
+const savedTemp = TEMP_VARIABLES.map((name) => process.env[name]);
+let privateTemp = "";
+
+beforeAll(() => {
+  privateTemp = mkdtempSync(join(tmpdir(), "tulis-snapshot-test-"));
+  for (const name of TEMP_VARIABLES) {
+    process.env[name] = privateTemp;
+  }
+});
+
+afterAll(() => {
+  for (const [index, name] of TEMP_VARIABLES.entries()) {
+    const saved = savedTemp[index];
+    if (saved === undefined) {
+      Reflect.deleteProperty(process.env, name);
+    } else {
+      process.env[name] = saved;
+    }
+  }
+  rmSync(privateTemp, { recursive: true, force: true });
+});
 
 const repos: TestRepo[] = [];
 
@@ -61,39 +93,35 @@ function tempCopies(): string[] {
 }
 
 describe("makeCorpusSnapshot", () => {
-  it(
-    "records the commit, a scrubbed report and sorted checks",
-    { timeout: 30_000 },
-    async () => {
-      const { corpus, corporaDir, commit } = await fakeCorpus();
-      const logs: string[] = [];
-      const before = tempCopies();
-      const snapshot = await makeCorpusSnapshot({
-        corpus,
-        corporaDir,
-        pages: 5,
-        log: (line) => logs.push(line),
-      });
+  it("records the commit, a scrubbed report and sorted checks", async () => {
+    const { corpus, corporaDir, commit } = await fakeCorpus();
+    const logs: string[] = [];
+    const before = tempCopies();
+    const snapshot = await makeCorpusSnapshot({
+      corpus,
+      corporaDir,
+      pages: 5,
+      log: (line) => logs.push(line),
+    });
 
-      expect(snapshot.formatVersion).toBe(1);
-      expect(snapshot.corpus).toBe(corpus.name);
-      expect(snapshot.commit).toBe(commit);
-      expect(snapshot.report).toMatchObject({ kind: "house-style-report" });
-      const files = snapshot.checks.map((check) => check.file);
-      expect(files).toHaveLength(5);
-      expect(files).toEqual([...files].sort());
-      expect(files.every((file) => file.startsWith("docs/"))).toBe(true);
-      const text = JSON.stringify(snapshot);
-      expect(text).not.toContain("Zebra");
-      expect(text).not.toContain("patient");
-      expect(text).not.toContain("tulisVersion");
-      expect(logs.some((line) => line.includes("indexed in"))).toBe(true);
-      expect(logs.some((line) => line.includes("checked 5 pages"))).toBe(true);
-      expect(tempCopies()).toEqual(before);
-    },
-  );
+    expect(snapshot.formatVersion).toBe(1);
+    expect(snapshot.corpus).toBe(corpus.name);
+    expect(snapshot.commit).toBe(commit);
+    expect(snapshot.report).toMatchObject({ kind: "house-style-report" });
+    const files = snapshot.checks.map((check) => check.file);
+    expect(files).toHaveLength(5);
+    expect(files).toEqual([...files].sort());
+    expect(files.every((file) => file.startsWith("docs/"))).toBe(true);
+    const text = JSON.stringify(snapshot);
+    expect(text).not.toContain("Zebra");
+    expect(text).not.toContain("patient");
+    expect(text).not.toContain("tulisVersion");
+    expect(logs.some((line) => line.includes("indexed in"))).toBe(true);
+    expect(logs.some((line) => line.includes("checked 5 pages"))).toBe(true);
+    expect(tempCopies()).toEqual(before);
+  });
 
-  it("flags the odd page", { timeout: 30_000 }, async () => {
+  it("flags the odd page", async () => {
     const { corpus, corporaDir } = await fakeCorpus();
     const snapshot = await makeCorpusSnapshot({ corpus, corporaDir });
     const odd = snapshot.checks.find((check) => check.file === "docs/odd.md");
@@ -102,7 +130,7 @@ describe("makeCorpusSnapshot", () => {
     expect(result.flags.length).toBeGreaterThan(0);
   });
 
-  it("gives equal snapshots on two runs", { timeout: 30_000 }, async () => {
+  it("gives equal snapshots on two runs", async () => {
     const { corpus, corporaDir } = await fakeCorpus();
     const first = await makeCorpusSnapshot({ corpus, corporaDir });
     const second = await makeCorpusSnapshot({ corpus, corporaDir });
@@ -119,21 +147,17 @@ describe("makeCorpusSnapshot", () => {
     ).rejects.toThrow("Run pnpm corpora first.");
   });
 
-  it(
-    "removes the copy and names the command when index fails",
-    { timeout: 30_000 },
-    async () => {
-      const { corpus, corporaDir } = await fakeCorpus();
-      const before = tempCopies();
-      await expect(
-        makeCorpusSnapshot({
-          corpus: { ...corpus, configYaml: "version: [unclosed\n" },
-          corporaDir,
-        }),
-      ).rejects.toThrow(/tulis index exited with code \d+/);
-      expect(tempCopies()).toEqual(before);
-    },
-  );
+  it("removes the copy and names the command when index fails", async () => {
+    const { corpus, corporaDir } = await fakeCorpus();
+    const before = tempCopies();
+    await expect(
+      makeCorpusSnapshot({
+        corpus: { ...corpus, configYaml: "version: [unclosed\n" },
+        corporaDir,
+      }),
+    ).rejects.toThrow(/tulis index exited with code \d+/);
+    expect(tempCopies()).toEqual(before);
+  });
 });
 
 describe("the CLI time-limit message", () => {

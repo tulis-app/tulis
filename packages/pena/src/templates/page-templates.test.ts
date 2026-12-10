@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { VariantGroup } from "../config/variants-types.js";
 import { syntaxForPath } from "../markdown/parse-markdown.js";
 import { prepareDoc, type PreparedDoc } from "../prepare/prepare-doc.js";
+import { preparedDoc } from "../test-support/prepared-doc.js";
 import { buildTemplates, createTemplateTerms } from "./build-templates.js";
 import { settleTemplate } from "./count-templates.js";
 import { buildPageTemplates } from "./page-templates.js";
@@ -25,14 +26,8 @@ const signIn: VariantGroup = {
 
 const PRODUCTS = new Set(["sap", "gitlab", "self-managed", "okta"]);
 
-function prepared(text: string, syntax: "markdown" | "mdx" = "markdown") {
-  const doc = prepareDoc(text, syntax);
-  if (doc.kind !== "prepared") throw new Error("expected a prepared doc");
-  return doc;
-}
-
 function page(text: string, groups: readonly VariantGroup[] = [logIn]) {
-  const doc = prepared(text);
+  const doc = preparedDoc(text);
   return {
     doc,
     sentences: buildPageTemplates(doc, createTemplateTerms(groups), PRODUCTS),
@@ -188,7 +183,7 @@ describe("buildPageTemplates agrees with buildTemplates and settleTemplate", () 
 
   it("matches over docs with merged products, code, a UI label, a link and groups", () => {
     for (const text of EXTRA_DOCS) {
-      expect(check(prepared(text))).toBeGreaterThan(1);
+      expect(check(preparedDoc(text))).toBeGreaterThan(1);
     }
   });
 });
@@ -210,7 +205,7 @@ describe("ignore comments naming template.rewrite", () => {
   ].join("\n");
 
   it("drops the sentence in both functions", () => {
-    const doc = prepared(text);
+    const doc = preparedDoc(text);
     const terms = createTemplateTerms([]);
     const expected = [
       "First sentence is kept here.",
@@ -226,7 +221,7 @@ describe("ignore comments naming template.rewrite", () => {
   it("keeps the sentence when the comment names another check", () => {
     const other =
       "<!-- tulis-ignore term.sign-in -->\n\nOnly one sentence here now.\n";
-    const doc = prepared(other);
+    const doc = preparedDoc(other);
     expect(buildTemplates(doc, createTemplateTerms([]))).toHaveLength(1);
   });
 
@@ -245,7 +240,7 @@ describe("ignore comments naming template.rewrite", () => {
       "After the range goes here.",
       "",
     ].join("\n");
-    const doc = prepared(ranged);
+    const doc = preparedDoc(ranged);
     expect(
       buildPageTemplates(doc, createTemplateTerms([]), PRODUCTS).map(
         (s) => s.text,
@@ -256,7 +251,7 @@ describe("ignore comments naming template.rewrite", () => {
   it("already has no sentence under a bare ignore comment", () => {
     const bare =
       "<!-- tulis-ignore -->\n\nHidden sentence goes here.\n\nShown sentence goes here.\n";
-    const doc = prepared(bare);
+    const doc = preparedDoc(bare);
     const terms = createTemplateTerms([]);
     expect(buildTemplates(doc, terms).map((t) => t[0])).toEqual([
       "Shown sentence goes here.",
@@ -319,13 +314,13 @@ describe("PageSentenceTemplate.plain", () => {
 
   it("is false for a hyphenated product word, which could be two words elsewhere", () => {
     // "GitLab-hosted" is one token, so the whole word is the {PRODUCT} slot.
-    const doc = prepared("Please turn on GitLab-hosted runners for now.\n");
+    const doc = preparedDoc("Please turn on GitLab-hosted runners for now.\n");
     const names = new Set(["gitlab-hosted"]);
     const [sentence] = buildPageTemplates(doc, createTemplateTerms([]), names);
     expect(sentence?.text).toBe("Please turn on {PRODUCT} runners for now.");
     expect(sentence?.slots).toHaveLength(1);
     expect(sentence?.plain).toBe(false);
-    const linked = prepared(
+    const linked = preparedDoc(
       "Please turn on [GitLab-hosted runners](https://x.y) now.\n",
     );
     expect(

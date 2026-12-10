@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { prepareDoc, type PreparedDoc } from "../prepare/prepare-doc.js";
+import { type PreparedDoc } from "../prepare/prepare-doc.js";
+import { preparedDoc } from "../test-support/prepared-doc.js";
 import type {
   BlockExtractor,
   DocumentExtractor,
@@ -14,14 +15,6 @@ import {
 } from "./observation.js";
 import { createExtractorRegistry } from "./registry.js";
 import { runExtractors } from "./run-extractors.js";
-
-function prepared(text: string): PreparedDoc {
-  const result = prepareDoc(text, "markdown");
-  if (result.kind !== "prepared") {
-    throw new Error("expected a prepared doc, got " + result.reason);
-  }
-  return result;
-}
 
 function run(doc: PreparedDoc, ...extractors: Extractor[]) {
   return runExtractors(createExtractorRegistry(extractors), doc);
@@ -76,7 +69,7 @@ const DOC = "# Title here\n\nOne fine day.\nNo stop here\n";
 
 describe("sample extractors", () => {
   it("runs a sentence extractor on each sentence", () => {
-    const doc = prepared(DOC);
+    const doc = preparedDoc(DOC);
     const { observations, problems } = run(doc, endsWithPeriod);
     expect(problems).toEqual([]);
     expect(observations).toEqual([
@@ -106,7 +99,7 @@ describe("sample extractors", () => {
 
   it("runs a block extractor on headings only", () => {
     const { observations } = run(
-      prepared("## Two\n\nBody text.\n"),
+      preparedDoc("## Two\n\nBody text.\n"),
       headingDepth,
     );
     expect(observations).toEqual([
@@ -121,7 +114,7 @@ describe("sample extractors", () => {
   });
 
   it("runs a document extractor once", () => {
-    const { observations } = run(prepared(DOC), blockCount);
+    const { observations } = run(preparedDoc(DOC), blockCount);
     expect(observations).toEqual([
       {
         dimension: "doc.blocks",
@@ -134,7 +127,7 @@ describe("sample extractors", () => {
   });
 
   it("handles a doc with no blocks", () => {
-    const doc = prepared("");
+    const doc = preparedDoc("");
     const result = run(doc, endsWithPeriod, headingDepth, blockCount);
     expect(result.problems).toEqual([]);
     expect(result.observations.map((o) => o.dimension)).toEqual(["doc.blocks"]);
@@ -142,13 +135,13 @@ describe("sample extractors", () => {
   });
 
   it("returns nothing for an empty registry", () => {
-    expect(run(prepared(DOC))).toEqual({ observations: [], problems: [] });
+    expect(run(preparedDoc(DOC))).toEqual({ observations: [], problems: [] });
   });
 });
 
 describe("blockKinds", () => {
   it("limits sentence extractors to the listed kinds", () => {
-    const doc = prepared("# Head\n\nPara.\n\n| a |\n| - |\n| cell |\n");
+    const doc = preparedDoc("# Head\n\nPara.\n\n| a |\n| - |\n| cell |\n");
     const only = (kinds: readonly ("paragraph" | "heading" | "tableCell")[]) =>
       run(doc, { ...endsWithPeriod, blockKinds: kinds }).observations.map(
         (o) => o.text,
@@ -160,13 +153,13 @@ describe("blockKinds", () => {
   });
 
   it("runs on all blocks when left out", () => {
-    const doc = prepared("# Head\n\nPara.\n");
+    const doc = preparedDoc("# Head\n\nPara.\n");
     expect(run(doc, endsWithPeriod).observations).toHaveLength(2);
   });
 });
 
 describe("bad findings", () => {
-  const doc = prepared("Hello there.\n");
+  const doc = preparedDoc("Hello there.\n");
   const range = { start: 0, end: 5 };
   const good = { dimension: "term.x", value: "v", range };
 
@@ -273,7 +266,7 @@ describe("bad findings", () => {
   });
 
   it("drops a block finding outside the block", () => {
-    const two = prepared("One.\n\nTwo.\n");
+    const two = preparedDoc("One.\n\nTwo.\n");
     const wrong: BlockExtractor = {
       id: "term.block",
       scope: "block",
@@ -289,7 +282,7 @@ describe("bad findings", () => {
   });
 
   it("drops a sentence finding outside the sentence", () => {
-    const two = prepared("One.\n\nTwo.\n");
+    const two = preparedDoc("One.\n\nTwo.\n");
     const result = run(
       two,
       fixed("term.s", [
@@ -305,7 +298,7 @@ describe("bad findings", () => {
 });
 
 describe("failing extractors", () => {
-  const doc = prepared("One.\n\nTwo.\n");
+  const doc = preparedDoc("One.\n\nTwo.\n");
 
   it("drops everything from a throwing extractor and keeps the others", () => {
     let calls = 0;
@@ -389,7 +382,7 @@ describe("evidence", () => {
     end: number,
     scope: "document" | "sentence" = "sentence",
   ): string {
-    const doc = prepared(text);
+    const doc = preparedDoc(text);
     const result = run(doc, {
       id: "term.e",
       scope,
@@ -401,14 +394,14 @@ describe("evidence", () => {
   }
 
   it("collapses whitespace runs and trims", () => {
-    const doc = prepared("One   two\nthree\t four.\n");
+    const doc = preparedDoc("One   two\nthree\t four.\n");
     const result = run(doc, endsWithPeriod);
     expect(result.observations[0]?.text).toBe("One two three four.");
   });
 
   it("uses a window of the sentence when it is long", () => {
     const sentence = long(200) + ".";
-    const doc = prepared(sentence + "\n");
+    const doc = preparedDoc(sentence + "\n");
     const start = 600;
     const result = run(doc, {
       id: "term.e",
@@ -428,7 +421,7 @@ describe("evidence", () => {
 
   it("starts the window at the unit start when the range is early", () => {
     const sentence = long(200) + ".";
-    const doc = prepared(sentence + "\n");
+    const doc = preparedDoc(sentence + "\n");
     const result = run(doc, {
       id: "term.e",
       scope: "sentence",
@@ -445,7 +438,7 @@ describe("evidence", () => {
 
   it("ends the window at the unit end", () => {
     const sentence = long(100) + ".";
-    const doc = prepared(sentence + "\n");
+    const doc = preparedDoc(sentence + "\n");
     const end = doc.blocks[0]?.sentences[0]?.source.end ?? 0;
     const result = run(doc, {
       id: "term.e",
@@ -463,7 +456,7 @@ describe("evidence", () => {
     const emoji = String.fromCodePoint(0x1f600);
     // Window is [0, 300); put the pair across index 299 and 300.
     const text = "a".repeat(299) + emoji + " tail";
-    const doc = prepared(text + "\n");
+    const doc = preparedDoc(text + "\n");
     const got = evidenceOf(text, 0, 1);
     expect(doc.parsed.source.length).toBeGreaterThan(MAX_EVIDENCE_LENGTH);
     expect(got).toBe("a".repeat(299));
@@ -488,7 +481,7 @@ describe("evidence", () => {
 
 describe("order and shape", () => {
   it("sorts by start, end, dimension, then value", () => {
-    const doc = prepared("Hello there friend.\n");
+    const doc = preparedDoc("Hello there friend.\n");
     const f = (
       dimension: string,
       value: string,
@@ -529,12 +522,17 @@ describe("order and shape", () => {
   });
 
   it("returns plain data", () => {
-    const result = run(prepared(DOC), endsWithPeriod, headingDepth, blockCount);
+    const result = run(
+      preparedDoc(DOC),
+      endsWithPeriod,
+      headingDepth,
+      blockCount,
+    );
     expect(structuredClone(result)).toStrictEqual(result);
   });
 
   it("copies ranges instead of sharing the extractor's objects", () => {
-    const doc = prepared("One.\n");
+    const doc = preparedDoc("One.\n");
     const shared = { start: 0, end: 3 };
     const result = run(
       doc,

@@ -27,44 +27,33 @@ const REPORT_SUMMARY =
   /^Tulis found \d+ conventions? in 7 docs on main, as it was 3 days ago\. (For \d+ more, your docs are split, so there's no clear style\. )?Took \d+\.\d s \(commit [0-9a-f]{7}\)\.$/;
 
 describe("tulis index", () => {
-  // Builds a real index in a worker; Ubuntu CI is about 7 times slower.
-  it(
-    "prints one summary line on stdout and nothing else",
-    { timeout: 30_000 },
-    async () => {
-      const repo = await makeRepo();
-      const run = capture(repo.dir);
-      expect(await runCli(["index"], run.io)).toBe(0);
-      expect(run.stdout()).toMatch(SUMMARY_LINE);
-      // A fresh repo has no cache yet, so Pena reports a new cache.
-      expect(run.stderr()).toBe(
-        "Tulis had nothing saved from an earlier run that it could use, so it read every doc this time.\n",
-      );
-      expect(run.stderr()).not.toContain("Reading your docs");
-    },
-  );
+  it("prints one summary line on stdout and nothing else", async () => {
+    const repo = await makeRepo();
+    const run = capture(repo.dir);
+    expect(await runCli(["index"], run.io)).toBe(0);
+    expect(run.stdout()).toMatch(SUMMARY_LINE);
+    // A fresh repo has no cache yet, so Pena reports a new cache.
+    expect(run.stderr()).toBe(
+      "Tulis had nothing saved from an earlier run that it could use, so it read every doc this time.\n",
+    );
+    expect(run.stderr()).not.toContain("Reading your docs");
+  });
 
-  // Builds a real index in a worker; Ubuntu CI is about 7 times slower.
-  it(
-    "shows progress only on a TTY, and clears it before the summary",
-    { timeout: 30_000 },
-    async () => {
-      const repo = await makeRepo();
-      const run = capture(repo.dir, { tty: true });
-      expect(await runCli(["index"], run.io)).toBe(0);
-      const writes = run.stderrWrites();
-      expect(run.stderr()).toContain("Reading your docs: ");
-      const progressWrites = writes.filter((text) => text.startsWith("\r"));
-      expect(progressWrites[progressWrites.length - 1]).toBe("\r\u001b[K");
-      const clearAt = writes.lastIndexOf("\r\u001b[K");
-      expect(clearAt).toBeGreaterThan(0);
-      expect(writes.slice(clearAt + 1).join("")).not.toContain("\r");
-      expect(run.stdout()).toMatch(SUMMARY_LINE);
-    },
-  );
+  it("shows progress only on a TTY, and clears it before the summary", async () => {
+    const repo = await makeRepo();
+    const run = capture(repo.dir, { tty: true });
+    expect(await runCli(["index"], run.io)).toBe(0);
+    const writes = run.stderrWrites();
+    expect(run.stderr()).toContain("Reading your docs: ");
+    const progressWrites = writes.filter((text) => text.startsWith("\r"));
+    expect(progressWrites[progressWrites.length - 1]).toBe("\r\u001b[K");
+    const clearAt = writes.lastIndexOf("\r\u001b[K");
+    expect(clearAt).toBeGreaterThan(0);
+    expect(writes.slice(clearAt + 1).join("")).not.toContain("\r");
+    expect(run.stdout()).toMatch(SUMMARY_LINE);
+  });
 
-  // Builds a real index in a worker; Ubuntu CI is about 7 times slower.
-  it("works from a folder inside the repo", { timeout: 30_000 }, async () => {
+  it("works from a folder inside the repo", async () => {
     const repo = await makeRepo();
     const run = capture(`${repo.dir}/docs`);
     expect(await runCli(["index"], run.io)).toBe(0);
@@ -73,73 +62,53 @@ describe("tulis index", () => {
 });
 
 describe("tulis report", () => {
-  // Builds a real index in a worker; Ubuntu CI is about 7 times slower.
-  it(
-    "prints Markdown on stdout and the summary last on stderr",
-    { timeout: 30_000 },
-    async () => {
-      const repo = await makeRepo();
-      const run = capture(repo.dir);
-      expect(await runCli(["report"], run.io)).toBe(0);
-      const out = run.stdout();
-      expect(out.startsWith("# House style report")).toBe(true);
-      expect(out.endsWith("\n")).toBe(true);
-      expect(out.endsWith("\n\n")).toBe(false);
-      const lines = run.stderr().trimEnd().split("\n");
-      expect(lines[lines.length - 1]).toMatch(REPORT_SUMMARY);
-      expect(run.stderr()).toContain(
-        "Tulis read all your docs on main again: 7 read, 0 reused from the last run.",
-      );
-    },
-  );
+  it("prints Markdown on stdout and the summary last on stderr", async () => {
+    const repo = await makeRepo();
+    const run = capture(repo.dir);
+    expect(await runCli(["report"], run.io)).toBe(0);
+    const out = run.stdout();
+    expect(out.startsWith("# House style report")).toBe(true);
+    expect(out.endsWith("\n")).toBe(true);
+    expect(out.endsWith("\n\n")).toBe(false);
+    const lines = run.stderr().trimEnd().split("\n");
+    expect(lines[lines.length - 1]).toMatch(REPORT_SUMMARY);
+    expect(run.stderr()).toContain(
+      "Tulis read all your docs on main again: 7 read, 0 reused from the last run.",
+    );
+  });
 
-  // Builds a real index in a worker; Ubuntu CI is about 7 times slower.
-  it(
-    "clears the progress line before the report summary",
-    { timeout: 30_000 },
-    async () => {
-      const repo = await makeRepo();
-      const run = capture(repo.dir, { tty: true });
-      expect(await runCli(["report"], run.io)).toBe(0);
-      const writes = run.stderrWrites();
-      expect(run.stderr()).toContain("Reading your docs: ");
-      const clearAt = writes.lastIndexOf("\r\u001b[K");
-      expect(clearAt).toBeGreaterThan(0);
-      expect(writes.slice(clearAt + 1).join("")).not.toContain("\r");
-      expect(writes[writes.length - 1]).toContain("Tulis found ");
-    },
-  );
+  it("clears the progress line before the report summary", async () => {
+    const repo = await makeRepo();
+    const run = capture(repo.dir, { tty: true });
+    expect(await runCli(["report"], run.io)).toBe(0);
+    const writes = run.stderrWrites();
+    expect(run.stderr()).toContain("Reading your docs: ");
+    const clearAt = writes.lastIndexOf("\r\u001b[K");
+    expect(clearAt).toBeGreaterThan(0);
+    expect(writes.slice(clearAt + 1).join("")).not.toContain("\r");
+    expect(writes[writes.length - 1]).toContain("Tulis found ");
+  });
 
-  // Builds a real index in a worker; Ubuntu CI is about 7 times slower.
-  it(
-    "prints JSON with --format json and keeps stderr out of stdout",
-    { timeout: 30_000 },
-    async () => {
-      const repo = await makeRepo();
-      const run = capture(repo.dir);
-      expect(await runCli(["report", "--format", "json"], run.io)).toBe(0);
-      const parsed: unknown = JSON.parse(run.stdout());
-      expect(parsed).toMatchObject({ schemaVersion: 1 });
-      expect(parsed).toHaveProperty("prodCommitDate");
-      expect(run.stdout()).not.toContain("Tulis found");
-      expect(run.stdout().endsWith("\n")).toBe(true);
-      expect(run.stdout().endsWith("\n\n")).toBe(false);
-      expect(run.stderr()).toContain("Tulis found ");
-    },
-  );
+  it("prints JSON with --format json and keeps stderr out of stdout", async () => {
+    const repo = await makeRepo();
+    const run = capture(repo.dir);
+    expect(await runCli(["report", "--format", "json"], run.io)).toBe(0);
+    const parsed: unknown = JSON.parse(run.stdout());
+    expect(parsed).toMatchObject({ schemaVersion: 1 });
+    expect(parsed).toHaveProperty("prodCommitDate");
+    expect(run.stdout()).not.toContain("Tulis found");
+    expect(run.stdout().endsWith("\n")).toBe(true);
+    expect(run.stdout().endsWith("\n\n")).toBe(false);
+    expect(run.stderr()).toContain("Tulis found ");
+  });
 
-  // Builds a real index in a worker; Ubuntu CI is about 7 times slower.
-  it(
-    "prints no refresh line when the index is unchanged",
-    { timeout: 30_000 },
-    async () => {
-      const repo = await makeRepo();
-      expect(await runCli(["report"], capture(repo.dir).io)).toBe(0);
-      const second = capture(repo.dir);
-      expect(await runCli(["report"], second.io)).toBe(0);
-      expect(second.stderr()).not.toContain("caught up");
-      expect(second.stderr()).not.toContain("again");
-      expect(second.stderr().trimEnd().split("\n")).toHaveLength(1);
-    },
-  );
+  it("prints no refresh line when the index is unchanged", async () => {
+    const repo = await makeRepo();
+    expect(await runCli(["report"], capture(repo.dir).io)).toBe(0);
+    const second = capture(repo.dir);
+    expect(await runCli(["report"], second.io)).toBe(0);
+    expect(second.stderr()).not.toContain("caught up");
+    expect(second.stderr()).not.toContain("again");
+    expect(second.stderr().trimEnd().split("\n")).toHaveLength(1);
+  });
 });

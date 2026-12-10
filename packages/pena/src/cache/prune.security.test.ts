@@ -1,53 +1,34 @@
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
   readFileSync,
-  realpathSync,
-  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { CacheError } from "./cache-error.js";
 import { createCacheKey } from "./cache-key.js";
 import { openCache, type OpenCache } from "./open-cache.js";
 import { pruneCache } from "./prune.js";
+import { createTempFolders } from "../test-support/temp-folders.js";
+import { problemOf } from "../test-support/problem-of.js";
 
 const isWindows = process.platform === "win32";
 const key = createCacheKey([]);
 const KEEP = "11".repeat(20);
 const OLD = "22".repeat(20);
 const BLOB = "ab".repeat(20);
-const folders: string[] = [];
-
-function newFolder(): string {
-  const folder = realpathSync.native(mkdtempSync(join(tmpdir(), "tulis-ps-")));
-  folders.push(folder);
-  return folder;
-}
+const temp = createTempFolders("tulis-ps-");
 
 afterEach(() => {
-  for (const folder of folders.splice(0)) {
-    rmSync(folder, { recursive: true, force: true });
-  }
+  temp.removeAll();
 });
 
 async function newCache(): Promise<{ cache: OpenCache; dir: string }> {
-  const dir = newFolder();
+  const dir = temp.make();
   return { cache: await openCache({ gitCommonDir: dir }, key), dir };
-}
-
-async function problemOf(run: () => Promise<unknown>): Promise<unknown> {
-  try {
-    await run();
-  } catch (error) {
-    return error instanceof CacheError ? error.problem : error;
-  }
-  return "no error";
 }
 
 function cachePath(dir: string, ...below: string[]): string {
@@ -56,7 +37,7 @@ function cachePath(dir: string, ...below: string[]): string {
 
 /** An outside folder holding bait files named like cache files. */
 function makeOutside(): string {
-  const outside = newFolder();
+  const outside = temp.make();
   writeFileSync(join(outside, `${OLD}.json`), "BAIT");
   mkdirSync(join(outside, "ab"));
   writeFileSync(join(outside, "ab", `${BLOB}.json`), "BAIT");
@@ -81,7 +62,7 @@ describe("pruneCache never follows a link", () => {
       `${OLD}.json`,
       "ab",
     ]);
-    expect(await problemOf(() => pruneCache(cache, [KEEP]))).toBe(
+    expect(await problemOf(() => pruneCache(cache, [KEEP]), CacheError)).toBe(
       "not-a-real-folder",
     );
     expectUntouched(outside);
@@ -96,7 +77,7 @@ describe("pruneCache never follows a link", () => {
     expect(readdirSync(cachePath(dir, "blobs", "ab"))).toEqual([
       `${BLOB}.json`,
     ]);
-    expect(await problemOf(() => pruneCache(cache, [KEEP]))).toBe(
+    expect(await problemOf(() => pruneCache(cache, [KEEP]), CacheError)).toBe(
       "not-a-real-folder",
     );
     expectUntouched(outside);
@@ -109,7 +90,7 @@ describe("pruneCache never follows a link", () => {
     expect(readdirSync(cachePath(dir, "manifests")).sort()).toContain(
       `${OLD}.json`,
     );
-    expect(await problemOf(() => pruneCache(cache, [KEEP]))).toBe(
+    expect(await problemOf(() => pruneCache(cache, [KEEP]), CacheError)).toBe(
       "not-a-real-folder",
     );
     expectUntouched(outside);
@@ -119,7 +100,7 @@ describe("pruneCache never follows a link", () => {
     const { cache, dir } = await newCache();
     const outside = makeOutside();
     symlinkSync(outside, cachePath(dir, "indexes"), "junction");
-    expect(await problemOf(() => pruneCache(cache, [KEEP]))).toBe(
+    expect(await problemOf(() => pruneCache(cache, [KEEP]), CacheError)).toBe(
       "not-a-real-folder",
     );
     expectUntouched(outside);
@@ -135,7 +116,7 @@ describe("pruneCache never follows a link", () => {
       symlinkSync(join(outside, `${OLD}.json`), link);
       // Control: a plain read through the link reaches the outside file.
       expect(readFileSync(link, "utf8")).toBe("BAIT");
-      expect(await problemOf(() => pruneCache(cache, [KEEP]))).toBe(
+      expect(await problemOf(() => pruneCache(cache, [KEEP]), CacheError)).toBe(
         "not-a-real-folder",
       );
       expectUntouched(outside);
@@ -151,7 +132,7 @@ describe("pruneCache never follows a link", () => {
       mkdirSync(cachePath(dir, "blobs", "ab"), { recursive: true });
       const link = cachePath(dir, "blobs", "ab", `${BLOB}.json`);
       symlinkSync(join(outside, "ab", `${BLOB}.json`), link);
-      expect(await problemOf(() => pruneCache(cache, [KEEP]))).toBe(
+      expect(await problemOf(() => pruneCache(cache, [KEEP]), CacheError)).toBe(
         "not-a-real-folder",
       );
       expectUntouched(outside);
@@ -162,7 +143,7 @@ describe("pruneCache never follows a link", () => {
     const { cache, dir } = await newCache();
     mkdirSync(cachePath(dir, "manifests", `${OLD}.json`), { recursive: true });
     writeFileSync(cachePath(dir, "manifests", `${OLD}.json`, "f"), "x");
-    expect(await problemOf(() => pruneCache(cache, [KEEP]))).toBe(
+    expect(await problemOf(() => pruneCache(cache, [KEEP]), CacheError)).toBe(
       "not-a-real-folder",
     );
     expect(existsSync(cachePath(dir, "manifests", `${OLD}.json`, "f"))).toBe(
@@ -179,10 +160,10 @@ describe("pruneCache never follows a link", () => {
     "refuses %s as a link to an empty folder (nothing to delete)",
     async (_n, below) => {
       const { cache, dir } = await newCache();
-      const empty = newFolder();
+      const empty = temp.make();
       mkdirSync(join(cachePath(dir, ...below), ".."), { recursive: true });
       symlinkSync(empty, cachePath(dir, ...below), "junction");
-      expect(await problemOf(() => pruneCache(cache, [KEEP]))).toBe(
+      expect(await problemOf(() => pruneCache(cache, [KEEP]), CacheError)).toBe(
         "not-a-real-folder",
       );
       expect(readdirSync(empty)).toEqual([]);

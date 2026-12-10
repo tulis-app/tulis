@@ -3,7 +3,7 @@ import type { VariantGroup } from "../config/variants-types.js";
 import { createBuiltInExtractors } from "../extract/built-in-extractors.js";
 import { createExtractorRegistry } from "../extract/registry.js";
 import { runExtractors } from "../extract/run-extractors.js";
-import { prepareDoc, type PreparedDoc } from "../prepare/prepare-doc.js";
+import { preparedDoc } from "../test-support/prepared-doc.js";
 import { createVerbNounExtractor } from "./verb-noun-extractor.js";
 
 const tagCalls: unknown[] = [];
@@ -44,18 +44,10 @@ const groups: readonly VariantGroup[] = [
   },
 ];
 
-function prepared(text: string): PreparedDoc {
-  const doc = prepareDoc(text, "markdown");
-  if (doc.kind !== "prepared") {
-    throw new Error("expected a prepared doc");
-  }
-  return doc;
-}
-
 function run(text: string, use: readonly VariantGroup[] = groups) {
   const result = runExtractors(
     createExtractorRegistry([createVerbNounExtractor(use)]),
-    prepared(text),
+    preparedDoc(text),
   );
   return {
     problems: result.problems,
@@ -237,7 +229,7 @@ describe("createVerbNounExtractor", () => {
     expect(extractors[1]?.id).toBe("term.verb-noun");
     const result = runExtractors(
       createExtractorRegistry(extractors),
-      prepared("Log in to the portal and check your login history.\n"),
+      preparedDoc("Log in to the portal and check your login history.\n"),
     );
     expect(result.problems).toEqual([]);
     expect(result.observations.map((o) => o.dimension)).toEqual([

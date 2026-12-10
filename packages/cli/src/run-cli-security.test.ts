@@ -34,51 +34,41 @@ async function addIndexOnlyDoc(
 }
 
 describe("hostile names", () => {
-  // Builds a real index in a worker; Ubuntu CI is about 7 times slower.
-  it(
-    "shows control and bidi characters in a path as ?",
-    { timeout: 30_000 },
-    async () => {
-      const repo = await repoWithDocs(7, {
-        ".tulis/config.yaml": "version: 1\nmaxFileSize: 1KB\n",
-      });
-      repos.push(repo);
-      await addIndexOnlyDoc(
-        repo,
-        `docs/a${ESC}[31m${BIDI}x.md`,
-        `# Big\n\n${"word ".repeat(400)}\n`,
-      );
-      for (const args of [["index"], ["report"]]) {
-        const run = capture(repo.dir);
-        expect(await runCli(args, run.io)).toBe(0);
-        const all = run.stdout() + run.stderr();
-        expect(all).not.toContain(ESC);
-        expect(all).not.toContain(BIDI);
-        expect(run.stderr()).toContain(
-          "Tulis skipped docs/a?[31m?x.md because it's ",
-        );
-        expect(run.stderr()).toContain("and the limit is 1 KB.");
-      }
-    },
-  );
-
-  // Builds a real index in a worker; Ubuntu CI is about 7 times slower.
-  it(
-    "indexes docs named like options as docs",
-    { timeout: 30_000 },
-    async () => {
-      const repo = await repoWithDocs(5, {
-        "docs/--version.md": "# Version\n\nSome text here.\n",
-        "docs/-h.md": "# Help\n\nSome text here.\n",
-      });
-      repos.push(repo);
+  it("shows control and bidi characters in a path as ?", async () => {
+    const repo = await repoWithDocs(7, {
+      ".tulis/config.yaml": "version: 1\nmaxFileSize: 1KB\n",
+    });
+    repos.push(repo);
+    await addIndexOnlyDoc(
+      repo,
+      `docs/a${ESC}[31m${BIDI}x.md`,
+      `# Big\n\n${"word ".repeat(400)}\n`,
+    );
+    for (const args of [["index"], ["report"]]) {
       const run = capture(repo.dir);
-      expect(await runCli(["index"], run.io)).toBe(0);
-      expect(run.stdout()).toMatch(
-        /^Tulis read 7 docs from your prod branch, main,/,
+      expect(await runCli(args, run.io)).toBe(0);
+      const all = run.stdout() + run.stderr();
+      expect(all).not.toContain(ESC);
+      expect(all).not.toContain(BIDI);
+      expect(run.stderr()).toContain(
+        "Tulis skipped docs/a?[31m?x.md because it's ",
       );
-    },
-  );
+      expect(run.stderr()).toContain("and the limit is 1 KB.");
+    }
+  });
+
+  it("indexes docs named like options as docs", async () => {
+    const repo = await repoWithDocs(5, {
+      "docs/--version.md": "# Version\n\nSome text here.\n",
+      "docs/-h.md": "# Help\n\nSome text here.\n",
+    });
+    repos.push(repo);
+    const run = capture(repo.dir);
+    expect(await runCli(["index"], run.io)).toBe(0);
+    expect(run.stdout()).toMatch(
+      /^Tulis read 7 docs from your prod branch, main,/,
+    );
+  });
 });
 
 describe("hostile words on the command line", () => {

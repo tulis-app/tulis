@@ -1,3 +1,4 @@
+import { expectFasterThan } from "@tulis/testkit";
 import { describe, expect, it } from "vitest";
 import { MAX_OBSERVATIONS_PER_EXTRACTOR } from "../extract/observation.js";
 import {
@@ -130,19 +131,19 @@ describe("hostile data", () => {
       nested.push(next);
       nested = next;
     }
-    const started = performance.now();
-    expect(
+    const refuseAll = (): unknown[] => [
       parseDocAnalysis(
         doc({ frontmatter: { format: "yaml", fields: [["a", root]] } }),
       ),
-    ).toBeUndefined();
-    expect(
       parseDocAnalysis(
         doc({ observations: [{ ...observation(0), text: root }] }),
       ),
-    ).toBeUndefined();
-    expect(parseDocAnalysis(doc({ extra: root }))).toBeUndefined();
-    expect(performance.now() - started).toBeLessThan(500);
+      parseDocAnalysis(doc({ extra: root })),
+    ];
+    expect(refuseAll()).toEqual([undefined, undefined, undefined]);
+    // Guard: alone on a quiet Mac this takes 0.02 ms, and a walk of the 100,000
+    // levels would still be quick, so the limit only catches a gross blow-up.
+    expectFasterThan(refuseAll, 50, { label: "deep nesting", runs: 3 });
   });
 
   it.each(["__proto__", "constructor", "prototype"])(
@@ -195,13 +196,15 @@ describe("hostile data", () => {
       observation(i),
     );
     const input = JSON.parse(JSON.stringify(doc({ observations }))) as unknown;
-    const started = performance.now();
     const result = parseDocAnalysis(input);
-    const elapsed = performance.now() - started;
     expect(result?.kind === "analysed" && result.observations.length).toBe(
       50_000,
     );
-    expect(elapsed).toBeLessThan(500);
+    // Alone on a quiet Mac: about 26 ms. The limit is at least 20 times that.
+    expectFasterThan(() => parseDocAnalysis(input), 600, {
+      label: "50,000 observations",
+      runs: 3,
+    });
   });
 });
 

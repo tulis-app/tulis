@@ -1,16 +1,12 @@
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
   readFileSync,
-  realpathSync,
-  rmSync,
   statSync,
   writeFileSync,
   chmodSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -21,37 +17,22 @@ import {
   writeFileAtomic,
 } from "./safe-file.js";
 import { SafePathError } from "./safe-path.js";
+import { createTempFolders } from "../test-support/temp-folders.js";
+import { problemOf } from "../test-support/problem-of.js";
 
 const isWindows = process.platform === "win32";
-const dirs: string[] = [];
-
-function makeDir(): string {
-  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "tulis-sf-")));
-  dirs.push(dir);
-  return dir;
-}
+const temp = createTempFolders("tulis-sf-");
 
 afterEach(() => {
-  for (const dir of dirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  temp.removeAll();
 });
-
-async function problemOf(run: () => Promise<unknown>): Promise<unknown> {
-  try {
-    await run();
-  } catch (error) {
-    return error instanceof SafePathError ? error.problem : error;
-  }
-  return "no error";
-}
 
 describe("readRegularFileCapped", () => {
   it("reads small files fast even with a huge cap", async () => {
     // The old code zeroed maxBytes + 1 bytes (64 MiB here) on every read:
     // about 3.6 ms each, 3.6 s for 1,000 reads. Now it takes about 80 ms in all
     // (limit: about 25 times that, because Ubuntu CI runs about 7 times slower).
-    const dir = makeDir();
+    const dir = temp.make();
     writeFileSync(join(dir, "f"), "tiny");
     const started = Date.now();
     for (let n = 0; n < 1000; n += 1) {
@@ -65,7 +46,7 @@ describe("readRegularFileCapped", () => {
   });
 
   it("reads a file bigger than one chunk and an empty file", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     const big = "x".repeat(200_000);
     writeFileSync(join(dir, "big"), big);
     writeFileSync(join(dir, "empty"), "");
@@ -78,31 +59,34 @@ describe("readRegularFileCapped", () => {
   });
 
   it("reads a file of exactly maxBytes", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     writeFileSync(join(dir, "f"), "12345");
     const bytes = await readRegularFileCapped(join(dir, "f"), 5);
     expect(bytes.toString("utf8")).toBe("12345");
   });
 
   it("refuses a file one byte over", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     writeFileSync(join(dir, "f"), "123456");
     expect(
-      await problemOf(() => readRegularFileCapped(join(dir, "f"), 5)),
+      await problemOf(
+        () => readRegularFileCapped(join(dir, "f"), 5),
+        SafePathError,
+      ),
     ).toBe("too-large");
   });
 
   it("refuses a folder", async () => {
-    const dir = makeDir();
-    expect(await problemOf(() => readRegularFileCapped(dir, 5))).toBe(
-      "not-a-file",
-    );
+    const dir = temp.make();
+    expect(
+      await problemOf(() => readRegularFileCapped(dir, 5), SafePathError),
+    ).toBe("not-a-file");
   });
 });
 
 describe("planWrite", () => {
   it("plans a fresh path", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     const plan = await planWrite(dir, ["a", "b", "f.md"]);
     expect(plan).toEqual({
       existingFolder: dir,
@@ -113,7 +97,7 @@ describe("planWrite", () => {
   });
 
   it("plans a partly existing path", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     mkdirSync(join(dir, "a"));
     const plan = await planWrite(dir, ["a", "b", "f.md"]);
     expect(plan.existingFolder).toBe(join(dir, "a"));
@@ -122,7 +106,7 @@ describe("planWrite", () => {
   });
 
   it("plans a missing file in an existing folder", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     mkdirSync(join(dir, "a"));
     const plan = await planWrite(dir, ["a", "f.md"]);
     expect(plan.missingFolders).toEqual([]);
@@ -130,7 +114,7 @@ describe("planWrite", () => {
   });
 
   it.skipIf(isWindows)("keeps the mode of an existing file", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     writeFileSync(join(dir, "f.md"), "x");
     chmodSync(join(dir, "f.md"), 0o600);
     const plan = await planWrite(dir, ["f.md"]);
@@ -138,35 +122,39 @@ describe("planWrite", () => {
   });
 
   it("reports an existing file", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     writeFileSync(join(dir, "f.md"), "x");
     const plan = await planWrite(dir, ["f.md"]);
     expect(plan.target.kind).toBe("file");
   });
 
   it("refuses a folder as the target", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     mkdirSync(join(dir, "f.md"));
-    expect(await problemOf(() => planWrite(dir, ["f.md"]))).toBe("not-a-file");
-  });
-
-  it("refuses a file in the place of a folder", async () => {
-    const dir = makeDir();
-    writeFileSync(join(dir, "a"), "x");
-    expect(await problemOf(() => planWrite(dir, ["a", "f.md"]))).toBe(
-      "not-a-real-folder",
+    expect(await problemOf(() => planWrite(dir, ["f.md"]), SafePathError)).toBe(
+      "not-a-file",
     );
   });
 
+  it("refuses a file in the place of a folder", async () => {
+    const dir = temp.make();
+    writeFileSync(join(dir, "a"), "x");
+    expect(
+      await problemOf(() => planWrite(dir, ["a", "f.md"]), SafePathError),
+    ).toBe("not-a-real-folder");
+  });
+
   it("refuses an empty path", async () => {
-    const dir = makeDir();
-    expect(await problemOf(() => planWrite(dir, []))).toBe("bad-name");
+    const dir = temp.make();
+    expect(await problemOf(() => planWrite(dir, []), SafePathError)).toBe(
+      "bad-name",
+    );
   });
 });
 
 describe("createFolders", () => {
   it("creates the missing folders and returns the last", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     const plan = await planWrite(dir, ["a", "b", "f.md"]);
     const folder = await createFolders(plan);
     expect(folder).toBe(join(dir, "a", "b"));
@@ -174,7 +162,7 @@ describe("createFolders", () => {
   });
 
   it("returns the existing folder when nothing is missing", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     const plan = await planWrite(dir, ["f.md"]);
     expect(await createFolders(plan)).toBe(dir);
   });
@@ -182,7 +170,7 @@ describe("createFolders", () => {
 
 describe("writeFileAtomic", () => {
   it("creates and replaces content, leaving no temp file", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     await writeFileAtomic(dir, "f.md", "one", 0o644);
     await writeFileAtomic(dir, "f.md", "two", 0o644);
     expect(readFileSync(join(dir, "f.md"), "utf8")).toBe("two");
@@ -194,7 +182,7 @@ describe("writeFileAtomic", () => {
   it.each([true, false])(
     "writes the same content and leaves no temp file with durable %j",
     async (durable) => {
-      const dir = makeDir();
+      const dir = temp.make();
       await writeFileAtomic(dir, "f.md", "one", 0o644, { durable });
       await writeFileAtomic(dir, "f.md", "two", 0o644, { durable });
       expect(readFileSync(join(dir, "f.md"), "utf8")).toBe("two");
@@ -203,24 +191,27 @@ describe("writeFileAtomic", () => {
   );
 
   it("writes bytes", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     await writeFileAtomic(dir, "f.bin", new Uint8Array([1, 2, 3]), 0o644);
     expect([...readFileSync(join(dir, "f.bin"))]).toEqual([1, 2, 3]);
   });
 
   it.skipIf(isWindows)("keeps the mode bits", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     await writeFileAtomic(dir, "f.md", "x", 0o600);
     expect(statSync(join(dir, "f.md")).mode & 0o777).toBe(0o600);
   });
 
   it("leaves no temp file after a failure", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     mkdirSync(join(dir, "f.md"));
     writeFileSync(join(dir, "f.md", "inner"), "x");
     // Renaming a file onto a non-empty folder fails.
     expect(
-      await problemOf(() => writeFileAtomic(dir, "f.md", "x", 0o644)),
+      await problemOf(
+        () => writeFileAtomic(dir, "f.md", "x", 0o644),
+        SafePathError,
+      ),
     ).not.toBe("no error");
     expect(readdirSync(dir)).toEqual(["f.md"]);
   });
@@ -228,7 +219,7 @@ describe("writeFileAtomic", () => {
 
 describe("removeFolderTree", () => {
   it("removes a tree", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     mkdirSync(join(dir, "c", "d"), { recursive: true });
     writeFileSync(join(dir, "c", "d", "f"), "x");
     writeFileSync(join(dir, "keep"), "x");
@@ -238,17 +229,17 @@ describe("removeFolderTree", () => {
   });
 
   it("does nothing when the folder is missing", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     await removeFolderTree(dir, ["nope", "deeper"]);
     expect(readdirSync(dir)).toEqual([]);
   });
 
   it("refuses a file as the last segment", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     writeFileSync(join(dir, "f"), "x");
-    expect(await problemOf(() => removeFolderTree(dir, ["f"]))).toBe(
-      "not-a-real-folder",
-    );
+    expect(
+      await problemOf(() => removeFolderTree(dir, ["f"]), SafePathError),
+    ).toBe("not-a-real-folder");
     expect(existsSync(join(dir, "f"))).toBe(true);
   });
 });
