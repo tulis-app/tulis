@@ -1,21 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { MarkdownSyntax } from "../markdown/parse-markdown.js";
-import { prepareDoc, type PreparedDoc } from "../prepare/prepare-doc.js";
+import { preparedDoc } from "../test-support/prepared-doc.js";
 import { findAdmonitions } from "./find-admonitions.js";
 
-function prepared(
-  text: string,
-  syntax: MarkdownSyntax = "markdown",
-): PreparedDoc {
-  const result = prepareDoc(text, syntax);
-  if (result.kind !== "prepared") {
-    throw new Error("skipped: " + result.reason);
-  }
-  return result;
-}
-
 function found(text: string, syntax: MarkdownSyntax = "markdown") {
-  const doc = prepared(text, syntax);
+  const doc = preparedDoc(text, syntax);
   return findAdmonitions(doc).map((a) => ({
     syntax: a.syntax,
     kind: a.kind,
@@ -51,7 +40,7 @@ describe("blockquote-label (4b)", () => {
 
 describe("github-alert (4a)", () => {
   it("records offsets and keeps the kind in lower case", () => {
-    const doc = prepared("> [!WARNING]\n> Body");
+    const doc = preparedDoc("> [!WARNING]\n> Body");
     const [alert] = findAdmonitions(doc);
     expect(alert?.syntax).toBe("github-alert");
     expect(alert?.kind).toBe("warning");
@@ -86,7 +75,7 @@ describe("github-alert (4a)", () => {
 
 describe("directive (5, 6a)", () => {
   it("records a container directive by name, ignoring case", () => {
-    const doc = prepared(":::Warning\n\nBody\n\n:::");
+    const doc = preparedDoc(":::Warning\n\nBody\n\n:::");
     expect(findAdmonitions(doc).map((a) => [a.syntax, a.kind])).toEqual([
       ["directive", "warning"],
     ]);
@@ -128,7 +117,7 @@ describe("paragraph-label (6b)", () => {
   });
 
   it("gives no format but still counts for a lower case label", () => {
-    const doc = prepared("**note:** Body");
+    const doc = preparedDoc("**note:** Body");
     const [one] = findAdmonitions(doc);
     expect(one?.syntax).toBe("paragraph-label");
     expect(one?.label?.format).toBeUndefined();
@@ -183,7 +172,9 @@ describe("hugo-shortcode (6c)", () => {
   });
 
   it("works with CRLF line endings", () => {
-    const doc = prepared("Intro.\r\n{{< note >}}\r\nBody\r\n{{< /note >}}\r\n");
+    const doc = preparedDoc(
+      "Intro.\r\n{{< note >}}\r\nBody\r\n{{< /note >}}\r\n",
+    );
     const [tag] = findAdmonitions(doc);
     expect(doc.parsed.source.slice(tag?.range.start, tag?.range.end)).toBe(
       "{{< note >}}",
@@ -219,7 +210,7 @@ describe("skipping, order, ignore and cache", () => {
   });
 
   it("returns the same array for the same doc", () => {
-    const doc = prepared("**Note:** A");
+    const doc = preparedDoc("**Note:** A");
     expect(findAdmonitions(doc)).toBe(findAdmonitions(doc));
   });
 });

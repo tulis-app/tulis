@@ -1,12 +1,4 @@
-import {
-  mkdirSync,
-  mkdtempSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -15,15 +7,10 @@ import {
   readVariantsFile,
 } from "./load-variants.js";
 import { TeamFileUseError } from "./team-issue.js";
+import { createTempFolders } from "../test-support/temp-folders.js";
 
 const isWindows = process.platform === "win32";
-const folders: string[] = [];
-
-function makeFolder(): string {
-  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "tulis-vsec-")));
-  folders.push(dir);
-  return dir;
-}
+const temp = createTempFolders("tulis-vsec-");
 
 function variantsPath(repo: string): string {
   return join(repo, ".tulis", "variants.yaml");
@@ -65,14 +52,12 @@ function paddedFile(size: number): string {
 }
 
 afterEach(() => {
-  for (const dir of folders.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  temp.removeAll();
 });
 
 describe("loadVariants security: size and parsing", () => {
   it("loads a file of exactly the size limit", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     const text = paddedFile(MAX_VARIANTS_BYTES);
     expect(Buffer.byteLength(text)).toBe(MAX_VARIANTS_BYTES);
     writeVariants(repo, text);
@@ -80,7 +65,7 @@ describe("loadVariants security: size and parsing", () => {
   });
 
   it("refuses a file over 256 KB", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     writeVariants(repo, paddedFile(MAX_VARIANTS_BYTES + 1));
     const error = await failure(repo);
     expect(error.message).toContain("larger than 256 KB");
@@ -90,7 +75,7 @@ describe("loadVariants security: size and parsing", () => {
   });
 
   it("refuses an alias bomb quickly", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     const lines = ["a: &a [x, x, x, x, x, x, x, x, x]"];
     let previous = "a";
     for (const name of "bcdefghi") {
@@ -112,8 +97,8 @@ describe("loadVariants security: size and parsing", () => {
 
 describe("loadVariants security: links", () => {
   it("refuses a .tulis folder that links outside the repo", async () => {
-    const repo = makeFolder();
-    const outside = makeFolder();
+    const repo = temp.make();
+    const outside = temp.make();
     writeFileSync(join(outside, "variants.yaml"), "version: 1\n# TOPSECRET\n");
     symlinkSync(outside, join(repo, ".tulis"), "junction");
     const error = await failure(repo);
@@ -124,8 +109,8 @@ describe("loadVariants security: links", () => {
   it.skipIf(isWindows)(
     "refuses a variants file that links outside the repo",
     async () => {
-      const repo = makeFolder();
-      const outside = makeFolder();
+      const repo = temp.make();
+      const outside = temp.make();
       writeFileSync(join(outside, "secret.yaml"), "TOPSECRET: [\n");
       mkdirSync(join(repo, ".tulis"));
       symlinkSync(join(outside, "secret.yaml"), variantsPath(repo));
@@ -138,7 +123,7 @@ describe("loadVariants security: links", () => {
 
 describe("loadVariants security: messages", () => {
   it("never puts file values in a message", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     writeVariants(
       repo,
       [
@@ -161,7 +146,7 @@ describe("loadVariants security: messages", () => {
   });
 
   it("does not repeat a 10,000-character word", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     const word = "Z".repeat(10_000);
     writeVariants(
       repo,
@@ -174,7 +159,7 @@ describe("loadVariants security: messages", () => {
   });
 
   it("a long unknown key name is shortened", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     writeVariants(repo, `version: 1\n${"K".repeat(900)}: 1\n`);
     const result = await loadVariants(repo);
     expect(result.warnings).toHaveLength(1);

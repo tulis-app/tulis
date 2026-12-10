@@ -2,7 +2,6 @@ import { execFileSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
   readFileSync,
   realpathSync,
@@ -10,7 +9,6 @@ import {
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -20,6 +18,8 @@ import {
   removeFolderTree,
   writeFileAtomic,
 } from "./safe-file.js";
+import { problemOf } from "../test-support/problem-of.js";
+import { createTempFolders } from "../test-support/temp-folders.js";
 import {
   resolveForRead,
   resolveRealRoot,
@@ -28,28 +28,11 @@ import {
 } from "./safe-path.js";
 
 const isWindows = process.platform === "win32";
-const dirs: string[] = [];
-
-function makeDir(): string {
-  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "tulis-ss-")));
-  dirs.push(dir);
-  return dir;
-}
+const temp = createTempFolders("tulis-ss-");
 
 afterEach(() => {
-  for (const dir of dirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  temp.removeAll();
 });
-
-async function problemOf(run: () => Promise<unknown>): Promise<unknown> {
-  try {
-    await run();
-  } catch (error) {
-    return error instanceof SafePathError ? error.problem : error;
-  }
-  return "no error";
-}
 
 /** Plan, create folders and write: the way a caller writes a file. */
 async function writeSafely(
@@ -81,7 +64,7 @@ describe("bad names are refused before any file system call", () => {
   ];
 
   it("control: joining the segments without a check leaves the root", () => {
-    const parent = makeDir();
+    const parent = temp.make();
     const root = join(parent, "root");
     mkdirSync(root);
     writeFileSync(join(parent, "secret.txt"), "SECRET");
@@ -96,26 +79,30 @@ describe("bad names are refused before any file system call", () => {
     async (_label, path) => {
       // A missing root: any file system call would give undefined or another
       // error, never bad-name.
-      const missing = join(makeDir(), "no-such-root");
+      const missing = join(temp.make(), "no-such-root");
       expect(
-        await problemOf(() =>
-          resolveForRead(missing, path, { allowLinks: true }),
+        await problemOf(
+          () => resolveForRead(missing, path, { allowLinks: true }),
+          SafePathError,
         ),
       ).toBe("bad-name");
       expect(
-        await problemOf(() =>
-          resolveForRead(missing, path, { allowLinks: false }),
+        await problemOf(
+          () => resolveForRead(missing, path, { allowLinks: false }),
+          SafePathError,
         ),
       ).toBe("bad-name");
-      expect(await problemOf(() => planWrite(missing, path))).toBe("bad-name");
-      expect(await problemOf(() => removeFolderTree(missing, path))).toBe(
-        "bad-name",
-      );
+      expect(
+        await problemOf(() => planWrite(missing, path), SafePathError),
+      ).toBe("bad-name");
+      expect(
+        await problemOf(() => removeFolderTree(missing, path), SafePathError),
+      ).toBe("bad-name");
     },
   );
 
   it("control: a name that is allowed reaches the file system", async () => {
-    const missing = join(makeDir(), "no-such-root");
+    const missing = join(temp.make(), "no-such-root");
     expect(await resolveForRead(missing, ["fine"], { allowLinks: false })).toBe(
       undefined,
     );
@@ -124,8 +111,8 @@ describe("bad names are refused before any file system call", () => {
 
 describe("a folder link pointing outside the root", () => {
   it("is refused on read and on write, and nothing appears outside", async () => {
-    const root = makeDir();
-    const outside = makeDir();
+    const root = temp.make();
+    const outside = temp.make();
     writeFileSync(join(outside, "f.md"), "OUTSIDE");
     symlinkSync(outside, join(root, "link"), "junction");
 
@@ -137,15 +124,22 @@ describe("a folder link pointing outside the root", () => {
 
     const realRoot = await resolveRealRoot(root);
     expect(
-      await problemOf(() =>
-        resolveForRead(realRoot, ["link", "f.md"], { allowLinks: true }),
+      await problemOf(
+        () => resolveForRead(realRoot, ["link", "f.md"], { allowLinks: true }),
+        SafePathError,
       ),
     ).toBe("outside-root");
     expect(
-      await problemOf(() => writeSafely(realRoot, ["link", "new.md"], "x")),
+      await problemOf(
+        () => writeSafely(realRoot, ["link", "new.md"], "x"),
+        SafePathError,
+      ),
     ).toBe("not-a-real-folder");
     expect(
-      await problemOf(() => writeSafely(realRoot, ["link", "f.md"], "x")),
+      await problemOf(
+        () => writeSafely(realRoot, ["link", "f.md"], "x"),
+        SafePathError,
+      ),
     ).toBe("not-a-real-folder");
     expect(readdirSync(outside)).toEqual(["f.md"]);
     expect(readFileSync(join(outside, "f.md"), "utf8")).toBe("OUTSIDE");
@@ -156,8 +150,8 @@ describe("a file link pointing outside the root", () => {
   it.skipIf(isWindows)(
     "is refused on read and on write, and the outside file is unchanged",
     async () => {
-      const root = makeDir();
-      const outside = makeDir();
+      const root = temp.make();
+      const outside = temp.make();
       const secret = join(outside, "secret.md");
       writeFileSync(secret, "ORIGINAL");
       symlinkSync(secret, join(root, "f.md"));
@@ -169,12 +163,16 @@ describe("a file link pointing outside the root", () => {
 
       const realRoot = await resolveRealRoot(root);
       expect(
-        await problemOf(() =>
-          resolveForRead(realRoot, ["f.md"], { allowLinks: true }),
+        await problemOf(
+          () => resolveForRead(realRoot, ["f.md"], { allowLinks: true }),
+          SafePathError,
         ),
       ).toBe("outside-root");
       expect(
-        await problemOf(() => writeSafely(realRoot, ["f.md"], "NEW")),
+        await problemOf(
+          () => writeSafely(realRoot, ["f.md"], "NEW"),
+          SafePathError,
+        ),
       ).toBe("not-a-file");
       expect(readFileSync(secret, "utf8")).toBe("ORIGINAL");
     },
@@ -185,7 +183,7 @@ describe("a link that stays inside the root", () => {
   it.skipIf(isWindows)(
     "is read when links are allowed, refused otherwise, never written",
     async () => {
-      const root = makeDir();
+      const root = temp.make();
       writeFileSync(join(root, "real.md"), "REAL");
       symlinkSync(join(root, "real.md"), join(root, "link.md"));
       const realRoot = await resolveRealRoot(root);
@@ -195,19 +193,23 @@ describe("a link that stays inside the root", () => {
       });
       expect(found).toBe(join(realRoot, "real.md"));
       expect(
-        await problemOf(() =>
-          resolveForRead(realRoot, ["link.md"], { allowLinks: false }),
+        await problemOf(
+          () => resolveForRead(realRoot, ["link.md"], { allowLinks: false }),
+          SafePathError,
         ),
       ).toBe("link-refused");
       expect(
-        await problemOf(() => writeSafely(realRoot, ["link.md"], "NEW")),
+        await problemOf(
+          () => writeSafely(realRoot, ["link.md"], "NEW"),
+          SafePathError,
+        ),
       ).toBe("not-a-file");
       expect(readFileSync(join(root, "real.md"), "utf8")).toBe("REAL");
     },
   );
 
   it("a folder link inside the root is read, refused, and not written through", async () => {
-    const root = makeDir();
+    const root = temp.make();
     mkdirSync(join(root, "real"));
     writeFileSync(join(root, "real", "f.md"), "REAL");
     symlinkSync(join(root, "real"), join(root, "link"), "junction");
@@ -217,12 +219,16 @@ describe("a link that stays inside the root", () => {
       await resolveForRead(realRoot, ["link", "f.md"], { allowLinks: true }),
     ).toBe(join(realRoot, "real", "f.md"));
     expect(
-      await problemOf(() =>
-        resolveForRead(realRoot, ["link", "f.md"], { allowLinks: false }),
+      await problemOf(
+        () => resolveForRead(realRoot, ["link", "f.md"], { allowLinks: false }),
+        SafePathError,
       ),
     ).toBe("link-refused");
     expect(
-      await problemOf(() => writeSafely(realRoot, ["link", "f.md"], "NEW")),
+      await problemOf(
+        () => writeSafely(realRoot, ["link", "f.md"], "NEW"),
+        SafePathError,
+      ),
     ).toBe("not-a-real-folder");
     expect(readFileSync(join(root, "real", "f.md"), "utf8")).toBe("REAL");
   });
@@ -230,7 +236,7 @@ describe("a link that stays inside the root", () => {
 
 describe("a name that looks like a command flag", () => {
   it("is written and read as a plain file", async () => {
-    const root = makeDir();
+    const root = temp.make();
     const realRoot = await resolveRealRoot(root);
     await writeSafely(realRoot, ["--output=x.md"], "FLAG");
     await writeSafely(realRoot, ["--dir", "--output=x.md"], "NESTED");
@@ -252,15 +258,15 @@ describe("a name that looks like a command flag", () => {
 
 describe("removeFolderTree", () => {
   it("refuses a last segment that is a link to an outside folder", async () => {
-    const root = makeDir();
-    const outside = makeDir();
+    const root = temp.make();
+    const outside = temp.make();
     mkdirSync(join(outside, "sub"));
     writeFileSync(join(outside, "sub", "f.md"), "KEEP");
     writeFileSync(join(outside, "g.md"), "KEEP");
     symlinkSync(outside, join(root, "cache"), "junction");
 
     // Control: deleting the link's real path takes the outside files.
-    const copy = makeDir();
+    const copy = temp.make();
     writeFileSync(join(copy, "f.md"), "x");
     symlinkSync(copy, join(root, "copy-link"), "junction");
     rmSync(realpathSync(join(root, "copy-link")), {
@@ -271,29 +277,35 @@ describe("removeFolderTree", () => {
     rmSync(join(root, "copy-link"), { force: true });
 
     const realRoot = await resolveRealRoot(root);
-    expect(await problemOf(() => removeFolderTree(realRoot, ["cache"]))).toBe(
-      "not-a-real-folder",
-    );
+    expect(
+      await problemOf(
+        () => removeFolderTree(realRoot, ["cache"]),
+        SafePathError,
+      ),
+    ).toBe("not-a-real-folder");
     expect(readdirSync(outside).sort()).toEqual(["g.md", "sub"]);
     expect(readFileSync(join(outside, "sub", "f.md"), "utf8")).toBe("KEEP");
   });
 
   it("refuses a middle segment that is a link", async () => {
-    const root = makeDir();
-    const outside = makeDir();
+    const root = temp.make();
+    const outside = temp.make();
     mkdirSync(join(outside, "cache"));
     writeFileSync(join(outside, "cache", "f.md"), "KEEP");
     symlinkSync(outside, join(root, "link"), "junction");
     const realRoot = await resolveRealRoot(root);
     expect(
-      await problemOf(() => removeFolderTree(realRoot, ["link", "cache"])),
+      await problemOf(
+        () => removeFolderTree(realRoot, ["link", "cache"]),
+        SafePathError,
+      ),
     ).toBe("not-a-real-folder");
     expect(existsSync(join(outside, "cache", "f.md"))).toBe(true);
   });
 
   it("removes a link inside the tree as a link and keeps the outside files", async () => {
-    const root = makeDir();
-    const outside = makeDir();
+    const root = temp.make();
+    const outside = temp.make();
     writeFileSync(join(outside, "f.md"), "KEEP");
     mkdirSync(join(root, "cache"));
     writeFileSync(join(root, "cache", "own.md"), "x");
@@ -310,13 +322,13 @@ describe("a FIFO as the target", () => {
   it.skipIf(isWindows)(
     "is refused without hanging",
     async () => {
-      const root = makeDir();
+      const root = temp.make();
       const fifo = join(root, "pipe");
       execFileSync("mkfifo", ["--", fifo]);
       const started = Date.now();
-      expect(await problemOf(() => readRegularFileCapped(fifo, 100))).toBe(
-        "not-a-file",
-      );
+      expect(
+        await problemOf(() => readRegularFileCapped(fifo, 100), SafePathError),
+      ).toBe("not-a-file");
       expect(Date.now() - started).toBeLessThan(2000);
     },
     5000,

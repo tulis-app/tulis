@@ -1,18 +1,7 @@
 import { describe, expect, it } from "vitest";
-import type { MarkdownSyntax } from "../markdown/parse-markdown.js";
-import { prepareDoc, type PreparedDoc } from "../prepare/prepare-doc.js";
+import { type PreparedDoc } from "../prepare/prepare-doc.js";
+import { preparedDoc } from "../test-support/prepared-doc.js";
 import { isIgnored, nodeRange, walkTree } from "./tree-walk.js";
-
-function prepared(
-  text: string,
-  syntax: MarkdownSyntax = "markdown",
-): PreparedDoc {
-  const result = prepareDoc(text, syntax);
-  if (result.kind !== "prepared") {
-    throw new Error("expected a prepared doc, got " + result.reason);
-  }
-  return result;
-}
 
 function types(doc: PreparedDoc): string[] {
   const seen: string[] = [];
@@ -24,7 +13,7 @@ function types(doc: PreparedDoc): string[] {
 
 describe("walkTree", () => {
   it("visits in document order, with parents", () => {
-    const doc = prepared("> - one\n> - two\n\nAfter.\n");
+    const doc = preparedDoc("> - one\n> - two\n\nAfter.\n");
     const parents: (string | undefined)[] = [];
     walkTree(doc, (node, parent) => {
       parents.push(node.type + "<" + (parent?.type ?? "none"));
@@ -45,7 +34,7 @@ describe("walkTree", () => {
   });
 
   it("does not visit JSX subtrees in mdx", () => {
-    const doc = prepared(
+    const doc = preparedDoc(
       "Before.\n\n<Tabs>\n\n```bash\nls\n```\n\n</Tabs>\n\n```js\nx\n```\n",
       "mdx",
     );
@@ -53,7 +42,7 @@ describe("walkTree", () => {
   });
 
   it("skip-children stops descent but still visits siblings", () => {
-    const doc = prepared("> Quote.\n\nAfter.\n");
+    const doc = preparedDoc("> Quote.\n\nAfter.\n");
     const seen: string[] = [];
     walkTree(doc, (node) => {
       seen.push(node.type);
@@ -66,7 +55,7 @@ describe("walkTree", () => {
   });
 
   it("walks a 90-deep blockquote without recursion", () => {
-    const doc = prepared("> ".repeat(90) + "Deep.\n");
+    const doc = preparedDoc("> ".repeat(90) + "Deep.\n");
     const seen = types(doc);
     expect(seen.filter((t) => t === "blockquote")).toHaveLength(90);
     expect(seen.at(-1)).toBe("text");
@@ -77,7 +66,7 @@ describe("isIgnored", () => {
   const text = "<!-- tulis-ignore -->\n```bash\nls\n```\n\nText.\n";
 
   it("ignores the code block after the comment, not the next paragraph", () => {
-    const doc = prepared(text);
+    const doc = preparedDoc(text);
     const ranges: Record<string, boolean> = {};
     walkTree(doc, (node) => {
       const range = nodeRange(node);
@@ -92,21 +81,21 @@ describe("isIgnored", () => {
   });
 
   it("does not ignore a range touching the end of an ignore range", () => {
-    const doc = prepared(text);
+    const doc = preparedDoc(text);
     const end = doc.ignoredRanges[0]?.end ?? 0;
     expect(isIgnored(doc, { start: end, end: end + 5 })).toBe(false);
     expect(isIgnored(doc, { start: end - 1, end: end + 5 })).toBe(true);
   });
 
   it("ignores nothing when there are no ranges", () => {
-    const doc = prepared("# Title\n\nText.\n");
+    const doc = preparedDoc("# Title\n\nText.\n");
     expect(isIgnored(doc, { start: 0, end: 15 })).toBe(false);
   });
 });
 
 describe("nodeRange", () => {
   it("gives the start and end offsets of a code node", () => {
-    const doc = prepared(text0());
+    const doc = preparedDoc(text0());
     let found: { start: number; end: number } | undefined;
     walkTree(doc, (node) => {
       if (node.type === "code") {

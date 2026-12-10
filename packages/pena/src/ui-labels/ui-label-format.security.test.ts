@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { expectLinearTime } from "@tulis/testkit";
 import type { Token } from "../language/tokens.js";
-import { prepareDoc } from "../prepare/prepare-doc.js";
+import { preparedDoc } from "../test-support/prepared-doc.js";
 import { findUiLabels } from "./ui-label-format.js";
 
 interface Prepared {
@@ -10,10 +10,7 @@ interface Prepared {
 }
 
 function prepared(text: string): Prepared {
-  const doc = prepareDoc(text + "\n", "markdown");
-  if (doc.kind !== "prepared") {
-    throw new Error("expected a prepared doc");
-  }
+  const doc = preparedDoc(text + "\n");
   const tokens = doc.blocks.flatMap((b) =>
     b.sentences.flatMap((s) => s.tokens),
   );
@@ -29,15 +26,21 @@ function timed(
       const { tokens, source } = prepared(build(size));
       return () => findUiLabels(tokens, source);
     },
+    // Alone on a quiet Mac every size takes 0.1 to 3 ms, so these limits are
+    // far above 20 times. The floor is 100 ms: a bounded scan stays far under it.
     probe: { size: 1000, limitMs: 200 },
     sizes,
     smallLimitMs: 200,
     largeLimitMs: 100,
     slack: 4,
-    floorMs: 20,
+    floorMs: 100,
   });
 }
 
+// Only the opening-quotes test can fail on a timing change: with the 12-token
+// quote limit lifted it takes 560 ms at size 8,000 against 3 ms. The other
+// bounds (plain span, letter scan, shortcode scan) are short-circuited by earlier
+// checks on these inputs, so their tests are guards against a gross blow-up.
 describe("findUiLabels timing", () => {
   it("stays linear for a sentence of many select words", () => {
     timed((size) => "select ".repeat(size), [4000, 8000, 16000]);

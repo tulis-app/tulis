@@ -28,19 +28,14 @@ describe("team files", () => {
     );
   });
 
-  // Builds a real index in a worker; Ubuntu CI is about 7 times slower.
-  it(
-    "warns about an unknown config key and carries on",
-    { timeout: 30_000 },
-    async () => {
-      const repo = await makeRepo();
-      repo.writeFile(".tulis/config.yaml", "version: 1\nbogusKey: 1\n");
-      const run = capture(repo.dir);
-      expect(await runCli(["index"], run.io)).toBe(0);
-      expect(run.stderr()).toContain('Unknown key "bogusKey" is ignored.');
-      expect(run.stdout()).toContain("Tulis read 7 docs");
-    },
-  );
+  it("warns about an unknown config key and carries on", async () => {
+    const repo = await makeRepo();
+    repo.writeFile(".tulis/config.yaml", "version: 1\nbogusKey: 1\n");
+    const run = capture(repo.dir);
+    expect(await runCli(["index"], run.io)).toBe(0);
+    expect(run.stderr()).toContain('Unknown key "bogusKey" is ignored.');
+    expect(run.stdout()).toContain("Tulis read 7 docs");
+  });
 
   it("exits 2 for a variants file that is not valid", async () => {
     const repo = await makeRepo();
@@ -53,22 +48,17 @@ describe("team files", () => {
     );
   });
 
-  // Builds a real index in a worker; Ubuntu CI is about 7 times slower.
-  it(
-    "names a disabled group that no seed has, before the summary",
-    { timeout: 30_000 },
-    async () => {
-      const repo = await makeRepo();
-      repo.writeFile(
-        ".tulis/variants.yaml",
-        "version: 1\ngroups:\n  - id: no-such-group\n    enabled: false\n",
-      );
-      const run = capture(repo.dir);
-      expect(await runCli(["index"], run.io)).toBe(0);
-      expect(run.stderr()).toContain(
-        `.tulis/variants.yaml turns off a word group called "no-such-group", but Tulis has no group with that name`,
-      );
-      expect(run.stdout()).toContain("Tulis read 7 docs");
-    },
-  );
+  it("names a disabled group that no seed has, before the summary", async () => {
+    const repo = await makeRepo();
+    repo.writeFile(
+      ".tulis/variants.yaml",
+      "version: 1\ngroups:\n  - id: no-such-group\n    enabled: false\n",
+    );
+    const run = capture(repo.dir);
+    expect(await runCli(["index"], run.io)).toBe(0);
+    expect(run.stderr()).toContain(
+      `.tulis/variants.yaml turns off a word group called "no-such-group", but Tulis has no group with that name`,
+    );
+    expect(run.stdout()).toContain("Tulis read 7 docs");
+  });
 });

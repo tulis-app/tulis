@@ -1,22 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { expectLinearTime } from "@tulis/testkit";
-import { prepareDoc, type PreparedDoc } from "../prepare/prepare-doc.js";
+import { preparedDoc } from "../test-support/prepared-doc.js";
 import type { Extractor, SentenceExtractor } from "./extractor.js";
 import { createExtractorRegistry } from "./registry.js";
 import { runExtractors } from "./run-extractors.js";
 
-function prepared(text: string): PreparedDoc {
-  const result = prepareDoc(text, "markdown");
-  if (result.kind !== "prepared") {
-    throw new Error("expected a prepared doc, got " + result.reason);
-  }
-  return result;
-}
-
 describe("doc text never leaks", () => {
   it("leaves no trace of an error message that holds doc text", () => {
     const secret = "SECRET-PHRASE-42";
-    const doc = prepared("The " + secret + " is here.\n");
+    const doc = preparedDoc("The " + secret + " is here.\n");
     const thrower: Extractor = {
       id: "term.leaky",
       scope: "sentence",
@@ -37,7 +29,7 @@ describe("doc text never leaks", () => {
 });
 
 describe("ranges outside the unit", () => {
-  const doc = prepared("First secret line.\n\nSecond line.\n");
+  const doc = preparedDoc("First secret line.\n\nSecond line.\n");
   const outside: SentenceExtractor = {
     id: "term.out",
     scope: "sentence",
@@ -84,7 +76,9 @@ describe("running time", () => {
   it("grows linearly with the number of sentences", () => {
     expectLinearTime({
       prepare: (size) => {
-        const doc = prepared("A short one. Another one here.\n\n".repeat(size));
+        const doc = preparedDoc(
+          "A short one. Another one here.\n\n".repeat(size),
+        );
         return () => runExtractors(registry, doc);
       },
       probe: { size: 250, limitMs: 100 },
@@ -99,7 +93,7 @@ describe("running time", () => {
   it("stays linear on one very long sentence", () => {
     expectLinearTime({
       prepare: (size) => {
-        const doc = prepared("word ".repeat(size) + "end.\n");
+        const doc = preparedDoc("word ".repeat(size) + "end.\n");
         return () => runExtractors(registry, doc);
       },
       probe: { size: 2000, limitMs: 100 },

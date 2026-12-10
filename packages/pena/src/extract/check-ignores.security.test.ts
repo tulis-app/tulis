@@ -24,6 +24,14 @@ function manyOfOneCheck(size: number): () => unknown {
   return () => dropIgnoredObservations(observations, ranges);
 }
 
+// Alone, on a Mac: one check takes about 1 ms at 2,000, 4 ms at 10,000 and 13
+// ms at 32,000. Many checks take about 1 ms, 7 ms at 10,000, 15 ms at 20,000
+// and 28 ms. Absolute limits are at least 20 times that, for a busy machine or
+// a slow CI runner. The growth floor is 300 ms because the small size is only
+// about 1 ms, so a quiet moment there would otherwise make the growth limit
+// tighter than a busy large run. A linear scan instead of the binary search
+// takes 430 ms at 10,000 (one check); a list instead of the map for names
+// takes 700 ms at 20,000 (many checks). The probes stop both.
 describe("dropIgnoredObservations is bounded on hostile input", () => {
   it("many observations against many ranges of one check", () => {
     expectLinearTime({
@@ -31,9 +39,9 @@ describe("dropIgnoredObservations is bounded on hostile input", () => {
       probe: { size: 10000, limitMs: 100 },
       sizes: [2000, 8000, 32000],
       smallLimitMs: 50,
-      largeLimitMs: 200,
+      largeLimitMs: 300,
       slack: 4,
-      floorMs: 100,
+      floorMs: 300,
     });
   });
 
@@ -50,12 +58,12 @@ describe("dropIgnoredObservations is bounded on hostile input", () => {
         }
         return () => dropIgnoredObservations(observations, ranges);
       },
-      probe: { size: 10000, limitMs: 150 },
+      probe: { size: 20000, limitMs: 400 },
       sizes: [2000, 8000, 32000],
       smallLimitMs: 80,
-      largeLimitMs: 300,
+      largeLimitMs: 600,
       slack: 4,
-      floorMs: 100,
+      floorMs: 300,
     });
   });
 });

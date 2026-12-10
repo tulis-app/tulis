@@ -1,17 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { prepareDoc, type PreparedDoc } from "../prepare/prepare-doc.js";
+import { type PreparedDoc } from "../prepare/prepare-doc.js";
+import { preparedDoc } from "../test-support/prepared-doc.js";
 import { findProcedures } from "./procedure-lists.js";
 
-function prepared(text: string, syntax: "markdown" | "mdx" = "markdown") {
-  const doc = prepareDoc(text, syntax);
-  if (doc.kind !== "prepared") {
-    throw new Error("not prepared");
-  }
-  return doc;
-}
-
 function find(text: string, syntax: "markdown" | "mdx" = "markdown") {
-  return findProcedures(prepared(text, syntax));
+  return findProcedures(preparedDoc(text, syntax));
 }
 
 describe("findProcedures", () => {
@@ -130,12 +123,12 @@ describe("findProcedures", () => {
   });
 
   it("caches per doc", () => {
-    const doc = prepared("1. Open it.\n2. Close it.\n");
+    const doc = preparedDoc("1. Open it.\n2. Close it.\n");
     expect(findProcedures(doc)).toBe(findProcedures(doc));
   });
 
   it("gives equal results for a structured clone", () => {
-    const doc: PreparedDoc = prepared(
+    const doc: PreparedDoc = preparedDoc(
       "## Go\n\n1. Open it.\n   1. Run it.\n   2. Stop it.\n2. Close it.\n",
     );
     const clone = structuredClone(doc);

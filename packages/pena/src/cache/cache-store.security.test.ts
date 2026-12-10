@@ -1,15 +1,12 @@
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
   readFileSync,
-  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { CacheError } from "./cache-error.js";
@@ -17,40 +14,25 @@ import { createCacheKey } from "./cache-key.js";
 import { readCacheState, writeCacheState } from "./cache-state.js";
 import { openCache, type OpenCache } from "./open-cache.js";
 import { readSavedIndex, writeSavedIndex } from "./saved-indexes.js";
+import { createTempFolders } from "../test-support/temp-folders.js";
+import { problemOf } from "../test-support/problem-of.js";
 
 const isWindows = process.platform === "win32";
 const key = createCacheKey([]);
 const COMMIT = "12".repeat(20);
-const folders: string[] = [];
-
-function newFolder(): string {
-  const folder = realpathSync.native(mkdtempSync(join(tmpdir(), "tulis-cx-")));
-  folders.push(folder);
-  return folder;
-}
+const temp = createTempFolders("tulis-cx-");
 
 afterEach(() => {
-  for (const folder of folders.splice(0)) {
-    rmSync(folder, { recursive: true, force: true });
-  }
+  temp.removeAll();
 });
 
 async function newCache(): Promise<{ cache: OpenCache; dir: string }> {
-  const dir = newFolder();
+  const dir = temp.make();
   return { cache: await openCache({ gitCommonDir: dir }, key), dir };
 }
 
-async function problemOf(run: () => Promise<unknown>): Promise<unknown> {
-  try {
-    await run();
-  } catch (error) {
-    return error instanceof CacheError ? error.problem : error;
-  }
-  return "no error";
-}
-
 function makeOutside(): string {
-  const outside = newFolder();
+  const outside = temp.make();
   writeFileSync(join(outside, "keep.txt"), "KEEP");
   return outside;
 }
@@ -63,12 +45,12 @@ describe("saved indexes: bad commit IDs", () => {
     async (id) => {
       const { cache, dir } = await newCache();
       const before = readdirSync(join(dir, "tulis", "cache")).sort();
-      expect(await problemOf(() => writeSavedIndex(cache, id, 1))).toBe(
-        "bad-id",
-      );
-      expect(await problemOf(() => readSavedIndex(cache, id, anything))).toBe(
-        "bad-id",
-      );
+      expect(
+        await problemOf(() => writeSavedIndex(cache, id, 1), CacheError),
+      ).toBe("bad-id");
+      expect(
+        await problemOf(() => readSavedIndex(cache, id, anything), CacheError),
+      ).toBe("bad-id");
       expect(readdirSync(join(dir, "tulis", "cache")).sort()).toEqual(before);
     },
   );
@@ -84,12 +66,15 @@ describe("saved indexes: links", () => {
     expect(existsSync(join(outside, "planted"))).toBe(true);
     rmSync(join(outside, "planted"));
 
-    expect(await problemOf(() => writeSavedIndex(cache, COMMIT, 1))).toBe(
-      "not-a-real-folder",
-    );
-    expect(await problemOf(() => readSavedIndex(cache, COMMIT, anything))).toBe(
-      "not-a-real-folder",
-    );
+    expect(
+      await problemOf(() => writeSavedIndex(cache, COMMIT, 1), CacheError),
+    ).toBe("not-a-real-folder");
+    expect(
+      await problemOf(
+        () => readSavedIndex(cache, COMMIT, anything),
+        CacheError,
+      ),
+    ).toBe("not-a-real-folder");
     expect(readdirSync(outside)).toEqual(["keep.txt"]);
   });
 
@@ -106,11 +91,14 @@ describe("saved indexes: links", () => {
       expect(readFileSync(join(outside, "keep.txt"), "utf8")).toBe("CHANGED");
       writeFileSync(join(outside, "keep.txt"), "KEEP");
 
-      expect(await problemOf(() => writeSavedIndex(cache, COMMIT, 1))).toBe(
-        "not-a-real-folder",
-      );
       expect(
-        await problemOf(() => readSavedIndex(cache, COMMIT, anything)),
+        await problemOf(() => writeSavedIndex(cache, COMMIT, 1), CacheError),
+      ).toBe("not-a-real-folder");
+      expect(
+        await problemOf(
+          () => readSavedIndex(cache, COMMIT, anything),
+          CacheError,
+        ),
       ).toBe("not-a-real-folder");
       expect(readFileSync(join(outside, "keep.txt"), "utf8")).toBe("KEEP");
       expect(readdirSync(outside)).toEqual(["keep.txt"]);
@@ -131,12 +119,13 @@ describe("state file: links", () => {
       expect(readFileSync(join(outside, "keep.txt"), "utf8")).toBe("CHANGED");
       writeFileSync(join(outside, "keep.txt"), "KEEP");
 
-      expect(await problemOf(() => readCacheState(cache))).toBe(
+      expect(await problemOf(() => readCacheState(cache), CacheError)).toBe(
         "not-a-real-folder",
       );
       expect(
-        await problemOf(() =>
-          writeCacheState(cache, { recent: [], prunedAt: 1 }),
+        await problemOf(
+          () => writeCacheState(cache, { recent: [], prunedAt: 1 }),
+          CacheError,
         ),
       ).toBe("not-a-real-folder");
       expect(readFileSync(join(outside, "keep.txt"), "utf8")).toBe("KEEP");
@@ -148,12 +137,13 @@ describe("state file: links", () => {
     const { cache, dir } = await newCache();
     const outside = makeOutside();
     symlinkSync(outside, join(dir, "tulis", "cache", "state.json"), "junction");
-    expect(await problemOf(() => readCacheState(cache))).toBe(
+    expect(await problemOf(() => readCacheState(cache), CacheError)).toBe(
       "not-a-real-folder",
     );
     expect(
-      await problemOf(() =>
-        writeCacheState(cache, { recent: [], prunedAt: 1 }),
+      await problemOf(
+        () => writeCacheState(cache, { recent: [], prunedAt: 1 }),
+        CacheError,
       ),
     ).toBe("not-a-real-folder");
     expect(readdirSync(outside)).toEqual(["keep.txt"]);

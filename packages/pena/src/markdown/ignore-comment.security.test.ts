@@ -1,14 +1,31 @@
 import { describe, expect, it } from "vitest";
+import { expectFasterThan } from "@tulis/testkit";
 import {
   htmlCommentBody,
   mdxCommentBody,
   readIgnoreComment,
 } from "./ignore-comment.js";
 
-function timed<T>(run: () => T): { value: T; ms: number } {
-  const start = performance.now();
-  const value = run();
-  return { value, ms: performance.now() - start };
+/**
+ * Runs `run`, checks it finishes under `limitMs` and returns its value. Alone
+ * every call in this file takes 0.2 ms or less; the limits (50 and 100 ms) are
+ * hundreds of times that, for a busy machine or a slow CI runner, yet far
+ * below what a rescan per character of 100,000 characters would cost.
+ */
+function fast<T>(run: () => T, limitMs: number): T {
+  const results: { value: T }[] = [];
+  expectFasterThan(
+    () => {
+      results.push({ value: run() });
+    },
+    limitMs,
+    { label: "reading an ignore comment" },
+  );
+  const last = results.at(-1);
+  if (last === undefined) {
+    throw new Error("the call did not run");
+  }
+  return last.value;
 }
 
 describe("ignore comment security", () => {
@@ -34,39 +51,30 @@ describe("ignore comment security", () => {
   it("reads a 1,000-character body of many pieces quickly", () => {
     const body = "tulis-ignore " + "a.b, ".repeat(196) + "a.b" + " ".repeat(4);
     expect(body).toHaveLength(1000);
-    const { value, ms } = timed(() => readIgnoreComment(body));
+    const value = fast(() => readIgnoreComment(body), 50);
     expect(value.status).toBe("ignore");
-    expect(ms).toBeLessThan(50);
   });
 
   it.each([",", ":", " ", "\t", "\n"])(
     "returns quickly for 100,000 of %j",
     (char) => {
-      const { value, ms } = timed(() =>
-        readIgnoreComment(char.repeat(100_000)),
-      );
+      const text = char.repeat(100_000);
+      const value = fast(() => readIgnoreComment(text), 50);
       expect(value.status).toBe("not-ignore");
-      expect(ms).toBeLessThan(50);
     },
   );
 
   it("is quick on a long ignore body of commas", () => {
-    const { value, ms } = timed(() =>
-      readIgnoreComment("tulis-ignore" + ",".repeat(100_000)),
-    );
+    const text = "tulis-ignore" + ",".repeat(100_000);
+    const value = fast(() => readIgnoreComment(text), 50);
     expect(value).toEqual({ status: "malformed", problem: "too-long" });
-    expect(ms).toBeLessThan(50);
   });
 
   it("returns undefined quickly for 1 MB of repeated openers", () => {
     const html = "<!--".repeat(262_144);
     const mdx = "/*".repeat(524_288);
-    const a = timed(() => htmlCommentBody(html));
-    const b = timed(() => mdxCommentBody(mdx));
-    expect(a.value).toBeUndefined();
-    expect(b.value).toBeUndefined();
-    expect(a.ms).toBeLessThan(100);
-    expect(b.ms).toBeLessThan(100);
+    expect(fast(() => htmlCommentBody(html), 100)).toBeUndefined();
+    expect(fast(() => mdxCommentBody(mdx), 100)).toBeUndefined();
   });
 
   it("replaces bidi and control characters in a reason", () => {

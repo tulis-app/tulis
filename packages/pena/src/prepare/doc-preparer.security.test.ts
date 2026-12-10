@@ -1,5 +1,6 @@
 import { Worker } from "node:worker_threads";
 import { afterEach, describe, expect, it } from "vitest";
+import { expectFasterThanAsync } from "@tulis/testkit";
 import {
   createDocPreparer,
   createDocPreparerWith,
@@ -20,8 +21,9 @@ afterEach(async () => {
 
 const NORMAL = "# Title\n\nA normal sentence. Another one.\n";
 
-// The 64 KB doc takes about 3.8 s to prepare directly.
-const SLOW_LINKS = "](".repeat(32 * 1024);
+// The 80 KB doc takes about 10 to 13 s to prepare directly, far longer than the
+// limits the tests give it, so a skip that waited for the doc would fail.
+const SLOW_LINKS = "](".repeat(40 * 1024);
 // The 8 KB doc takes about 3.8 s and ends as too-deep when left alone.
 const SLOW_QUOTES = "> :::a\n".repeat(1170);
 
@@ -41,14 +43,24 @@ async function expectNormalDoc(preparer: DocPreparer): Promise<void> {
 
 describe("slow docs", () => {
   it("skips a slow doc quickly, then prepares the next on a fresh worker", async () => {
-    const preparer = track(createDocPreparer({ timeLimitMs: 150 }));
+    // The limit is 1,000 ms, as in the two-slow-docs test: the normal docs run
+    // on fresh workers, and on a busy machine that could take over 150 ms.
+    const preparer = track(createDocPreparer({ timeLimitMs: 1000 }));
     // Start the worker so start-up is not part of the timing.
     await expectNormalDoc(preparer);
-    const started = performance.now();
-    const result = await preparer.prepare(SLOW_LINKS, "markdown");
-    const elapsed = performance.now() - started;
+    let result: unknown;
+    // Alone the skip takes about 1,000 ms (the time limit), so the 20 times
+    // rule cannot apply; 6,000 ms is well under the 10 s the doc takes to
+    // prepare, so a skip that waited for the doc fails. Two attempts, so a
+    // failing run stays inside the test timeout.
+    await expectFasterThanAsync(
+      async () => {
+        result = await preparer.prepare(SLOW_LINKS, "markdown");
+      },
+      6000,
+      { label: "skipping a slow doc", attempts: 2 },
+    );
     expect(result).toEqual({ ...TIME_LIMIT, syntax: "markdown" });
-    expect(elapsed).toBeLessThan(2000);
     await expectNormalDoc(preparer);
   });
 
@@ -59,7 +71,10 @@ describe("slow docs", () => {
   });
 
   it("skips two slow docs in a row, then prepares a normal one", async () => {
-    const preparer = track(createDocPreparer({ timeLimitMs: 150 }));
+    // The limit is 1,000 ms, not 150: the normal doc runs on a fresh worker,
+    // and on a busy machine that could take over 150 ms. Both slow docs take
+    // 5 s or more, so they are still skipped.
+    const preparer = track(createDocPreparer({ timeLimitMs: 1000 }));
     const first = await preparer.prepare(SLOW_LINKS, "mdx");
     const second = await preparer.prepare(SLOW_QUOTES, "markdown");
     expect(first).toEqual({ ...TIME_LIMIT, syntax: "mdx" });

@@ -1,14 +1,10 @@
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
-  realpathSync,
-  rmSync,
   truncateSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { CacheError } from "./cache-error.js";
@@ -19,22 +15,21 @@ import {
   readSavedIndex,
   writeSavedIndex,
 } from "./saved-indexes.js";
+import { problemOf } from "../test-support/problem-of.js";
+import { createTempFolders } from "../test-support/temp-folders.js";
 
-const folders: string[] = [];
+const temp = createTempFolders("tulis-si-");
 const C1 = "ab".repeat(20);
 const C2 = "cd".repeat(20);
 const C256 = "ef".repeat(32);
 const key = createCacheKey([]);
 
 afterEach(() => {
-  for (const folder of folders.splice(0)) {
-    rmSync(folder, { recursive: true, force: true });
-  }
+  temp.removeAll();
 });
 
 async function newCache(): Promise<{ cache: OpenCache; dir: string }> {
-  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "tulis-si-")));
-  folders.push(dir);
+  const dir = temp.make();
   return { cache: await openCache({ gitCommonDir: dir }, key), dir };
 }
 
@@ -49,15 +44,6 @@ function plant(
 ): void {
   mkdirSync(join(dir, "tulis", "cache", "indexes"), { recursive: true });
   writeFileSync(indexFile(dir, commit), content);
-}
-
-async function problemOf(run: () => Promise<unknown>): Promise<unknown> {
-  try {
-    await run();
-  } catch (error) {
-    return error instanceof CacheError ? error.problem : error;
-  }
-  return "no error";
 }
 
 const anything = (data: unknown): unknown => data;
@@ -142,35 +128,25 @@ describe("saved indexes", () => {
     expect((await readSavedIndex(cache, C1, anything)).kind).toBe("bad");
   });
 
-  // A 64 MiB file: slow on CI, so the timeout is raised.
-  it(
-    "reads a file at exactly the limit without a size error",
-    { timeout: 30_000 },
-    async () => {
-      const { cache, dir } = await newCache();
-      plant(dir, C1, "");
-      truncateSync(indexFile(dir, C1), MAX_SAVED_INDEX_BYTES);
-      const read = await readSavedIndex(cache, C1, anything);
-      expect(read).toMatchObject({
-        kind: "bad",
-        reason: "The cache file is not valid JSON.",
-      });
-    },
-  );
+  it("reads a file at exactly the limit without a size error", async () => {
+    const { cache, dir } = await newCache();
+    plant(dir, C1, "");
+    truncateSync(indexFile(dir, C1), MAX_SAVED_INDEX_BYTES);
+    const read = await readSavedIndex(cache, C1, anything);
+    expect(read).toMatchObject({
+      kind: "bad",
+      reason: "The cache file is not valid JSON.",
+    });
+  });
 
-  // A 64 MiB input: about 1 s here, so Ubuntu CI needs more than the 5 s default.
-  it(
-    "refuses to write data over the limit and writes nothing",
-    { timeout: 30_000 },
-    async () => {
-      const { cache, dir } = await newCache();
-      const big = "x".repeat(MAX_SAVED_INDEX_BYTES);
-      expect(await problemOf(() => writeSavedIndex(cache, C1, big))).toBe(
-        "too-large",
-      );
-      expect(existsSync(join(dir, "tulis", "cache", "indexes"))).toBe(false);
-    },
-  );
+  it("refuses to write data over the limit and writes nothing", async () => {
+    const { cache, dir } = await newCache();
+    const big = "x".repeat(MAX_SAVED_INDEX_BYTES);
+    expect(
+      await problemOf(() => writeSavedIndex(cache, C1, big), CacheError),
+    ).toBe("too-large");
+    expect(existsSync(join(dir, "tulis", "cache", "indexes"))).toBe(false);
+  });
 
   it("reads as bad when parse returns undefined", async () => {
     const { cache } = await newCache();
@@ -184,11 +160,14 @@ describe("saved indexes", () => {
     const { cache } = await newCache();
     const loop: Record<string, unknown> = {};
     loop.self = loop;
-    expect(await problemOf(() => writeSavedIndex(cache, C1, loop))).toBe(
-      "unreadable",
-    );
     expect(
-      await problemOf(() => writeSavedIndex(cache, C1, () => undefined)),
+      await problemOf(() => writeSavedIndex(cache, C1, loop), CacheError),
+    ).toBe("unreadable");
+    expect(
+      await problemOf(
+        () => writeSavedIndex(cache, C1, () => undefined),
+        CacheError,
+      ),
     ).toBe("unreadable");
   });
 });

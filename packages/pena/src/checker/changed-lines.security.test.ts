@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { expectFasterThan } from "@tulis/testkit";
 import { DEFAULT_MAX_FILE_SIZE } from "../config/file-size.js";
 import type { GitRunner } from "../git/git-runner.js";
 import { SafePathError } from "../paths/safe-path.js";
@@ -42,11 +43,19 @@ describe("changedLineNumbers limit", () => {
   it("gives up quickly on two completely different files at the default size", () => {
     const base = "a\n".repeat(DEFAULT_MAX_FILE_SIZE / 2);
     const page = "b\n".repeat(DEFAULT_MAX_FILE_SIZE / 2);
-    const started = performance.now();
-    const result = changedLineNumbers(base, page);
-    const elapsed = performance.now() - started;
+    let result: ReturnType<typeof changedLineNumbers>;
+    // A guard, not a proof of the cap. Alone this takes 250 to 300 ms on a
+    // Mac; the limit is more than 20 times that, for a busy machine or a slow
+    // CI runner. The input cannot grow (it is the default maximum file size),
+    // so this only catches a cap raised about 10 times or more (about 10 s)
+    // or removed. A cap raised 3 times takes about 800 ms and passes.
+    expectFasterThan(
+      () => {
+        result = changedLineNumbers(base, page);
+      },
+      6000,
+      { label: "changedLineNumbers", runs: 1 },
+    );
     expect(result).toBeUndefined();
-    // About 150 ms on a Mac; ten times that for slower CI machines.
-    expect(elapsed).toBeLessThan(2000);
   });
 });

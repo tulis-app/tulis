@@ -1,4 +1,4 @@
-import { bestTime } from "@tulis/testkit";
+import { expectFasterThan } from "@tulis/testkit";
 import { describe, expect, it } from "vitest";
 import { templateHash } from "./count-templates.js";
 import { findNearMatch } from "./near-match.js";
@@ -54,22 +54,25 @@ describe("bounded work", () => {
       [...base, "x" + String(i)].join(" "),
     );
     const sentence = base.join(" ");
-    let result: NearMatchResult = { kind: "none" };
-    const time = bestTime(() => {
-      result = run(texts, sentence);
+    expect(run(texts, sentence).kind).toBe("near");
+    // Alone on a quiet Mac: about 6 ms.
+    expectFasterThan(() => run(texts, sentence), 150, {
+      label: "50 contained templates",
+      runs: 3,
     });
-    expect(result.kind).toBe("near");
-    expect(time).toBeLessThan(1000);
   });
 
   it("handles a 500-character sentence of one repeated word (guard)", () => {
     const sentence = "a ".repeat(250).trim();
     const template = "a ".repeat(251).trim();
-    let result: NearMatchResult = { kind: "none" };
-    const time = bestTime(() => {
-      result = run([template], sentence);
+    expect(run([template], sentence)).toMatchObject({
+      kind: "near",
+      match: { addedWords: 1 },
     });
-    expect(result).toMatchObject({ kind: "near", match: { addedWords: 1 } });
-    expect(time).toBeLessThan(1000);
+    // Alone on a quiet Mac: about 0.2 ms.
+    expectFasterThan(() => run([template], sentence), 10, {
+      label: "one repeated word",
+      runs: 3,
+    });
   });
 });

@@ -285,40 +285,34 @@ describe("countTemplates caps", () => {
     ]);
   const sorted = (hashes: string[]): string[] => [...hashes].sort();
 
-  // About 0.5 to 0.8 s here; Ubuntu CI runs several times slower than the 5 s default allows.
-  it(
-    "keeps the most used templates, then the lowest hashes",
-    { timeout: 30_000 },
-    () => {
-      const types = ["t0", "t1", "t2", "t3", "t4", "t5"];
-      const docs: TemplateDoc[] = types.map((type, index) => ({
-        docType: { from: "folder", type },
-        // Ten more templates, used in two docs only, rank below the rest.
-        templates: stored(0, MAX_SAVED_TEMPLATES + (index < 2 ? 10 : 0)),
-      }));
-      const result = countTemplates(docs, new Set());
-      const expected = sorted(
-        Array.from({ length: MAX_SAVED_TEMPLATES }, (_, i) => hashOf(i)),
-      );
-      expect([...result.repo.keys()]).toEqual(expected);
-      expect(result.repo.get(hashOf(0))?.docs).toBe(6);
+  it("keeps the most used templates, then the lowest hashes", () => {
+    const types = ["t0", "t1", "t2", "t3", "t4", "t5"];
+    const docs: TemplateDoc[] = types.map((type, index) => ({
+      docType: { from: "folder", type },
+      // Ten more templates, used in two docs only, rank below the rest.
+      templates: stored(0, MAX_SAVED_TEMPLATES + (index < 2 ? 10 : 0)),
+    }));
+    const result = countTemplates(docs, new Set());
+    const expected = sorted(
+      Array.from({ length: MAX_SAVED_TEMPLATES }, (_, i) => hashOf(i)),
+    );
+    expect([...result.repo.keys()]).toEqual(expected);
+    expect(result.repo.get(hashOf(0))?.docs).toBe(6);
 
-      // The row budget stops at a template boundary: 16,666 templates of 6 rows.
-      const perTemplate = types.length;
-      const withRows = Math.floor(MAX_SAVED_TEMPLATE_TYPE_ROWS / perTemplate);
-      const firstRows = expected.slice(0, withRows);
-      let rows = 0;
-      for (const scope of result.docTypes.values()) {
-        expect([...scope.keys()]).toEqual(firstRows);
-        rows += scope.size;
-      }
-      expect(rows).toBe(withRows * perTemplate);
-      expect(rows + perTemplate).toBeGreaterThan(MAX_SAVED_TEMPLATE_TYPE_ROWS);
-    },
-  );
+    // The row budget stops at a template boundary: 16,666 templates of 6 rows.
+    const perTemplate = types.length;
+    const withRows = Math.floor(MAX_SAVED_TEMPLATE_TYPE_ROWS / perTemplate);
+    const firstRows = expected.slice(0, withRows);
+    let rows = 0;
+    for (const scope of result.docTypes.values()) {
+      expect([...scope.keys()]).toEqual(firstRows);
+      rows += scope.size;
+    }
+    expect(rows).toBe(withRows * perTemplate);
+    expect(rows + perTemplate).toBeGreaterThan(MAX_SAVED_TEMPLATE_TYPE_ROWS);
+  });
 
-  // About 0.5 to 0.8 s here; Ubuntu CI runs several times slower than the 5 s default allows.
-  it("breaks a tie in the number of docs by hash", { timeout: 30_000 }, () => {
+  it("breaks a tie in the number of docs by hash", () => {
     const docs: TemplateDoc[] = ["a", "b"].map((type) => ({
       docType: { from: "folder", type },
       templates: stored(0, MAX_SAVED_TEMPLATES + 10),

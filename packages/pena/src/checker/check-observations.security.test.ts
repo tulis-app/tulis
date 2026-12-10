@@ -102,7 +102,7 @@ describe("checkObservations is linear", () => {
     return () => checkObservations(observations, input, undefined, SETTINGS);
   }
 
-  it("10,000 observations and 2,000 dimensions", { timeout: 30_000 }, () => {
+  it("10,000 observations and 2,000 dimensions", () => {
     expectLinearTime({
       prepare: prepareCheck,
       probe: { size: 10_000, limitMs: 100 },

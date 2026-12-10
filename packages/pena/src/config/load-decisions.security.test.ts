@@ -1,23 +1,10 @@
-import {
-  mkdirSync,
-  mkdtempSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { MAX_DECISIONS_FILES, loadDecisions } from "./load-decisions.js";
+import { createTempFolders } from "../test-support/temp-folders.js";
 
-const folders: string[] = [];
-
-function makeFolder(): string {
-  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "tulis-dsec-")));
-  folders.push(dir);
-  return dir;
-}
+const temp = createTempFolders("tulis-dsec-");
 
 function decisionsDir(repo: string): string {
   return join(repo, ".tulis", "decisions");
@@ -32,15 +19,13 @@ const GOOD =
   'version: 1\ndismissals:\n  - { check: a.good, count: 1, last: "2026-01-01" }\n';
 
 afterEach(() => {
-  for (const dir of folders.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  temp.removeAll();
 });
 
 describe("loadDecisions security", () => {
   it("does not read through a decisions folder that points outside the repo", async () => {
-    const repo = makeFolder();
-    const outside = makeFolder();
+    const repo = temp.make();
+    const outside = temp.make();
     writeFileSync(join(outside, "evil.yaml"), GOOD);
     mkdirSync(join(repo, ".tulis"));
     symlinkSync(outside, decisionsDir(repo), "junction");
@@ -53,7 +38,7 @@ describe("loadDecisions security", () => {
   });
 
   it("skips a file with an alias bomb and still loads the others", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     const bomb = [
       "a: &a [x, x, x, x, x, x, x, x, x]",
       "b: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a]",
@@ -72,7 +57,7 @@ describe("loadDecisions security", () => {
   });
 
   it("skips a file over 64 KB", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     writeDecision(repo, "big.yaml", `${GOOD}${"# padding\n".repeat(7000)}`);
     writeDecision(repo, "good.yaml", GOOD);
 
@@ -84,7 +69,7 @@ describe("loadDecisions security", () => {
   });
 
   it("gives the folder warning for more than 500 files", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     for (let i = 0; i <= MAX_DECISIONS_FILES; i += 1) {
       writeDecision(repo, `w${String(i)}.yaml`, "");
     }
@@ -96,7 +81,7 @@ describe("loadDecisions security", () => {
   });
 
   it("never puts file content from a bad value in a warning", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     writeDecision(
       repo,
       "amy.yaml",
@@ -118,7 +103,7 @@ dismissals:
   });
 
   it("shows a file name with a bidi control character safely", async () => {
-    const repo = makeFolder();
+    const repo = temp.make();
     const name = "evil\u202egnp.yaml";
     writeDecision(repo, name, GOOD);
     const loaded = await loadDecisions(repo);

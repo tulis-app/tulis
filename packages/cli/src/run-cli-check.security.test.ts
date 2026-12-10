@@ -26,32 +26,27 @@ async function checkRepo(
 }
 
 describe("tulis check: paths", () => {
-  it(
-    "refuses a page outside the repo, by relative and absolute path",
-    { timeout: 30_000 },
-    async () => {
-      const repo = await checkRepo();
-      const outside = await createTestRepo();
-      repos.push(outside);
-      outside.writeFile("outside.md", "# Outside\n");
+  it("refuses a page outside the repo, by relative and absolute path", async () => {
+    const repo = await checkRepo();
+    const outside = await createTestRepo();
+    repos.push(outside);
+    outside.writeFile("outside.md", "# Outside\n");
 
-      const relative = capture(join(repo.dir, "docs"));
-      expect(await runCli(["check", "../../outside.md"], relative.io)).toBe(2);
-      expect(relative.stderr()).toContain("outside");
-      expect(relative.stdout()).toBe("");
+    const relative = capture(join(repo.dir, "docs"));
+    expect(await runCli(["check", "../../outside.md"], relative.io)).toBe(2);
+    expect(relative.stderr()).toContain("outside");
+    expect(relative.stdout()).toBe("");
 
-      const absolute = capture(repo.dir);
-      expect(
-        await runCli(["check", join(outside.dir, "outside.md")], absolute.io),
-      ).toBe(2);
-      expect(absolute.stderr()).toContain("outside");
-      expect(absolute.stdout()).toBe("");
-    },
-  );
+    const absolute = capture(repo.dir);
+    expect(
+      await runCli(["check", join(outside.dir, "outside.md")], absolute.io),
+    ).toBe(2);
+    expect(absolute.stderr()).toContain("outside");
+    expect(absolute.stdout()).toBe("");
+  });
 
   it.skipIf(isWindows)(
     "refuses a link to a file outside the repo and a link to a file inside it",
-    { timeout: 30_000 },
     async () => {
       const repo = await checkRepo();
       const outside = await createTestRepo();
@@ -74,56 +69,47 @@ describe("tulis check: paths", () => {
     },
   );
 
-  it(
-    "checks a page named --scope.md when given after --",
-    { timeout: 30_000 },
-    async () => {
-      const repo = await checkRepo();
-      await repo.commit({
-        message: "odd name",
-        files: { "docs/guides/--scope.md": checkPageText("login") },
-      });
-      const run = capture(join(repo.dir, "docs", "guides"));
-      expect(await runCli(["check", "--", "--scope.md"], run.io)).toBe(0);
-      expect(run.stdout()).toContain("Tulis checked docs/guides/--scope.md");
-      expect(run.stdout()).toContain("Line 5:");
-    },
-  );
+  it("checks a page named --scope.md when given after --", async () => {
+    const repo = await checkRepo();
+    await repo.commit({
+      message: "odd name",
+      files: { "docs/guides/--scope.md": checkPageText("login") },
+    });
+    const run = capture(join(repo.dir, "docs", "guides"));
+    expect(await runCli(["check", "--", "--scope.md"], run.io)).toBe(0);
+    expect(run.stdout()).toContain("Tulis checked docs/guides/--scope.md");
+    expect(run.stdout()).toContain("Line 5:");
+  });
 });
 
 describe("tulis check: text from the repo", () => {
-  it(
-    "prints no raw ESC for evidence text that holds one",
-    { timeout: 30_000 },
-    async () => {
-      const files: Record<string, string> = {};
-      for (let i = 2; i <= 8; i++) {
-        files[`docs/guides/guide-${String(i)}.md`] =
-          `# Set up the agent\n\n## Next steps\n\nYou log in${ESC}[31m first.\n`;
-      }
-      const repo = await checkRepo(files);
-      await repo.commit({
-        message: "new page",
-        files: { "docs/guides/fresh.md": checkPageText("login") },
-      });
-      for (const format of ["text", "json"]) {
-        const run = capture(repo.dir);
-        expect(
-          await runCli(
-            ["check", "docs/guides/fresh.md", "--format", format],
-            run.io,
-          ),
-        ).toBe(0);
-        expect(run.stdout()).toContain("first.");
-        expect(run.stdout()).not.toContain(ESC);
-        expect(run.stderr()).not.toContain(ESC);
-      }
-    },
-  );
+  it("prints no raw ESC for evidence text that holds one", async () => {
+    const files: Record<string, string> = {};
+    for (let i = 2; i <= 8; i++) {
+      files[`docs/guides/guide-${String(i)}.md`] =
+        `# Set up the agent\n\n## Next steps\n\nYou log in${ESC}[31m first.\n`;
+    }
+    const repo = await checkRepo(files);
+    await repo.commit({
+      message: "new page",
+      files: { "docs/guides/fresh.md": checkPageText("login") },
+    });
+    for (const format of ["text", "json"]) {
+      const run = capture(repo.dir);
+      expect(
+        await runCli(
+          ["check", "docs/guides/fresh.md", "--format", format],
+          run.io,
+        ),
+      ).toBe(0);
+      expect(run.stdout()).toContain("first.");
+      expect(run.stdout()).not.toContain(ESC);
+      expect(run.stderr()).not.toContain(ESC);
+    }
+  });
 
   it.skipIf(isWindows)(
     "refuses a page name with ESC and prints it without the raw character",
-    { timeout: 30_000 },
     async () => {
       const repo = await checkRepo();
       const name = `docs/guides/a${ESC}[31mb.md`;

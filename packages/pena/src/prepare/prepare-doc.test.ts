@@ -1,23 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createProductNameMatcher } from "../markdown/product-names.js";
-import {
-  prepareDoc,
-  type PreparedDoc,
-  type PrepareOptions,
-} from "./prepare-doc.js";
-import type { MarkdownSyntax } from "../markdown/parse-markdown.js";
-
-function prepared(
-  text: string,
-  syntax: MarkdownSyntax = "markdown",
-  options?: PrepareOptions,
-): PreparedDoc {
-  const result = prepareDoc(text, syntax, options);
-  if (result.kind !== "prepared") {
-    throw new Error("expected a prepared doc, got " + result.reason);
-  }
-  return result;
-}
+import { prepareDoc, type PreparedDoc } from "./prepare-doc.js";
+import { preparedDoc } from "../test-support/prepared-doc.js";
 
 function sentenceTexts(doc: PreparedDoc): string[][] {
   return doc.blocks.map((block) => block.sentences.map((s) => s.text));
@@ -27,7 +11,7 @@ const bom = String.fromCodePoint(0xfeff);
 
 describe("blocks and sentences", () => {
   it("prepares a plain doc with positions across a hard wrap", () => {
-    const doc = prepared(
+    const doc = preparedDoc(
       "First one here. Second sentence\nwraps here.\n\nThird.\n",
     );
     expect(sentenceTexts(doc)).toEqual([
@@ -50,14 +34,14 @@ describe("blocks and sentences", () => {
   });
 
   it("makes a heading one sentence", () => {
-    const doc = prepared("## Set up the tool. Then go\n");
+    const doc = preparedDoc("## Set up the tool. Then go\n");
     expect(doc.blocks).toHaveLength(1);
     expect(doc.blocks[0]?.kind).toBe("heading");
     expect(doc.blocks[0]?.sentences).toHaveLength(1);
   });
 
   it("makes each table cell its own block", () => {
-    const doc = prepared("| A | B |\n| - | - |\n| c | d |\n");
+    const doc = preparedDoc("| A | B |\n| - | - |\n| c | d |\n");
     expect(doc.blocks.map((b) => b.kind)).toEqual([
       "tableCell",
       "tableCell",
@@ -69,15 +53,15 @@ describe("blocks and sentences", () => {
 
   it("masks product names", () => {
     const productNames = createProductNameMatcher(["Acme Cloud"]);
-    const doc = prepared("Open Acme Cloud now.\n", "markdown", {
+    const doc = preparedDoc("Open Acme Cloud now.\n", "markdown", {
       productNames,
     });
     expect(doc.blocks[0]?.sentences[0]?.text).toBe("Open {PRODUCT} now.");
   });
 
   it("gives the same blocks and lines for a BOM and CRLF input", () => {
-    const lf = prepared("One here.\n\nTwo wraps\nhere.\n");
-    const crlf = prepared(bom + "One here.\r\n\r\nTwo wraps\r\nhere.\r\n");
+    const lf = preparedDoc("One here.\n\nTwo wraps\nhere.\n");
+    const crlf = preparedDoc(bom + "One here.\r\n\r\nTwo wraps\r\nhere.\r\n");
     expect(
       sentenceTexts(crlf).map((s) => s.map((t) => t.replace("\r", ""))),
     ).toEqual(sentenceTexts(lf));
@@ -89,35 +73,37 @@ describe("blocks and sentences", () => {
 
 describe("ignore comments", () => {
   it("drops the block after an every-check next comment", () => {
-    const doc = prepared(
+    const doc = preparedDoc(
       "Keep one.\n\n<!-- tulis-ignore -->\nDrop this.\n\nKeep two.\n",
     );
     expect(sentenceTexts(doc)).toEqual([["Keep one."], ["Keep two."]]);
   });
 
   it("drops what is between start and end comments", () => {
-    const doc = prepared(
+    const doc = preparedDoc(
       "Keep one.\n\n<!-- tulis-ignore-start -->\n\nDrop a.\n\nDrop b.\n\n<!-- tulis-ignore-end -->\n\nKeep two.\n",
     );
     expect(sentenceTexts(doc)).toEqual([["Keep one."], ["Keep two."]]);
   });
 
   it("drops text inside a long range even after a short range nested in it", () => {
-    const doc = prepared(
+    const doc = preparedDoc(
       "<!-- tulis-ignore-start -->\n\nDrop a.\n\n<!-- tulis-ignore -->\nDrop b.\n\nDrop c.\n\n<!-- tulis-ignore-end -->\n\nKeep.\n",
     );
     expect(sentenceTexts(doc)).toEqual([["Keep."]]);
   });
 
   it("keeps text under a check-ID ignore and passes it through", () => {
-    const doc = prepared("<!-- tulis-ignore term.sign-in -->\nSign in here.\n");
+    const doc = preparedDoc(
+      "<!-- tulis-ignore term.sign-in -->\nSign in here.\n",
+    );
     expect(sentenceTexts(doc)).toEqual([["Sign in here."]]);
     expect(doc.checkIgnores).toHaveLength(1);
     expect(doc.checkIgnores[0]?.checks).toEqual(["term.sign-in"]);
   });
 
   it("reports ignore warnings and frontmatter warnings with their source", () => {
-    const doc = prepared(
+    const doc = preparedDoc(
       "---\ntitle: A\ntitle: B\n---\n\n<!-- tulis-ignore-end -->\n\nText.\n",
     );
     expect(doc.warnings.map((w) => w.from)).toEqual(["frontmatter", "ignore"]);
@@ -133,17 +119,17 @@ describe("ignore comments", () => {
 
 describe("title", () => {
   it("takes the first H1", () => {
-    const doc = prepared("Intro.\n\n# Main  title\n\n# Other\n");
+    const doc = preparedDoc("Intro.\n\n# Main  title\n\n# Other\n");
     expect(doc.title).toEqual({ from: "h1", text: "Main  title", line: 3 });
   });
 
   it("trims the H1 text like the frontmatter title", () => {
-    const doc = prepared("#   Spaced   \n");
+    const doc = preparedDoc("#   Spaced   \n");
     expect(doc.title).toMatchObject({ from: "h1", text: "Spaced" });
   });
 
   it("takes the title from frontmatter when there is no H1", () => {
-    const doc = prepared("---\ntitle:  From front \n---\n\n## Sub\n");
+    const doc = preparedDoc("---\ntitle:  From front \n---\n\n## Sub\n");
     expect(doc.title).toMatchObject({
       from: "frontmatter",
       text: "From front",
@@ -152,16 +138,16 @@ describe("title", () => {
   });
 
   it("prefers the H1 over frontmatter", () => {
-    const doc = prepared("---\ntitle: Front\n---\n\n# Heading\n");
+    const doc = preparedDoc("---\ntitle: Front\n---\n\n# Heading\n");
     expect(doc.title).toMatchObject({ from: "h1", text: "Heading", line: 5 });
   });
 
   it("has no title when there is neither", () => {
-    expect(prepared("Just text.\n").title).toBeUndefined();
+    expect(preparedDoc("Just text.\n").title).toBeUndefined();
   });
 
   it("works with TOML frontmatter", () => {
-    const doc = prepared('+++\ntitle = "Toml title"\n+++\n\nText.\n');
+    const doc = preparedDoc('+++\ntitle = "Toml title"\n+++\n\nText.\n');
     expect(doc.title).toMatchObject({
       from: "frontmatter",
       text: "Toml title",
@@ -170,7 +156,7 @@ describe("title", () => {
   });
 
   it("finds an H1 even when its text is ignored", () => {
-    const doc = prepared("<!-- tulis-ignore -->\n# Hidden\n\nText.\n");
+    const doc = preparedDoc("<!-- tulis-ignore -->\n# Hidden\n\nText.\n");
     expect(doc.title).toMatchObject({ from: "h1", text: "Hidden" });
     expect(sentenceTexts(doc)).toEqual([["Text."]]);
   });
@@ -183,7 +169,7 @@ describe("skipping", () => {
   });
 
   it("does not skip lang: en", () => {
-    expect(prepared("---\nlang: en\n---\n\nText.\n").blocks).toHaveLength(1);
+    expect(preparedDoc("---\nlang: en\n---\n\nText.\n").blocks).toHaveLength(1);
   });
 
   it("skips an MDX doc that does not parse", () => {
@@ -200,7 +186,7 @@ describe("skipping", () => {
 
 describe("MDX", () => {
   it("keeps prose outside JSX components and drops what is inside", () => {
-    const doc = prepared(
+    const doc = preparedDoc(
       "Before text.\n\n<Tabs>\n  <Tab>\n\n  Inside prose.\n\n  </Tab>\n</Tabs>\n\nAfter text.\n",
       "mdx",
     );
@@ -210,7 +196,7 @@ describe("MDX", () => {
 
 describe("plain data", () => {
   it("survives structuredClone unchanged", () => {
-    const doc = prepared(
+    const doc = preparedDoc(
       "---\ntitle: T\n---\n\n# Head\n\nSome `code` text. More here.\n\n| a | b |\n| - | - |\n| c | d |\n\n<!-- tulis-ignore term.sign-in -->\nSign in.\n",
     );
     expect(structuredClone(doc)).toEqual(doc);
@@ -219,7 +205,7 @@ describe("plain data", () => {
 
 describe("heading IDs and titles", () => {
   it("drops a heading ID from the H1 title and the heading", () => {
-    const doc = prepared("# Install {#install}\n");
+    const doc = preparedDoc("# Install {#install}\n");
     expect(doc.title).toEqual({ from: "h1", text: "Install", line: 1 });
     expect(sentenceTexts(doc)).toEqual([["Install"]]);
   });
@@ -235,7 +221,7 @@ describe("frontmatter title", () => {
 
   it("has tokens and a range", () => {
     const text = "---\ntitle: Install the Agent\n---\n\nText.\n";
-    const doc = prepared(text);
+    const doc = preparedDoc(text);
     const found = title(doc);
     expect(found.line).toBe(1);
     expect(found.tokens.map((t) => t.text)).toEqual([
@@ -255,7 +241,7 @@ describe("frontmatter title", () => {
   });
 
   it("masks code and covers the raw text when not found literally", () => {
-    const doc = prepared('---\ntitle: "Use `kubectl` here"\n---\n');
+    const doc = preparedDoc('---\ntitle: "Use `kubectl` here"\n---\n');
     const found = title(doc);
     expect(found.text).toBe("Use `kubectl` here");
     expect(found.tokens.map((t) => t.text)).toEqual(["Use", "{CODE}", "here"]);
@@ -272,7 +258,7 @@ describe("frontmatter title", () => {
   });
 
   it("covers the whole line when the text is not found literally", () => {
-    const doc = prepared("---\ntitle: 'It''s here'\n---\n");
+    const doc = preparedDoc("---\ntitle: 'It''s here'\n---\n");
     const found = title(doc);
     expect(found.text).toBe("It's here");
     expect(doc.parsed.source.slice(found.range.start, found.range.end)).toBe(
@@ -281,7 +267,7 @@ describe("frontmatter title", () => {
   });
 
   it("masks product names", () => {
-    const doc = prepared(
+    const doc = preparedDoc(
       "---\ntitle: Install Acme Cloud now\n---\n",
       "markdown",
       {
@@ -304,7 +290,9 @@ describe("frontmatter title", () => {
   });
 
   it("reads a block scalar title as one token list", () => {
-    const doc = prepared("---\ntitle: |\n  First line\n  second line\n---\n");
+    const doc = preparedDoc(
+      "---\ntitle: |\n  First line\n  second line\n---\n",
+    );
     const found = title(doc);
     expect(found.text).toBe("First line\nsecond line");
     expect(found.tokens.map((t) => t.text)).toEqual([
@@ -324,7 +312,9 @@ describe("frontmatter title", () => {
   });
 
   it("finds the title on its own line after other fields, with CRLF", () => {
-    const doc = prepared("---\r\nweight: 1\r\ntitle: Hello there\r\n---\r\n");
+    const doc = preparedDoc(
+      "---\r\nweight: 1\r\ntitle: Hello there\r\n---\r\n",
+    );
     const found = title(doc);
     expect(doc.parsed.source.slice(found.range.start, found.range.end)).toBe(
       "Hello there",
@@ -332,7 +322,7 @@ describe("frontmatter title", () => {
   });
 
   it("ignores a nested title key above the real one", () => {
-    const doc = prepared(
+    const doc = preparedDoc(
       "---\nparams:\n  title: Nested\ntitle: Real one\n---\n",
     );
     const found = title(doc);
@@ -343,7 +333,7 @@ describe("frontmatter title", () => {
   });
 
   it("reads a TOML title and drops a heading ID in it", () => {
-    const doc = prepared('+++\ntitle = "Toml title {#id}"\n+++\n');
+    const doc = preparedDoc('+++\ntitle = "Toml title {#id}"\n+++\n');
     const found = title(doc);
     expect(found.tokens.map((t) => t.text)).toEqual(["Toml", "title"]);
     expect(doc.parsed.source.slice(found.range.start, found.range.end)).toBe(
@@ -352,7 +342,7 @@ describe("frontmatter title", () => {
   });
 
   it("uses markdown parsing in an mdx doc", () => {
-    const doc = prepared("---\ntitle: Use {braces} here\n---\n", "mdx");
+    const doc = preparedDoc("---\ntitle: Use {braces} here\n---\n", "mdx");
     expect(title(doc).tokens.map((t) => t.text)).toEqual([
       "Use",
       "{",
@@ -364,14 +354,14 @@ describe("frontmatter title", () => {
 
   it("collapses Unicode line separators in the title", () => {
     const sep = String.fromCodePoint(0x2028);
-    const doc = prepared('---\ntitle: "One' + sep + 'two"\n---\n');
+    const doc = preparedDoc('---\ntitle: "One' + sep + 'two"\n---\n');
     const found = title(doc);
     expect(found.tokens.map((t) => t.text)).toEqual(["One", "two"]);
     expect(found.text).toHaveLength(7);
   });
 
   it("stays plain data", () => {
-    const doc = prepared("---\ntitle: Plain `data`\n---\n");
+    const doc = preparedDoc("---\ntitle: Plain `data`\n---\n");
     expect(structuredClone(doc.title)).toEqual(doc.title);
   });
 });
@@ -387,7 +377,7 @@ describe("Hugo highlight code", () => {
   }
 
   it("drops blocks inside the pair and keeps the rest", () => {
-    const doc = prepared(yaml);
+    const doc = preparedDoc(yaml);
     expect(headings(doc)).toEqual(["Real heading"]);
     expect(JSON.stringify(sentenceTexts(doc))).not.toContain("CAUTION");
     expect(sentenceTexts(doc)).toEqual([
@@ -402,7 +392,7 @@ describe("Hugo highlight code", () => {
       ["{{<highlight yaml>}}", "{{</highlight>}}"],
       ["{{% highlight bash %}}", "{{% /highlight %}}"],
     ]) {
-      const doc = prepared(
+      const doc = preparedDoc(
         `${open ?? ""}\n# CAUTION\nrun it\n${close ?? ""}\n\n## Real heading\n`,
       );
       expect(sentenceTexts(doc)).toEqual([["Real heading"]]);
@@ -410,21 +400,23 @@ describe("Hugo highlight code", () => {
   });
 
   it("drops nothing for an unclosed opening tag", () => {
-    const doc = prepared("{{< highlight yaml >}}\n\n# Kept\n\nText.\n");
+    const doc = preparedDoc("{{< highlight yaml >}}\n\n# Kept\n\nText.\n");
     expect(headings(doc)).toEqual(["Kept"]);
   });
 
   it("leaves a mid-line mention alone", () => {
-    const doc = prepared("Use {{< highlight >}} here.\n\n{{< /highlight >}}\n");
+    const doc = preparedDoc(
+      "Use {{< highlight >}} here.\n\n{{< /highlight >}}\n",
+    );
     expect(JSON.stringify(sentenceTexts(doc))).toContain("Use");
   });
 
   it("does not take the title from a code block", () => {
-    const doc = prepared(
+    const doc = preparedDoc(
       "{{< highlight yaml >}}\n# CAUTION\n{{< /highlight >}}\n",
     );
     expect(doc.title).toBeUndefined();
-    const real = prepared(
+    const real = preparedDoc(
       "{{< highlight yaml >}}\n# CAUTION\n{{< /highlight >}}\n\n# Real\n",
     );
     expect(real.title).toMatchObject({ from: "h1", text: "Real" });
@@ -433,7 +425,7 @@ describe("Hugo highlight code", () => {
   it("is not applied to an mdx doc", () => {
     // MDX cannot parse a line starting with `{{<`, so a Hugo pair can never
     // reach the scan there; the syntax guard is checked by the mutation run.
-    const doc = prepared("# Title\n\nText.\n", "mdx");
+    const doc = preparedDoc("# Title\n\nText.\n", "mdx");
     expect(doc.title).toMatchObject({ from: "h1", text: "Title" });
     expect(sentenceTexts(doc)).toEqual([["Title"], ["Text."]]);
   });
@@ -441,12 +433,12 @@ describe("Hugo highlight code", () => {
 
 describe("ignoredRanges", () => {
   it("is empty for a doc without ignore comments", () => {
-    expect(prepared("# Title\n\nText.\n").ignoredRanges).toEqual([]);
+    expect(preparedDoc("# Title\n\nText.\n").ignoredRanges).toEqual([]);
   });
 
   it("holds the next range for a tulis-ignore comment", () => {
     const text = "<!-- tulis-ignore -->\n```bash\nls\n```\n\nText.\n";
-    const doc = prepared(text);
+    const doc = preparedDoc(text);
     expect(doc.ignoredRanges).toHaveLength(1);
     const range = doc.ignoredRanges[0];
     expect(range?.kind).toBe("next");
@@ -461,7 +453,7 @@ describe("ignoredRanges", () => {
   it("holds the start and end range of a pair", () => {
     const text =
       "<!-- tulis-ignore-start -->\n\nA.\n\n<!-- tulis-ignore-end -->\n\nB.\n";
-    const doc = prepared(text);
+    const doc = preparedDoc(text);
     expect(doc.ignoredRanges).toHaveLength(1);
     expect(doc.ignoredRanges[0]?.kind).toBe("range");
     expect(doc.ignoredRanges[0]?.start).toBe(text.indexOf("\n"));
@@ -470,13 +462,13 @@ describe("ignoredRanges", () => {
   });
 
   it("keeps ranges that name check IDs in checkIgnores only", () => {
-    const doc = prepared("<!-- tulis-ignore term.sign-in -->\nSign in.\n");
+    const doc = preparedDoc("<!-- tulis-ignore term.sign-in -->\nSign in.\n");
     expect(doc.ignoredRanges).toEqual([]);
     expect(doc.checkIgnores).toHaveLength(1);
   });
 
   it("is sorted by start and survives structuredClone", () => {
-    const doc = prepared(
+    const doc = preparedDoc(
       "<!-- tulis-ignore -->\nA.\n\nKeep.\n\n<!-- tulis-ignore -->\nB.\n",
     );
     expect(doc.ignoredRanges).toHaveLength(2);

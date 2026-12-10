@@ -13,28 +13,34 @@ function build(text: string): PreparedDoc {
   return result;
 }
 
-const limits = { slack: 4, floorMs: 5, smallLimitMs: 60, largeLimitMs: 150 };
+// Alone on a Mac, every timing below takes 0.1 to 3 ms, except the opening-tag
+// test (2.5 ms at 250, 61 ms at 7,000). The absolute limits
+// are more than 20 times that, for a busy machine or a slow CI runner. The
+// growth floor is 40 ms so a quiet small run cannot make the growth limit
+// tighter than a busy large one.
+const limits = { slack: 4, floorMs: 40, smallLimitMs: 60, largeLimitMs: 150 };
 
 describe("doc shape checks are linear on hostile input", () => {
-  it(
-    "opening tags with no closing tag (bounded look-ahead)",
-    { timeout: 30_000 },
-    () => {
-      expectLinearTime({
-        prepare: (size) => {
-          const doc = build(
-            "# T\n\n" + "{{< d >}}\n\n".repeat(size) + "Text.\n",
-          );
-          return () => findIntro({ ...doc });
-        },
-        probe: { size: 3000, limitMs: 400 },
-        sizes: [250, 500, 2000],
-        ...limits,
-      });
-    },
-  );
+  // Alone this takes 2.5 ms at 250, 4 ms at 500 and 61 ms at 7,000. Without the
+  // look-ahead bound it takes about 4 s at 7,000, so the growth check catches
+  // it. The floor (1,200 ms) is 20 times the alone time at 7,000, for a busy
+  // machine or a slow CI runner, and the mutant is still over 3 times that.
+  it("opening tags with no closing tag (bounded look-ahead)", () => {
+    expectLinearTime({
+      prepare: (size) => {
+        const doc = build("# T\n\n" + "{{< d >}}\n\n".repeat(size) + "Text.\n");
+        return () => findIntro({ ...doc });
+      },
+      probe: { size: 500, limitMs: 200 },
+      sizes: [250, 500, 7000],
+      slack: 2,
+      floorMs: 1200,
+      smallLimitMs: 100,
+      largeLimitMs: 2500,
+    });
+  });
 
-  it("many note boxes before the first paragraph", { timeout: 30_000 }, () => {
+  it("many note boxes before the first paragraph", () => {
     expectLinearTime({
       prepare: (size) => {
         const doc = build(
@@ -48,34 +54,36 @@ describe("doc shape checks are linear on hostile input", () => {
     });
   });
 
-  it("thousands of headings (skip)", { timeout: 30_000 }, () => {
+  it("thousands of headings (skip)", () => {
     expectLinearTime({
       prepare: (size) => {
         const doc = build("# T\n\n" + "## A\n\n### B\n\n".repeat(size));
         return () => findHeadingSkip({ ...doc });
       },
-      probe: { size: 4000, limitMs: 80 },
-      sizes: [500, 1000, 4000],
+      probe: { size: 12000, limitMs: 100 },
+      sizes: [1000, 3000, 24000],
       ...limits,
+      largeLimitMs: 300,
     });
   });
 
-  it("thousands of headings (sections)", { timeout: 30_000 }, () => {
+  it("thousands of headings (sections)", () => {
     const extractor = createShapeSectionsExtractor();
     expectLinearTime({
       prepare: (size) => {
         const doc = build("## Section name\n\n".repeat(size));
         return () => extractor.extract({ ...doc });
       },
-      probe: { size: 4000, limitMs: 80 },
-      sizes: [500, 1000, 4000],
+      probe: { size: 12000, limitMs: 100 },
+      sizes: [2000, 6000, 24000],
       ...limits,
+      largeLimitMs: 300,
     });
   });
 
   // The tag is at most 1,000 characters, so this is a guard against regex
   // blow-up on a mismatched, long argument, not a size-scaling proof.
-  it("long heading tag arguments", { timeout: 30_000 }, () => {
+  it("long heading tag arguments", () => {
     const extractor = createShapeSectionsExtractor();
     expectLinearTime({
       prepare: (size) => {

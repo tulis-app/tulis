@@ -1,12 +1,4 @@
-import {
-  mkdirSync,
-  mkdtempSync,
-  realpathSync,
-  rmSync,
-  symlinkSync,
-  writeFileSync,
-} from "node:fs";
-import { tmpdir } from "node:os";
+import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -17,29 +9,14 @@ import {
   resolveRealRoot,
   SafePathError,
 } from "./safe-path.js";
+import { createTempFolders } from "../test-support/temp-folders.js";
+import { problemOf } from "../test-support/problem-of.js";
 
-const dirs: string[] = [];
-
-function makeDir(): string {
-  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "tulis-sp-")));
-  dirs.push(dir);
-  return dir;
-}
+const temp = createTempFolders("tulis-sp-");
 
 afterEach(() => {
-  for (const dir of dirs.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  temp.removeAll();
 });
-
-async function problemOf(run: () => Promise<unknown>): Promise<unknown> {
-  try {
-    await run();
-  } catch (error) {
-    return error instanceof SafePathError ? error.problem : error;
-  }
-  return "no error";
-}
 
 describe("isSafeName and checkRelativePath", () => {
   const bad: readonly (readonly [string, string])[] = [
@@ -111,21 +88,21 @@ describe("isInside", () => {
 
 describe("resolveRealRoot", () => {
   it("returns the real path", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     expect(await resolveRealRoot(dir)).toBe(dir);
   });
 
   it("reports root-unreadable for a missing root", async () => {
-    const dir = makeDir();
-    expect(await problemOf(() => resolveRealRoot(join(dir, "nope")))).toBe(
-      "root-unreadable",
-    );
+    const dir = temp.make();
+    expect(
+      await problemOf(() => resolveRealRoot(join(dir, "nope")), SafePathError),
+    ).toBe("root-unreadable");
   });
 });
 
 describe("resolveForRead", () => {
   it("gives undefined for a missing file (ENOENT)", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     for (const allowLinks of [true, false]) {
       expect(await resolveForRead(dir, ["a", "b.md"], { allowLinks })).toBe(
         undefined,
@@ -134,7 +111,7 @@ describe("resolveForRead", () => {
   });
 
   it("gives undefined when a file is used as a folder (ENOTDIR)", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     writeFileSync(join(dir, "a"), "x");
     for (const allowLinks of [true, false]) {
       expect(await resolveForRead(dir, ["a", "b.md"], { allowLinks })).toBe(
@@ -144,7 +121,7 @@ describe("resolveForRead", () => {
   });
 
   it("finds an existing file", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     mkdirSync(join(dir, "a"));
     writeFileSync(join(dir, "a", "b.md"), "x");
     for (const allowLinks of [true, false]) {
@@ -155,16 +132,17 @@ describe("resolveForRead", () => {
   });
 
   it("checks names first", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     expect(
-      await problemOf(() =>
-        resolveForRead(dir, ["..", "x"], { allowLinks: true }),
+      await problemOf(
+        () => resolveForRead(dir, ["..", "x"], { allowLinks: true }),
+        SafePathError,
       ),
     ).toBe("bad-name");
   });
 
   it("follows a folder link inside the root only when allowed", async () => {
-    const dir = makeDir();
+    const dir = temp.make();
     mkdirSync(join(dir, "real"));
     writeFileSync(join(dir, "real", "f.md"), "x");
     symlinkSync(join(dir, "real"), join(dir, "link"), "junction");
@@ -172,8 +150,9 @@ describe("resolveForRead", () => {
       await resolveForRead(dir, ["link", "f.md"], { allowLinks: true }),
     ).toBe(join(dir, "real", "f.md"));
     expect(
-      await problemOf(() =>
-        resolveForRead(dir, ["link", "f.md"], { allowLinks: false }),
+      await problemOf(
+        () => resolveForRead(dir, ["link", "f.md"], { allowLinks: false }),
+        SafePathError,
       ),
     ).toBe("link-refused");
   });

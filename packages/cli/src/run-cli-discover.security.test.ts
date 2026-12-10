@@ -62,8 +62,6 @@ function isClean(text: string): boolean {
 describe("tulis discover: the review file path", () => {
   it.skipIf(isWindows)(
     "refuses --out that is a link, and leaves the target as it was",
-    // One repo goes through real workers.
-    { timeout: 30_000 },
     async () => {
       const a = await repo(spacedFiles());
       const cwd = workFolder();
@@ -152,31 +150,24 @@ describe("tulis discover: the review file path", () => {
 });
 
 describe("tulis discover: folders", () => {
-  it(
-    "takes a folder that starts with a dash after --, and refuses it as an option without --",
-    // One repo goes through real workers.
-    { timeout: 30_000 },
-    async () => {
-      const a = await repo(spacedFiles());
-      const parent = workFolder();
-      await a.git(["clone", "--quiet", "--", a.dir, join(parent, "-docs")]);
+  it("takes a folder that starts with a dash after --, and refuses it as an option without --", async () => {
+    const a = await repo(spacedFiles());
+    const parent = workFolder();
+    await a.git(["clone", "--quiet", "--", a.dir, join(parent, "-docs")]);
 
-      const run = capture(parent);
-      expect(await runCli(["discover", "--", "-docs"], run.io)).toBe(0);
-      expect(run.stdout()).toContain("Saved them to discovery-review.yaml");
-      expect(run.stderr()).toContain("-docs: read 3 docs.");
+    const run = capture(parent);
+    expect(await runCli(["discover", "--", "-docs"], run.io)).toBe(0);
+    expect(run.stdout()).toContain("Saved them to discovery-review.yaml");
+    expect(run.stderr()).toContain("-docs: read 3 docs.");
 
-      const option = capture(parent);
-      expect(await runCli(["discover", "-docs"], option.io)).toBe(2);
-      expect(option.stderr()).toContain('doesn\'t know the option "-docs"');
-      expect(option.stdout()).toBe("");
-    },
-  );
+    const option = capture(parent);
+    expect(await runCli(["discover", "-docs"], option.io)).toBe(2);
+    expect(option.stderr()).toContain('doesn\'t know the option "-docs"');
+    expect(option.stdout()).toBe("");
+  });
 
   it.skipIf(isWindows)(
     "shows a repo name with escape characters escaped",
-    // One repo goes through real workers.
-    { timeout: 30_000 },
     async () => {
       const a = await repo(plainFiles());
       const parent = workFolder();
@@ -194,8 +185,6 @@ describe("tulis discover: folders", () => {
 
   it.skipIf(isWindows)(
     "shows a folder name with escape characters escaped in the same-repo note",
-    // One repo goes through real workers.
-    { timeout: 30_000 },
     async () => {
       const a = await repo({ ...spacedFiles(), "other/x.md": "# X\n" });
       const parent = workFolder();

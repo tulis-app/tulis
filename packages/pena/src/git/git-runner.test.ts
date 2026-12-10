@@ -275,7 +275,7 @@ describe("GitRunner.run", () => {
   it("rev-parse HEAD returns the commit SHA", async () => {
     const { runner, sha } = await setup();
     expect((await runner.run("rev-parse", ["HEAD"])).trim()).toBe(sha);
-  }, 30_000);
+  });
 
   it("ls-tree lists a path given in paths", async () => {
     const { runner } = await setup();
@@ -283,7 +283,7 @@ describe("GitRunner.run", () => {
       paths: ["a.md"],
     });
     expect(out.trim()).toBe("a.md");
-  }, 30_000);
+  });
 
   it("reports a non-zero exit", async () => {
     const { runner } = await setup();
@@ -296,7 +296,7 @@ describe("GitRunner.run", () => {
     expect(
       error.message.startsWith("git rev-parse failed with exit code 1"),
     ).toBe(true);
-  }, 30_000);
+  });
 
   it("includes cleaned stderr for show of a missing file", async () => {
     const { runner } = await setup();
@@ -304,7 +304,7 @@ describe("GitRunner.run", () => {
     expect(error.failure).toBe("exit");
     expect(error.stderr).not.toBe("");
     expect(error.message.startsWith("git show failed")).toBe(true);
-  }, 30_000);
+  });
 
   it("stops a command that runs too long", async () => {
     const { runner } = await setup();
@@ -320,7 +320,7 @@ describe("GitRunner.run", () => {
       repo?.cleanup();
     }).not.toThrow();
     expect(existsSync(runner.repoDir)).toBe(false);
-  }, 30_000);
+  });
 
   it("stops a command with too much output", async () => {
     const { runner } = await setup();
@@ -328,7 +328,7 @@ describe("GitRunner.run", () => {
       runner.run("log", ["--format=%H%n%H%n%H"], { maxOutputBytes: 10 }),
     );
     expect(error.failure).toBe("output-too-large");
-  }, 30_000);
+  });
 
   it("reports a git program that cannot start", async () => {
     const { runner } = await setup();
@@ -341,7 +341,7 @@ describe("GitRunner.run", () => {
     );
     const error = await failureOf(missing.run("rev-parse", ["HEAD"]));
     expect(error.failure).toBe("spawn");
-  }, 30_000);
+  });
 
   it("rejects bad limits before running", async () => {
     const { runner } = await setup();
@@ -354,7 +354,7 @@ describe("GitRunner.run", () => {
     await expect(runner.run("log", ["--"])).rejects.toThrow(
       'Pass file paths in "paths", not after "--" in args',
     );
-  }, 30_000);
+  });
 
   it("refuses a config write before starting git", async () => {
     const { runner } = await setup();
@@ -367,7 +367,7 @@ describe("GitRunner.run", () => {
         ?.git(["config", "--get", "extensions.partialclone"])
         .catch(() => ""),
     ).toBe("");
-  }, 30_000);
+  });
 
   it("config lookups fail with exit 1 in a normal repo", async () => {
     const { runner } = await setup();
@@ -376,7 +376,7 @@ describe("GitRunner.run", () => {
       expect(error.failure).toBe("exit");
       expect(error.exitCode).toBe(1);
     }
-  }, 30_000);
+  });
 
   it("config lookups find a partial clone", async () => {
     await setup();
@@ -396,7 +396,7 @@ describe("GitRunner.run", () => {
     ]);
     expect(remotes).toContain("remote.origin.promisor");
     expect(remotes).toContain("true");
-  }, 30_000);
+  });
 
   it("config reads extensions.partialclone when it is set", async () => {
     const { runner } = await setup();
@@ -404,5 +404,5 @@ describe("GitRunner.run", () => {
     expect(
       await runner.run("config", [...GIT_CONFIG_QUERIES.partialCloneExtension]),
     ).toContain("origin");
-  }, 30_000);
+  });
 });

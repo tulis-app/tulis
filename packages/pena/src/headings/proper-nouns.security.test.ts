@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { expectLinearTime } from "@tulis/testkit";
-import { prepareDoc, type PreparedDoc } from "../prepare/prepare-doc.js";
+import { preparedDoc } from "../test-support/prepared-doc.js";
 import {
   countWordCase,
   learnProperNouns,
@@ -12,12 +12,6 @@ import {
   type WordCaseCount,
   type WordCaseTotal,
 } from "./proper-nouns.js";
-
-function prepared(text: string): PreparedDoc {
-  const result = prepareDoc(text, "markdown");
-  if (result.kind !== "prepared") throw new Error("not prepared");
-  return result;
-}
 
 /** A letters-only word for each number, so every word is distinct. */
 function nameFor(n: number): string {
@@ -36,7 +30,7 @@ describe("size caps", () => {
     for (let i = 0; i < MAX_DOC_WORD_KEYS + 5; i += 1) words.push(nameFor(i));
     // The first word is a start position; the repeat comes after the cap.
     const text = "Start " + words.join(" ") + " " + nameFor(0) + ".\n";
-    const counts = countWordCase(prepared(text));
+    const counts = countWordCase(preparedDoc(text));
     expect(counts.size).toBe(MAX_DOC_WORD_KEYS);
     expect(counts.get(nameFor(0).toLowerCase())).toEqual({
       upper: 2,
@@ -85,7 +79,9 @@ describe("size caps", () => {
   it("does not count a key over the length cap", () => {
     const long = "Q" + "a".repeat(MAX_PROPER_NOUN_KEY_LENGTH);
     const ok = "Q" + "a".repeat(MAX_PROPER_NOUN_KEY_LENGTH - 1);
-    const counts = countWordCase(prepared("Start " + long + " " + ok + ".\n"));
+    const counts = countWordCase(
+      preparedDoc("Start " + long + " " + ok + ".\n"),
+    );
     expect(counts.has(long.toLowerCase())).toBe(false);
     expect(counts.has(ok.toLowerCase())).toBe(true);
   });
@@ -95,7 +91,7 @@ describe("timing", () => {
   it("counts in linear time", () => {
     expectLinearTime({
       prepare: (size) => {
-        const doc = prepared(
+        const doc = preparedDoc(
           "Start " +
             Array.from({ length: size }, (_, i) => nameFor(i)).join(" ") +
             ".\n",

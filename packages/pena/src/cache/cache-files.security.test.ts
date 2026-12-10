@@ -1,15 +1,12 @@
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
   readFileSync,
-  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { readBlobEntry, writeBlobEntry } from "./blob-entries.js";
@@ -17,37 +14,22 @@ import { CacheError } from "./cache-error.js";
 import { createCacheKey } from "./cache-key.js";
 import { readManifest, writeManifest } from "./manifests.js";
 import { openCache, type OpenCache } from "./open-cache.js";
+import { createTempFolders } from "../test-support/temp-folders.js";
+import { problemOf } from "../test-support/problem-of.js";
 
 const isWindows = process.platform === "win32";
 const key = createCacheKey([]);
 const ID = "ab".repeat(20);
 const COMMIT = "12".repeat(20);
-const folders: string[] = [];
-
-function newFolder(): string {
-  const folder = realpathSync.native(mkdtempSync(join(tmpdir(), "tulis-cf-")));
-  folders.push(folder);
-  return folder;
-}
+const temp = createTempFolders("tulis-cf-");
 
 afterEach(() => {
-  for (const folder of folders.splice(0)) {
-    rmSync(folder, { recursive: true, force: true });
-  }
+  temp.removeAll();
 });
 
 async function newCache(): Promise<{ cache: OpenCache; dir: string }> {
-  const dir = newFolder();
+  const dir = temp.make();
   return { cache: await openCache({ gitCommonDir: dir }, key), dir };
-}
-
-async function problemOf(run: () => Promise<unknown>): Promise<unknown> {
-  try {
-    await run();
-  } catch (error) {
-    return error instanceof CacheError ? error.problem : error;
-  }
-  return "no error";
 }
 
 const anything = (data: unknown): unknown => data;
@@ -66,14 +48,21 @@ describe("bad IDs", () => {
   it.each(ids)("are refused before any file system call: %j", async (id) => {
     const { cache, dir } = await newCache();
     const before = readdirSync(join(dir, "tulis", "cache")).sort();
-    expect(await problemOf(() => writeBlobEntry(cache, id, 1))).toBe("bad-id");
-    expect(await problemOf(() => readBlobEntry(cache, id, anything))).toBe(
+    expect(
+      await problemOf(() => writeBlobEntry(cache, id, 1), CacheError),
+    ).toBe("bad-id");
+    expect(
+      await problemOf(() => readBlobEntry(cache, id, anything), CacheError),
+    ).toBe("bad-id");
+    expect(
+      await problemOf(
+        () => writeManifest(cache, { ...manifest, commit: id }),
+        CacheError,
+      ),
+    ).toBe("bad-id");
+    expect(await problemOf(() => readManifest(cache, id), CacheError)).toBe(
       "bad-id",
     );
-    expect(
-      await problemOf(() => writeManifest(cache, { ...manifest, commit: id })),
-    ).toBe("bad-id");
-    expect(await problemOf(() => readManifest(cache, id))).toBe("bad-id");
     expect(readdirSync(join(dir, "tulis", "cache")).sort()).toEqual(before);
   });
 
@@ -95,18 +84,18 @@ describe("folder links under the cache", () => {
     cache: OpenCache,
     outside: string,
   ): Promise<void> {
-    expect(await problemOf(() => writeBlobEntry(cache, ID, { v: 1 }))).toBe(
-      "not-a-real-folder",
-    );
-    expect(await problemOf(() => readBlobEntry(cache, ID, anything))).toBe(
-      "not-a-real-folder",
-    );
+    expect(
+      await problemOf(() => writeBlobEntry(cache, ID, { v: 1 }), CacheError),
+    ).toBe("not-a-real-folder");
+    expect(
+      await problemOf(() => readBlobEntry(cache, ID, anything), CacheError),
+    ).toBe("not-a-real-folder");
     expect(readdirSync(outside)).toEqual(["keep.txt"]);
     expect(readFileSync(join(outside, "keep.txt"), "utf8")).toBe("KEEP");
   }
 
   function makeOutside(): string {
-    const outside = newFolder();
+    const outside = temp.make();
     writeFileSync(join(outside, "keep.txt"), "KEEP");
     return outside;
   }
@@ -139,10 +128,10 @@ describe("folder links under the cache", () => {
     writeFileSync(join(dir, "tulis", "cache", "manifests", "planted"), "x");
     expect(existsSync(join(outside, "planted"))).toBe(true);
     rmSync(join(outside, "planted"));
-    expect(await problemOf(() => writeManifest(cache, manifest))).toBe(
-      "not-a-real-folder",
-    );
-    expect(await problemOf(() => readManifest(cache, COMMIT))).toBe(
+    expect(
+      await problemOf(() => writeManifest(cache, manifest), CacheError),
+    ).toBe("not-a-real-folder");
+    expect(await problemOf(() => readManifest(cache, COMMIT), CacheError)).toBe(
       "not-a-real-folder",
     );
     expect(readdirSync(outside)).toEqual(["keep.txt"]);
@@ -154,7 +143,7 @@ describe("file links", () => {
     "refuses an entry that is a link to an outside file",
     async () => {
       const { cache, dir } = await newCache();
-      const outside = newFolder();
+      const outside = temp.make();
       const secret = join(outside, "secret.json");
       writeFileSync(secret, "ORIGINAL");
       mkdirSync(join(dir, "tulis", "cache", "blobs", "ab"), {
@@ -168,12 +157,12 @@ describe("file links", () => {
       expect(readFileSync(secret, "utf8")).toBe("CHANGED");
       writeFileSync(secret, "ORIGINAL");
 
-      expect(await problemOf(() => readBlobEntry(cache, ID, anything))).toBe(
-        "not-a-real-folder",
-      );
-      expect(await problemOf(() => writeBlobEntry(cache, ID, { v: 1 }))).toBe(
-        "not-a-real-folder",
-      );
+      expect(
+        await problemOf(() => readBlobEntry(cache, ID, anything), CacheError),
+      ).toBe("not-a-real-folder");
+      expect(
+        await problemOf(() => writeBlobEntry(cache, ID, { v: 1 }), CacheError),
+      ).toBe("not-a-real-folder");
       expect(readFileSync(secret, "utf8")).toBe("ORIGINAL");
     },
   );
@@ -182,7 +171,7 @@ describe("file links", () => {
     "refuses a manifest that is a link to an outside file",
     async () => {
       const { cache, dir } = await newCache();
-      const outside = newFolder();
+      const outside = temp.make();
       const secret = join(outside, "secret.json");
       writeFileSync(secret, "ORIGINAL");
       mkdirSync(join(dir, "tulis", "cache", "manifests"), { recursive: true });
@@ -190,12 +179,12 @@ describe("file links", () => {
         secret,
         join(dir, "tulis", "cache", "manifests", `${COMMIT}.json`),
       );
-      expect(await problemOf(() => readManifest(cache, COMMIT))).toBe(
-        "not-a-real-folder",
-      );
-      expect(await problemOf(() => writeManifest(cache, manifest))).toBe(
-        "not-a-real-folder",
-      );
+      expect(
+        await problemOf(() => readManifest(cache, COMMIT), CacheError),
+      ).toBe("not-a-real-folder");
+      expect(
+        await problemOf(() => writeManifest(cache, manifest), CacheError),
+      ).toBe("not-a-real-folder");
       expect(readFileSync(secret, "utf8")).toBe("ORIGINAL");
     },
   );

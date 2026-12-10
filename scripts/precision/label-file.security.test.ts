@@ -103,34 +103,22 @@ describe("readLabelFile", () => {
     return `${TEXT}#${"x".repeat(missing - 2)}\n`;
   }
 
-  it(
-    "refuses a file one byte over the limit before reading it",
-    {
-      timeout: 30_000, // writes 8 MB
-    },
-    async () => {
-      const path = join(dir, "big.yaml");
-      writeFileSync(path, padded(MAX_LABEL_FILE_BYTES + 1));
-      const error = await failure(readLabelFile(path));
-      expect(error).toBeInstanceOf(LabelFileError);
-      // This is the size check on the file itself, not the parser's own limit.
-      expect(error.message).toContain("too big to read");
-    },
-  );
+  it("refuses a file one byte over the limit before reading it", async () => {
+    const path = join(dir, "big.yaml");
+    writeFileSync(path, padded(MAX_LABEL_FILE_BYTES + 1));
+    const error = await failure(readLabelFile(path));
+    expect(error).toBeInstanceOf(LabelFileError);
+    // This is the size check on the file itself, not the parser's own limit.
+    expect(error.message).toContain("too big to read");
+  });
 
-  it(
-    "reads a file exactly at the limit",
-    {
-      timeout: 30_000, // writes and parses 8 MB
-    },
-    async () => {
-      const path = join(dir, "limit.yaml");
-      const text = padded(MAX_LABEL_FILE_BYTES);
-      expect(Buffer.byteLength(text)).toBe(MAX_LABEL_FILE_BYTES);
-      writeFileSync(path, text);
-      expect(await readLabelFile(path)).toEqual(FILE);
-    },
-  );
+  it("reads a file exactly at the limit", async () => {
+    const path = join(dir, "limit.yaml");
+    const text = padded(MAX_LABEL_FILE_BYTES);
+    expect(Buffer.byteLength(text)).toBe(MAX_LABEL_FILE_BYTES);
+    writeFileSync(path, text);
+    expect(await readLabelFile(path)).toEqual(FILE);
+  });
 });
 
 describe("writeLabelFile", () => {

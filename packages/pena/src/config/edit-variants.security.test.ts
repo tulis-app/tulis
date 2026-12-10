@@ -1,32 +1,21 @@
 import {
   mkdirSync,
-  mkdtempSync,
   readFileSync,
   readdirSync,
-  realpathSync,
-  rmSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { addConfirmedGroup, addRejectedGroup } from "./edit-variants.js";
 import { loadVariants } from "./load-variants.js";
+import { createTempFolders } from "../test-support/temp-folders.js";
 
 const isWindows = process.platform === "win32";
-const folders: string[] = [];
-
-function makeFolder(): string {
-  const dir = realpathSync.native(mkdtempSync(join(tmpdir(), "tulis-edit-s-")));
-  folders.push(dir);
-  return dir;
-}
+const temp = createTempFolders("tulis-edit-s-");
 
 afterEach(() => {
-  for (const dir of folders.splice(0)) {
-    rmSync(dir, { recursive: true, force: true });
-  }
+  temp.removeAll();
 });
 
 const GROUP = {
@@ -37,8 +26,8 @@ const GROUP = {
 
 describe("links that point outside the repo", () => {
   it("refuses when .tulis is a link to a folder outside", async () => {
-    const repo = makeFolder();
-    const outside = makeFolder();
+    const repo = temp.make();
+    const outside = temp.make();
     symlinkSync(outside, join(repo, ".tulis"), "junction");
 
     const outcome = await addConfirmedGroup(repo, GROUP);
@@ -48,8 +37,8 @@ describe("links that point outside the repo", () => {
   });
 
   it("refuses when .tulis is a link and the outside folder has a file", async () => {
-    const repo = makeFolder();
-    const outside = makeFolder();
+    const repo = temp.make();
+    const outside = temp.make();
     const original = "version: 1\ngroups: []\n";
     writeFileSync(join(outside, "variants.yaml"), original);
     symlinkSync(outside, join(repo, ".tulis"), "junction");
@@ -62,8 +51,8 @@ describe("links that point outside the repo", () => {
   it.skipIf(isWindows)(
     "refuses when variants.yaml is a link to a file outside",
     async () => {
-      const repo = makeFolder();
-      const outside = makeFolder();
+      const repo = temp.make();
+      const outside = temp.make();
       const target = join(outside, "other.yaml");
       const original = "version: 1\ngroups: []\n";
       writeFileSync(target, original);
@@ -91,7 +80,7 @@ const YAML_LOOKING_WORDS = [
 describe("words that look like YAML", () => {
   for (const word of YAML_LOOKING_WORDS) {
     it(`round-trips ${JSON.stringify(word)} as a plain string`, async () => {
-      const repo = makeFolder();
+      const repo = temp.make();
       expect(
         await addConfirmedGroup(repo, {
           id: "tricky",
@@ -117,7 +106,7 @@ describe("words that look like YAML", () => {
     });
 
     it(`control: ${JSON.stringify(word)} written unquoted by hand does not read back`, async () => {
-      const repo = makeFolder();
+      const repo = temp.make();
       mkdirSync(join(repo, ".tulis"));
       writeFileSync(
         join(repo, ".tulis", "variants.yaml"),

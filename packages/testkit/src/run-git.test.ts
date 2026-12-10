@@ -101,5 +101,5 @@ describe("runGit", () => {
     const failure = runGit(["rev-parse", "--verify", "no-such-ref"], dir, box);
     await expect(failure).rejects.toThrow(/rev-parse --verify no-such-ref/);
     await expect(failure).rejects.toThrow(/no-such-ref/i);
-  }, 30_000);
+  });
 });

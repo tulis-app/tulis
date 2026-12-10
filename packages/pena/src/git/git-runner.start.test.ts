@@ -76,7 +76,7 @@ describe("GitRunner.start", () => {
     const exit = await proc.exited;
     expect(exit.exitCode).toBe(0);
     expect(exit.startError).toBeUndefined();
-  }, 30_000);
+  });
 
   it("stop() ends a running process and is safe to repeat", async () => {
     const { runner } = await setup();
@@ -92,7 +92,7 @@ describe("GitRunner.start", () => {
     expect(() => {
       proc.stop();
     }).not.toThrow();
-  }, 30_000);
+  });
 
   it("stop() after a normal exit does nothing", async () => {
     const { runner } = await setup();
@@ -102,7 +102,7 @@ describe("GitRunner.start", () => {
     expect(() => {
       proc.stop();
     }).not.toThrow();
-  }, 30_000);
+  });
 
   it("survives a write to stdin after git has exited", async () => {
     const { runner, blob } = await setup();
@@ -115,7 +115,7 @@ describe("GitRunner.start", () => {
     // Let any asynchronous write error surface.
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect((await proc.exited).exitCode).toBe(0);
-  }, 30_000);
+  });
 
   it("reports a git program that cannot start", async () => {
     const { runner } = await setup();
@@ -130,7 +130,7 @@ describe("GitRunner.start", () => {
     const exit = await proc.exited;
     expect(exit.startError?.failure).toBe("spawn");
     expect(exit.exitCode).toBeNull();
-  }, 30_000);
+  });
 
   it("throws at once for bad input", async () => {
     const { runner } = await setup();
@@ -143,5 +143,5 @@ describe("GitRunner.start", () => {
     expect(() => {
       Reflect.apply(buildStart(runner), undefined, ["push", []]);
     }).toThrow('Unknown git command "push"');
-  }, 30_000);
+  });
 });

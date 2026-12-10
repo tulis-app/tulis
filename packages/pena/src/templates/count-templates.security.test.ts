@@ -29,12 +29,17 @@ describe("countTemplates security", () => {
         const docs = manyDocs(size);
         return () => countTemplates(docs, NAMES);
       },
-      probe: { size: 4_000, limitMs: 500 },
-      sizes: [1_000, 4_000, 8_000],
-      smallLimitMs: 300,
-      largeLimitMs: 1_500,
+      // Alone on a quiet Mac: probe 84 ms, sizes 16, 84 and 158 ms. Limits are
+      // at least 20 times that. The floor stops a noisy small run from setting
+      // a growth limit a slow runner breaks (macOS CI: 174.6 ms against
+      // 168.1 ms); size 8,000 against 1,000 is 8 times the work, so a
+      // quadratic step would be about 64 times slower and still fails it.
+      probe: { size: 4_000, limitMs: 2_000 },
+      sizes: [1_000, 8_000],
+      smallLimitMs: 400,
+      largeLimitMs: 3_200,
       slack: 3,
-      floorMs: 50,
+      floorMs: 400,
     });
   });
 
@@ -53,12 +58,14 @@ describe("countTemplates security", () => {
         const products = new Set(["aa"]);
         return () => countTemplates(docs, products);
       },
-      probe: { size: 20_000, limitMs: 200 },
+      // Alone on a quiet Mac: probe (size 40,000) about 20 ms, sizes 10, 38 and
+      // 72 ms. A scan of the names for each name takes about 1,000 ms at 40,000.
+      probe: { size: 40_000, limitMs: 500 },
       sizes: [20_000, 80_000, 160_000],
       smallLimitMs: 300,
-      largeLimitMs: 800,
+      largeLimitMs: 1_500,
       slack: 3,
-      floorMs: 50,
+      floorMs: 300,
     });
   });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { VariantGroup } from "../config/variants-types.js";
-import { prepareDoc, type PreparedDoc } from "../prepare/prepare-doc.js";
+import { preparedDoc } from "../test-support/prepared-doc.js";
 import {
   buildTemplates,
   createTemplateTerms,
@@ -23,16 +23,8 @@ const logIn: VariantGroup = {
   source: "team",
 };
 
-function prepared(text: string): PreparedDoc {
-  const doc = prepareDoc(text, "markdown");
-  if (doc.kind !== "prepared") {
-    throw new Error("expected a prepared doc");
-  }
-  return doc;
-}
-
 function build(text: string, groups: readonly VariantGroup[] = []) {
-  return buildTemplates(prepared(text), createTemplateTerms(groups));
+  return buildTemplates(preparedDoc(text), createTemplateTerms(groups));
 }
 
 describe("buildTemplates", () => {
