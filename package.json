@@ -14,6 +14,8 @@
     "corpora": "node scripts/corpora/main.ts",
     "bench": "node scripts/bench/main.ts",
     "snapshots": "node scripts/snapshots/main.ts",
+    "precision:sample": "node scripts/precision/main.ts sample",
+    "precision:score": "node scripts/precision/main.ts score",
     "seeds:apply": "node scripts/seeds/main.ts"
   },
   "devDependencies": {
@@ -27,6 +29,7 @@
     "typescript": "6.0.3",
     "typescript-eslint": "8.73.0",
     "vite": "8.3.8",
-    "vitest": "5.1.1"
+    "vitest": "5.1.1",
+    "yaml": "2.9.1"
   }
 }

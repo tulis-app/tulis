@@ -153,7 +153,7 @@ describe("failIfTimedOut", () => {
         stderr: "docs/a.md took too long to read and was skipped.\n",
       });
     }).toThrow(
-      "gitlab: a doc hit Tulis's time limit, so the snapshot would depend on machine speed. Rerun on a quieter machine.",
+      "gitlab: a doc hit Tulis's time limit, so the results would depend on machine speed. Rerun on a quieter machine.",
     );
   });
 
