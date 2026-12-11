@@ -1,4 +1,4 @@
-import { expectLinearTime } from "@tulis/testkit";
+import { expectFasterThan, expectLinearTime } from "@tulis/testkit";
 import { describe, expect, it } from "vitest";
 import { preparedDoc } from "../test-support/prepared-doc.js";
 import { findProcedures } from "./procedure-lists.js";
@@ -70,9 +70,13 @@ describe("findProcedures is linear", () => {
       lines.push("   ".repeat(level) + "2. Stop it.");
     }
     const doc = preparedDoc(lines.join("\n") + "\n");
-    const started = performance.now();
+    // Alone on a Mac the first (cold) call takes about 30 ms; the limit is more
+    // than 20 times that, for a busy machine or a slow CI runner. A shallow
+    // copy is a new cache key, so each call walks the lists again.
+    expectFasterThan(() => findProcedures({ ...doc }), 1000, {
+      label: "findProcedures on 49 nested lists",
+    });
     const procedures = findProcedures(doc);
-    expect(performance.now() - started).toBeLessThan(500);
     expect(procedures.length).toBeLessThanOrEqual(depth);
     expect(procedures.length).toBeGreaterThan(0);
     expect(procedures.slice(1).every((p) => p.nested)).toBe(true);

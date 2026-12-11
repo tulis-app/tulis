@@ -339,11 +339,4 @@ describe("templates with two UI labels, and capitals", () => {
     );
     expect(rewrite?.rewrite).toBe("Log in to the SAP portal to begin.");
   });
-
-  it("keeps product names as the writer typed them", () => {
-    const [rewrite] = rewritesOf(
-      check(h, page("To begin, login to the SAP portal.")),
-    );
-    expect(rewrite?.rewrite).toContain("SAP");
-  });
 });

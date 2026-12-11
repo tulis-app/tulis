@@ -32,12 +32,15 @@ describe("fillBackTemplate on hostile text", () => {
         const sentence = sentenceWith(count, "{UI}");
         return () => fillBackTemplate(sentence.text, sentence, false, plain);
       },
+      // Alone on a quiet Mac: sizes 5,000 to 80,000 take 1, 5 and 21 ms. Limits
+      // and floor are at least 20 times that. A copy of the earlier placeholders
+      // for each placeholder takes about 4,000 ms at 80,000.
       probe: { size: 2000, limitMs: 300 },
-      sizes: [5000, 10_000, 20_000],
+      sizes: [5000, 20_000, 80_000],
       smallLimitMs: 400,
       largeLimitMs: 800,
       slack: 3,
-      floorMs: 50,
+      floorMs: 600,
     });
   });
 
@@ -64,12 +67,14 @@ describe("fillBackTemplate on hostile text", () => {
         const template = "{AB}}}".repeat(size) + "{AB".repeat(size) + "{UI}";
         return () => fillBackTemplate(template, sentence, false, plain);
       },
+      // Alone on a quiet Mac: size 40,000 takes 3 ms; the floor is at least 20
+      // times that. A scan to the next "}" for each "{" takes about 300 ms.
       probe: { size: 2000, limitMs: 300 },
       sizes: [10_000, 20_000, 40_000],
-      smallLimitMs: 400,
+      smallLimitMs: 100,
       largeLimitMs: 800,
       slack: 3,
-      floorMs: 50,
+      floorMs: 80,
     });
   });
 

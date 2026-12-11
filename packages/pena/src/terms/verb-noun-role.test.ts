@@ -244,32 +244,27 @@ describe("rule 4: verb signal before", () => {
     );
   });
 
-  it("looks past one adverb", () => {
-    expect(
-      termRole(tagsOf("are/verb", "all/adverb", "setup"), 2, 2, "setup"),
-    ).toBe("verb");
-  });
-
-  it("looks past two adverbs", () => {
-    expect(
-      termRole(
-        tagsOf("is/verb", "also/adverb", "now/adverb", "setup"),
-        3,
-        3,
-        "setup",
-      ),
-    ).toBe("verb");
-  });
-
-  it("decides nothing past three adverbs", () => {
+  it.each([
+    ["looks past one adverb", ["are/verb", "all/adverb", "setup"], "verb"],
+    [
+      "looks past two adverbs",
+      ["is/verb", "also/adverb", "now/adverb", "setup"],
+      "verb",
+    ],
+    [
+      "decides nothing past three adverbs",
+      ["is/verb", "also/adverb", "now/adverb", "so/adverb", "setup"],
+      undefined,
+    ],
+  ])("%s", (_label, pieces, expected) => {
     expect(
       termRole(
-        tagsOf("is/verb", "also/adverb", "now/adverb", "so/adverb", "setup"),
-        4,
-        4,
+        tagsOf(...pieces),
+        pieces.length - 1,
+        pieces.length - 1,
         "setup",
       ),
-    ).toBe(undefined);
+    ).toBe(expected);
   });
 
   it("decides nothing past an adjective", () => {

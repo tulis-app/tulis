@@ -141,32 +141,36 @@ describe("escapeMarkdownText", () => {
 });
 
 describe("markdownLink", () => {
-  it("links to the path with a line anchor", () => {
-    expect(markdownLink("docs/a.md:3", "docs/a.md", 3)).toBe(
+  const lone = String.fromCodePoint(0xd800);
+
+  it.each([
+    [
+      "links to the path with a line anchor",
+      ["docs/a.md:3", "docs/a.md", 3],
       "[docs/a.md:3](docs/a.md#L3)",
-    );
-  });
-
-  it("percent-encodes each segment and the extra characters", () => {
-    const link = markdownLink("x", "a b/c(d)'e*f!g~h/i#j?k:l.md", 12);
-    expect(link).toBe(
+    ],
+    [
+      "percent-encodes each segment and the extra characters",
+      ["x", "a b/c(d)'e*f!g~h/i#j?k:l.md", 12],
       "[x](a%20b/c%28d%29%27e%2Af%21g%7Eh/i%23j%3Fk%3Al.md#L12)",
-    );
-  });
-
-  it("does not let a path start a URL scheme", () => {
-    expect(markdownLink("x", "javascript:alert(1)", 1)).toBe(
+    ],
+    [
+      "does not let a path start a URL scheme",
+      ["x", "javascript:alert(1)", 1],
       "[x](javascript%3Aalert%281%29#L1)",
-    );
-  });
-
-  it("survives a lone surrogate in the path", () => {
-    const lone = String.fromCodePoint(0xd800);
-    expect(markdownLink("x", `a${lone}b.md`, 1)).toBe("[x](a%EF%BF%BDb.md#L1)");
-  });
-
-  it("escapes the link text", () => {
-    expect(markdownLink("[x](y)", "a.md", 1)).toBe("[\\[x\\]\\(y\\)](a.md#L1)");
+    ],
+    [
+      "survives a lone surrogate in the path",
+      ["x", `a${lone}b.md`, 1],
+      "[x](a%EF%BF%BDb.md#L1)",
+    ],
+    [
+      "escapes the link text",
+      ["[x](y)", "a.md", 1],
+      "[\\[x\\]\\(y\\)](a.md#L1)",
+    ],
+  ] as const)("%s", (_name, [text, path, line], expected) => {
+    expect(markdownLink(text, path, line)).toBe(expected);
   });
 });
 

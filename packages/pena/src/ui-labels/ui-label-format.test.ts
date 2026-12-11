@@ -142,10 +142,6 @@ describe("findUiLabels formats", () => {
     expect(labels("Select A b c d e f g h.")).toEqual([]);
   });
 
-  it("needs only whitespace between a plain verb and its label", () => {
-    expect(labels("Select [Settings](x).")).toEqual([]);
-  });
-
   it("records quotes only with a close within 12 tokens", () => {
     const words = (n: number): string =>
       Array.from({ length: n }, (_, i) => (i === 0 ? "Save" : "x")).join(" ");

@@ -152,12 +152,15 @@ describe("listDocs security", () => {
         };
         return () => selectDocs(listing, config);
       },
-      probe: { size: 20_000, limitMs: 200 },
-      sizes: [2500, 5000, 20_000],
+      // Alone on a quiet Mac: probe (size 40,000) 37 ms, sizes 6, 23 and 88 ms.
+      // Limits and floor are at least 20 times that. A scan of the whole path
+      // from each of its characters takes about 4,000 ms at 40,000.
+      probe: { size: 40_000, limitMs: 800 },
+      sizes: [5000, 20_000, 80_000],
       smallLimitMs: 200,
-      largeLimitMs: 400,
+      largeLimitMs: 1_800,
       slack: 4,
-      floorMs: 5,
+      floorMs: 1_800,
     });
   });
 

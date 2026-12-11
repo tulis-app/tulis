@@ -80,15 +80,14 @@ describe("candidateKind", () => {
     expect(candidateKind(["set up", "set-up", "setup"])).toBe("verb-noun");
   });
 
-  it("is spelling when no spelling is two words ending in a particle", () => {
-    expect(candidateKind(["file system", "filesystem"])).toBe("spelling");
-  });
-
-  it("is spelling for a particle spelling with no one-word partner", () => {
-    expect(candidateKind(["set up", "se tup"])).toBe("spelling");
-  });
-
-  it("is spelling when the one-word partner is missing", () => {
-    expect(candidateKind(["set up"])).toBe("spelling");
+  it.each([
+    [
+      "when no spelling is two words ending in a particle",
+      ["file system", "filesystem"],
+    ],
+    ["for a particle spelling with no one-word partner", ["set up", "se tup"]],
+    ["when the one-word partner is missing", ["set up"]],
+  ])("is spelling %s", (_name, spellings) => {
+    expect(candidateKind(spellings)).toBe("spelling");
   });
 });

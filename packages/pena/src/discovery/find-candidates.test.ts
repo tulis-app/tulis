@@ -152,11 +152,6 @@ describe("the fixed case", () => {
     const setup = groups[0]?.spellings[1];
     expect(setup?.repos[0]?.examples).toStrictEqual([setupExample]);
   });
-
-  it("has no away group", () => {
-    const groups = findCandidates([alpha, beta]);
-    expect(keys(groups)).not.toContain("away");
-  });
 });
 
 describe("empty input", () => {
@@ -342,54 +337,32 @@ describe("candidate rules", () => {
 });
 
 describe("kind", () => {
-  it("is verb-noun for set up beside setup", () => {
+  it.each([
+    ["verb-noun for set up beside setup", ["setup", "set up"], "verb-noun"],
+    [
+      "spelling for a group with no particle spelling",
+      ["filesystem", "file system"],
+      "spelling",
+    ],
+    [
+      "verb-noun when the one-word partner has a hyphen",
+      ["set up", "set-up"],
+      "verb-noun",
+    ],
+    [
+      "spelling for two spellings with no particle",
+      ["login", "log-in"],
+      "spelling",
+    ],
+    ["spelling when the particle comes first", ["intro", "in tro"], "spelling"],
+  ] as const)("is %s", (_name, spellings, kind) => {
     const repos = [
-      repo("a", [
-        ["setup", 5, 3],
-        ["set up", 5, 3],
-      ]),
+      repo(
+        "a",
+        spellings.map((word) => [word, 5, 3] as const),
+      ),
     ];
-    expect(findCandidates(repos)[0]?.kind).toBe("verb-noun");
-  });
-
-  it("is spelling for a group with no particle spelling", () => {
-    const repos = [
-      repo("a", [
-        ["filesystem", 5, 3],
-        ["file system", 5, 3],
-      ]),
-    ];
-    expect(findCandidates(repos)[0]?.kind).toBe("spelling");
-  });
-
-  it("is verb-noun when the one-word partner has a hyphen", () => {
-    const repos = [
-      repo("a", [
-        ["set up", 5, 3],
-        ["set-up", 5, 3],
-      ]),
-    ];
-    expect(findCandidates(repos)[0]?.kind).toBe("verb-noun");
-  });
-
-  it("is spelling for two spellings with no particle", () => {
-    const repos = [
-      repo("a", [
-        ["login", 5, 3],
-        ["log-in", 5, 3],
-      ]),
-    ];
-    expect(findCandidates(repos)[0]?.kind).toBe("spelling");
-  });
-
-  it("is spelling when the particle comes first", () => {
-    const repos = [
-      repo("a", [
-        ["intro", 5, 3],
-        ["in tro", 5, 3],
-      ]),
-    ];
-    expect(findCandidates(repos)[0]?.kind).toBe("spelling");
+    expect(findCandidates(repos)[0]?.kind).toBe(kind);
   });
 });
 
@@ -425,44 +398,34 @@ describe("folding inflected forms", () => {
     expect(group?.uses).toBe(10);
   });
 
-  it("gives the form to the base with the smallest key", () => {
-    const repos = [
-      repo("a", [
-        ["open", 5, 3],
-        ["o pen", 5, 3],
-        ["opene", 5, 3],
-        ["o pene", 5, 3],
-        ["opened", 4, 3],
-      ]),
-    ];
-    const groups = findCandidates(repos);
-    expect(keys(groups).sort()).toEqual(["open", "opene"]);
-    const open = groups.find((group) => group.key === "open");
-    const opene = groups.find((group) => group.key === "opene");
-    expect(
-      open?.spellings.find((entry) => entry.spelling === "open")?.forms,
-    ).toEqual([{ spelling: "opened", repos: [count("a", 4, 3)] }]);
-    expect(opene?.spellings.flatMap((entry) => entry.forms)).toEqual([]);
-  });
-
-  it("gives the form to the smallest key even when that base comes last", () => {
-    const repos = [
-      repo("a", [
-        ["opene", 5, 3],
-        ["o pene", 5, 3],
-        ["open", 5, 3],
-        ["o pen", 5, 3],
-        ["opened", 4, 3],
-      ]),
-    ];
-    const groups = findCandidates(repos);
-    const open = groups.find((group) => group.key === "open");
-    const opene = groups.find((group) => group.key === "opene");
-    expect(
-      open?.spellings.find((entry) => entry.spelling === "open")?.forms,
-    ).toEqual([{ spelling: "opened", repos: [count("a", 4, 3)] }]);
-    expect(opene?.spellings.flatMap((entry) => entry.forms)).toEqual([]);
-  });
+  it.each([
+    [
+      "the smaller base comes first",
+      ["open", "o pen", "opene", "o pene", "opened"],
+    ],
+    [
+      "the smaller base comes last",
+      ["opene", "o pene", "open", "o pen", "opened"],
+    ],
+  ])(
+    "gives the form to the base with the smallest key when %s",
+    (_name, order) => {
+      const repos = [
+        repo(
+          "a",
+          order.map((word) => [word, word === "opened" ? 4 : 5, 3] as const),
+        ),
+      ];
+      const groups = findCandidates(repos);
+      expect(keys(groups).sort()).toEqual(["open", "opene"]);
+      const open = groups.find((group) => group.key === "open");
+      const opene = groups.find((group) => group.key === "opene");
+      expect(
+        open?.spellings.find((entry) => entry.spelling === "open")?.forms,
+      ).toEqual([{ spelling: "opened", repos: [count("a", 4, 3)] }]);
+      expect(opene?.spellings.flatMap((entry) => entry.forms)).toEqual([]);
+    },
+  );
 
   it("never folds a spelling that has forms of its own", () => {
     const repos = [

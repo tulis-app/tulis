@@ -104,13 +104,11 @@ describe("stepStart", () => {
     expect(stepStart([], [])).toBeUndefined();
   });
 
-  it("a lead-in of exactly 12 counting tokens still counts", () => {
-    const tokens = leadInTokens(12);
-    expect(stepStart(tokens, tagSentence(tokens))).toBe("imperative");
-  });
-
-  it("a lead-in of 13 counting tokens does not count", () => {
-    const tokens = leadInTokens(13);
-    expect(stepStart(tokens, tagSentence(tokens))).toBe("other");
+  it.each([
+    ["a lead-in of exactly 12 counting tokens still counts", 12, "imperative"],
+    ["a lead-in of 13 counting tokens does not count", 13, "other"],
+  ] as const)("%s", (_label, count, expected) => {
+    const tokens = leadInTokens(count);
+    expect(stepStart(tokens, tagSentence(tokens))).toBe(expected);
   });
 });

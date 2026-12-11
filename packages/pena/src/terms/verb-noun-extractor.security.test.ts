@@ -45,21 +45,24 @@ describe("timing", () => {
         );
         return () => run(doc);
       },
+      // Alone on a Mac: 2.0, 2.7, 4.6 and 8.9 ms at 100, 200, 400 and 800. The
+      // floor (180 ms) is 20 times the largest, for a slow CI runner.
       probe: { size: 100, limitMs: 200 },
       sizes: [200, 400, 800],
       smallLimitMs: 300,
       largeLimitMs: 600,
       slack: 4,
-      floorMs: 50,
+      floorMs: 180,
     });
   });
 
   // Tagging is cached before the timer starts, so only extract() is timed.
   // Every token is a match, so a per-match scan over the tokens is quadratic.
-  // Good code takes about 5, 5 and 22 ms at 2,500, 5,000 and 20,000 matches,
-  // so each limit is at least 10 times the local time, for slow CI. A findIndex
-  // for both lookups, for only first, or for only last fails it: for only
-  // first, 20,000 matches took 484 ms against the 250 ms limit.
+  // Alone on a Mac (best of three, with other work running) good code takes
+  // about 10, 30, 45 and 100 ms at 5,000, 10,000, 20,000 and 60,000 matches, so
+  // each limit and the floor are at least 20 times that, for slow CI. A
+  // findIndex for only the first lookup, the cheapest mutant, takes 2 to 5 s at
+  // the 20,000 probe and about 9 s at 60,000, so it fails by more than 2 times.
   it("extraction alone stays linear with a match on every token", () => {
     const extractor = createVerbNounExtractor(groups);
     expectLinearTime({
@@ -77,12 +80,12 @@ describe("timing", () => {
           }
         };
       },
-      probe: { size: 2500, limitMs: 50 },
-      sizes: [5000, 10000, 20000],
-      smallLimitMs: 60,
-      largeLimitMs: 250,
+      probe: { size: 20000, limitMs: 1000 },
+      sizes: [5000, 20000, 60000],
+      smallLimitMs: 300,
+      largeLimitMs: 2000,
       slack: 4,
-      floorMs: 250,
+      floorMs: 2000,
     });
   });
 
@@ -119,7 +122,10 @@ describe("edges", () => {
   });
 
   it("never throws, and carries no doc text if it did", () => {
-    const secret = "SECRET-PHRASE login";
-    expect(() => run(preparedDoc(secret + "\n"))).not.toThrow();
+    // The runner catches a throwing extractor and keeps only its id, so a
+    // throw shows as a "threw" problem, never as a thrown error.
+    const result = run(preparedDoc("SECRET-PHRASE login\n"));
+    expect(result.problems).toEqual([]);
+    expect(JSON.stringify(result.problems)).not.toContain("SECRET");
   });
 });

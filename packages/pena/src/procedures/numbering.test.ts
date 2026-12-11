@@ -2,35 +2,24 @@ import { describe, expect, it } from "vitest";
 import { procedureNumbering, readStepNumber } from "./numbering.js";
 
 describe("readStepNumber", () => {
-  it("reads a dot marker", () => {
-    expect(readStepNumber("1. Go", 0)).toBe(1);
+  it.each([
+    ["a dot marker", "1. Go", 0, 1],
+    ["a parenthesis marker", "2) Go", 0, 2],
+    ["nine digits", "123456789. Go", 0, 123456789],
+    ["a number inside a quote at the given offset", "> 7. Go", 2, 7],
+  ])("reads %s", (_label, source, offset, expected) => {
+    expect(readStepNumber(source, offset)).toBe(expected);
   });
-  it("reads a parenthesis marker", () => {
-    expect(readStepNumber("2) Go", 0)).toBe(2);
-  });
-  it("reads nine digits", () => {
-    expect(readStepNumber("123456789. Go", 0)).toBe(123456789);
-  });
-  it("reads a number inside a quote at the given offset", () => {
-    expect(readStepNumber("> 7. Go", 2)).toBe(7);
-  });
-  it("rejects a ten digit run", () => {
-    expect(readStepNumber("1234567890. Go", 0)).toBeUndefined();
-  });
-  it("rejects text with no digits", () => {
-    expect(readStepNumber("- Go", 0)).toBeUndefined();
-  });
-  it("rejects digits with no marker", () => {
-    expect(readStepNumber("12 Go", 0)).toBeUndefined();
-  });
-  it("rejects a digit run at the very end of the source", () => {
-    expect(readStepNumber("abc 12", 4)).toBeUndefined();
-  });
-  it("rejects an offset past the end", () => {
-    expect(readStepNumber("1.", 5)).toBeUndefined();
-  });
-  it("rejects a negative offset", () => {
-    expect(readStepNumber("1.", -1)).toBeUndefined();
+
+  it.each([
+    ["a ten digit run", "1234567890. Go", 0],
+    ["text with no digits", "- Go", 0],
+    ["digits with no marker", "12 Go", 0],
+    ["a digit run at the very end of the source", "abc 12", 4],
+    ["an offset past the end", "1.", 5],
+    ["a negative offset", "1.", -1],
+  ])("rejects %s", (_label, source, offset) => {
+    expect(readStepNumber(source, offset)).toBeUndefined();
   });
 });
 

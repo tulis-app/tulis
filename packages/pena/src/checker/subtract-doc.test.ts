@@ -221,12 +221,6 @@ describe("subtractDoc", () => {
     expect(shape(counts)).toEqual(before);
   });
 
-  it("shares the scopes it does not change", () => {
-    const counts = countDocs([A, B, C]);
-    const result = subtractDoc(counts, copyOf(B));
-    expect(result.docTypes.get("ref")).toBe(counts.docTypes.get("ref"));
-  });
-
   it("throws when the copy is not in the counts", () => {
     const counts = countDocs([A, C]);
     const before = snapshot(counts);

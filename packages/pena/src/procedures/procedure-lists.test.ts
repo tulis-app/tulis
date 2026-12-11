@@ -28,26 +28,30 @@ describe("findProcedures", () => {
     expect(procedure?.range).toEqual({ start: 0, end: 41 });
   });
 
-  it("drops a descriptive list", () => {
-    expect(
-      find("1. The client sends a request.\n2. The API server checks it.\n"),
-    ).toHaveLength(0);
-  });
-
-  it("keeps a list with 2 of 3 command steps", () => {
-    expect(
-      find("1. Install it.\n2. Run it.\n3. The agent starts.\n"),
-    ).toHaveLength(1);
-  });
-
-  it("drops a list with 1 of 3 command steps", () => {
-    expect(
-      find("1. Install it.\n2. The agent starts.\n3. The server checks it.\n"),
-    ).toHaveLength(0);
-  });
-
-  it("keeps a list with exactly half", () => {
-    expect(find("1. Install it.\n2. The agent starts.\n")).toHaveLength(1);
+  it.each([
+    [
+      "drops a descriptive list",
+      "1. The client sends a request.\n2. The API server checks it.\n",
+      0,
+    ],
+    ["ignores a bullet list", "- Install it.\n- Run it.\n", 0],
+    [
+      "keeps a list with 2 of 3 command steps",
+      "1. Install it.\n2. Run it.\n3. The agent starts.\n",
+      1,
+    ],
+    [
+      "drops a list with 1 of 3 command steps",
+      "1. Install it.\n2. The agent starts.\n3. The server checks it.\n",
+      0,
+    ],
+    [
+      "keeps a list with exactly half",
+      "1. Install it.\n2. The agent starts.\n",
+      1,
+    ],
+  ])("%s", (_label, text, count) => {
+    expect(find(text)).toHaveLength(count);
   });
 
   it("gives a step that starts with code no block and no judgement", () => {
@@ -65,10 +69,6 @@ describe("findProcedures", () => {
     expect(
       find("1. ```sh\n   make\n   ```\n2. ```sh\n   x\n   ```\n"),
     ).toHaveLength(0);
-  });
-
-  it("ignores a bullet list", () => {
-    expect(find("- Install it.\n- Run it.\n")).toHaveLength(0);
   });
 
   it("finds nested ordered lists with nested true and no before", () => {

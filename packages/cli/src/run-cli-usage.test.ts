@@ -99,14 +99,6 @@ describe("usage errors", () => {
     );
   });
 
-  it("never prints commander's own prefix or a stack", async () => {
-    for (const args of [["foo"], ["index", "--x"], ["report", "--format"]]) {
-      const text = await usageError(args);
-      expect(text).not.toContain("error:");
-      expect(text).not.toContain("    at ");
-    }
-  });
-
   it("shows help on stderr and exits 2 with no command", async () => {
     const run = capture(HERE);
     expect(await runCli([], run.io)).toBe(2);

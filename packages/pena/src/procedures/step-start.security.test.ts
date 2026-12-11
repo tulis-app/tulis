@@ -51,6 +51,9 @@ function prepare(
   };
 }
 
+// Alone on a Mac every size takes 0.2 to 0.6 ms, so the floor (10 ms) and the
+// limits (30 and 50 ms) are at least 20 times that, for a busy machine or a
+// slow CI runner.
 describe("stepStart is bounded on hostile input", () => {
   it("one long sentence after a short lead-in", () => {
     expectLinearTime({
@@ -60,7 +63,7 @@ describe("stepStart is bounded on hostile input", () => {
       smallLimitMs: 30,
       largeLimitMs: 50,
       slack: 4,
-      floorMs: 5,
+      floorMs: 10,
     });
   });
 
@@ -72,7 +75,7 @@ describe("stepStart is bounded on hostile input", () => {
       smallLimitMs: 30,
       largeLimitMs: 50,
       slack: 4,
-      floorMs: 5,
+      floorMs: 10,
     });
   });
 });

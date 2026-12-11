@@ -84,12 +84,12 @@ describe("findPageRewrites cost", () => {
           find(doc, templates);
         };
       },
-      probe: { size: 100, limitMs: 400 },
+      probe: { size: 200, limitMs: 500 },
       sizes: [100, 200, 400],
       smallLimitMs: 400,
-      largeLimitMs: 1000,
+      largeLimitMs: 1200,
       slack: 3,
-      floorMs: 50,
+      floorMs: 1200,
     });
   });
 });

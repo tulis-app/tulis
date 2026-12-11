@@ -142,12 +142,6 @@ describe("findNearMatch: near", () => {
     });
   });
 
-  it("is none for a far sentence (a replaced word)", () => {
-    expect(decide([["Open the app.", 9, 8]], "Close the app.").kind).toBe(
-      "none",
-    );
-  });
-
   it("is none when only punctuation or capitals differ", () => {
     expect(decide([["Open the app.", 9, 8]], "open the app").kind).toBe("none");
     expect(decide([["Open the app.", 9, 8]], "Open the app!").kind).toBe(
@@ -155,14 +149,20 @@ describe("findNearMatch: near", () => {
     );
   });
 
-  it("is none when the template adds a placeholder", () => {
-    expect(decide([["Open {UI} the app.", 9, 8]], "Open the app").kind).toBe(
-      "none",
-    );
-  });
-
-  it("is none for an empty sentence", () => {
-    expect(decide([["Open the app.", 9, 8]], "...").kind).toBe("none");
+  it.each([
+    [
+      "is none for a far sentence (a replaced word)",
+      "Open the app.",
+      "Close the app.",
+    ],
+    [
+      "is none when the template adds a placeholder",
+      "Open {UI} the app.",
+      "Open the app",
+    ],
+    ["is none for an empty sentence", "Open the app.", "..."],
+  ])("%s", (_label, template, sentence) => {
+    expect(decide([[template, 9, 8]], sentence).kind).toBe("none");
   });
 
   it("does not count a rare template", () => {

@@ -98,14 +98,15 @@ describe("timing", () => {
         );
         return () => countWordCase(doc);
       },
-      // Clean code takes about 12 ms at the largest size, a quadratic scan about
-      // 500 ms, so the large limit sits between with room for slow CI.
+      // Alone on a Mac: 3.6, 5.8 and 21 ms at 2,000, 4,000 and 16,000. The large
+      // limit and the floor (430 ms) are more than 20 times the largest, for a
+      // busy machine or a slow CI runner.
       probe: { size: 2000, limitMs: 100 },
       sizes: [2000, 4000, 16000],
       smallLimitMs: 100,
-      largeLimitMs: 300,
+      largeLimitMs: 430,
       slack: 4,
-      floorMs: 20,
+      floorMs: 430,
     });
   });
 });

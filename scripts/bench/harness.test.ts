@@ -119,21 +119,13 @@ describe("runMeasurement", () => {
     await expect(runMeasurement(measurement({ name }))).rejects.toThrow(/name/);
   });
 
-  it("rejects iterations of 0", async () => {
-    await expect(
-      runMeasurement(measurement({ iterations: 0 })),
-    ).rejects.toThrow(/iterations/);
-  });
-
-  it("rejects fractional iterations", async () => {
-    await expect(
-      runMeasurement(measurement({ iterations: 1.5 })),
-    ).rejects.toThrow(/iterations/);
-  });
-
-  it("rejects negative warmups", async () => {
-    await expect(runMeasurement(measurement({ warmups: -1 }))).rejects.toThrow(
-      /warmups/,
+  it.each<[string, Partial<Measurement>, RegExp]>([
+    ["iterations of 0", { iterations: 0 }, /iterations/],
+    ["fractional iterations", { iterations: 1.5 }, /iterations/],
+    ["negative warmups", { warmups: -1 }, /warmups/],
+  ])("rejects %s", async (_label, overrides, message) => {
+    await expect(runMeasurement(measurement(overrides))).rejects.toThrow(
+      message,
     );
   });
 

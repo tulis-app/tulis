@@ -115,22 +115,14 @@ describe("findTemplateCandidates", () => {
     expect(find([["h", "To begin,"]], "to begin", 0)).toEqual(["h"]);
   });
 
-  it("returns a changed word at maxEdits 1 but not 0", () => {
-    const one = [["h", "open the red door now"]] as const;
-    expect(find(one, "open the blue door now", 1)).toEqual(["h"]);
-    expect(find(one, "open the blue door now", 0)).toEqual([]);
-  });
-
-  it("returns an added word at maxEdits 1 but not 0", () => {
-    const one = [["h", "open the door"]] as const;
-    expect(find(one, "open the big door", 1)).toEqual(["h"]);
-    expect(find(one, "open the big door", 0)).toEqual([]);
-  });
-
-  it("returns a removed word at maxEdits 1 but not 0", () => {
-    const one = [["h", "open the big door"]] as const;
-    expect(find(one, "open the door", 1)).toEqual(["h"]);
-    expect(find(one, "open the door", 0)).toEqual([]);
+  it.each([
+    ["a changed word", "open the red door now", "open the blue door now"],
+    ["an added word", "open the door", "open the big door"],
+    ["a removed word", "open the big door", "open the door"],
+  ])("returns %s at maxEdits 1 but not 0", (_label, template, sentence) => {
+    const one = [["h", template]] as const;
+    expect(find(one, sentence, 1)).toEqual(["h"]);
+    expect(find(one, sentence, 0)).toEqual([]);
   });
 
   it("drops a template whose length differs by more than maxEdits", () => {

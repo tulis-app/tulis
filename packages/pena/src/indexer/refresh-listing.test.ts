@@ -551,6 +551,10 @@ describe("refreshListing speed", () => {
     expectFasterThan(refresh, 4_000, { label: "refreshListing" });
   });
 
+  // The default excludes cost most of the time per doc; leaving them out keeps
+  // the largest size cheap, so a quadratic step still stands out from it.
+  const CHEAP_CONFIG = { ...DEFAULT_CONFIG, defaultExcludes: false };
+
   it("grows no faster than linear with the base size", () => {
     expectLinearTime({
       prepare: (size) => {
@@ -563,19 +567,19 @@ describe("refreshListing speed", () => {
           paths: ["docs/new.md"],
         });
         return () =>
-          refreshListing({ files, warnings: [] }, diff, DEFAULT_CONFIG);
+          refreshListing({ files, warnings: [] }, diff, CHEAP_CONFIG);
       },
-      // Alone on a quiet Mac: probe 40 to 80 ms, sizes 20 to 40, 80 to 140
-      // and about 350 to 550 ms at 40,000. Limits are at least 20 times that.
+      // Alone on a quiet Mac, without the default excludes: probe 15 ms, sizes
+      // 7, 25 and 90 ms at 40,000. Limits and floor are at least 20 times that.
       // Size 40,000 against 2,500 is 16 times the work, so a quadratic step
       // would be about 256 times slower and fails the growth check (the cheap
       // `docs.some` duplicate check takes about 6,000 ms at 40,000).
-      probe: { size: 5_000, limitMs: 1_600 },
+      probe: { size: 5_000, limitMs: 400 },
       sizes: [2_500, 10_000, 40_000],
-      smallLimitMs: 1_000,
-      largeLimitMs: 11_000,
+      smallLimitMs: 200,
+      largeLimitMs: 2_500,
       slack: 3,
-      floorMs: 500,
+      floorMs: 2_000,
     });
   });
 });

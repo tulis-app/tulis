@@ -13,18 +13,20 @@ function build(text: string): PreparedDoc {
   return result;
 }
 
-// Alone on a Mac, every timing below takes 0.1 to 3 ms, except the opening-tag
-// test (2.5 ms at 250, 61 ms at 7,000). The absolute limits
-// are more than 20 times that, for a busy machine or a slow CI runner. The
-// growth floor is 40 ms so a quiet small run cannot make the growth limit
-// tighter than a busy large one.
-const limits = { slack: 4, floorMs: 40, smallLimitMs: 60, largeLimitMs: 150 };
+// Alone on a Mac, every timing below takes 0.1 to 14 ms, except the opening-tag
+// test (2.5 ms at 250, 72 ms at 7,000). The absolute limits and floors are at
+// least 20 times the alone time of the largest size (the sections test, 13.5 ms
+// at 24,000, has a 300 ms limit and a 280 ms floor; the opening-tag test has a
+// 1,500 ms floor), for a busy machine or a slow CI runner. The default floor is
+// 50 ms so a quiet small run cannot make the growth limit tighter than a busy
+// large one.
+const limits = { slack: 4, floorMs: 50, smallLimitMs: 60, largeLimitMs: 150 };
 
 describe("doc shape checks are linear on hostile input", () => {
-  // Alone this takes 2.5 ms at 250, 4 ms at 500 and 61 ms at 7,000. Without the
+  // Alone this takes 2.5 ms at 250, 4 ms at 500 and 72 ms at 7,000. Without the
   // look-ahead bound it takes about 4 s at 7,000, so the growth check catches
-  // it. The floor (1,200 ms) is 20 times the alone time at 7,000, for a busy
-  // machine or a slow CI runner, and the mutant is still over 3 times that.
+  // it. The floor (1,500 ms) is 20 times the alone time at 7,000, for a busy
+  // machine or a slow CI runner, and the mutant is still over 2 times that.
   it("opening tags with no closing tag (bounded look-ahead)", () => {
     expectLinearTime({
       prepare: (size) => {
@@ -34,7 +36,7 @@ describe("doc shape checks are linear on hostile input", () => {
       probe: { size: 500, limitMs: 200 },
       sizes: [250, 500, 7000],
       slack: 2,
-      floorMs: 1200,
+      floorMs: 1500,
       smallLimitMs: 100,
       largeLimitMs: 2500,
     });
@@ -77,6 +79,7 @@ describe("doc shape checks are linear on hostile input", () => {
       probe: { size: 12000, limitMs: 100 },
       sizes: [2000, 6000, 24000],
       ...limits,
+      floorMs: 280,
       largeLimitMs: 300,
     });
   });

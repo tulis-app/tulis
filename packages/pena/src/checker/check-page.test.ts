@@ -163,34 +163,16 @@ describe("checkPage", () => {
     ).toBe(false);
   });
 
-  it("falls back to repo counts when the doc type has too few docs", () => {
+  it.each([
+    ["the doc type has too few docs", "faq/new.md", "too-few-docs-in-doc-type"],
+    ["the doc type is not in prod", "tutorials/new.md", "doc-type-not-in-prod"],
+  ] as const)("falls back to repo counts when %s", (_name, path, reason) => {
     const flag = flagFor(
-      check(
-        "faq/new.md",
-        "# Install the agent\n\n## Rate Limit Table\n\nText.\n",
-      ),
+      check(path, "# Install the agent\n\n## Rate Limit Table\n\nText.\n"),
       "heading.case.h2plus",
     );
     expect(flag?.winner).toBe("sentence");
-    expect(flag?.verdict.scope).toEqual({
-      kind: "repo",
-      reason: "too-few-docs-in-doc-type",
-    });
-  });
-
-  it("falls back to repo counts when the doc type is not in prod", () => {
-    const flag = flagFor(
-      check(
-        "tutorials/new.md",
-        "# Install the agent\n\n## Rate Limit Table\n\nText.\n",
-      ),
-      "heading.case.h2plus",
-    );
-    expect(flag?.winner).toBe("sentence");
-    expect(flag?.verdict.scope).toEqual({
-      kind: "repo",
-      reason: "doc-type-not-in-prod",
-    });
+    expect(flag?.verdict.scope).toEqual({ kind: "repo", reason });
   });
 
   it("falls back to repo counts for a page at the docs root", () => {
@@ -273,20 +255,26 @@ describe("checkPage doc types", () => {
     });
   }
 
-  it("uses the type named in the page's frontmatter", () => {
-    const result = checked(
-      typed("guides/new.md", "---\ntype: howto\n---\n# Title\n\nText.\n"),
-    );
-    expect(result.docType).toEqual({ from: "frontmatter", type: "howto" });
-  });
-
-  it("merges a plural folder into the frontmatter type used in prod", () => {
-    const result = checked(typed("tasks/new.md", "# Title\n\nText.\n"));
-    expect(result.docType).toEqual({ from: "folder", type: "task" });
-  });
-
-  it("keeps a plural folder name when no prod doc has that type", () => {
-    const result = checked(typed("bugs/new.md", "# Title\n\nText.\n"));
-    expect(result.docType).toEqual({ from: "folder", type: "bugs" });
+  it.each([
+    [
+      "uses the type named in the page's frontmatter",
+      "guides/new.md",
+      "---\ntype: howto\n---\n# Title\n\nText.\n",
+      { from: "frontmatter", type: "howto" },
+    ],
+    [
+      "merges a plural folder into the frontmatter type used in prod",
+      "tasks/new.md",
+      "# Title\n\nText.\n",
+      { from: "folder", type: "task" },
+    ],
+    [
+      "keeps a plural folder name when no prod doc has that type",
+      "bugs/new.md",
+      "# Title\n\nText.\n",
+      { from: "folder", type: "bugs" },
+    ],
+  ] as const)("%s", (_name, path, text, expected) => {
+    expect(checked(typed(path, text)).docType).toEqual(expected);
   });
 });

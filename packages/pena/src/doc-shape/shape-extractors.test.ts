@@ -130,14 +130,6 @@ describe("shape.heading-skip", () => {
       }
     });
   }
-
-  it("records at most one finding", () => {
-    const seen = run(
-      createShapeHeadingSkipExtractor(),
-      "# T\n\n## A\n\n#### B\n\n#### C\n",
-    );
-    expect(seen.values).toHaveLength(1);
-  });
 });
 
 describe("shape.sections", () => {

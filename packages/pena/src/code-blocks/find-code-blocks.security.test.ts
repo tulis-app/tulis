@@ -24,11 +24,14 @@ function prepareShell(build: (size: number) => string) {
   };
 }
 
+// Alone on a Mac every size takes 0.0 to 0.4 ms, so the floor (10 ms) and the
+// limits (50 ms) are at least 20 times that, for a busy machine or a slow CI
+// runner.
 const options = {
   smallLimitMs: 50,
   largeLimitMs: 50,
   slack: 4,
-  floorMs: 5,
+  floorMs: 10,
 } as const;
 
 describe("code block scanning is linear", () => {

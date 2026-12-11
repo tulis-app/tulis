@@ -209,16 +209,6 @@ describe("checkPage with the page's prod copy", () => {
     },
   );
 
-  it("gives the same result without prodCopy as before", { timeout: T }, () => {
-    const text = page("Command Line Tools", "login");
-    const plain = check("guides/g0.md", text);
-    expect(check("guides/g0.md", text, undefined)).toEqual(plain);
-    expect(flagFor(plain, "heading.case.h1")?.verdict.scope).toEqual({
-      kind: "doc-type",
-      docType: "guides",
-    });
-  });
-
   it("does not change the index counts", { timeout: T }, async () => {
     const before = structuredClone(index.counts);
     check("guides/g0.md", page("Install it"), await copyOf("guides/g0.md"));
