@@ -93,7 +93,7 @@ describe("checkObservations is linear", () => {
     const input = repoCounts([["h.case", 20, [["a", 50]]]]);
     const observations: Observation[] = [];
     // Distinct dimensions first, so a linear search of the seen ones is slow.
-    for (let index = 0; index < size / 5; index += 1) {
+    for (let index = 0; index < size; index += 1) {
       observations.push(observe("dim." + String(index), "x", index));
     }
     for (let index = 0; index < size; index += 1) {
@@ -102,15 +102,15 @@ describe("checkObservations is linear", () => {
     return () => checkObservations(observations, input, undefined, SETTINGS);
   }
 
-  it("10,000 observations and 2,000 dimensions", () => {
+  it("10,000 observations after 10,000 distinct dimensions", () => {
     expectLinearTime({
       prepare: prepareCheck,
-      probe: { size: 10_000, limitMs: 100 },
+      probe: { size: 10_000, limitMs: 180 },
       sizes: [1250, 10_000],
-      smallLimitMs: 100,
-      largeLimitMs: 100,
+      smallLimitMs: 180,
+      largeLimitMs: 180,
       slack: 4,
-      floorMs: 20,
+      floorMs: 180,
     });
   });
 });

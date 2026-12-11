@@ -1,3 +1,4 @@
+import { expectFasterThan } from "@tulis/testkit";
 import { describe, expect, it } from "vitest";
 import { parseReviewFile } from "./review-parse.js";
 import { MAX_REVIEW_BYTES, MAX_REVIEW_ENTRIES } from "./review-types.js";
@@ -6,14 +7,16 @@ describe("parseReviewFile: limits", () => {
   it("refuses a file just over the byte limit without building it into a tree", () => {
     const text = "#".repeat(MAX_REVIEW_BYTES + 1);
     const before = process.memoryUsage().arrayBuffers;
-    const started = Date.now();
     const result = parseReviewFile(text);
     expect(result.errors).toHaveLength(1);
     expect(result.errors[0]?.message).toContain("larger than the limit");
-    expect(Date.now() - started).toBeLessThan(1000);
     expect(process.memoryUsage().arrayBuffers - before).toBeLessThan(
       MAX_REVIEW_BYTES / 4,
     );
+    // Alone on a quiet Mac: about 1.2 ms. The limit is more than 80 times that.
+    expectFasterThan(() => parseReviewFile(text), 100, {
+      label: "refusing a file over the byte limit",
+    });
   });
 
   it("measures the limit in bytes, not characters", () => {
@@ -38,12 +41,14 @@ describe("parseReviewFile: limits", () => {
 
   it("accepts exactly the most entries", () => {
     const text = `version: 1\ncandidates: [${"1,".repeat(MAX_REVIEW_ENTRIES)}]\n`;
-    const started = Date.now();
     const result = parseReviewFile(text);
-    expect(Date.now() - started).toBeLessThan(2000);
     // Each entry is not a map, so errors are reported, but capped.
     expect(result.errors.length).toBeLessThanOrEqual(21);
     expect(result.errors.at(-1)?.message).toMatch(/more problems not shown/);
+    // Alone on a quiet Mac: about 80 ms. The limit is more than 30 times that.
+    expectFasterThan(() => parseReviewFile(text), 3000, {
+      label: "parsing exactly the most entries",
+    });
   });
 
   it("refuses an alias bomb", () => {

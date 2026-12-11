@@ -151,45 +151,40 @@ describe("buildReview: ids", () => {
     return build(candidates).candidates.map((c) => c.group.id);
   }
 
-  it("uses the key when it is a valid id", () => {
-    expect(ids([simple("abc-12", "x y", "xy")])).toEqual(["abc-12"]);
-  });
-
-  it("makes an id from the first spelling when the key is not a valid id", () => {
-    expect(ids([simple("Odd Key!", "Wi-Fi  (Setup)!", "x")])).toEqual([
-      "wi-fi-setup",
-    ]);
-  });
-
-  it("uses a key longer than 64 characters only through the first spelling", () => {
-    expect(ids([simple("k".repeat(70), "short", "x")])).toEqual(["short"]);
-  });
-
-  it("uses group when nothing is left", () => {
-    expect(ids([simple("!!", "???", "x")])).toEqual(["group"]);
-  });
-
-  it("makes ids unique with -2, -3", () => {
-    expect(
-      ids([
-        simple("A!", "a", "x"),
-        simple("a?", "a", "y"),
-        simple("a.", "a", "z"),
-      ]),
-    ).toEqual(["a", "a-2", "a-3"]);
-  });
-
-  it("cuts to 64 characters with no dash at the end", () => {
-    const first = `${"a".repeat(63)} b`;
-    expect(ids([simple("A!", first, "x")])).toEqual(["a".repeat(63)]);
-  });
-
-  it("keeps a suffixed id within 64 characters", () => {
-    const long = "a".repeat(80);
-    const result = ids([simple("A!", long, "x"), simple("B!", long, "y")]);
-    expect(result[0]).toBe("a".repeat(64));
-    expect(result[1]).toBe(`${"a".repeat(62)}-2`);
-    expect(result[1]).toHaveLength(64);
+  it.each([
+    [
+      "uses the key when it is a valid id",
+      [simple("abc-12", "x y", "xy")],
+      ["abc-12"],
+    ],
+    [
+      "makes an id from the first spelling when the key is not a valid id",
+      [simple("Odd Key!", "Wi-Fi  (Setup)!", "x")],
+      ["wi-fi-setup"],
+    ],
+    [
+      "uses a key longer than 64 characters only through the first spelling",
+      [simple("k".repeat(70), "short", "x")],
+      ["short"],
+    ],
+    ["uses group when nothing is left", [simple("!!", "???", "x")], ["group"]],
+    [
+      "makes ids unique with -2, -3",
+      [simple("A!", "a", "x"), simple("a?", "a", "y"), simple("a.", "a", "z")],
+      ["a", "a-2", "a-3"],
+    ],
+    [
+      "cuts to 64 characters with no dash at the end",
+      [simple("A!", `${"a".repeat(63)} b`, "x")],
+      ["a".repeat(63)],
+    ],
+    [
+      "keeps a suffixed id within 64 characters",
+      [simple("A!", "a".repeat(80), "x"), simple("B!", "a".repeat(80), "y")],
+      ["a".repeat(64), `${"a".repeat(62)}-2`],
+    ],
+  ] as const)("%s", (_name, candidates, expected) => {
+    expect(ids(candidates)).toEqual(expected);
   });
 });
 

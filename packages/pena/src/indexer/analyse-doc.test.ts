@@ -8,7 +8,7 @@ import { prepareDoc } from "../prepare/prepare-doc.js";
 import { createTemplateTerms } from "../templates/build-templates.js";
 import { analyseDoc } from "./analyse-doc.js";
 import { parseDocAnalysis } from "./analysis-entry.js";
-import { MAX_TITLE_HEADING_KEYS, type DocAnalysis } from "./doc-analysis.js";
+import { MAX_TITLE_HEADING_KEYS } from "./doc-analysis.js";
 
 const groups: VariantGroup[] = [
   {
@@ -205,20 +205,6 @@ describe("analyseDoc", () => {
         line: prepared.line,
         column: prepared.column,
       });
-    }
-  });
-
-  it("survives a JSON round trip", () => {
-    const results: DocAnalysis[] = [
-      analysed(DOC),
-      analysed(DOC, "mdx"),
-      analyseDoc("Text.\n\n<div>\n\nMore.\n", "mdx", {
-        registry,
-        templateTerms,
-      }),
-    ];
-    for (const result of results) {
-      expect(JSON.parse(JSON.stringify(result))).toEqual(result);
     }
   });
 

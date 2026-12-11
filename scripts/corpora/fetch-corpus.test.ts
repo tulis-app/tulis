@@ -23,8 +23,6 @@ import {
   type GitRunner,
 } from "./fetch-corpus.ts";
 
-const TEST_TIMEOUT_MS = 30_000;
-
 function git(cwd: string, ...args: string[]): string {
   return execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
 }
@@ -138,145 +136,111 @@ describe("fetchCorpus", () => {
     };
   }
 
-  it(
-    "downloads only the docs folder at the pinned commit",
-    async () => {
-      const outcome = await fetchCorpus(corpus(), cacheDir, fileRunner);
-      const repoDir = join(cacheDir, "sample");
-      expect(outcome).toBe("fetched");
-      expect(git(repoDir, "rev-parse", "HEAD")).toBe(commit1);
-      expect(readFileSync(join(repoDir, "docs", "a.md"), "utf8").trim()).toBe(
-        "one",
-      );
-      expect(existsSync(join(repoDir, "other", "b.md"))).toBe(false);
-      expect(git(repoDir, "rev-parse", "refs/heads/main")).toBe(commit1);
-      expect(git(repoDir, "rev-parse", "refs/remotes/origin/main")).toBe(
-        commit1,
-      );
-    },
-    TEST_TIMEOUT_MS,
-  );
+  it("downloads only the docs folder at the pinned commit", async () => {
+    const outcome = await fetchCorpus(corpus(), cacheDir, fileRunner);
+    const repoDir = join(cacheDir, "sample");
+    expect(outcome).toBe("fetched");
+    expect(git(repoDir, "rev-parse", "HEAD")).toBe(commit1);
+    expect(readFileSync(join(repoDir, "docs", "a.md"), "utf8").trim()).toBe(
+      "one",
+    );
+    expect(existsSync(join(repoDir, "other", "b.md"))).toBe(false);
+    expect(git(repoDir, "rev-parse", "refs/heads/main")).toBe(commit1);
+    expect(git(repoDir, "rev-parse", "refs/remotes/origin/main")).toBe(commit1);
+  });
 
-  it(
-    "does nothing on a second run",
-    async () => {
-      await fetchCorpus(corpus(), cacheDir, fileRunner);
-      const calls: string[][] = [];
-      const outcome = await fetchCorpus(
-        corpus(),
-        cacheDir,
-        recordingRunner(calls),
-      );
-      expect(outcome).toBe("up-to-date");
-      const subcommands = calls.map((args) => args[0]);
-      expect(subcommands).not.toContain("fetch");
-      expect(subcommands).not.toContain("checkout");
-    },
-    TEST_TIMEOUT_MS,
-  );
+  it("does nothing on a second run", async () => {
+    await fetchCorpus(corpus(), cacheDir, fileRunner);
+    const calls: string[][] = [];
+    const outcome = await fetchCorpus(
+      corpus(),
+      cacheDir,
+      recordingRunner(calls),
+    );
+    expect(outcome).toBe("up-to-date");
+    const subcommands = calls.map((args) => args[0]);
+    expect(subcommands).not.toContain("fetch");
+    expect(subcommands).not.toContain("checkout");
+  });
 
-  it(
-    "moves to a new pinned commit",
-    async () => {
-      await fetchCorpus(corpus(), cacheDir, fileRunner);
-      const outcome = await fetchCorpus(
-        corpus({ commit: commit2 }),
-        cacheDir,
-        fileRunner,
-      );
-      expect(outcome).toBe("fetched");
-      const repoDir = join(cacheDir, "sample");
-      expect(git(repoDir, "rev-parse", "HEAD")).toBe(commit2);
-      expect(readFileSync(join(repoDir, "docs", "a.md"), "utf8").trim()).toBe(
-        "two",
-      );
-    },
-    TEST_TIMEOUT_MS,
-  );
+  it("moves to a new pinned commit", async () => {
+    await fetchCorpus(corpus(), cacheDir, fileRunner);
+    const outcome = await fetchCorpus(
+      corpus({ commit: commit2 }),
+      cacheDir,
+      fileRunner,
+    );
+    expect(outcome).toBe("fetched");
+    const repoDir = join(cacheDir, "sample");
+    expect(git(repoDir, "rev-parse", "HEAD")).toBe(commit2);
+    expect(readFileSync(join(repoDir, "docs", "a.md"), "utf8").trim()).toBe(
+      "two",
+    );
+  });
 
-  it(
-    "re-checks out when the docs path changes",
-    async () => {
-      await fetchCorpus(corpus(), cacheDir, fileRunner);
-      const outcome = await fetchCorpus(
-        corpus({ docsPath: "other" }),
-        cacheDir,
-        fileRunner,
-      );
-      expect(outcome).toBe("fetched");
-      const repoDir = join(cacheDir, "sample");
-      expect(readFileSync(join(repoDir, "other", "b.md"), "utf8").trim()).toBe(
-        "other",
-      );
-    },
-    TEST_TIMEOUT_MS,
-  );
+  it("re-checks out when the docs path changes", async () => {
+    await fetchCorpus(corpus(), cacheDir, fileRunner);
+    const outcome = await fetchCorpus(
+      corpus({ docsPath: "other" }),
+      cacheDir,
+      fileRunner,
+    );
+    expect(outcome).toBe("fetched");
+    const repoDir = join(cacheDir, "sample");
+    expect(readFileSync(join(repoDir, "other", "b.md"), "utf8").trim()).toBe(
+      "other",
+    );
+  });
 
-  it(
-    "logs fetched lines, then already-at lines",
-    async () => {
-      const corpora = [corpus({ name: "first" }), corpus({ name: "second" })];
-      const short = commit1.slice(0, 7);
+  it("logs fetched lines, then already-at lines", async () => {
+    const corpora = [corpus({ name: "first" }), corpus({ name: "second" })];
+    const short = commit1.slice(0, 7);
 
-      const firstLog: string[] = [];
-      await fetchAllCorpora(corpora, cacheDir, fileRunner, (line) =>
-        firstLog.push(line),
-      );
-      expect(firstLog).toEqual([
-        `first: fetching ${short}, docs only (docs)`,
-        `first: fetched ${short}`,
-        `second: fetching ${short}, docs only (docs)`,
-        `second: fetched ${short}`,
-      ]);
+    const firstLog: string[] = [];
+    await fetchAllCorpora(corpora, cacheDir, fileRunner, (line) =>
+      firstLog.push(line),
+    );
+    expect(firstLog).toEqual([
+      `first: fetching ${short}, docs only (docs)`,
+      `first: fetched ${short}`,
+      `second: fetching ${short}, docs only (docs)`,
+      `second: fetched ${short}`,
+    ]);
 
-      const secondLog: string[] = [];
-      await fetchAllCorpora(corpora, cacheDir, fileRunner, (line) =>
-        secondLog.push(line),
-      );
-      expect(secondLog).toEqual([
-        `first: already at ${short}`,
-        `second: already at ${short}`,
-      ]);
-    },
-    TEST_TIMEOUT_MS,
-  );
+    const secondLog: string[] = [];
+    await fetchAllCorpora(corpora, cacheDir, fileRunner, (line) =>
+      secondLog.push(line),
+    );
+    expect(secondLog).toEqual([
+      `first: already at ${short}`,
+      `second: already at ${short}`,
+    ]);
+  });
 
-  it(
-    "refuses a folder that is not a git repository",
-    async () => {
-      const repoDir = join(cacheDir, "sample");
-      mkdirSync(repoDir);
-      writeFileSync(join(repoDir, "keep.txt"), "keep");
-      await expect(fetchCorpus(corpus(), cacheDir, fileRunner)).rejects.toThrow(
-        /not a git repository/,
-      );
-      expect(readdirSync(repoDir)).toEqual(["keep.txt"]);
-      expect(readFileSync(join(repoDir, "keep.txt"), "utf8")).toBe("keep");
-    },
-    TEST_TIMEOUT_MS,
-  );
+  it("refuses a folder that is not a git repository", async () => {
+    const repoDir = join(cacheDir, "sample");
+    mkdirSync(repoDir);
+    writeFileSync(join(repoDir, "keep.txt"), "keep");
+    await expect(fetchCorpus(corpus(), cacheDir, fileRunner)).rejects.toThrow(
+      /not a git repository/,
+    );
+    expect(readdirSync(repoDir)).toEqual(["keep.txt"]);
+    expect(readFileSync(join(repoDir, "keep.txt"), "utf8")).toBe("keep");
+  });
 
-  it(
-    "never follows a symbolic link at the corpus path",
-    async () => {
-      const target = join(tmp, "target");
-      mkdirSync(target);
-      symlinkSync(target, join(cacheDir, "sample"), "junction");
-      await expect(fetchCorpus(corpus(), cacheDir, fileRunner)).rejects.toThrow(
-        /symbolic link/,
-      );
-      expect(readdirSync(target)).toEqual([]);
-    },
-    TEST_TIMEOUT_MS,
-  );
+  it("never follows a symbolic link at the corpus path", async () => {
+    const target = join(tmp, "target");
+    mkdirSync(target);
+    symlinkSync(target, join(cacheDir, "sample"), "junction");
+    await expect(fetchCorpus(corpus(), cacheDir, fileRunner)).rejects.toThrow(
+      /symbolic link/,
+    );
+    expect(readdirSync(target)).toEqual([]);
+  });
 
-  it(
-    "refuses a file:// source with the default runner",
-    async () => {
-      await expect(
-        fetchCorpus(corpus(), cacheDir, createGitRunner()),
-      ).rejects.toThrow(/not allowed/i);
-    },
-    TEST_TIMEOUT_MS,
-  );
+  it("refuses a file:// source with the default runner", async () => {
+    await expect(
+      fetchCorpus(corpus(), cacheDir, createGitRunner()),
+    ).rejects.toThrow(/not allowed/i);
+  });
 });

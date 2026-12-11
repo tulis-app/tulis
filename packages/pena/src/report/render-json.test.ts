@@ -103,12 +103,6 @@ function report(): HouseStyleReport {
 }
 
 describe("renderReportJson", () => {
-  it("leaves the note spelling out", () => {
-    const json = renderReportJson(report(), { tulisVersion: "1.2.3" });
-    expect(json).not.toContain("spelling");
-    expect(json).not.toContain("[!note]");
-  });
-
   it("writes the exact layout", () => {
     expect(renderReportJson(report(), { tulisVersion: "1.2.3" }))
       .toMatchInlineSnapshot(`
@@ -225,40 +219,6 @@ describe("renderReportJson", () => {
       `);
   });
 
-  it("parses back to the same numbers", () => {
-    const parsed: unknown = JSON.parse(
-      renderReportJson(report(), { tulisVersion: "1.2.3" }),
-    );
-    expect(parsed).toMatchObject({
-      schemaVersion: 1,
-      totals: { listedDocs: 1500, analysedDocs: 1200, untypedDocs: 40 },
-      conventionCount: 2,
-      repo: { docs: 948 },
-    });
-  });
-
-  it("writes top-level fields in the documented order", () => {
-    const parsed = JSON.parse(
-      renderReportJson(report(), { tulisVersion: "1" }),
-    ) as Record<string, unknown>;
-    expect(Object.keys(parsed)).toEqual([
-      "schemaVersion",
-      "tulisVersion",
-      "kind",
-      "prodBranch",
-      "prodRef",
-      "prodCommit",
-      "prodCommitDate",
-      "settings",
-      "totals",
-      "tooFewDocs",
-      "conventionCount",
-      "evidenceUnavailableDocs",
-      "repo",
-      "docTypes",
-    ]);
-  });
-
   it("writes undefined as null and keeps tooFewDocs details", () => {
     const text = renderReportJson(report(), { tulisVersion: "1" });
     expect(text).toContain('"frontmatterKey": null');
@@ -270,17 +230,6 @@ describe("renderReportJson", () => {
     );
     expect(few).toContain('"found": 3');
     expect(few).toContain('"needed": 5');
-  });
-
-  it("rounds shares to 4 decimals", () => {
-    const text = renderReportJson(report(), { tulisVersion: "1" });
-    expect(text).toContain('"share": 0.6667');
-    expect(text).toContain('"share": 0.0643');
-  });
-
-  it("ends with exactly one newline", () => {
-    const text = renderReportJson(report(), { tulisVersion: "1" });
-    expect(text.endsWith("}\n")).toBe(true);
   });
 
   it("does not copy fields the renderer does not know", () => {

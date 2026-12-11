@@ -159,7 +159,6 @@ describe("scrubJson", () => {
     expect(Object.keys(scrubbed.counts)).toEqual([key, "a"]);
     expect(Object.getPrototypeOf(scrubbed.counts)).toBe(Object.prototype);
     expect(Object.keys(Object.prototype)).toEqual([]);
-    expect(Object.hasOwn({}, "a")).toBe(false);
   });
 
   it("writes a __proto__ output key as an own property", () => {

@@ -40,9 +40,10 @@ describe("countSpellings is linear", () => {
       probe: { size: 5000, limitMs: 100 },
       sizes: [1000, 2000, 8000],
       smallLimitMs: 100,
-      largeLimitMs: 100,
+      largeLimitMs: 150,
       slack: 4,
-      floorMs: 5,
+      // Alone on a quiet Mac: about 6 ms at 8000. The floor is 25 times that.
+      floorMs: 150,
     });
   });
 });

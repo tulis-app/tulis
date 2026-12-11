@@ -144,16 +144,12 @@ describe("compareKeptWords", () => {
     });
   });
 
-  it("refuses a missing sentence word", () => {
-    expect(compareKeptWords(words("a z"), words("a b c"))).toBeUndefined();
-  });
-
-  it("refuses a repeated word the template has only once", () => {
-    expect(compareKeptWords(words("a a"), words("a b c"))).toBeUndefined();
-  });
-
-  it("refuses an extra placeholder in the template", () => {
-    expect(compareKeptWords(words("a b"), words("a {UI} b"))).toBeUndefined();
+  it.each([
+    ["a missing sentence word", "a z", "a b c"],
+    ["a repeated word the template has only once", "a a", "a b c"],
+    ["an extra placeholder in the template", "a b", "a {UI} b"],
+  ])("refuses %s", (_label, sentence, template) => {
+    expect(compareKeptWords(words(sentence), words(template))).toBeUndefined();
   });
 
   it("gives 0 and false for the same keys in the same order", () => {

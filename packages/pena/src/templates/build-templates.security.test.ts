@@ -28,15 +28,16 @@ describe("linear time", () => {
         const doc = preparedDoc(unit.repeat(count));
         return () => buildTemplates(doc, terms);
       },
-      // Alone on a quiet Mac: probe 7 ms, sizes 5, 16 and 55 ms. Limits are
-      // at least 20 times that. A mutant that copies every sentence of the doc
-      // for each sentence takes about 3,000 to 4,500 ms at 8,000 and fails the growth check.
+      // Alone on a quiet Mac: probe 7 ms, sizes 3 and 26 ms (55 ms on a busy
+      // one). Limits and floor are at least 20 times that. A mutant that copies
+      // every sentence of the doc for each sentence takes about 3,000 to 4,500 ms
+      // at 8,000 and fails the growth check.
       probe: { size: 500, limitMs: 300 },
       sizes: [1000, 8000],
       smallLimitMs: 400,
       largeLimitMs: 1200,
       slack: 3,
-      floorMs: 400,
+      floorMs: 800,
     });
   });
 
@@ -57,13 +58,14 @@ describe("linear time", () => {
         );
         return () => buildTemplates(many, terms);
       },
-      // Alone on a quiet Mac: probe 12 ms, sizes 21, 40 and 65 ms.
+      // Alone on a quiet Mac: probe 12 ms, sizes 10, 19 and 38 ms (65 ms on a
+      // busy one). Limits and floor are at least 20 times that.
       probe: { size: 100, limitMs: 300 },
       sizes: [200, 400, 800],
       smallLimitMs: 500,
       largeLimitMs: 1400,
       slack: 3,
-      floorMs: 400,
+      floorMs: 1_000,
     });
   });
 });

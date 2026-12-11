@@ -9,9 +9,12 @@ function timed(text: string): () => unknown {
   return () => findAdmonitions({ ...doc });
 }
 
+// Alone on a Mac every size takes 0.0 to 2.6 ms, so every limit and the floor
+// (10 ms; 60 ms for the many-lines test, 2.6 ms alone) are at least 20 times
+// that, for a busy machine or a slow CI runner.
 const limits = {
   slack: 4,
-  floorMs: 5,
+  floorMs: 10,
   smallLimitMs: 60,
   largeLimitMs: 150,
 };
@@ -36,6 +39,7 @@ describe("findAdmonitions is linear on hostile input", () => {
       probe: { size: 1000, limitMs: 40 },
       sizes: [500, 1000, 2000],
       ...limits,
+      floorMs: 60,
     });
   });
 

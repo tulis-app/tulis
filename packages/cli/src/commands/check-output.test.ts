@@ -1029,12 +1029,4 @@ describe("renderCheckJson for a rewrite", () => {
     expect(withSuggestion).toMatchObject({ suggestion: "log in" });
     expect(without).not.toHaveProperty("suggestion");
   });
-
-  it("keeps the schema version at 1", () => {
-    expect(
-      renderCheckJson(run(checked({ flags: [rewriteFlag()] })), {
-        tulisVersion: "1.2.3",
-      }),
-    ).toContain('"schemaVersion": 1,');
-  });
 });

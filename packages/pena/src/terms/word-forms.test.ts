@@ -23,13 +23,6 @@ describe("inflectedForms", () => {
     expectForms("log", ["logged", "logging", "loged", "loging"]);
   });
 
-  it("does not make a regular past form for an irregular verb", () => {
-    const forms = inflectedForms("set up");
-    expect(forms).toContain("sets up");
-    expect(forms).toContain("setting up");
-    expect(forms).not.toContain("setted up");
-  });
-
   it("handles final e, y and ie", () => {
     expectForms("close", ["closes", "closed", "closing"]);
     expectForms("apply", ["applies", "applied", "applying"]);

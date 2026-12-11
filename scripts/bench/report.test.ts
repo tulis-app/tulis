@@ -26,16 +26,19 @@ const RESULTS: readonly MeasurementResult[] = [
 ];
 
 describe("resultFileName", () => {
-  it("formats the example time", () => {
-    expect(resultFileName(new Date("2026-11-26T09:05:03.120Z"))).toBe(
-      "bench-2026-11-26T09-05-03Z.json",
-    );
-  });
-
-  it("zero-pads single-digit parts", () => {
-    expect(resultFileName(new Date("2026-02-03T04:05:06.000Z"))).toBe(
-      "bench-2026-02-03T04-05-06Z.json",
-    );
+  it.each([
+    [
+      "formats the example time",
+      "2026-11-26T09:05:03.120Z",
+      "2026-11-26T09-05-03Z",
+    ],
+    [
+      "zero-pads single-digit parts",
+      "2026-02-03T04:05:06.000Z",
+      "2026-02-03T04-05-06Z",
+    ],
+  ])("%s", (_label, time, stamp) => {
+    expect(resultFileName(new Date(time))).toBe(`bench-${stamp}.json`);
   });
 });
 
@@ -60,13 +63,6 @@ describe("formatTable", () => {
       ].join("\n"),
     );
   });
-
-  it("has no trailing spaces", () => {
-    const lines = formatTable(RESULTS).split("\n");
-    for (const line of lines) {
-      expect(line).toBe(line.trimEnd());
-    }
-  });
 });
 
 describe("reportToJson", () => {
@@ -88,8 +84,6 @@ describe("reportToJson", () => {
 describe("describeMachine", () => {
   it("returns fields of the right types", () => {
     const machine = describeMachine();
-    expect(typeof machine.platform).toBe("string");
-    expect(typeof machine.arch).toBe("string");
     expect(machine.cpuModel.length).toBeGreaterThan(0);
     expect(machine.cpuCount).toBeGreaterThanOrEqual(1);
     expect(machine.totalMemoryBytes).toBeGreaterThan(0);

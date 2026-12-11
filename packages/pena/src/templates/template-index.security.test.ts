@@ -4,7 +4,10 @@ import {
   buildTemplateWordIndex,
   findTemplateCandidates,
 } from "./template-index.js";
-import type { TemplateCount } from "./template-types.js";
+import {
+  MAX_TEMPLATE_CANDIDATES,
+  type TemplateCount,
+} from "./template-types.js";
 import { templateWords } from "./template-words.js";
 
 function counts(texts: readonly string[]): Map<string, TemplateCount> {
@@ -80,22 +83,22 @@ function sentenceOf(wordCount: number): string[] {
 }
 
 describe("the index stays linear on a large scope", () => {
-  // Local times: build 12 to 26 ms and lookup 1 to 3 ms at 5,000 to 20,000
-  // templates. Limits are at least 10 times that (Ubuntu CI is about 7 times
-  // slower). Probes are small so a quadratic mutant fails fast.
+  // Local times: build 6 to 24 ms at 5,000 to 20,000 templates, lookup 0.1 to
+  // 1 ms. Limits and floors are at least 20 times that. Probes are small so a
+  // quadratic mutant fails fast.
   it("builds 20,000 templates fast and about linearly", () => {
     expectLinearTime({
       prepare: (size) => {
         const map = counts(buildTexts(size));
         return () => buildTemplateWordIndex(map);
       },
-      probe: { size: 5000, limitMs: 150 },
+      probe: { size: 10_000, limitMs: 250 },
       // Sizes 8 times apart: quadratic growth (64x) beats linear times slack (32x).
       sizes: [2500, 5000, 20000],
       smallLimitMs: 150,
-      largeLimitMs: 300,
+      largeLimitMs: 700,
       slack: 4,
-      floorMs: 150,
+      floorMs: 700,
     });
   });
 
@@ -144,6 +147,7 @@ describe("the index stays linear on a large scope", () => {
     const index = buildIndex(20000);
     const sentence = Array.from({ length: 500 }, () => "common");
     const found = findTemplateCandidates(index, sentence, 600);
+    expect(found).toHaveLength(MAX_TEMPLATE_CANDIDATES);
     expect(found.every((c) => c.sharedWords === 1)).toBe(true);
     const time = bestTime(() => findTemplateCandidates(index, sentence, 600));
     expect(time).toBeLessThan(40);

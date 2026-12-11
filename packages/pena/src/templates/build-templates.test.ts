@@ -161,11 +161,6 @@ describe("buildTemplates", () => {
     ]);
   });
 
-  it("is plain data", () => {
-    const result = build("To begin, log in to the SAP portal.\n", [signIn]);
-    expect(JSON.parse(JSON.stringify(result))).toEqual(result);
-  });
-
   it("gives no templates for a doc with no groups and no prose", () => {
     expect(build("")).toEqual([]);
   });

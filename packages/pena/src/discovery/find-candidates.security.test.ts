@@ -1,4 +1,4 @@
-import { expectLinearTime } from "@tulis/testkit";
+import { expectFasterThan, expectLinearTime } from "@tulis/testkit";
 import { describe, expect, it } from "vitest";
 import type { RepoSpellings, SpellingTally } from "./discovery-types.js";
 import { findCandidates } from "./find-candidates.js";
@@ -34,11 +34,12 @@ describe("size", () => {
       second.set(code(index) + "x", tally(1, 1));
     }
     const repos = [repoOf("a", first), repoOf("b", second)];
-    const started = performance.now();
-    const groups = findCandidates(repos);
-    const elapsed = performance.now() - started;
-    expect(groups).toEqual([]);
-    expect(elapsed).toBeLessThan(1000);
+    expect(findCandidates(repos)).toEqual([]);
+    // Alone on a quiet Mac: about 25 ms warm, 55 ms on the first call. The
+    // limit is more than 35 times the slower one.
+    expectFasterThan(() => findCandidates(repos), 2000, {
+      label: "200,000 one-use spellings",
+    });
   });
 });
 
@@ -55,12 +56,13 @@ describe("timing", () => {
         const repos = [repoOf("a", spellings), repoOf("b", spellings)];
         return () => findCandidates(repos);
       },
-      probe: { size: 500, limitMs: 100 },
+      probe: { size: 500, limitMs: 200 },
       sizes: [1000, 2000, 8000],
-      smallLimitMs: 150,
-      largeLimitMs: 1500,
+      smallLimitMs: 200,
+      largeLimitMs: 1200,
       slack: 4,
-      floorMs: 30,
+      // Alone on a quiet Mac: about 50 ms at 8000. The floor is 24 times that.
+      floorMs: 1200,
     });
   });
 });
@@ -87,23 +89,26 @@ describe("odd characters", () => {
     expect(() => findCandidates([repoOf("a", spellings)])).not.toThrow();
   });
 
-  it("keeps an invisible character from hiding a split", () => {
+  it("does not group a spelling that hides a zero-width character", () => {
     const spellings = new Map<string, SpellingTally>();
     spellings.set("setup", tally(5, 3));
     spellings.set("set" + zeroWidth + " up", tally(5, 3));
     const groups = findCandidates([repoOf("a", spellings)]);
-    expect(groups.length).toBeLessThanOrEqual(1);
+    // No suggestion is built on hidden text, so the pair gives no group at all.
+    expect(groups).toEqual([]);
   });
 
   it("keeps spellings out of error messages", () => {
     const spellings = new Map<string, SpellingTally>();
     spellings.set(bidi + "secret", tally(5, 3));
     const repos = [repoOf("a", spellings), repoOf("a", spellings)];
+    // An Error instance makes toThrow compare the whole message, so any
+    // spelling added to it fails.
     expect(() => findCandidates(repos)).toThrow(
-      "Each repo needs a different name.",
+      new Error("Each repo needs a different name."),
     );
     expect(() => findCandidates(repos, { minUses: 0 })).toThrow(
-      "minUses must be a whole number of at least 1.",
+      new RangeError("minUses must be a whole number of at least 1."),
     );
   });
 });

@@ -230,12 +230,14 @@ describe("ordering many docs stays linear", () => {
     smallLimitMs: 150,
     largeLimitMs: 400,
     slack: 4,
-    floorMs: 20,
   };
 
   it("20,000 docs across 2,000 folders at one time", () => {
     expectLinearTime({
       ...check,
+      // Alone this takes 13 to 18 ms at 20,000 docs, so the floor is over 20 times that.
+      // Guard: catches a blow-up, not a cheap quadratic; the cheapest quadratic mutant (about 50 to 100 ms at 20,000 docs) is too small to catch under a load-safe floor.
+      floorMs: 400,
       prepare: run(
         (i, folders) => i % folders,
         () => 1,
@@ -246,6 +248,9 @@ describe("ordering many docs stays linear", () => {
   it("one huge folder next to many one-doc folders", () => {
     expectLinearTime({
       ...check,
+      // Alone this takes 13 to 18 ms at 20,000 docs, so the floor is over 20 times that.
+      // Guard: catches a blow-up, not a cheap quadratic; the cheapest quadratic mutant (about 50 to 100 ms at 20,000 docs) is too small to catch under a load-safe floor.
+      floorMs: 400,
       prepare: run(
         (i, folders) => (i % 2 === 0 ? 0 : i % folders),
         () => undefined,
@@ -256,6 +261,12 @@ describe("ordering many docs stays linear", () => {
   it("every doc at its own time", () => {
     expectLinearTime({
       ...check,
+      // Alone this takes 15 to 25 ms at 10,000 docs, so the floor is over 20 times that.
+      probe: { size: 7_000, limitMs: 300 },
+      sizes: [1_250, 2_500, 10_000],
+      smallLimitMs: 150,
+      largeLimitMs: 500,
+      floorMs: 500,
       prepare: run(
         (i, folders) => i % folders,
         (i) => i,

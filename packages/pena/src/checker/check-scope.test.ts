@@ -306,12 +306,12 @@ describe("limitToChangedLines on long pages", () => {
         const scope: ChangedLines = { kind: "changed", base: "b", lines };
         return () => limitToChangedLines(outcome, text, scope);
       },
-      probe: { size: 4000, limitMs: 100 },
+      probe: { size: 6000, limitMs: 100 },
       sizes: [5000, 10_000, 20_000],
       smallLimitMs: 150,
       largeLimitMs: 600,
       slack: 4,
-      floorMs: 50,
+      floorMs: 300,
     });
   });
 });

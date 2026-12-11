@@ -110,16 +110,12 @@ describe("parseCorpusList", () => {
     expect(result).toEqual([entry()]);
   });
 
-  it("rejects invalid JSON", () => {
-    expect(() => parseCorpusList("{")).toThrow(/not valid JSON/);
-  });
-
-  it("rejects a non-object top level", () => {
-    expect(() => parseCorpusList("[]")).toThrow(/must be an object/);
-  });
-
-  it("rejects a missing corpora key", () => {
-    expect(() => parseCorpusList("{}")).toThrow(/corpora/);
+  it.each([
+    ["invalid JSON", "{", /not valid JSON/],
+    ["a non-object top level", "[]", /must be an object/],
+    ["a missing corpora key", "{}", /corpora/],
+  ])("rejects %s", (_label, text, message) => {
+    expect(() => parseCorpusList(text)).toThrow(message);
   });
 
   it("rejects an empty array", () => {

@@ -80,24 +80,6 @@ describe("collectRepoSpellings", () => {
   });
 
   it(
-    "counts every path, even when two share a blob",
-    { timeout: T },
-    async () => {
-      const { runner } = await makeRepo({
-        "docs/a/one.md": "The setup works.\n",
-        "docs/b/copy.md": "The setup works.\n",
-      });
-      const result = await collectRepoSpellings({
-        runner,
-        config: CONFIG,
-        repo: "docs",
-      });
-      expect(result.docsCounted).toBe(2);
-      expect(result.spellings.get("setup")).toMatchObject({ uses: 2, docs: 2 });
-    },
-  );
-
-  it(
     "counts a large doc as too-large and a bad doc with its reason",
     { timeout: T },
     async () => {

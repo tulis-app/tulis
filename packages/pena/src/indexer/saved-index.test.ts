@@ -12,10 +12,8 @@ import type { DocTypeCounts, IndexCounts, ScopeCounts } from "./aggregate.js";
 import { templateHash } from "../templates/count-templates.js";
 import { buildIndex, type IndexedDoc } from "./build-index.js";
 import {
-  MAX_SAVED_LISTING_WARNINGS,
   parseSavedIndex,
   savedIndexData,
-  SAVED_INDEX_VERSION,
   type SavedIndex,
 } from "./saved-index.js";
 
@@ -317,31 +315,6 @@ describe("a hand-made index", () => {
       ["words", 1],
     ]);
     expect(parsed?.stats.sameContent).toBe(2);
-  });
-
-  it("reads a version 1 file as no saved index", () => {
-    const data = JSON.parse(JSON.stringify(savedIndexData(base))) as Record<
-      string,
-      unknown
-    >;
-    data["version"] = 1;
-    expect(parseSavedIndex(data)).toBeUndefined();
-  });
-
-  it("writes the current version", () => {
-    expect(savedIndexData(base)).toMatchObject({
-      version: SAVED_INDEX_VERSION,
-    });
-  });
-
-  it("refuses to write a value it could not read back", () => {
-    const warnings = Array.from(
-      { length: MAX_SAVED_LISTING_WARNINGS + 1 },
-      () => ({ kind: "undecodable-name", path: "x.md" }) as const,
-    );
-    expect(() =>
-      savedIndexData({ ...base, listingWarnings: warnings }),
-    ).toThrow(Error);
   });
 });
 

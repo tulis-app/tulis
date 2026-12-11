@@ -98,18 +98,18 @@ describe("linear time", () => {
   });
 });
 
-/** `groups` groups of 20 variants of 100 characters each. */
-function largeEntries(groups: number): TermEntry[] {
+/** `groups` groups of 20 variants of `length` characters each. */
+function largeEntries(groups: number, length = 100): TermEntry[] {
   const entries: TermEntry[] = [];
   for (let group = 0; group < groups; group += 1) {
     for (let variant = 0; variant < 20; variant += 1) {
       let text = "";
       let word = 0;
-      while (text.length < 100) {
+      while (text.length < length) {
         text += letters(group * 20 + variant + word * 7919) + "xyz ";
         word += 1;
       }
-      entries.push({ text: text.slice(0, 99) + "q", group });
+      entries.push({ text: text.slice(0, length - 1) + "q", group });
     }
   }
   return entries;
@@ -132,24 +132,26 @@ describe("building a matcher", () => {
   });
 
   // The largest input takes about 0.4 s, too slow to time on a loaded
-  // Windows runner, so the growth is checked on smaller ones.
+  // Windows runner, so the growth is checked on smaller ones, with short
+  // variants (12 characters), which build about 2 times faster than long ones.
   it("grows in step with the number of variants", () => {
     expectLinearTime({
       prepare: (groups) => {
-        const entries = largeEntries(groups);
+        const entries = largeEntries(groups, 12);
         return () => createTermMatcher(entries);
       },
-      // Alone on a quiet Mac: probe (size 200) 160 ms, sizes 17, 79 and about
-      // 300 ms at 400. Limits are at least 20 times that. Size 400 against 25
-      // is 16 times the work, so a quadratic step would be about 256 times
-      // slower and fails the growth check (a `records.some` check per form
-      // takes about 3,700 ms at 400 against a growth limit near 1,200 ms).
-      probe: { size: 200, limitMs: 3300 },
-      sizes: [25, 100, 400],
-      smallLimitMs: 400,
-      largeLimitMs: 6400,
+      // Alone on a Mac (best of three, with other work running): about 5, 20,
+      // 75 and 115 ms at 25, 100, 400 and 600 groups. Limits and floor are at
+      // least 20 times that. Size 600 against 25 is 24 times the work, so a
+      // quadratic step would be about 576 times slower and fails the growth
+      // check (a `records.some` check per form takes about 4,000 ms at the
+      // 400 probe against its 1,500 ms limit).
+      probe: { size: 400, limitMs: 1500 },
+      sizes: [25, 100, 600],
+      smallLimitMs: 150,
+      largeLimitMs: 2500,
       slack: 3,
-      floorMs: 400,
+      floorMs: 2500,
     });
   });
 });

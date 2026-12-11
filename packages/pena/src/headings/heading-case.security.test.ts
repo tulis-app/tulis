@@ -51,10 +51,13 @@ describe("headingCase on hostile headings", () => {
       },
       probe: { size: 2000, limitMs: 100 },
       sizes: [4000, 8000, 16000],
-      smallLimitMs: 100,
+      // Alone on a Mac: 0.7 ms at 2,000, 1.4, 3.9 and 6.8 ms at 4,000, 8,000 and
+      // 16,000. The floor (140 ms) is 20 times the largest, for a busy machine
+      // or a slow CI runner. The small limit (60 ms) is 40 times the alone time.
+      smallLimitMs: 60,
       largeLimitMs: 300,
       slack: 4,
-      floorMs: 20,
+      floorMs: 140,
     });
   });
 });

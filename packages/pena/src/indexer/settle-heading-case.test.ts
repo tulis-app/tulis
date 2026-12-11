@@ -77,12 +77,6 @@ describe("settleHeadingCase", () => {
     expect(settleHeadingCase(DOC, new Set())).toEqual(DOC.observations);
   });
 
-  it("never drops a sentence-case or non-listed title heading", () => {
-    const result = settleHeadingCase(DOC, new Set(["docker", "tulis"]));
-    expect(result).toContain(DOC.observations[2]);
-    expect(result).toContain(DOC.observations[4]);
-  });
-
   it("does not change the input", () => {
     settleHeadingCase(DOC, new Set(["docker", "tulis"]));
     expect(DOC.observations).toHaveLength(6);

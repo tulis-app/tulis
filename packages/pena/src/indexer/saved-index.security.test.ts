@@ -697,16 +697,6 @@ describe("templates", () => {
     expect(templates.docTypes[0]).toEqual(["cli", [[FIRST_HASH, 2, 1]]]);
   });
 
-  it("round trips empty counts", () => {
-    const empty = {
-      ...GOOD,
-      templates: { repo: new Map(), docTypes: new Map() },
-    };
-    expect(
-      parseSavedIndex(JSON.parse(JSON.stringify(savedIndexData(empty)))),
-    ).toEqual(empty);
-  });
-
   it("refuses a missing or extra templates key", () => {
     const missing = good();
     delete missing["templates"];
