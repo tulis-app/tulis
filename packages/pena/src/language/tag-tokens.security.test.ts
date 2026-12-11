@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { expectLinearTime } from "@tulis/testkit";
+import { expectFasterThan, expectLinearTime } from "@tulis/testkit";
 import { MaskedTextBuilder } from "../markdown/masked-text.js";
 import { tagSentence } from "./tag-tokens.js";
 import { tokenizeSentence, type Token } from "./tokens.js";
@@ -63,14 +63,16 @@ describe("tagSentence on hostile input", () => {
 
   it("handles a 1,000,000 character word", () => {
     // A small probe first, so a slow path fails here instead of hanging.
+    // Alone the probe takes about 0.5 ms and the big word about 15 ms.
     const probe = tokensOf("a".repeat(20_000));
-    const probeStart = performance.now();
-    tagSentence(probe);
-    expect(performance.now() - probeStart).toBeLessThan(150);
+    expectFasterThan(() => tagSentence(probe), 150, {
+      label: "tagging a 20,000 character word",
+    });
     const tokens = tokensOf("a".repeat(1_000_000));
-    const started = performance.now();
+    expectFasterThan(() => tagSentence(tokens), 1500, {
+      label: "tagging a 1,000,000 character word",
+    });
     const result = tagSentence(tokens);
-    expect(performance.now() - started).toBeLessThan(1500);
     expect(result).toHaveLength(1);
     expect(result[0]?.text).toHaveLength(1_000_000);
   });

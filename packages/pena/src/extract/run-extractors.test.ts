@@ -176,6 +176,10 @@ describe("bad findings", () => {
   it.each([
     ["dimension is not a check ID", { ...good, dimension: "Bad" }],
     ["dimension has another first part", { ...good, dimension: "heading.x" }],
+    [
+      "dimension shares the first part but is no check ID",
+      { ...good, dimension: "term" },
+    ],
     ["value is empty", { ...good, value: "" }],
     [
       "value is too long",
@@ -211,14 +215,6 @@ describe("bad findings", () => {
     expect(result.observations).toEqual([]);
     expect(result.problems).toEqual([
       { extractorId: "term.doc", kind: "bad-finding", count: 1 },
-    ]);
-  });
-
-  it("drops a dimension that shares the first part but is no check ID", () => {
-    const result = problemsFor({ ...good, dimension: "term" });
-    expect(result.observations).toEqual([]);
-    expect(result.problems).toEqual([
-      { extractorId: "term.synonyms", kind: "bad-finding", count: 1 },
     ]);
   });
 

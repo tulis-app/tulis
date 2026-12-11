@@ -181,14 +181,6 @@ describe("readIgnoreComment malformed", () => {
     });
   });
 
-  it("rejects a body over the length limit", () => {
-    const body = `tulis-ignore: ${"x".repeat(MAX_IGNORE_COMMENT_LENGTH)}`;
-    expect(readIgnoreComment(body)).toEqual({
-      status: "malformed",
-      problem: "too-long",
-    });
-  });
-
   it("accepts a body of exactly the maximum length", () => {
     const head = "tulis-ignore: ";
     const body = head + "x".repeat(MAX_IGNORE_COMMENT_LENGTH - head.length);

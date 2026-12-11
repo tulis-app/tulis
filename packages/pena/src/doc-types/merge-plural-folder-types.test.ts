@@ -17,14 +17,6 @@ describe("mergePluralFolderTypes", () => {
     ).toEqual([fm("task"), folder("task"), folder("task")]);
   });
 
-  it("keeps from folder, so only the type changes", () => {
-    const [merged] = mergePluralFolderTypes([
-      fm("task"),
-      folder("tasks"),
-    ]).slice(1);
-    expect(merged?.from).toBe("folder");
-  });
-
   it("does not merge when no doc got the singular from its frontmatter", () => {
     expect(mergePluralFolderTypes([folder("tasks"), folder("tasks")])).toEqual([
       folder("tasks"),

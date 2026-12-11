@@ -53,29 +53,25 @@ async function commitAt(
 }
 
 describe("readCommitDate", () => {
-  it(
-    "returns the committer date with the commit's own offset",
-    { timeout: TIMEOUT },
-    async () => {
-      const repo = await emptyRepo();
-      const id = await commitAt(repo, "1700000000 +0000", "1764162191 +0100");
-      const runner = createGitRunner(git, repo.dir);
-      expect(await readCommitDate(runner, id)).toBe(
-        "2025-11-26T14:03:11+01:00",
-      );
+  it.each([
+    {
+      name: "+0100",
+      committer: "1764162191 +0100",
+      expected: "2025-11-26T14:03:11+01:00",
     },
-  );
-
-  it(
-    "reads the committer date, not the author date",
+    {
+      name: "-0500",
+      committer: "1764162191 -0500",
+      expected: "2025-11-26T08:03:11-05:00",
+    },
+  ])(
+    "returns the committer date with the commit's own offset, not the author date ($name)",
     { timeout: TIMEOUT },
-    async () => {
+    async ({ committer, expected }) => {
       const repo = await emptyRepo();
-      const id = await commitAt(repo, "1700000000 +0000", "1764162191 -0500");
+      const id = await commitAt(repo, "1700000000 +0000", committer);
       const runner = createGitRunner(git, repo.dir);
-      expect(await readCommitDate(runner, id)).toBe(
-        "2025-11-26T08:03:11-05:00",
-      );
+      expect(await readCommitDate(runner, id)).toBe(expected);
     },
   );
 

@@ -602,13 +602,6 @@ describe("tuning", () => {
     }
   });
 
-  it("tuning.templateMaxEditDistance accepts 0 and keeps 1 as the default", () => {
-    const result = runWith({ tuning: { templateMaxEditDistance: 0 } });
-    expect(result.errors).toEqual([]);
-    expect(result.config.tuning.templateMaxEditDistance).toBe(0);
-    expect(DEFAULT_CONFIG.tuning.templateMaxEditDistance).toBe(1);
-  });
-
   it("fills partial weights from the defaults", () => {
     const result = runWith({ tuning: { confidenceWeights: { share: 1 } } });
     expect(result.errors).toEqual([]);

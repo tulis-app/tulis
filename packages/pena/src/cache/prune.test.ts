@@ -298,9 +298,9 @@ describe("pruneCache", () => {
     expect(names(dir, "manifests")).toEqual([`${c2}.json`]);
   });
 
-  // A guard against a runaway prune, not a speed proof: the whole test takes
-  // about 2 s on a Mac, but Windows CI deletes files far more slowly (the
-  // prune alone took 27 s there once), so the limit leaves room for that.
+  // Guard: catches a hang or runaway loop, not a slowdown; disk work on Windows
+  // CI runs 10 to 30 times slower. The whole test takes about 2 s on a Mac, but
+  // the prune alone took 27 s on Windows CI once, so the limit leaves room.
   it(
     "prunes 10,000 blob entries well within the time limit",
     { timeout: 120_000 },

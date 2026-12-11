@@ -84,18 +84,18 @@ describe("dropIgnoredObservations", () => {
     expect(kept(list, ranges)).toEqual([list[2], list[4]]);
   });
 
-  it("keeps the gap between separate ranges", () => {
+  it.each([
+    {
+      name: "the gap between separate ranges",
+      ranges: [ignore(10, 20, "a.b"), ignore(30, 40, "a.b")],
+    },
+    {
+      name: "a gap that a range of another ID does not fill",
+      ranges: [ignore(10, 30, "c.d"), ignore(40, 50, "a.b")],
+    },
+  ])("keeps $name", ({ ranges }) => {
     const list = [obs("a.b", 25, 28)];
-    expect(kept(list, [ignore(10, 20, "a.b"), ignore(30, 40, "a.b")])).toEqual(
-      list,
-    );
-  });
-
-  it("does not let a range of another ID fill a gap", () => {
-    const list = [obs("a.b", 25, 28)];
-    expect(kept(list, [ignore(10, 30, "c.d"), ignore(40, 50, "a.b")])).toEqual(
-      list,
-    );
+    expect(kept(list, ranges)).toEqual(list);
   });
 
   it("drops every dimension for a range with no checks", () => {

@@ -1,7 +1,12 @@
 import { chmodSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
-import { cloneTestRepo, createTestRepo, type TestRepo } from "@tulis/testkit";
+import {
+  cloneTestRepo,
+  createTestRepo,
+  expectFasterThanAsync,
+  type TestRepo,
+} from "@tulis/testkit";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { findGit, type GitExecutable } from "./find-git.js";
 import { createGitRunner, type GitExit, type GitRunner } from "./git-runner.js";
@@ -383,6 +388,7 @@ describe("readLastChangedDates input checks and limits", () => {
       { timeLimitMs: -5 },
       { timeLimitMs: 1.5 },
       { maxCommits: 0 },
+      { maxCommits: Number.NaN },
       { maxCommits: Number.POSITIVE_INFINITY },
     ]) {
       await expect(
@@ -393,35 +399,42 @@ describe("readLastChangedDates input checks and limits", () => {
   });
 
   it("stops at the time limit on an endless stream of valid commits with no wanted path", async () => {
-    const fake = makeFake(git);
     const meta = `\n:100644 100644 ${"a".repeat(40)} ${"b".repeat(40)} M`;
     const block = Buffer.from(`1000\0${meta}\0other.md\0`.repeat(500));
-    let written = 0;
-    let running = true;
-    const pump = (): void => {
-      if (!running) {
-        return;
-      }
-      fake.stdout.write(block);
-      written += block.length;
-      setImmediate(pump);
-    };
-    const started = Date.now();
-    const pending = readLastChangedDates(
-      fake.runner,
-      "a".repeat(40),
-      new Set(["wanted.md"]),
-      { timeLimitMs: 100 },
+    // Guard: catches a hang (the stream floods the event loop, so the timer
+    // must still fire). The limit is 40 times the 100 ms time limit, and
+    // about 40 times the alone time of 100 ms.
+    await expectFasterThanAsync(
+      async () => {
+        const fake = makeFake(git);
+        let written = 0;
+        let running = true;
+        const pump = (): void => {
+          if (!running) {
+            return;
+          }
+          fake.stdout.write(block);
+          written += block.length;
+          setImmediate(pump);
+        };
+        const pending = readLastChangedDates(
+          fake.runner,
+          "a".repeat(40),
+          new Set(["wanted.md"]),
+          { timeLimitMs: 100 },
+        );
+        // Start the stream only once git has started, or a backlog builds up.
+        await gitStarted();
+        pump();
+        const result = await pending;
+        running = false;
+        expect(result).toEqual({ dates: new Map(), status: "limited" });
+        expect(fake.stopCalls()).toBe(1);
+        expect(written).toBeGreaterThan(block.length);
+      },
+      4000,
+      { label: "stop at the time limit" },
     );
-    // Start the stream only once git has started, or a backlog builds up.
-    await gitStarted();
-    pump();
-    const result = await pending;
-    running = false;
-    expect(result).toEqual({ dates: new Map(), status: "limited" });
-    expect(Date.now() - started).toBeLessThan(3000);
-    expect(fake.stopCalls()).toBe(1);
-    expect(written).toBeGreaterThan(block.length);
   });
 
   it("keeps no more than one token of bytes: an endless unterminated stream is unavailable", async () => {

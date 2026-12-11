@@ -1,3 +1,4 @@
+import { expectFasterThan } from "@tulis/testkit";
 import { describe, expect, it } from "vitest";
 import {
   DEFAULT_MAX_FILE_SIZE,
@@ -54,8 +55,15 @@ describe("parseFileSize", () => {
   });
 
   it("refuses a very long digit string quickly", () => {
-    const start = Date.now();
-    expect(parseFileSize("1".repeat(100000) + "MB")).toBeUndefined();
-    expect(Date.now() - start).toBeLessThan(500);
+    // Alone this takes about 0.01 ms on a Mac; the limit leaves room for a
+    // slow CI machine and still stops any scan that grows with the length.
+    const text = "1".repeat(100000) + "MB";
+    expectFasterThan(
+      () => {
+        expect(parseFileSize(text)).toBeUndefined();
+      },
+      50,
+      { label: "parseFileSize on 100,000 digits" },
+    );
   });
 });

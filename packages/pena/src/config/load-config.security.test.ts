@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { expectFasterThanAsync } from "@tulis/testkit";
 import { afterEach, describe, expect, it } from "vitest";
 import { ConfigError, MAX_CONFIG_BYTES, loadConfig } from "./load-config.js";
 import { createTempFolders } from "../test-support/temp-folders.js";
@@ -116,10 +117,16 @@ describe("loadConfig security: special files", () => {
       const repo = temp.make();
       mkdirSync(join(repo, ".tulis"));
       execFileSync("mkfifo", [configPath(repo)]);
-      const started = Date.now();
-      const error = await failure(repo);
-      expect(error.message).toContain("not a regular file");
-      expect(Date.now() - started).toBeLessThan(2000);
+      // Guard: catches a hang or runaway loop, not a slowdown; disk work on
+      // Windows CI runs 10 to 30 times slower. Alone this takes under 1 ms.
+      await expectFasterThanAsync(
+        async () => {
+          const error = await failure(repo);
+          expect(error.message).toContain("not a regular file");
+        },
+        2000,
+        { label: "refusing a FIFO" },
+      );
     },
     5000,
   );
@@ -160,10 +167,16 @@ describe("loadConfig security: size and text", () => {
       previous = name;
     }
     writeConfig(repo, `version: 1\n${lines.join("\n")}\n`);
-    const started = Date.now();
-    const error = await failure(repo);
-    expect(error.message).toContain("aliases");
-    expect(Date.now() - started).toBeLessThan(1000);
+    // Guard: catches a hang or runaway loop, not a slowdown; disk work on
+    // Windows CI runs 10 to 30 times slower. Alone this takes about 1 ms.
+    await expectFasterThanAsync(
+      async () => {
+        const error = await failure(repo);
+        expect(error.message).toContain("aliases");
+      },
+      1000,
+      { label: "refusing the alias bomb" },
+    );
   });
 
   it("never puts file values in a message", async () => {

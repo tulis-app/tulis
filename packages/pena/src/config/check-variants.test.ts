@@ -419,12 +419,12 @@ describe("words", () => {
     ["a\u007fb"],
     ["a\u0085b"],
     ["a\u009fb"],
-    ["a‎b"],
-    ["a‏b"],
-    ["a‪b"],
-    ["a‮b"],
-    ["a⁦b"],
-    ["a⁩b"],
+    ["a\u200Eb"],
+    ["a\u200Fb"],
+    ["a\u202Ab"],
+    ["a\u202Eb"],
+    ["a\u2066b"],
+    ["a\u2069b"],
   ])("word %j with a control or bidi character is an error", (word) => {
     expect(onlyError(synonym([word, "ok"])).key).toBe("groups[1].variants[1]");
   });
@@ -529,6 +529,13 @@ describe("safety", () => {
     const result = checkVariants({ version: 1, toString: 1 });
     expect(result.errors).toEqual([]);
     expect(result.variants).toEqual(EMPTY_TEAM_VARIANTS);
+    expect(result.warnings).toEqual([
+      {
+        key: "toString",
+        line: undefined,
+        message: 'Unknown key "toString" is ignored.',
+      },
+    ]);
   });
 
   it("keeps at most MAX_ISSUES errors and says how many more", () => {

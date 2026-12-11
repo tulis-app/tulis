@@ -62,7 +62,7 @@ describe("readTeamFile", () => {
   // A write must be able to put the byte order mark back, so reading keeps it.
   it("keeps a byte order mark in the text", async () => {
     const repo = makeRepo();
-    const bom = "﻿";
+    const bom = "\uFEFF";
     put(repo, ["a.yaml"], `${bom}hello: 1\n`);
     expect(await readTeamFile(repo, ["a.yaml"], MAX)).toEqual({
       kind: "text",

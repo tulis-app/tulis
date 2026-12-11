@@ -86,37 +86,18 @@ describe("findCacheLocation", () => {
     ).toBe("no-git-folder");
   });
 
-  it("refuses empty output", async () => {
+  it.each([
+    { name: "empty output", output: "" },
+    { name: "output of only a newline", output: "\n" },
+    { name: "output with a newline inside", output: "a\nb\n" },
+    {
+      name: "output with a NUL",
+      output: "a" + String.fromCodePoint(0) + "b\n",
+    },
+    { name: "a folder that does not exist", output: "no-such-folder\n" },
+  ])("refuses $name", async ({ output }) => {
     expect(
-      await problemOf(() => findCacheLocation(standIn("")), CacheError),
-    ).toBe("no-git-folder");
-    expect(
-      await problemOf(() => findCacheLocation(standIn("\n")), CacheError),
-    ).toBe("no-git-folder");
-  });
-
-  it("refuses output with a newline inside", async () => {
-    expect(
-      await problemOf(() => findCacheLocation(standIn("a\nb\n")), CacheError),
-    ).toBe("no-git-folder");
-  });
-
-  it("refuses output with a NUL", async () => {
-    const nul = String.fromCodePoint(0);
-    expect(
-      await problemOf(
-        () => findCacheLocation(standIn(`a${nul}b\n`)),
-        CacheError,
-      ),
-    ).toBe("no-git-folder");
-  });
-
-  it("refuses a folder that does not exist", async () => {
-    expect(
-      await problemOf(
-        () => findCacheLocation(standIn("no-such-folder\n")),
-        CacheError,
-      ),
+      await problemOf(() => findCacheLocation(standIn(output)), CacheError),
     ).toBe("no-git-folder");
   });
 

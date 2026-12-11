@@ -61,30 +61,16 @@ describe("recordDismissal on a missing file", () => {
     );
   });
 
-  it("counts a second call on the same day", async () => {
+  it.each([
+    ["counts a second call on the same day", "2026-11-27", "2026-11-27"],
+    ["moves last forward on a later day", "2026-11-28", "2026-11-28"],
+    ["never moves last back on an earlier day", "2026-11-20", "2026-11-27"],
+  ])("%s", async (_name, secondDay, expectedLast) => {
     const repo = makeRepo();
     await recordDismissal(repo, NAME, CHECK, "2026-11-27");
-    await recordDismissal(repo, NAME, CHECK, "2026-11-27");
+    await recordDismissal(repo, NAME, CHECK, secondDay);
     expect(read(repo)).toBe(
-      `${HEADER}dismissals:\n${entry(CHECK, 2, "2026-11-27")}`,
-    );
-  });
-
-  it("moves last forward on a later day", async () => {
-    const repo = makeRepo();
-    await recordDismissal(repo, NAME, CHECK, "2026-11-27");
-    await recordDismissal(repo, NAME, CHECK, "2026-11-28");
-    expect(read(repo)).toBe(
-      `${HEADER}dismissals:\n${entry(CHECK, 2, "2026-11-28")}`,
-    );
-  });
-
-  it("never moves last back on an earlier day", async () => {
-    const repo = makeRepo();
-    await recordDismissal(repo, NAME, CHECK, "2026-11-27");
-    await recordDismissal(repo, NAME, CHECK, "2026-11-20");
-    expect(read(repo)).toBe(
-      `${HEADER}dismissals:\n${entry(CHECK, 2, "2026-11-27")}`,
+      `${HEADER}dismissals:\n${entry(CHECK, 2, expectedLast)}`,
     );
   });
 
@@ -216,32 +202,32 @@ describe("recordDismissal keeps what a person typed", () => {
 describe("recordDismissal creates a block list when there is none", () => {
   const added = `  - check: term.sign-in\n    count: 1\n    last: "2026-11-27"\n`;
 
-  it("from an empty flow list", async () => {
+  it.each([
+    [
+      "from an empty flow list",
+      "version: 1\ndismissals: []\n",
+      `version: 1\ndismissals:\n${added}`,
+    ],
+    [
+      "from a null value",
+      "version: 1\ndismissals:\n",
+      `version: 1\ndismissals:\n${added}`,
+    ],
+    [
+      "when the key is missing",
+      "version: 1\n",
+      `version: 1\ndismissals:\n${added}`,
+    ],
+    [
+      "in a comments-only file, keeping the comment (yaml adds one blank line) and adding no version",
+      "# just a note\n",
+      `# just a note\n\ndismissals:\n${added}`,
+    ],
+  ])("%s", async (_name, before, expected) => {
     const repo = makeRepo();
-    seed(repo, "version: 1\ndismissals: []\n");
+    seed(repo, before);
     await recordDismissal(repo, NAME, CHECK, "2026-11-27");
-    expect(read(repo)).toBe(`version: 1\ndismissals:\n${added}`);
-  });
-
-  it("from a null value", async () => {
-    const repo = makeRepo();
-    seed(repo, "version: 1\ndismissals:\n");
-    await recordDismissal(repo, NAME, CHECK, "2026-11-27");
-    expect(read(repo)).toBe(`version: 1\ndismissals:\n${added}`);
-  });
-
-  it("when the key is missing", async () => {
-    const repo = makeRepo();
-    seed(repo, "version: 1\n");
-    await recordDismissal(repo, NAME, CHECK, "2026-11-27");
-    expect(read(repo)).toBe(`version: 1\ndismissals:\n${added}`);
-  });
-
-  it("in a comments-only file, keeping the comment (yaml adds one blank line) and adding no version", async () => {
-    const repo = makeRepo();
-    seed(repo, "# just a note\n");
-    await recordDismissal(repo, NAME, CHECK, "2026-11-27");
-    expect(read(repo)).toBe(`# just a note\n\ndismissals:\n${added}`);
+    expect(read(repo)).toBe(expected);
   });
 });
 
@@ -269,20 +255,18 @@ describe("recordDismissal refuses", () => {
     expect(readFileSync(filePath(repo)).equals(before)).toBe(true);
   }
 
-  it("a file with errors", async () => {
-    await expectRefused("version: 1\ndismissals:\n  - check: Bad\n");
-  });
-
-  it("invalid YAML", async () => {
-    await expectRefused(
+  it.each([
+    ["a file with errors", "version: 1\ndismissals:\n  - check: Bad\n"],
+    [
+      "invalid YAML",
       "version: 1\n<<<<<<< HEAD\ndismissals: []\n=======\n>>>>>>> other\n",
-    );
-  });
-
-  it("a newer version", async () => {
-    await expectRefused(
+    ],
+    [
+      "a newer version",
       `version: 2\ndismissals:\n${entry(CHECK, 1, "2026-11-01")}`,
-    );
+    ],
+  ])("%s", async (_name, text) => {
+    await expectRefused(text);
   });
 
   it("a file that would grow past 64 KB", async () => {

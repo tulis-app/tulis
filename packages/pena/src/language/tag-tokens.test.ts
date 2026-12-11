@@ -57,31 +57,27 @@ function expectTag(
 }
 
 describe("tagSentence parts of speech", () => {
-  it("tags a gerund", () => {
-    expectTag(
-      tagged("Installing the agent takes minutes."),
-      "Installing",
-      "verb",
-      "gerund",
-    );
-  });
-
-  it("tags a past tense verb", () => {
-    expectTag(
-      tagged("The agent installed the plugin."),
-      "installed",
-      "verb",
-      "past",
-    );
-  });
-
-  it("tags a present tense verb", () => {
-    expectTag(
-      tagged("The agent installs the plugin."),
-      "installs",
-      "verb",
-      "present",
-    );
+  it.each([
+    {
+      name: "gerund",
+      text: "Installing the agent takes minutes.",
+      word: "Installing",
+      verbForm: "gerund",
+    },
+    {
+      name: "past tense",
+      text: "The agent installed the plugin.",
+      word: "installed",
+      verbForm: "past",
+    },
+    {
+      name: "present tense",
+      text: "The agent installs the plugin.",
+      word: "installs",
+      verbForm: "present",
+    },
+  ] as const)("tags a $name verb", ({ text, word, verbForm }) => {
+    expectTag(tagged(text), word, "verb", verbForm);
   });
 
   it("tags a base verb after a modal, and the modal has no form", () => {
@@ -172,12 +168,19 @@ describe("tagSentence token kinds", () => {
 });
 
 describe("tagSentence start corrections", () => {
-  it("corrects a start word the tagger reads as a noun", () => {
-    expectTag(tagged("Download the file."), "Download", "verb", "base");
-  });
-
-  it("corrects Select before a placeholder", () => {
-    expectTag(tagged("Select **Settings**."), "Select", "verb", "base");
+  it.each([
+    {
+      name: "a start word the tagger reads as a noun",
+      text: "Download the file.",
+      word: "Download",
+    },
+    {
+      name: "Select before a placeholder",
+      text: "Select **Settings**.",
+      word: "Select",
+    },
+  ])("corrects $name to a base verb", ({ text, word }) => {
+    expectTag(tagged(text), word, "verb", "base");
   });
 
   it("keeps Download options a noun", () => {
@@ -266,6 +269,7 @@ describe("tagSentence alignment", () => {
 
   it("tags a sentence with no terms", () => {
     const result = tagged("...");
+    expect(result).toHaveLength(3);
     expect(result.every((token) => token.pos === "punctuation")).toBe(true);
   });
 });

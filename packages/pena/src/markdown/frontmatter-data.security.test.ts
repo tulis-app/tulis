@@ -140,6 +140,6 @@ describe("prototype keys", () => {
     expect(data.fields.get("__proto__")).toBe("x");
     expect(data.fields.get("constructor")).toBe("y");
     expect(({} as Record<string, unknown>)["polluted"]).toBeUndefined();
-    expect(Object.getPrototypeOf({})).toBe(Object.prototype);
+    expect(Object.getPrototypeOf(data.fields)).toBe(Map.prototype);
   });
 });

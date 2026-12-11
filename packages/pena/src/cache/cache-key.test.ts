@@ -43,40 +43,32 @@ describe("hashVariantGroups", () => {
     expect(hashVariantGroups(shuffled)).toBe(hashVariantGroups(groups));
   });
 
-  it("changes when a variant changes", () => {
-    const changed: VariantGroup[] = [
-      { ...groups[0], variants: ["log in", "sign on"] } as VariantGroup,
-      ...groups.slice(1),
-    ];
+  it.each([
+    {
+      name: "a variant changes",
+      changed: [
+        { ...groups[0], variants: ["log in", "sign on"] } as VariantGroup,
+        ...groups.slice(1),
+      ],
+    },
+    {
+      name: "the order of the variants changes",
+      changed: [
+        { ...groups[0], variants: ["sign in", "log in"] } as VariantGroup,
+        ...groups.slice(1),
+      ],
+    },
+    {
+      name: "a source changes",
+      changed: [
+        { ...groups[0], source: "discovered" } as VariantGroup,
+        ...groups.slice(1),
+      ],
+    },
+    { name: "a group is removed", changed: groups.slice(0, 1) },
+    { name: "the groups are reordered", changed: [...groups].reverse() },
+  ])("changes when $name", ({ changed }) => {
     expect(hashVariantGroups(changed)).not.toBe(hashVariantGroups(groups));
-  });
-
-  it("changes when the order of the variants changes", () => {
-    const changed: VariantGroup[] = [
-      { ...groups[0], variants: ["sign in", "log in"] } as VariantGroup,
-      ...groups.slice(1),
-    ];
-    expect(hashVariantGroups(changed)).not.toBe(hashVariantGroups(groups));
-  });
-
-  it("changes when a source changes", () => {
-    const changed: VariantGroup[] = [
-      { ...groups[0], source: "discovered" } as VariantGroup,
-      ...groups.slice(1),
-    ];
-    expect(hashVariantGroups(changed)).not.toBe(hashVariantGroups(groups));
-  });
-
-  it("changes when a group is removed", () => {
-    expect(hashVariantGroups(groups.slice(0, 1))).not.toBe(
-      hashVariantGroups(groups),
-    );
-  });
-
-  it("changes when the groups are reordered", () => {
-    expect(hashVariantGroups([...groups].reverse())).not.toBe(
-      hashVariantGroups(groups),
-    );
   });
 
   it("does not confuse a split value with a joined one", () => {

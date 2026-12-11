@@ -127,42 +127,39 @@ describe("detectCloneKind", () => {
 });
 
 describe("isPartialClone config handling", () => {
-  it(
-    "is true for a promisor remote set to true",
-    async () => {
-      const repo = await newSource();
-      await repo.git(["config", "remote.other.promisor", "true"]);
-      expect(await isPartialClone(createGitRunner(git, repo.dir))).toBe(true);
+  it.each([
+    {
+      name: "a promisor remote set to true",
+      key: "remote.other.promisor",
+      value: "true",
+      expected: true,
     },
-    TIMEOUT,
-  );
-
-  it(
-    "is false for a promisor remote set to false",
-    async () => {
-      const repo = await newSource();
-      await repo.git(["config", "remote.other.promisor", "false"]);
-      expect(await isPartialClone(createGitRunner(git, repo.dir))).toBe(false);
+    {
+      name: "a promisor remote set to false",
+      key: "remote.other.promisor",
+      value: "false",
+      expected: false,
     },
-    TIMEOUT,
-  );
-
-  it(
-    "is true when extensions.partialclone is set",
-    async () => {
-      const repo = await newSource();
-      await repo.git(["config", "extensions.partialclone", "origin"]);
-      expect(await isPartialClone(createGitRunner(git, repo.dir))).toBe(true);
+    {
+      name: "extensions.partialclone set",
+      key: "extensions.partialclone",
+      value: "origin",
+      expected: true,
     },
-    TIMEOUT,
-  );
-
-  it(
-    "is true when a promisor value is not a boolean (safe side)",
-    async () => {
+    {
+      name: "a promisor value that is not a boolean (safe side)",
+      key: "remote.x.promisor",
+      value: "maybe",
+      expected: true,
+    },
+  ])(
+    "is $expected for $name",
+    async ({ key, value, expected }) => {
       const repo = await newSource();
-      await repo.git(["config", "remote.x.promisor", "maybe"]);
-      expect(await isPartialClone(createGitRunner(git, repo.dir))).toBe(true);
+      await repo.git(["config", key, value]);
+      expect(await isPartialClone(createGitRunner(git, repo.dir))).toBe(
+        expected,
+      );
     },
     TIMEOUT,
   );
@@ -209,24 +206,26 @@ describe("isPartialClone config handling", () => {
 });
 
 describe("parsePromisorRemotes", () => {
-  it("is false for empty output", () => {
-    expect(parsePromisorRemotes("")).toBe(false);
-  });
-
-  it("is true for one true record", () => {
-    expect(parsePromisorRemotes("remote.origin.promisor\ntrue\0")).toBe(true);
-  });
-
-  it("is false for one false record", () => {
-    expect(parsePromisorRemotes("remote.origin.promisor\nfalse\0")).toBe(false);
-  });
-
-  it("is true when any record is true", () => {
-    expect(
-      parsePromisorRemotes(
+  it.each([
+    { name: "empty output", output: "", expected: false },
+    {
+      name: "one true record",
+      output: "remote.origin.promisor\ntrue\0",
+      expected: true,
+    },
+    {
+      name: "one false record",
+      output: "remote.origin.promisor\nfalse\0",
+      expected: false,
+    },
+    {
+      name: "a list where any record is true",
+      output:
         "remote.a.promisor\nfalse\0remote.b.promisor\ntrue\0remote.c.promisor\nfalse\0",
-      ),
-    ).toBe(true);
+      expected: true,
+    },
+  ])("is $expected for $name", ({ output, expected }) => {
+    expect(parsePromisorRemotes(output)).toBe(expected);
   });
 
   it("handles dotted keys and remote names with spaces", () => {

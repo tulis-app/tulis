@@ -1,5 +1,9 @@
-import { describe, expect, it } from "vitest";
-import { expectLinearTime, repeatToSize, timeOnce } from "@tulis/testkit";
+import { describe, it } from "vitest";
+import {
+  expectFasterThan,
+  expectLinearTime,
+  repeatToSize,
+} from "@tulis/testkit";
 import { findTemplateTags } from "./template-tags.js";
 
 const cases: [string, string][] = [
@@ -38,12 +42,14 @@ describe("findTemplateTags on hostile input", () => {
     // A guard, not a proof: with only about 260 openers here, even a search
     // that restarts at every opener stays under the limit.
     const source = repeatToSize("{{<" + "a".repeat(996), 256 * 1024) + ">}}";
-    expect(timeOnce(() => findTemplateTags(source))).toBeLessThan(100);
+    // Alone: about 1 ms on a Mac, so 100 ms is 100 times that.
+    expectFasterThan(() => findTemplateTags(source), 100);
   });
 
   it("stays linear for many blank-line candidates", () => {
     const source =
       "{{< x\n" + " ".repeat(500) + "\n".repeat(1) + "a\n".repeat(200000);
-    expect(timeOnce(() => findTemplateTags(source))).toBeLessThan(500);
+    // Alone: under 1 ms on a Mac.
+    expectFasterThan(() => findTemplateTags(source), 500);
   });
 });
