@@ -246,54 +246,50 @@ groups:
 });
 
 describe("a missing or empty list", () => {
-  it("prints an empty `groups: []` as a block list", async () => {
-    const repo = makeRepo();
-    writeVariants(repo, "version: 1\ngroups: []\n");
-    await addConfirmedGroup(repo, CLICK_SELECT);
-    expect(readVariants(repo)).toBe(`version: 1\n${CLICK_SELECT_TEXT}`);
-  });
-
-  it("prints an empty `rejected: []` as a block list", async () => {
-    const repo = makeRepo();
-    writeVariants(repo, "version: 1\nrejected: []\n");
-    await addRejectedGroup(repo, ["open", "close"]);
-    expect(readVariants(repo)).toBe(
-      'version: 1\nrejected:\n  - variants: ["open", "close"]\n',
-    );
-  });
-
-  it("fills `groups:` with no value", async () => {
-    const repo = makeRepo();
-    writeVariants(repo, "version: 1\ngroups:\n");
-    await addConfirmedGroup(repo, CLICK_SELECT);
-    expect(readVariants(repo)).toBe(`version: 1\n${CLICK_SELECT_TEXT}`);
-  });
-
-  it("creates `groups` when the key is missing, without adding a version", async () => {
-    const repo = makeRepo();
-    writeVariants(repo, "rejected:\n  - variants: [a, b]\n");
-    await addConfirmedGroup(repo, CLICK_SELECT);
-    expect(readVariants(repo)).toBe(
+  it.each([
+    [
+      "prints an empty `groups: []` as a block list",
+      "version: 1\ngroups: []\n",
+      `version: 1\n${CLICK_SELECT_TEXT}`,
+    ],
+    [
+      "fills `groups:` with no value",
+      "version: 1\ngroups:\n",
+      `version: 1\n${CLICK_SELECT_TEXT}`,
+    ],
+    [
+      "creates `groups` when the key is missing, without adding a version",
+      "rejected:\n  - variants: [a, b]\n",
       `rejected:\n  - variants: [a, b]\n${CLICK_SELECT_TEXT}`,
-    );
-  });
-
-  it("gives a comments-only file a new map and keeps the comment", async () => {
-    const repo = makeRepo();
-    writeVariants(repo, "# nothing here yet\n");
-    await addConfirmedGroup(repo, CLICK_SELECT);
-    expect(readVariants(repo)).toBe(
+    ],
+    [
+      "gives a comments-only file a new map and keeps the comment",
+      "# nothing here yet\n",
       `# nothing here yet\n\n${CLICK_SELECT_TEXT}`,
-    );
+    ],
+  ])("%s", async (_name, before, expected) => {
+    const repo = makeRepo();
+    writeVariants(repo, before);
+    await addConfirmedGroup(repo, CLICK_SELECT);
+    expect(readVariants(repo)).toBe(expected);
   });
 
-  it("keeps working for a rejected group in a comments-only file", async () => {
-    const repo = makeRepo();
-    writeVariants(repo, "# nothing here yet\n");
-    await addRejectedGroup(repo, ["open", "close"]);
-    expect(readVariants(repo)).toBe(
+  it.each([
+    [
+      "prints an empty `rejected: []` as a block list",
+      "version: 1\nrejected: []\n",
+      'version: 1\nrejected:\n  - variants: ["open", "close"]\n',
+    ],
+    [
+      "keeps working for a rejected group in a comments-only file",
+      "# nothing here yet\n",
       '# nothing here yet\n\nrejected:\n  - variants: ["open", "close"]\n',
-    );
+    ],
+  ])("%s", async (_name, before, expected) => {
+    const repo = makeRepo();
+    writeVariants(repo, before);
+    await addRejectedGroup(repo, ["open", "close"]);
+    expect(readVariants(repo)).toBe(expected);
   });
 });
 
@@ -373,9 +369,12 @@ describe("kinds", () => {
 });
 
 describe("refused", () => {
-  it("refuses a file with errors", async () => {
+  it.each([
+    ["a file with errors", "version: 1\ngroups:\n  - id: Bad Id\n"],
+    ["a file from a newer Tulis", "version: 2\ngroups: []\n"],
+    ["a file whose `groups` is not a list", "version: 1\ngroups: nope\n"],
+  ])("refuses %s", async (_name, original) => {
     const repo = makeRepo();
-    const original = "version: 1\ngroups:\n  - id: Bad Id\n";
     writeVariants(repo, original);
     const outcome = await addConfirmedGroup(repo, CLICK_SELECT);
     expect(outcome.status).toBe("refused");
@@ -391,15 +390,6 @@ describe("refused", () => {
       status: "refused",
       reason: "The file is not valid YAML, so Tulis won't change it.",
     });
-    expect(readVariants(repo)).toBe(original);
-  });
-
-  it("refuses a file from a newer Tulis", async () => {
-    const repo = makeRepo();
-    const original = "version: 2\ngroups: []\n";
-    writeVariants(repo, original);
-    const outcome = await addConfirmedGroup(repo, CLICK_SELECT);
-    expect(outcome.status).toBe("refused");
     expect(readVariants(repo)).toBe(original);
   });
 
@@ -420,16 +410,6 @@ describe("refused", () => {
       reason:
         "The change would make the file larger than 256 KB, so it was not written.",
     });
-    expect(readVariants(repo)).toBe(original);
-  });
-
-  it("refuses a file whose `groups` is not a list", async () => {
-    const repo = makeRepo();
-    const original = "version: 1\ngroups: nope\n";
-    writeVariants(repo, original);
-    expect((await addConfirmedGroup(repo, CLICK_SELECT)).status).toBe(
-      "refused",
-    );
     expect(readVariants(repo)).toBe(original);
   });
 });

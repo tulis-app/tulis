@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_EXCLUDES } from "../config/config-defaults.js";
-import { GlobError, compileGlob, findGlobProblem } from "./glob.js";
+import {
+  GlobError,
+  compileGlob,
+  findGlobProblem,
+  type CompiledGlob,
+} from "./glob.js";
 
 const CASES: readonly (readonly [string, string, boolean])[] = [
   ["docs/**", "docs", true],
@@ -163,12 +168,15 @@ describe("unsupported syntax", () => {
 });
 
 describe("DEFAULT_EXCLUDES", () => {
-  const compiled = DEFAULT_EXCLUDES.map((glob) => compileGlob(glob));
+  // Compiled inside each call, so a pattern that no longer compiles fails the
+  // test that needs it instead of the whole file.
+  const compileAll = (): CompiledGlob[] =>
+    DEFAULT_EXCLUDES.map((glob) => compileGlob(glob));
   const excluded = (path: string): boolean =>
-    compiled.some((glob) => glob.matches(path));
+    compileAll().some((glob) => glob.matches(path));
 
   it("compiles every default pattern", () => {
-    expect(compiled).toHaveLength(DEFAULT_EXCLUDES.length);
+    expect(compileAll()).toHaveLength(DEFAULT_EXCLUDES.length);
   });
 
   it.each([

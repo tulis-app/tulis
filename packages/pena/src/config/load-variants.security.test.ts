@@ -1,5 +1,6 @@
 import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { expectFasterThanAsync } from "@tulis/testkit";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   MAX_VARIANTS_BYTES,
@@ -85,10 +86,16 @@ describe("loadVariants security: size and parsing", () => {
       previous = name;
     }
     writeVariants(repo, `version: 1\n${lines.join("\n")}\n`);
-    const started = Date.now();
-    const error = await failure(repo);
-    expect(error.message).toContain("aliases");
-    expect(Date.now() - started).toBeLessThan(1000);
+    // Guard: catches a hang or runaway loop, not a slowdown; disk work on
+    // Windows CI runs 10 to 30 times slower. Alone this takes about 1 ms.
+    await expectFasterThanAsync(
+      async () => {
+        const error = await failure(repo);
+        expect(error.message).toContain("aliases");
+      },
+      1000,
+      { label: "refusing the alias bomb" },
+    );
     const file = await readVariantsFile(repo);
     expect(file.parsed).toBeUndefined();
     expect(file.writeBlocked).toBeDefined();

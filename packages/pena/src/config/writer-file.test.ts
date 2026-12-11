@@ -53,7 +53,7 @@ describe("decisionsFileName", () => {
 
   it("handles NUL and bidi characters", () => {
     expect(decisionsFileName("ana\u0000bo")).toBe("ana-bo.yaml");
-    expect(decisionsFileName("ana‮bo")).toBe("ana-bo.yaml");
+    expect(decisionsFileName("ana\u202Ebo")).toBe("ana-bo.yaml");
   });
 
   it("caps its work on very long input", () => {
@@ -72,7 +72,7 @@ describe("decisionsFileName", () => {
       "../../etc/passwd",
       "a".repeat(300),
       "ana\u0000bo",
-      "ana‮bo",
+      "ana\u202Ebo",
       "😀 emoji",
     ];
     for (const name of names) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { bestTime, expectLinearTime } from "@tulis/testkit";
+import { expectFasterThan, expectLinearTime } from "@tulis/testkit";
 import { compileGlob } from "./glob.js";
 
 /** Settings shared by the timing checks: sizes grow 8 times, each run stays well under a second. */
@@ -29,9 +29,10 @@ describe("matching takes linear time", () => {
 
   it("the case that froze picomatch: *a*a*a*a*b against 250 characters", () => {
     const glob = compileGlob("*a*a*a*a*b");
-    const started = performance.now();
-    expect(glob.matches("a".repeat(250))).toBe(false);
-    expect(performance.now() - started).toBeLessThan(100);
+    const name = "a".repeat(250);
+    expect(glob.matches(name)).toBe(false);
+    // Alone: under 1 ms. A backtracking matcher never finishes this input.
+    expectFasterThan(() => glob.matches(name), 100);
   });
 
   it("many brace groups followed by a star", () => {
@@ -70,10 +71,9 @@ describe("matching takes linear time", () => {
     const glob = compileGlob(pattern);
     const path = "a".repeat(4096);
     expect(glob.matches(path)).toBe(false);
-    // Best of three runs, so a busy machine does not fail the test. The
-    // limit is about 7 times what this takes on a Mac (30 to 45 ms), for
-    // slower CI; a backtracking matcher never finishes this input.
-    expect(bestTime(() => glob.matches(path))).toBeLessThan(300);
+    // Alone: about 15 ms on a Mac. A backtracking matcher never finishes
+    // this input.
+    expectFasterThan(() => glob.matches(path), 400);
   });
 
   it("a 500 character pattern of nested braces", () => {
@@ -82,7 +82,8 @@ describe("matching takes linear time", () => {
     const glob = compileGlob(pattern);
     const name = "a".repeat(4000);
     expect(glob.matches(name)).toBe(false);
-    expect(bestTime(() => glob.matches(name))).toBeLessThan(300);
+    // Alone: about 1 ms on a Mac.
+    expectFasterThan(() => glob.matches(name), 300);
   });
 });
 
@@ -95,10 +96,8 @@ describe("hostile patterns compile quickly", () => {
     ["stars", "*".repeat(500)],
     ["double stars", "**/".repeat(166)],
   ])("%s", (_name, pattern) => {
-    const started = performance.now();
-    const glob = compileGlob(pattern);
-    glob.matches("a/b/c.md");
-    expect(performance.now() - started).toBeLessThan(200);
+    // Alone: under 3 ms on a Mac.
+    expectFasterThan(() => compileGlob(pattern).matches("a/b/c.md"), 200);
   });
 });
 

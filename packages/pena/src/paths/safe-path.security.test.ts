@@ -10,6 +10,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
+import { expectFasterThanAsync } from "@tulis/testkit";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createFolders,
@@ -325,11 +326,20 @@ describe("a FIFO as the target", () => {
       const root = temp.make();
       const fifo = join(root, "pipe");
       execFileSync("mkfifo", ["--", fifo]);
-      const started = Date.now();
-      expect(
-        await problemOf(() => readRegularFileCapped(fifo, 100), SafePathError),
-      ).toBe("not-a-file");
-      expect(Date.now() - started).toBeLessThan(2000);
+      // Guard: catches a hang or runaway loop, not a slowdown; disk work on
+      // Windows CI runs 10 to 30 times slower. Alone this takes under 1 ms.
+      await expectFasterThanAsync(
+        async () => {
+          expect(
+            await problemOf(
+              () => readRegularFileCapped(fifo, 100),
+              SafePathError,
+            ),
+          ).toBe("not-a-file");
+        },
+        2000,
+        { label: "refusing a FIFO" },
+      );
     },
     5000,
   );

@@ -93,35 +93,45 @@ describe("words and numbers", () => {
     expect(kinds(word)).toEqual(["word"]);
   });
 
-  it("drops a trailing joiner", () => {
-    expect(texts("end.")).toEqual(["end", "."]);
-    expect(kinds("end.")).toEqual(["word", "punctuation"]);
+  it.each([
+    {
+      name: "double joiners",
+      input: "rock--solid",
+      expected: ["rock", "-", "-", "solid"],
+    },
+    {
+      name: "quotes around a word",
+      input: "'quoted'",
+      expected: ["'", "quoted", "'"],
+    },
+    { name: "e.g.", input: "e.g.", expected: ["e.g", "."] },
+    { name: "a leading joiner", input: "-x", expected: ["-", "x"] },
+  ])("splits $name", ({ input, expected }) => {
+    expect(texts(input)).toEqual(expected);
   });
 
-  it("splits double joiners", () => {
-    expect(texts("rock--solid")).toEqual(["rock", "-", "-", "solid"]);
-  });
-
-  it("splits quotes around a word", () => {
-    expect(texts("'quoted'")).toEqual(["'", "quoted", "'"]);
-  });
-
-  it("splits e.g.", () => {
-    expect(texts("e.g.")).toEqual(["e.g", "."]);
-  });
-
-  it("calls digit-only runs numbers", () => {
-    expect(texts("42 3.14 10_000")).toEqual(["42", "3.14", "10_000"]);
-    expect(kinds("42 3.14 10_000")).toEqual(["number", "number", "number"]);
-  });
-
-  it("splits 10,000 at the comma", () => {
-    expect(texts("10,000")).toEqual(["10", ",", "000"]);
-    expect(kinds("10,000")).toEqual(["number", "punctuation", "number"]);
-  });
-
-  it("splits a leading joiner", () => {
-    expect(texts("-x")).toEqual(["-", "x"]);
+  it.each([
+    {
+      name: "a trailing joiner is dropped",
+      input: "end.",
+      expectedTexts: ["end", "."],
+      expectedKinds: ["word", "punctuation"],
+    },
+    {
+      name: "digit-only runs are numbers",
+      input: "42 3.14 10_000",
+      expectedTexts: ["42", "3.14", "10_000"],
+      expectedKinds: ["number", "number", "number"],
+    },
+    {
+      name: "10,000 splits at the comma",
+      input: "10,000",
+      expectedTexts: ["10", ",", "000"],
+      expectedKinds: ["number", "punctuation", "number"],
+    },
+  ])("gives texts and kinds: $name", (row) => {
+    expect(texts(row.input)).toEqual(row.expectedTexts);
+    expect(kinds(row.input)).toEqual(row.expectedKinds);
   });
 });
 

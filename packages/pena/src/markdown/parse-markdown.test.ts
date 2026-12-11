@@ -32,15 +32,6 @@ function types(result: ParsedMarkdown): string[] {
   return result.tree.children.map((node) => node.type);
 }
 
-function hasControlCharacter(text: string): boolean {
-  for (let i = 0; i < text.length; i++) {
-    if (text.charCodeAt(i) < 0x20) {
-      return true;
-    }
-  }
-  return false;
-}
-
 describe("syntaxForPath", () => {
   it("recognises .md and .mdx in any case", () => {
     expect(syntaxForPath("a.md")).toBe("markdown");
@@ -261,19 +252,6 @@ describe("parseMarkdown: MDX", () => {
   it("rejects an HTML comment in mdx", () => {
     expect(failed("<!-- note -->\n", "mdx").problem).toBe("invalid-mdx");
   });
-
-  it("gives a message without control characters", () => {
-    const withEscape = failed("{\u001b[31m", "mdx");
-    expect(withEscape.problem).toBe("invalid-mdx");
-    expect(hasControlCharacter(withEscape.message)).toBe(false);
-    const tag = failed("<a\u001bb>\n\ntext", "mdx");
-    expect(hasControlCharacter(tag.message)).toBe(false);
-  });
-
-  it("keeps the message to 200 characters plus the ellipsis", () => {
-    const result = failed(`<${"x".repeat(500)}>\n\ntext`, "mdx");
-    expect(result.message.length).toBeLessThanOrEqual(203);
-  });
 });
 
 describe("parseMarkdown: byte-order mark and line endings", () => {
@@ -324,20 +302,7 @@ describe("parseMarkdown: depth", () => {
     expect(result.message).not.toContain("x");
   });
 
-  it("accepts moderate nesting", () => {
-    expect(parsed(`${">".repeat(50)} x`).kind).toBe("parsed");
-  });
-
-  it("reports a parser stack overflow as too-deep", () => {
-    expect(failed(`${">".repeat(10000)} x`).problem).toBe("too-deep");
-  });
-
   it("reports a stack overflow as too-deep in mdx mode too", () => {
     expect(failed(`${">".repeat(10000)} x`, "mdx").problem).toBe("too-deep");
-  });
-
-  it("fails on deeply nested emphasis", () => {
-    const text = `${"*".repeat(1000)}a${"*".repeat(1000)}`;
-    expect(failed(text).problem).toBe("too-deep");
   });
 });

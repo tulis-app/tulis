@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { expectLinearTime, repeatToSize } from "@tulis/testkit";
+import {
+  expectFasterThan,
+  expectLinearTime,
+  repeatToSize,
+} from "@tulis/testkit";
 import {
   MaskedTextBuilder,
   placeholderText,
@@ -85,14 +89,20 @@ describe("tokenizeSentence on hostile input", () => {
 
   it("handles a 1,000,000 character word", () => {
     // A small probe first, so a quadratic scan fails here instead of hanging.
+    // Alone the probe takes about 0.2 ms and the big word about 17 ms.
     const probe = whole("a".repeat(5000));
-    const probeStart = performance.now();
-    tokenizeSentence(probe.masked, probe.sentence);
-    expect(performance.now() - probeStart).toBeLessThan(100);
+    expectFasterThan(
+      () => tokenizeSentence(probe.masked, probe.sentence),
+      100,
+      {
+        label: "tokenizing a 5,000 character word",
+      },
+    );
     const { masked, sentence } = whole("a".repeat(1_000_000));
-    const started = performance.now();
+    expectFasterThan(() => tokenizeSentence(masked, sentence), 900, {
+      label: "tokenizing a 1,000,000 character word",
+    });
     const tokens = tokenizeSentence(masked, sentence);
-    expect(performance.now() - started).toBeLessThan(900);
     expect(tokens).toHaveLength(1);
     expect(tokens[0]?.maskedEnd).toBe(1_000_000);
   });

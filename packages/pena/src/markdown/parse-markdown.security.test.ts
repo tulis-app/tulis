@@ -248,11 +248,15 @@ describe("hostile input never throws", () => {
     ["toml fence lines", `+++\n${"+++\n".repeat(2000)}`],
   ];
 
-  describe.each(hostile)("%s", (_name, text) => {
-    it("is at most 64 KB", () => {
+  // A sample over the 64 KB input limit would only reach the size refusal, so
+  // the tests below would stop testing the parser.
+  it("keeps every hostile sample within the 64 KB input limit, so the parser sees it", () => {
+    for (const [, text] of hostile) {
       expect(text.length).toBeLessThanOrEqual(65536);
-    });
+    }
+  });
 
+  describe.each(hostile)("%s", (_name, text) => {
     it.each<MarkdownSyntax>(["markdown", "mdx"])(
       "returns a result in %s mode",
       (syntax) => {

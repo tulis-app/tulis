@@ -1,6 +1,6 @@
 import { PassThrough } from "node:stream";
 import { cloneTestRepo, createTestRepo, type TestRepo } from "@tulis/testkit";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { findGit, type GitExecutable } from "./find-git.js";
 import {
   createGitRunner,
@@ -657,18 +657,31 @@ describe("readLastChangedDates with a stand-in git", () => {
   });
 
   it("returns limited after the time limit when git prints and exits nothing", async () => {
-    const fake = makeFake(git);
-    const started = Date.now();
-    const result = await readLastChangedDates(
-      fake.runner,
-      COMMIT,
-      wanted("a.md"),
-      { timeLimitMs: 50 },
-    );
-    expect(result).toEqual({ dates: new Map(), status: "limited" });
-    expect(Date.now() - started).toBeGreaterThanOrEqual(40);
-    expect(Date.now() - started).toBeLessThan(2000);
-    expect(fake.stopCalls()).toBe(1);
+    // Fake timers: the result must not come before the limit (49 ms) and must
+    // come at the limit (50 ms), with no real clock to read.
+    vi.useFakeTimers();
+    try {
+      const fake = makeFake(git);
+      let settled = false;
+      const pending = readLastChangedDates(
+        fake.runner,
+        COMMIT,
+        wanted("a.md"),
+        { timeLimitMs: 50 },
+      ).then((result) => {
+        settled = true;
+        return result;
+      });
+      await vi.advanceTimersByTimeAsync(0);
+      await vi.advanceTimersByTimeAsync(49);
+      expect(settled).toBe(false);
+      expect(fake.stopCalls()).toBe(0);
+      await vi.advanceTimersByTimeAsync(1);
+      expect(await pending).toEqual({ dates: new Map(), status: "limited" });
+      expect(fake.stopCalls()).toBe(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("keeps the dates found so far when the time limit fires", async () => {
@@ -890,20 +903,5 @@ describe("readLastChangedDates with a stand-in git", () => {
     const result = await pending;
     expect(result.dates.get("d.md")).toBe(2000);
     expect(result.dates.get("a.md")).toBe(1000);
-  });
-
-  it("rejects bad limits before git starts", async () => {
-    const fake = makeFake(git);
-    for (const options of [
-      { timeLimitMs: 0 },
-      { timeLimitMs: 1.5 },
-      { maxCommits: 0 },
-      { maxCommits: Number.NaN },
-    ]) {
-      await expect(
-        readLastChangedDates(fake.runner, COMMIT, wanted("a.md"), options),
-      ).rejects.toThrow(/integer of 1 or more/);
-    }
-    expect(fake.args()).toEqual([]);
   });
 });

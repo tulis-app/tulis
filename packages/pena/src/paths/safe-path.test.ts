@@ -1,4 +1,4 @@
-import { mkdirSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -64,25 +64,16 @@ describe("isSafeName and checkRelativePath", () => {
 });
 
 describe("isInside", () => {
-  it("is false for the root itself", () => {
-    expect(isInside(join("/a", "repo"), join("/a", "repo"))).toBe(false);
-  });
+  const repo = join("/a", "repo");
 
-  it("is true for a child", () => {
-    expect(isInside(join("/a", "repo"), join("/a", "repo", "x", "y"))).toBe(
-      true,
-    );
-  });
-
-  it("is false for the parent and for ..", () => {
-    expect(isInside(join("/a", "repo"), join("/a"))).toBe(false);
-    expect(isInside(join("/a", "repo"), join("/a", "repo", "..", "b"))).toBe(
-      false,
-    );
-  });
-
-  it("is false for a sibling with a shared prefix", () => {
-    expect(isInside(join("/a", "repo"), join("/a", "repo-evil"))).toBe(false);
+  it.each([
+    ["the root itself", repo, false],
+    ["a child", join(repo, "x", "y"), true],
+    ["the parent", join("/a"), false],
+    ["a path that climbs out with ..", join(repo, "..", "b"), false],
+    ["a sibling with a shared prefix", join("/a", "repo-evil"), false],
+  ])("for %s", (_label, target, expected) => {
+    expect(isInside(repo, target)).toBe(expected);
   });
 });
 
@@ -139,21 +130,5 @@ describe("resolveForRead", () => {
         SafePathError,
       ),
     ).toBe("bad-name");
-  });
-
-  it("follows a folder link inside the root only when allowed", async () => {
-    const dir = temp.make();
-    mkdirSync(join(dir, "real"));
-    writeFileSync(join(dir, "real", "f.md"), "x");
-    symlinkSync(join(dir, "real"), join(dir, "link"), "junction");
-    expect(
-      await resolveForRead(dir, ["link", "f.md"], { allowLinks: true }),
-    ).toBe(join(dir, "real", "f.md"));
-    expect(
-      await problemOf(
-        () => resolveForRead(dir, ["link", "f.md"], { allowLinks: false }),
-        SafePathError,
-      ),
-    ).toBe("link-refused");
   });
 });

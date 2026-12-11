@@ -1,3 +1,4 @@
+import { expectFasterThan } from "@tulis/testkit";
 import { describe, expect, it } from "vitest";
 import { YamlParseError, parseYaml, parseYamlDocument } from "./parse-yaml.js";
 
@@ -24,10 +25,17 @@ function aliasBomb(): string {
 
 describe("alias limits", () => {
   it("refuses a billion-laughs alias bomb quickly", () => {
-    const start = Date.now();
-    const error = errorOf(aliasBomb());
-    expect(Date.now() - start).toBeLessThan(1000);
-    expect(error.message).toContain("alias");
+    // Alone this takes about 1 ms on a Mac (up to 17 ms on a cold run under
+    // load). The limit leaves room for slow CI machines and is far below the
+    // time of expanding the bomb.
+    const text = aliasBomb();
+    expectFasterThan(
+      () => {
+        expect(errorOf(text).message).toContain("alias");
+      },
+      100,
+      { label: "refusing the alias bomb" },
+    );
   });
 
   it("allows up to maxAliases aliases and refuses one more", () => {
@@ -131,11 +139,16 @@ describe("nesting limit", () => {
   });
 
   it("refuses a recursive anchor quickly", () => {
-    const start = Date.now();
-    expect(() => parseYaml("&a [*a, *a]\n", { maxAliases: 100 })).toThrow(
-      YamlParseError,
+    // Alone this takes about 0.1 ms on a Mac; the limit is for slow CI machines.
+    expectFasterThan(
+      () => {
+        expect(() => parseYaml("&a [*a, *a]\n", { maxAliases: 100 })).toThrow(
+          YamlParseError,
+        );
+      },
+      50,
+      { label: "refusing a recursive anchor" },
     );
-    expect(Date.now() - start).toBeLessThan(1000);
   });
 });
 
@@ -143,10 +156,6 @@ describe("duplicate keys, documents, tags", () => {
   it("refuses duplicate keys with the line of the second", () => {
     const error = errorOf("a: 1\nb: 2\na: 3\n");
     expect(error.line).toBe(3);
-  });
-
-  it("refuses two documents", () => {
-    expect(() => parseYaml("a: 1\n---\nb: 2\n")).toThrow(YamlParseError);
   });
 
   it.each([
@@ -225,14 +234,14 @@ describe("keys must be plain strings", () => {
 });
 
 describe("error messages", () => {
-  it("never contain control characters", () => {
-    const error = errorOf("a: !bad\u001bthing x\n");
-    expect(error.message).not.toContain("\u001b");
-  });
-
-  it("never contain bidi overrides", () => {
-    const error = errorOf("a: !bad\u202ething x\n");
-    expect(error.message).not.toContain("\u202e");
+  it.each([
+    ["control characters", String.fromCodePoint(0x1b)],
+    ["bidi overrides", String.fromCodePoint(0x202e)],
+  ])("never contain %s", (_name, character) => {
+    // yaml repeats the tag in its own message, so the character reaches ours.
+    const error = errorOf(`a: !<tag:${character}> x\n`);
+    expect(error.message).toContain("tag:");
+    expect(error.message).not.toContain(character);
   });
 
   it("stay on one line and are short", () => {

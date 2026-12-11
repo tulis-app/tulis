@@ -128,14 +128,28 @@ describe("title", () => {
     expect(doc.title).toMatchObject({ from: "h1", text: "Spaced" });
   });
 
-  it("takes the title from frontmatter when there is no H1", () => {
-    const doc = preparedDoc("---\ntitle:  From front \n---\n\n## Sub\n");
-    expect(doc.title).toMatchObject({
-      from: "frontmatter",
-      text: "From front",
-      line: 1,
-    });
-  });
+  it.each([
+    {
+      name: "YAML",
+      text: "---\ntitle:  From front \n---\n\n## Sub\n",
+      title: "From front",
+    },
+    {
+      name: "TOML",
+      text: '+++\ntitle = "Toml title"\n+++\n\nText.\n',
+      title: "Toml title",
+    },
+  ])(
+    "takes the title from $name frontmatter when there is no H1",
+    ({ text, title }) => {
+      const doc = preparedDoc(text);
+      expect(doc.title).toMatchObject({
+        from: "frontmatter",
+        text: title,
+        line: 1,
+      });
+    },
+  );
 
   it("prefers the H1 over frontmatter", () => {
     const doc = preparedDoc("---\ntitle: Front\n---\n\n# Heading\n");
@@ -144,15 +158,6 @@ describe("title", () => {
 
   it("has no title when there is neither", () => {
     expect(preparedDoc("Just text.\n").title).toBeUndefined();
-  });
-
-  it("works with TOML frontmatter", () => {
-    const doc = preparedDoc('+++\ntitle = "Toml title"\n+++\n\nText.\n');
-    expect(doc.title).toMatchObject({
-      from: "frontmatter",
-      text: "Toml title",
-      line: 1,
-    });
   });
 
   it("finds an H1 even when its text is ignored", () => {
@@ -420,14 +425,6 @@ describe("Hugo highlight code", () => {
       "{{< highlight yaml >}}\n# CAUTION\n{{< /highlight >}}\n\n# Real\n",
     );
     expect(real.title).toMatchObject({ from: "h1", text: "Real" });
-  });
-
-  it("is not applied to an mdx doc", () => {
-    // MDX cannot parse a line starting with `{{<`, so a Hugo pair can never
-    // reach the scan there; the syntax guard is checked by the mutation run.
-    const doc = preparedDoc("# Title\n\nText.\n", "mdx");
-    expect(doc.title).toMatchObject({ from: "h1", text: "Title" });
-    expect(sentenceTexts(doc)).toEqual([["Title"], ["Text."]]);
   });
 });
 

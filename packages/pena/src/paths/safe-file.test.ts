@@ -8,6 +8,7 @@ import {
   chmodSync,
 } from "node:fs";
 import { join } from "node:path";
+import { expectFasterThanAsync } from "@tulis/testkit";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   createFolders,
@@ -30,19 +31,25 @@ afterEach(() => {
 describe("readRegularFileCapped", () => {
   it("reads small files fast even with a huge cap", async () => {
     // The old code zeroed maxBytes + 1 bytes (64 MiB here) on every read:
-    // about 3.6 ms each, 3.6 s for 1,000 reads. Now it takes about 80 ms in all
-    // (limit: about 25 times that, because Ubuntu CI runs about 7 times slower).
+    // about 3.6 ms each, 3.6 s for 1,000 reads. Now it takes about 65 ms in all.
+    // Guard: catches a hang or runaway loop, not a slowdown; disk work on
+    // Windows CI runs 10 to 30 times slower. The limit is about 30 times the
+    // time alone on a Mac, so only a change as big as the old code fails it.
     const dir = temp.make();
     writeFileSync(join(dir, "f"), "tiny");
-    const started = Date.now();
-    for (let n = 0; n < 1000; n += 1) {
-      const bytes = await readRegularFileCapped(
-        join(dir, "f"),
-        64 * 1024 * 1024,
-      );
-      expect(bytes.toString("utf8")).toBe("tiny");
-    }
-    expect(Date.now() - started).toBeLessThan(2000);
+    await expectFasterThanAsync(
+      async () => {
+        for (let n = 0; n < 1000; n += 1) {
+          const bytes = await readRegularFileCapped(
+            join(dir, "f"),
+            64 * 1024 * 1024,
+          );
+          expect(bytes.toString("utf8")).toBe("tiny");
+        }
+      },
+      2000,
+      { label: "1,000 small reads with a 64 MiB cap" },
+    );
   });
 
   it("reads a file bigger than one chunk and an empty file", async () => {
@@ -169,16 +176,9 @@ describe("createFolders", () => {
 });
 
 describe("writeFileAtomic", () => {
-  it("creates and replaces content, leaving no temp file", async () => {
-    const dir = temp.make();
-    await writeFileAtomic(dir, "f.md", "one", 0o644);
-    await writeFileAtomic(dir, "f.md", "two", 0o644);
-    expect(readFileSync(join(dir, "f.md"), "utf8")).toBe("two");
-    expect(readdirSync(dir)).toEqual(["f.md"]);
-  });
-
   // fsync can't be observed without mocking internals, so this only checks
-  // that both modes give the same result.
+  // that both modes give the same result. The default is durable, so the true
+  // row also covers a call with no options.
   it.each([true, false])(
     "writes the same content and leaves no temp file with durable %j",
     async (durable) => {

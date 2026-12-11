@@ -1,9 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
-  bestTime,
+  expectFasterThan,
   expectLinearTime,
   repeatToSize,
-  timeOnce,
 } from "@tulis/testkit";
 import { createProductNameMatcher, findProductNames } from "./product-names.js";
 
@@ -63,7 +62,8 @@ describe("product name matching time", () => {
     // Small on purpose: a matcher that tries every name at every position
     // needs about 25 seconds for 64 KB of this text.
     const text = repeatToSize("a ", 4 * KB);
-    expect(bestTime(() => findProductNames(matcher, text))).toBeLessThan(50);
+    // Alone: about 1 to 3 ms on a Mac, so 50 ms is at least 20 times that.
+    expectFasterThan(() => findProductNames(matcher, text), 50);
   });
 
   it("(b) a name followed by long whitespace runs", () => {
@@ -116,8 +116,7 @@ describe("names are literal", () => {
   it("handles a catastrophic-looking name on long text quickly", () => {
     const matcher = createProductNameMatcher(["(x+)+y"]);
     const text = "x".repeat(KB * 1024);
-    expect(timeOnce(() => findProductNames(matcher, text))).toBeLessThan(
-      LIMIT_LARGE,
-    );
+    // Alone: about 5 ms on a Mac, so 500 ms is 100 times that.
+    expectFasterThan(() => findProductNames(matcher, text), LIMIT_LARGE);
   });
 });

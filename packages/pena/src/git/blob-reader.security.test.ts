@@ -87,35 +87,31 @@ describe("blob reader security", () => {
     return result.content.toString("utf8");
   }
 
-  it("does not run a smudge filter from repo config", async () => {
-    const { command, markerPath } = makeMarker();
-    const { repo, blobId } = await attackRepo(
-      "*.md filter=evil\n",
-      "filter.evil.smudge",
-      command,
-    );
+  it.each([
+    {
+      name: "a smudge filter",
+      attributes: "*.md filter=evil\n",
+      configKey: "filter.evil.smudge",
+      // Control: plain git with this option runs the program.
+      controlArgs: ["cat-file", "--filters", "HEAD:a.md"],
+    },
+    {
+      name: "a textconv program",
+      attributes: "*.md diff=evil\n",
+      configKey: "diff.evil.textconv",
+      controlArgs: ["cat-file", "--textconv", "HEAD:a.md"],
+    },
+  ])(
+    "does not run $name from repo config",
+    async ({ attributes, configKey, controlArgs }) => {
+      const { command, markerPath } = makeMarker();
+      const { repo, blobId } = await attackRepo(attributes, configKey, command);
 
-    expect(await readRaw(repo, blobId)).toBe("raw content\n");
-    expect(existsSync(markerPath)).toBe(false);
+      expect(await readRaw(repo, blobId)).toBe("raw content\n");
+      expect(existsSync(markerPath)).toBe(false);
 
-    // Control: plain git with --filters runs the program.
-    await repo.git(["cat-file", "--filters", "HEAD:a.md"]);
-    expect(existsSync(markerPath)).toBe(true);
-  });
-
-  it("does not run a textconv program from repo config", async () => {
-    const { command, markerPath } = makeMarker();
-    const { repo, blobId } = await attackRepo(
-      "*.md diff=evil\n",
-      "diff.evil.textconv",
-      command,
-    );
-
-    expect(await readRaw(repo, blobId)).toBe("raw content\n");
-    expect(existsSync(markerPath)).toBe(false);
-
-    // Control: plain git with --textconv runs the program.
-    await repo.git(["cat-file", "--textconv", "HEAD:a.md"]);
-    expect(existsSync(markerPath)).toBe(true);
-  });
+      await repo.git(controlArgs);
+      expect(existsSync(markerPath)).toBe(true);
+    },
+  );
 });

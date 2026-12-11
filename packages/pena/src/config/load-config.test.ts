@@ -170,22 +170,15 @@ describe("loadConfig: a file", () => {
   });
 
   const body = "version: 1\nthreshold: 0.7\nthresold: 1\nminDocs: 4\n";
-  it("gives the same result with CRLF line endings", async () => {
-    const repo = makeRepo();
-    writeConfig(repo, body.replace(/\n/g, "\r\n"));
-    const result = await loadConfig(repo);
-    expect(result.config.minDocs).toBe(4);
-    expect(result.warnings).toEqual([
-      '.tulis/config.yaml line 3: Unknown key "thresold" is ignored. Did you mean "threshold"?',
-    ]);
-  });
-
-  it("gives the same result with a UTF-8 BOM", async () => {
-    const repo = makeRepo();
-    writeConfig(
-      repo,
+  it.each([
+    ["CRLF line endings", Buffer.from(body.replace(/\n/g, "\r\n"))],
+    [
+      "a UTF-8 BOM",
       Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(body)]),
-    );
+    ],
+  ])("gives the same result with %s", async (_name, bytes) => {
+    const repo = makeRepo();
+    writeConfig(repo, bytes);
     const result = await loadConfig(repo);
     expect(result.config.minDocs).toBe(4);
     expect(result.warnings).toEqual([
