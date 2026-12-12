@@ -1,11 +1,13 @@
 import { readFileSync } from "node:fs";
 import { MAX_VARIANTS_BYTES } from "../config/load-variants.js";
+import type { VariantGroup } from "../config/variants-types.js";
 import { describe, expect, it } from "vitest";
 import {
   SeedListError,
   loadSeedGroups,
   parseSeedGroups,
 } from "./seed-groups.js";
+import { termKey } from "./term-key.js";
 
 const PREFIX = "The built-in seed list is invalid: ";
 const fixture = readFileSync(
@@ -25,11 +27,52 @@ function problem(text: string): string {
   throw new Error("expected SeedListError");
 }
 
+function wordsOf(group: VariantGroup): string[] {
+  return group.kind === "synonym"
+    ? [...group.variants]
+    : [group.noun, group.verb];
+}
+
 describe("loadSeedGroups", () => {
-  it("loads the shipped file as an empty frozen array", async () => {
+  it("loads a frozen list of at least 50 groups", async () => {
     const groups = await loadSeedGroups();
-    expect(groups).toEqual([]);
     expect(Object.isFrozen(groups)).toBe(true);
+    expect(groups.length).toBeGreaterThanOrEqual(50);
+  });
+
+  it("gives every group source seed and a unique id", async () => {
+    const groups = await loadSeedGroups();
+    expect(groups.every((g) => g.source === "seed")).toBe(true);
+    const ids = groups.map((g) => g.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("keeps each word in one group only", async () => {
+    const groups = await loadSeedGroups();
+    const owner = new Map<string, string>();
+    const clashes: string[] = [];
+    for (const group of groups) {
+      for (const key of new Set(wordsOf(group).map(termKey))) {
+        const first = owner.get(key);
+        if (first !== undefined) {
+          clashes.push(`${key} in ${first} and ${group.id}`);
+        }
+        owner.set(key, group.id);
+      }
+    }
+    expect(clashes).toEqual([]);
+  });
+
+  it("holds the login verb-noun group", async () => {
+    const groups = await loadSeedGroups();
+    const login = groups.find(
+      (g) => g.kind === "verb-noun" && g.noun === "login",
+    );
+    expect(login).toMatchObject({
+      kind: "verb-noun",
+      noun: "login",
+      verb: "log in",
+    });
   });
 });
 
