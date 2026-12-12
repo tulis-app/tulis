@@ -1,3 +1,1136 @@
 # Variant groups shipped with Pena. Same format as a team's .tulis/variants.yaml.
 version: 1
-groups: []
+groups:
+  - id: setup
+    kind: verb-noun
+    noun: "setup"
+    verb: "set up"
+  - id: dropdown
+    kind: synonym
+    variants: ["dropdown", "drop-down", "drop down"]
+  - id: username
+    kind: synonym
+    variants: ["username", "user name"]
+  - id: backup
+    kind: verb-noun
+    noun: "backup"
+    verb: "back up"
+  - id: login
+    kind: verb-noun
+    noun: "login"
+    verb: "log in"
+  - id: timeout
+    kind: verb-noun
+    noun: "timeout"
+    verb: "time out"
+  - id: cleanup
+    kind: verb-noun
+    noun: "cleanup"
+    verb: "clean up"
+  - id: readonly
+    kind: synonym
+    variants: ["read-only", "read only", "readonly"]
+  - id: rollout
+    kind: verb-noun
+    noun: "rollout"
+    verb: "roll out"
+  - id: lookup
+    kind: verb-noun
+    noun: "lookup"
+    verb: "look up"
+  - id: fallback
+    kind: verb-noun
+    noun: "fallback"
+    verb: "fall back"
+  - id: checkout
+    kind: verb-noun
+    noun: "checkout"
+    verb: "check out"
+  - id: opensource
+    kind: synonym
+    variants: ["open source", "open-source"]
+  - id: failover
+    kind: verb-noun
+    noun: "failover"
+    verb: "fail over"
+  - id: startup
+    kind: verb-noun
+    noun: "startup"
+    verb: "start up"
+  - id: rollback
+    kind: verb-noun
+    noun: "rollback"
+    verb: "roll back"
+  - id: recreate
+    kind: synonym
+    variants: ["recreate", "re-create"]
+  - id: healthcheck
+    kind: synonym
+    variants: ["health check", "healthcheck", "health-check"]
+  - id: realtime
+    kind: synonym
+    variants: ["real-time", "real time", "realtime"]
+  - id: rerun
+    kind: synonym
+    variants: ["re-run", "rerun"]
+  - id: plaintext
+    kind: synonym
+    variants: ["plain text", "plaintext", "plain-text"]
+  - id: ondemand
+    kind: synonym
+    variants: ["on-demand", "on demand"]
+  - id: hardcode
+    kind: synonym
+    variants: ["hardcode", "hard-code", "hard code"]
+  - id: signin
+    kind: verb-noun
+    noun: "sign-in"
+    verb: "sign in"
+  - id: runtime
+    kind: synonym
+    variants: ["runtime", "run time", "run-time"]
+  - id: timestamp
+    kind: synonym
+    variants: ["timestamp", "time stamp"]
+  - id: frontend
+    kind: synonym
+    variants: ["frontend", "front-end", "front end"]
+  - id: usecase
+    kind: synonym
+    variants: ["use case", "use-case"]
+  - id: reuse
+    kind: synonym
+    variants: ["reuse", "re-use"]
+  - id: hostname
+    kind: synonym
+    variants: ["hostname", "host name"]
+  - id: dataset
+    kind: synonym
+    variants: ["dataset", "data set"]
+  - id: filesystem
+    kind: synonym
+    variants: ["file system", "filesystem"]
+  - id: allowlist
+    kind: synonym
+    variants: ["allowlist", "allow list", "allow-list"]
+  - id: workaround
+    kind: verb-noun
+    noun: "workaround"
+    verb: "work around"
+  - id: timezone
+    kind: synonym
+    variants: ["time zone", "timezone"]
+  - id: predefined
+    kind: synonym
+    variants: ["predefined", "pre-defined"]
+  - id: optin
+    kind: verb-noun
+    noun: "opt-in"
+    verb: "opt in"
+  - id: enduser
+    kind: synonym
+    variants: ["end user", "end-user"]
+  - id: highlevel
+    kind: synonym
+    variants: ["high-level", "high level"]
+  - id: homepage
+    kind: synonym
+    variants: ["homepage", "home page"]
+  - id: walkthrough
+    kind: verb-noun
+    noun: "walkthrough"
+    verb: "walk through"
+  - id: keyvalue
+    kind: synonym
+    variants: ["key-value", "key value"]
+  - id: signup
+    kind: verb-noun
+    noun: "sign-up"
+    verb: "sign up"
+  - id: topright
+    kind: synonym
+    variants: ["top-right", "top right"]
+  - id: longrunning
+    kind: synonym
+    variants: ["long-running", "long running"]
+  - id: tradeoff
+    kind: verb-noun
+    noun: "tradeoff"
+    verb: "trade off"
+  - id: dryrun
+    kind: synonym
+    variants: ["dry run", "dry-run"]
+  - id: higherlevel
+    kind: synonym
+    variants: ["higher level", "higher-level"]
+  - id: righthand
+    kind: synonym
+    variants: ["right-hand", "right hand"]
+  - id: serverside
+    kind: synonym
+    variants: ["server-side", "server side"]
+  - id: commaseparated
+    kind: synonym
+    variants: ["comma-separated", "comma separated"]
+  - id: peruser
+    kind: synonym
+    variants: ["per user", "per-user"]
+  - id: quickstart
+    kind: synonym
+    variants: ["quickstart", "quick start"]
+  - id: base64encoded
+    kind: synonym
+    variants: ["base64-encoded", "base64 encoded", "base-64 encoded"]
+  - id: fullyqualified
+    kind: synonym
+    variants: ["fully qualified", "fully-qualified"]
+  - id: prebuilt
+    kind: synonym
+    variants: ["pre-built", "prebuilt"]
+  - id: metadata
+    kind: synonym
+    variants: ["metadata", "meta data", "meta-data"]
+  - id: backend
+    kind: synonym
+    variants: ["backend", "back-end", "back end"]
+  - id: builtin
+    kind: synonym
+    variants: ["built-in", "builtin"]
+  - id: lifecycle
+    kind: synonym
+    variants: ["lifecycle", "life cycle"]
+  - id: filename
+    kind: synonym
+    variants: ["filename", "file name"]
+  - id: bestpractice
+    kind: synonym
+    variants: ["best practice", "best-practice"]
+  - id: website
+    kind: synonym
+    variants: ["website", "web site"]
+  - id: shutdown
+    kind: verb-noun
+    noun: "shutdown"
+    verb: "shut down"
+  - id: lowercase
+    kind: synonym
+    variants: ["lowercase", "lower case", "lower-case"]
+  - id: followup
+    kind: verb-noun
+    noun: "follow-up"
+    verb: "follow up"
+  - id: passthrough
+    kind: verb-noun
+    noun: "passthrough"
+    verb: "pass through"
+  - id: versioncontrol
+    kind: synonym
+    variants: ["version control", "version-control"]
+  - id: humanreadable
+    kind: synonym
+    variants: ["human-readable", "human readable"]
+  - id: breakdown
+    kind: verb-noun
+    noun: "breakdown"
+    verb: "break down"
+  - id: sideeffect
+    kind: synonym
+    variants: ["side effect", "side-effect"]
+  - id: keypair
+    kind: synonym
+    variants: ["key pair", "keypair", "key-pair"]
+  - id: datastore
+    kind: synonym
+    variants: ["datastore", "data store"]
+  - id: longterm
+    kind: synonym
+    variants: ["long-term", "long term"]
+  - id: userfacing
+    kind: synonym
+    variants: ["user-facing", "user facing"]
+  - id: caseinsensitive
+    kind: synonym
+    variants: ["case-insensitive", "case insensitive"]
+  - id: servicelevel
+    kind: synonym
+    variants: ["service level", "service-level"]
+  - id: indepth
+    kind: synonym
+    variants: ["in-depth", "in depth"]
+  - id: realworld
+    kind: synonym
+    variants: ["real-world", "real world"]
+  - id: leastprivilege
+    kind: synonym
+    variants: ["least privilege", "least-privilege"]
+  - id: lefthand
+    kind: synonym
+    variants: ["left-hand", "left hand"]
+  - id: doublecheck
+    kind: synonym
+    variants: ["double-check", "double check"]
+  - id: inprogress
+    kind: synonym
+    variants: ["in progress", "in-progress"]
+  - id: signon
+    kind: verb-noun
+    noun: "sign-on"
+    verb: "sign on"
+  - id: highavailability
+    kind: synonym
+    variants: ["high availability", "high-availability"]
+  - id: groupid
+    kind: synonym
+    variants: ["group id", "groupid"]
+  - id: clientside
+    kind: synonym
+    variants: ["client-side", "client side"]
+  - id: webserver
+    kind: synonym
+    variants: ["web server", "webserver", "web-server"]
+  - id: sha256
+    kind: synonym
+    variants: ["sha256", "sha-256"]
+  - id: logout
+    kind: verb-noun
+    noun: "logout"
+    verb: "log out"
+  - id: datacenter
+    kind: synonym
+    variants: ["data center", "datacenter"]
+  - id: handoff
+    kind: verb-noun
+    noun: "handoff"
+    verb: "hand off"
+  - id: popup
+    kind: verb-noun
+    noun: "popup"
+    verb: "pop up"
+  - id: rollup
+    kind: verb-noun
+    noun: "rollup"
+    verb: "roll up"
+  - id: dropin
+    kind: verb-noun
+    noun: "drop-in"
+    verb: "drop in"
+  - id: generalpurpose
+    kind: synonym
+    variants: ["general-purpose", "general purpose"]
+  - id: lowlatency
+    kind: synonym
+    variants: ["low latency", "low-latency"]
+  - id: cloudnative
+    kind: synonym
+    variants: ["cloud native", "cloud-native"]
+  - id: userlevel
+    kind: synonym
+    variants: ["user-level", "user level"]
+  - id: doublequote
+    kind: synonym
+    variants: ["double quote", "double-quote"]
+  - id: autocompletion
+    kind: synonym
+    variants: ["autocompletion", "auto-completion"]
+  - id: superuser
+    kind: synonym
+    variants: ["superuser", "super user", "super-user"]
+  - id: highperformance
+    kind: synonym
+    variants: ["high-performance", "high performance"]
+  - id: datasource
+    kind: synonym
+    variants: ["data source", "datasource", "data-source"]
+  - id: featureflag
+    kind: synonym
+    variants: ["feature flag", "feature-flag", "featureflag"]
+  - id: email
+    kind: synonym
+    variants: ["email", "e-mail"]
+  - id: howto
+    kind: synonym
+    variants: ["how to", "how-to"]
+  - id: prerequisite
+    kind: synonym
+    variants: ["prerequisite", "pre-requisite"]
+  - id: addon
+    kind: verb-noun
+    noun: "add-on"
+    verb: "add on"
+  - id: datetime
+    kind: synonym
+    variants: ["datetime", "date time", "date-time"]
+  - id: layout
+    kind: verb-noun
+    noun: "layout"
+    verb: "lay out"
+  - id: changelog
+    kind: synonym
+    variants: ["changelog", "change log"]
+  - id: autocomplete
+    kind: synonym
+    variants: ["autocomplete", "auto-complete"]
+  - id: entrypoint
+    kind: synonym
+    variants: ["entry point", "entrypoint"]
+  - id: newlycreated
+    kind: synonym
+    variants: ["newly created", "newly-created"]
+  - id: ongoing
+    kind: synonym
+    variants: ["ongoing", "on-going"]
+  - id: optout
+    kind: verb-noun
+    noun: "opt-out"
+    verb: "opt out"
+  - id: rootcause
+    kind: synonym
+    variants: ["root cause", "root-cause"]
+  - id: casesensitive
+    kind: synonym
+    variants: ["case-sensitive", "case sensitive"]
+  - id: resync
+    kind: synonym
+    variants: ["resync", "re-sync"]
+  - id: backoff
+    kind: verb-noun
+    noun: "backoff"
+    verb: "back off"
+  - id: shortlived
+    kind: synonym
+    variants: ["short-lived", "short lived"]
+  - id: uppercase
+    kind: synonym
+    variants: ["uppercase", "upper case"]
+  - id: slowdown
+    kind: verb-noun
+    noun: "slowdown"
+    verb: "slow down"
+  - id: timeframe
+    kind: synonym
+    variants: ["time frame", "timeframe", "time-frame"]
+  - id: hightraffic
+    kind: synonym
+    variants: ["high-traffic", "high traffic"]
+  - id: timeconsuming
+    kind: synonym
+    variants: ["time-consuming", "time consuming"]
+  - id: lowlevel
+    kind: synonym
+    variants: ["low-level", "low level"]
+  - id: widelyused
+    kind: synonym
+    variants: ["widely used", "widely-used"]
+  - id: upperright
+    kind: synonym
+    variants: ["upper-right", "upper right"]
+  - id: subgroup
+    kind: synonym
+    variants: ["subgroup", "sub-group"]
+  - id: datatype
+    kind: synonym
+    variants: ["data type", "datatype"]
+  - id: projectlevel
+    kind: synonym
+    variants: ["project-level", "project level"]
+  - id: textbox
+    kind: synonym
+    variants: ["text box", "textbox"]
+  - id: finegrained
+    kind: synonym
+    variants: ["fine-grained", "fine grained"]
+  - id: subdirectory
+    kind: synonym
+    variants: ["subdirectory", "sub-directory"]
+  - id: perproject
+    kind: synonym
+    variants: ["per project", "per-project"]
+  - id: reassign
+    kind: synonym
+    variants: ["reassign", "re-assign"]
+  - id: singlesignon
+    kind: synonym
+    variants: ["single sign-on", "single-sign on", "single-sign-on"]
+  - id: reopen
+    kind: synonym
+    variants: ["reopen", "re-open"]
+  - id: base64
+    kind: synonym
+    variants: ["base64", "base-64"]
+  - id: superadmin
+    kind: synonym
+    variants: ["super admin", "super-admin", "superadmin"]
+  - id: whitespace
+    kind: synonym
+    variants: ["whitespace", "white space"]
+  - id: lightweight
+    kind: synonym
+    variants: ["lightweight", "light-weight"]
+  - id: adhoc
+    kind: synonym
+    variants: ["ad-hoc", "ad hoc"]
+  - id: localhost
+    kind: synonym
+    variants: ["localhost", "local host"]
+  - id: highlyavailable
+    kind: synonym
+    variants: ["highly available", "highly-available"]
+  - id: webpage
+    kind: synonym
+    variants: ["web page", "webpage"]
+  - id: presigned
+    kind: synonym
+    variants: ["presigned", "pre-signed"]
+  - id: signout
+    kind: verb-noun
+    noun: "sign-out"
+    verb: "sign out"
+  - id: edgecase
+    kind: synonym
+    variants: ["edge case", "edge-case"]
+  - id: preexisting
+    kind: synonym
+    variants: ["pre-existing", "preexisting"]
+  - id: rootlevel
+    kind: synonym
+    variants: ["root level", "root-level"]
+  - id: viceversa
+    kind: synonym
+    variants: ["vice versa", "vice-versa"]
+  - id: machinereadable
+    kind: synonym
+    variants: ["machine-readable", "machine readable"]
+  - id: bidirectional
+    kind: synonym
+    variants: ["bidirectional", "bi-directional"]
+  - id: autoscaling
+    kind: synonym
+    variants: ["auto scaling", "auto-scaling"]
+  - id: logon
+    kind: verb-noun
+    noun: "logon"
+    verb: "log on"
+  - id: brandnew
+    kind: synonym
+    variants: ["brand new", "brand-new"]
+  - id: singleresource
+    kind: synonym
+    variants: ["single resource", "single-resource"]
+  - id: topleft
+    kind: synonym
+    variants: ["top left", "top-left"]
+  - id: nonexistent
+    kind: synonym
+    variants: ["non-existent", "nonexistent"]
+  - id: highquality
+    kind: synonym
+    variants: ["high-quality", "high quality"]
+  - id: ruleset
+    kind: synonym
+    variants: ["ruleset", "rule set"]
+  - id: oncall
+    kind: synonym
+    variants: ["on-call", "oncall", "on call"]
+  - id: callout
+    kind: verb-noun
+    noun: "callout"
+    verb: "call out"
+  - id: subfolder
+    kind: synonym
+    variants: ["subfolder", "sub-folder"]
+  - id: multiline
+    kind: synonym
+    variants: ["multi-line", "multiline"]
+  - id: standup
+    kind: verb-noun
+    noun: "stand-up"
+    verb: "stand up"
+  - id: redeploy
+    kind: synonym
+    variants: ["redeploy", "re-deploy"]
+  - id: baremetal
+    kind: synonym
+    variants: ["bare metal", "bare-metal"]
+  - id: softdelete
+    kind: synonym
+    variants: ["soft-delete", "soft delete"]
+  - id: nameserver
+    kind: synonym
+    variants: ["nameserver", "name server"]
+  - id: plainlanguage
+    kind: synonym
+    variants: ["plain language", "plain-language"]
+  - id: industrystandard
+    kind: synonym
+    variants: ["industry standard", "industry-standard"]
+  - id: nextgeneration
+    kind: synonym
+    variants: ["next-generation", "next generation"]
+  - id: camelcase
+    kind: synonym
+    variants: ["camelcase", "camel case"]
+  - id: subresource
+    kind: synonym
+    variants: ["subresource", "sub-resource"]
+  - id: cleartext
+    kind: synonym
+    variants: ["cleartext", "clear text"]
+  - id: colocate
+    kind: synonym
+    variants: ["co-locate", "colocate"]
+  - id: subpath
+    kind: synonym
+    variants: ["subpath", "sub-path", "sub path"]
+  - id: dataplane
+    kind: synonym
+    variants: ["data plane", "dataplane", "data-plane"]
+  - id: fulltable
+    kind: synonym
+    variants: ["full table", "full-table"]
+  - id: lowerright
+    kind: synonym
+    variants: ["lower right", "lower-right"]
+  - id: wellsuited
+    kind: synonym
+    variants: ["well suited", "well-suited"]
+  - id: sidebar
+    kind: synonym
+    variants: ["sidebar", "side bar"]
+  - id: webhook
+    kind: synonym
+    variants: ["webhook", "web hook"]
+  - id: loadbalancer
+    kind: synonym
+    variants: ["load balancer", "loadbalancer", "load-balancer"]
+  - id: checkbox
+    kind: synonym
+    variants: ["checkbox", "check box"]
+  - id: accesscontrol
+    kind: synonym
+    variants: ["access control", "access-control", "accesscontrol"]
+  - id: codebase
+    kind: synonym
+    variants: ["codebase", "code base"]
+  - id: subset
+    kind: synonym
+    variants: ["subset", "sub-set"]
+  - id: asneeded
+    kind: synonym
+    variants: ["as needed", "as-needed"]
+  - id: rewrite
+    kind: synonym
+    variants: ["rewrite", "re-write"]
+  - id: userid
+    kind: synonym
+    variants: ["user id", "userid"]
+  - id: publickey
+    kind: synonym
+    variants: ["public key", "public-key"]
+  - id: perminute
+    kind: synonym
+    variants: ["per minute", "per-minute"]
+  - id: pickup
+    kind: verb-noun
+    noun: "pickup"
+    verb: "pick up"
+  - id: loadbalancing
+    kind: synonym
+    variants: ["load balancing", "load-balancing"]
+  - id: coordinate
+    kind: synonym
+    variants: ["coordinate", "co-ordinate"]
+  - id: reusable
+    kind: synonym
+    variants: ["reusable", "re-usable"]
+  - id: dataloss
+    kind: synonym
+    variants: ["data loss", "data-loss"]
+  - id: inuse
+    kind: synonym
+    variants: ["in use", "in-use"]
+  - id: daterange
+    kind: synonym
+    variants: ["date range", "date-range"]
+  - id: speedup
+    kind: verb-noun
+    noun: "speedup"
+    verb: "speed up"
+  - id: userexperience
+    kind: synonym
+    variants: ["user experience", "user-experience"]
+  - id: checkin
+    kind: verb-noun
+    noun: "check-in"
+    verb: "check in"
+  - id: outdated
+    kind: synonym
+    variants: ["outdated", "out-dated"]
+  - id: atrest
+    kind: synonym
+    variants: ["at rest", "at-rest"]
+  - id: keyfile
+    kind: synonym
+    variants: ["key file", "keyfile"]
+  - id: commonlyused
+    kind: synonym
+    variants: ["commonly used", "commonly-used"]
+  - id: makeup
+    kind: verb-noun
+    noun: "makeup"
+    verb: "make up"
+  - id: preset
+    kind: synonym
+    variants: ["preset", "pre-set"]
+  - id: alltime
+    kind: synonym
+    variants: ["all time", "all-time"]
+  - id: subsection
+    kind: synonym
+    variants: ["subsection", "sub-section"]
+  - id: logonly
+    kind: synonym
+    variants: ["log only", "log-only"]
+  - id: perfield
+    kind: synonym
+    variants: ["per field", "per-field"]
+  - id: secondlevel
+    kind: synonym
+    variants: ["second-level", "second level"]
+  - id: urlencoded
+    kind: synonym
+    variants: ["url-encoded", "url encoded"]
+  - id: timerange
+    kind: synonym
+    variants: ["time range", "time-range"]
+  - id: resourcetype
+    kind: synonym
+    variants: ["resource type", "resource-type"]
+  - id: lockfile
+    kind: synonym
+    variants: ["lockfile", "lock file"]
+  - id: leftside
+    kind: synonym
+    variants: ["left-side", "left side"]
+  - id: selfsigned
+    kind: synonym
+    variants: ["self-signed", "self signed"]
+  - id: multitenant
+    kind: synonym
+    variants: ["multi-tenant", "multitenant"]
+  - id: userdefined
+    kind: synonym
+    variants: ["user-defined", "user defined"]
+  - id: errorhandling
+    kind: synonym
+    variants: ["error handling", "error-handling"]
+  - id: allnew
+    kind: synonym
+    variants: ["all new", "all-new"]
+  - id: singletenant
+    kind: synonym
+    variants: ["single-tenant", "single tenant"]
+  - id: reorder
+    kind: synonym
+    variants: ["reorder", "re-order"]
+  - id: errorrate
+    kind: synonym
+    variants: ["error rate", "error-rate"]
+  - id: nonzero
+    kind: synonym
+    variants: ["non-zero", "nonzero"]
+  - id: nonempty
+    kind: synonym
+    variants: ["non-empty", "nonempty"]
+  - id: querytime
+    kind: synonym
+    variants: ["query time", "query-time"]
+  - id: perrequest
+    kind: synonym
+    variants: ["per request", "per-request"]
+  - id: rightclick
+    kind: synonym
+    variants: ["right-click", "right click"]
+  - id: selfservice
+    kind: synonym
+    variants: ["self-service", "self service"]
+  - id: instancetype
+    kind: synonym
+    variants: ["instance type", "instance-type"]
+  - id: singleinstance
+    kind: synonym
+    variants: ["single instance", "single-instance"]
+  - id: singleline
+    kind: synonym
+    variants: ["single line", "single-line"]
+  - id: fanout
+    kind: verb-noun
+    noun: "fan-out"
+    verb: "fan out"
+  - id: clickthrough
+    kind: verb-noun
+    noun: "click-through"
+    verb: "click through"
+  - id: kickoff
+    kind: verb-noun
+    noun: "kickoff"
+    verb: "kick off"
+  - id: welldefined
+    kind: synonym
+    variants: ["well-defined", "well defined"]
+  - id: publicfacing
+    kind: synonym
+    variants: ["public-facing", "public facing"]
+  - id: deepdive
+    kind: synonym
+    variants: ["deep dive", "deep-dive"]
+  - id: lowrisk
+    kind: synonym
+    variants: ["low risk", "low-risk"]
+  - id: recheck
+    kind: synonym
+    variants: ["re-check", "recheck"]
+  - id: switchover
+    kind: verb-noun
+    noun: "switchover"
+    verb: "switch over"
+  - id: vscode
+    kind: synonym
+    variants: ["vs code", "vscode"]
+  - id: podlevel
+    kind: synonym
+    variants: ["pod-level", "pod level"]
+  - id: subcommand
+    kind: synonym
+    variants: ["subcommand", "sub-command"]
+  - id: reindex
+    kind: synonym
+    variants: ["reindex", "re-index"]
+  - id: zerodowntime
+    kind: synonym
+    variants: ["zero-downtime", "zero downtime"]
+  - id: dockerhub
+    kind: synonym
+    variants: ["docker hub", "dockerhub"]
+  - id: prerelease
+    kind: synonym
+    variants: ["prerelease", "pre-release"]
+  - id: automaticallygenerated
+    kind: synonym
+    variants: ["automatically generated", "automatically-generated"]
+  - id: buildtime
+    kind: synonym
+    variants: ["build time", "build-time"]
+  - id: highcardinality
+    kind: synonym
+    variants: ["high-cardinality", "high cardinality"]
+  - id: supplychain
+    kind: synonym
+    variants: ["supply chain", "supply-chain"]
+  - id: pageview
+    kind: synonym
+    variants: ["page view", "pageview"]
+  - id: preflight
+    kind: synonym
+    variants: ["preflight", "pre-flight"]
+  - id: threedot
+    kind: synonym
+    variants: ["three dot", "three-dot"]
+  - id: decisionmaking
+    kind: synonym
+    variants: ["decision-making", "decision making"]
+  - id: fullscreen
+    kind: synonym
+    variants: ["full screen", "full-screen"]
+  - id: rowlevel
+    kind: synonym
+    variants: ["row-level", "row level"]
+  - id: textbased
+    kind: synonym
+    variants: ["text-based", "text based"]
+  - id: checkmark
+    kind: synonym
+    variants: ["checkmark", "check mark"]
+  - id: userspecified
+    kind: synonym
+    variants: ["user-specified", "user specified"]
+  - id: welldocumented
+    kind: synonym
+    variants: ["well documented", "well-documented"]
+  - id: cherrypick
+    kind: synonym
+    variants: ["cherry-pick", "cherry pick"]
+  - id: drilldown
+    kind: verb-noun
+    noun: "drilldown"
+    verb: "drill down"
+  - id: argocd
+    kind: synonym
+    variants: ["argo cd", "argocd"]
+  - id: upperleft
+    kind: synonym
+    variants: ["upper-left", "upper left"]
+  - id: catchup
+    kind: verb-noun
+    noun: "catch-up"
+    verb: "catch up"
+  - id: 3rdparty
+    kind: synonym
+    variants: ["3rd party", "3rd-party"]
+  - id: typechecking
+    kind: synonym
+    variants: ["type checking", "typechecking"]
+  - id: preselected
+    kind: synonym
+    variants: ["pre-selected", "preselected"]
+  - id: cutoff
+    kind: verb-noun
+    noun: "cutoff"
+    verb: "cut off"
+  - id: subfield
+    kind: synonym
+    variants: ["subfield", "sub-field"]
+  - id: doubleclick
+    kind: synonym
+    variants: ["double-click", "double click"]
+  - id: signoff
+    kind: verb-noun
+    noun: "sign-off"
+    verb: "sign off"
+  - id: precompiled
+    kind: synonym
+    variants: ["pre-compiled", "precompiled"]
+  - id: reauthentication
+    kind: synonym
+    variants: ["re-authentication", "reauthentication"]
+  - id: stackoverflow
+    kind: synonym
+    variants: ["stack overflow", "stackoverflow"]
+  - id: retrigger
+    kind: synonym
+    variants: ["re-trigger", "retrigger"]
+  - id: lockin
+    kind: verb-noun
+    noun: "lock-in"
+    verb: "lock in"
+  - id: longstanding
+    kind: synonym
+    variants: ["long-standing", "longstanding"]
+  - id: subagent
+    kind: synonym
+    variants: ["subagent", "sub-agent"]
+  - id: flamegraph
+    kind: synonym
+    variants: ["flame graph", "flamegraph"]
+  - id: subtasks
+    kind: synonym
+    variants: ["subtasks", "sub-tasks"]
+  - id: overprovisioned
+    kind: synonym
+    variants: ["over-provisioned", "overprovisioned"]
+  - id: subproject
+    kind: synonym
+    variants: ["sub-project", "subproject"]
+  - id: crashloop
+    kind: synonym
+    variants: ["crashloop", "crash loop"]
+  - id: leftmost
+    kind: synonym
+    variants: ["leftmost", "left-most"]
+  - id: locallydefined
+    kind: synonym
+    variants: ["locally defined", "locally-defined"]
+  - id: manuallymanaged
+    kind: synonym
+    variants: ["manually managed", "manually-managed"]
+  - id: macos
+    kind: synonym
+    variants: ["macos", "mac os"]
+  - id: filepath
+    kind: synonym
+    variants: ["file path", "filepath"]
+  - id: scaleup
+    kind: verb-noun
+    noun: "scale-up"
+    verb: "scale up"
+  - id: buildup
+    kind: verb-noun
+    noun: "buildup"
+    verb: "build up"
+  - id: styleguide
+    kind: synonym
+    variants: ["style guide", "styleguide"]
+  - id: scaledown
+    kind: verb-noun
+    noun: "scale-down"
+    verb: "scale down"
+  - id: takeover
+    kind: verb-noun
+    noun: "takeover"
+    verb: "take over"
+  - id: reinstall
+    kind: synonym
+    variants: ["reinstall", "re-install"]
+  - id: newlyadded
+    kind: synonym
+    variants: ["newly added", "newly-added"]
+  - id: multipart
+    kind: synonym
+    variants: ["multipart", "multi-part"]
+  - id: teardown
+    kind: verb-noun
+    noun: "teardown"
+    verb: "tear down"
+  - id: readback
+    kind: verb-noun
+    noun: "read-back"
+    verb: "read back"
+  - id: reapply
+    kind: synonym
+    variants: ["reapply", "re-apply"]
+  - id: datawarehouse
+    kind: synonym
+    variants: ["data warehouse", "datawarehouse"]
+  - id: backfill
+    kind: synonym
+    variants: ["backfill", "back-fill"]
+  - id: redhat
+    kind: synonym
+    variants: ["red hat", "redhat"]
+  - id: denylist
+    kind: synonym
+    variants: ["denylist", "deny list", "deny-list"]
+  - id: digitalocean
+    kind: synonym
+    variants: ["digitalocean", "digital ocean"]
+  - id: lookback
+    kind: verb-noun
+    noun: "lookback"
+    verb: "look back"
+  - id: singlesign
+    kind: synonym
+    variants: ["single sign", "single-sign"]
+  - id: randomlygenerated
+    kind: synonym
+    variants: ["randomly generated", "randomly-generated"]
+  - id: refetch
+    kind: synonym
+    variants: ["refetch", "re-fetch"]
+  - id: manuallytriggered
+    kind: synonym
+    variants: ["manually triggered", "manually-triggered"]
+  - id: retest
+    kind: synonym
+    variants: ["re-test", "retest"]
+  - id: oftentimes
+    kind: synonym
+    variants: ["often times", "oftentimes"]
+  - id: frontmatter
+    kind: synonym
+    variants: ["front matter", "frontmatter", "front-matter"]
+  - id: multidimensional
+    kind: synonym
+    variants: ["multi-dimensional", "multidimensional"]
+  - id: devtools
+    kind: synonym
+    variants: ["devtools", "dev tools"]
+  - id: mountpoint
+    kind: synonym
+    variants: ["mount point", "mountpoint"]
+  - id: truststore
+    kind: synonym
+    variants: ["trust store", "truststore"]
+  - id: reinitialize
+    kind: synonym
+    variants: ["reinitialize", "re-initialize"]
+  - id: frequentlyaccessed
+    kind: synonym
+    variants: ["frequently accessed", "frequently-accessed"]
+  - id: iso8601
+    kind: synonym
+    variants: ["iso8601", "iso-8601"]
+  - id: partway
+    kind: synonym
+    variants: ["partway", "part way"]
+  - id: breakout
+    kind: verb-noun
+    noun: "breakout"
+    verb: "break out"
+  - id: newlyintroduced
+    kind: synonym
+    variants: ["newly introduced", "newly-introduced"]
+  - id: standout
+    kind: verb-noun
+    noun: "standout"
+    verb: "stand out"
+  - id: topmost
+    kind: synonym
+    variants: ["top-most", "topmost"]
+  - id: automerge
+    kind: synonym
+    variants: ["auto-merge", "auto merge"]
+  - id: mssql
+    kind: synonym
+    variants: ["mssql", "ms sql"]
+  - id: antiaffinity
+    kind: synonym
+    variants: ["anti-affinity", "anti affinity"]
+  - id: sha1
+    kind: synonym
+    variants: ["sha1", "sha-1"]
+  - id: denormalization
+    kind: synonym
+    variants: ["denormalization", "de-normalization"]
+  - id: prefilter
+    kind: synonym
+    variants: ["pre-filter", "prefilter"]
+  - id: recentlypublished
+    kind: synonym
+    variants: ["recently published", "recently-published"]
+  - id: jumpbox
+    kind: synonym
+    variants: ["jumpbox", "jump box"]
+  - id: prebuild
+    kind: synonym
+    variants: ["pre-build", "prebuild"]
+  - id: sumologic
+    kind: synonym
+    variants: ["sumo logic", "sumologic"]
+  - id: powerbi
+    kind: synonym
+    variants: ["power bi", "powerbi"]
+  - id: highlyscalable
+    kind: synonym
+    variants: ["highly-scalable", "highly scalable"]
+  - id: reverification
+    kind: synonym
+    variants: ["re-verification", "reverification"]
+  - id: smartcard
+    kind: synonym
+    variants: ["smart card", "smartcard"]
+  - id: hl7v2
+    kind: synonym
+    variants: ["hl7v2", "hl7 v2"]
+  - id: newlypromoted
+    kind: synonym
+    variants: ["newly promoted", "newly-promoted"]
+  - id: oversubscription
+    kind: synonym
+    variants: ["over subscription", "oversubscription"]
+  - id: multiversion
+    kind: synonym
+    variants: ["multi-version", "multiversion"]
+  - id: huggingface
+    kind: synonym
+    variants: ["hugging face", "huggingface"]
+  - id: subkeyword
+    kind: synonym
+    variants: ["subkeyword", "sub-keyword"]
+  - id: sha512
+    kind: synonym
+    variants: ["sha512", "sha-512"]
+  - id: staticallydefined
+    kind: synonym
+    variants: ["statically defined", "statically-defined"]
+  - id: overprovisioning
+    kind: synonym
+    variants: ["over-provisioning", "overprovisioning"]

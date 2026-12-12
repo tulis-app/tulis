@@ -8,8 +8,16 @@ import type {
   ReviewDecisions,
 } from "./review-types.js";
 
-// A Windows checkout may give the file CRLF line endings; the expected texts
-// below use LF (the CRLF case has its own test).
+// The shipped seed list grows over time, so most tests merge into this fixed
+// empty list. A Windows checkout may give the shipped file CRLF line endings;
+// the expected texts below use LF (the CRLF case has its own test).
+const EMPTY_SEEDS = [
+  "# Variant groups shipped with Pena. Same format as a team's .tulis/variants.yaml.",
+  "version: 1",
+  "groups: []",
+  "",
+].join("\n");
+
 const REAL_SEEDS = readFileSync(
   new URL("../../seeds/variants.yaml", import.meta.url),
   "utf8",
@@ -53,9 +61,9 @@ groups:
 `;
 
 describe("mergeIntoSeeds", () => {
-  it("fills the real empty seed list with a synonym and a verb-noun group", () => {
+  it("fills an empty seed list with a synonym and a verb-noun group", () => {
     const result = mergeIntoSeeds(
-      REAL_SEEDS,
+      EMPTY_SEEDS,
       decisions([candidate(SIGN_IN, "accept"), candidate(SET_UP, "accept")]),
     );
     expect(result.text).toBe(
@@ -79,7 +87,7 @@ describe("mergeIntoSeeds", () => {
 
   it("loads the result with the right groups", () => {
     const result = mergeIntoSeeds(
-      REAL_SEEDS,
+      EMPTY_SEEDS,
       decisions([candidate(SIGN_IN, "accept"), candidate(SET_UP, "accept")]),
     );
     expect(parseSeedGroups(result.text)).toEqual([
@@ -115,7 +123,7 @@ describe("mergeIntoSeeds", () => {
 
   it("adds accepted candidates only", () => {
     const result = mergeIntoSeeds(
-      REAL_SEEDS,
+      EMPTY_SEEDS,
       decisions([
         candidate(SIGN_IN, "reject"),
         candidate(SET_UP, undefined),
@@ -132,7 +140,7 @@ describe("mergeIntoSeeds", () => {
 
   it("adds added groups after the candidates", () => {
     const result = mergeIntoSeeds(
-      REAL_SEEDS,
+      EMPTY_SEEDS,
       decisions([candidate(SET_UP, "accept")], [SIGN_IN]),
     );
     expect(result.added).toEqual(["set-up", "sign-in"]);
@@ -199,7 +207,7 @@ describe("mergeIntoSeeds", () => {
 
   it("compares verb-noun words as a pair", () => {
     const result = mergeIntoSeeds(
-      REAL_SEEDS,
+      EMPTY_SEEDS,
       decisions([
         candidate(SET_UP, "accept"),
         candidate(
@@ -224,6 +232,24 @@ describe("mergeIntoSeeds", () => {
     );
     expect(skippedOnly.text).toBe(WITH_GROUP);
     expect(mergeIntoSeeds(REAL_SEEDS, decisions([])).text).toBe(REAL_SEEDS);
+  });
+
+  it("adds one group to the shipped list and keeps it valid", () => {
+    const before = parseSeedGroups(REAL_SEEDS);
+    const fresh: ProposedGroup = {
+      id: "zz-test-group",
+      kind: "synonym",
+      variants: ["zzq alpha", "zzq beta"],
+    };
+    const result = mergeIntoSeeds(
+      REAL_SEEDS,
+      decisions([candidate(fresh, "accept")]),
+    );
+    expect(result.added).toEqual(["zz-test-group"]);
+    expect(result.text.startsWith(REAL_SEEDS.trimEnd())).toBe(true);
+    const after = parseSeedGroups(result.text);
+    expect(after).toHaveLength(before.length + 1);
+    expect(after.at(-1)).toEqual({ ...fresh, source: "seed" });
   });
 
   it("throws SeedListError for a broken seed file", () => {

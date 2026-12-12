@@ -70,4 +70,115 @@ describe("resolveVariantGroups", () => {
     expect(t.groups).toHaveLength(1);
     expect(t.disabled).toEqual(["a"]);
   });
+
+  describe("overlap with a team group", () => {
+    const loginSeed: VariantGroup = {
+      id: "login",
+      kind: "verb-noun",
+      noun: "login",
+      verb: "log in",
+      source: "seed",
+    };
+    const logIn: VariantGroup = {
+      id: "log-in",
+      kind: "verb-noun",
+      noun: "Log-In",
+      verb: "log in",
+      source: "team",
+    };
+
+    it("switches off a seed that shares one word, and adds the team group", () => {
+      const mine = syn("m", ["b2", "zz"], "team");
+      const result = resolveVariantGroups(seeds, team([mine]));
+      expect(result.groups).toEqual([seeds[0], seeds[2], mine]);
+    });
+
+    it("finds the overlap through normalisation", () => {
+      const result = resolveVariantGroups(
+        [syn("a", ["a1", "a2"]), loginSeed],
+        team([logIn]),
+      );
+      expect(result.groups).toEqual([syn("a", ["a1", "a2"]), logIn]);
+    });
+
+    it("works from a team verb-noun group to a seed synonym group", () => {
+      const mine: VariantGroup = {
+        id: "m",
+        kind: "verb-noun",
+        noun: "zz",
+        verb: "B-1",
+        source: "team",
+      };
+      const result = resolveVariantGroups(seeds, team([mine]));
+      expect(result.groups).toEqual([seeds[0], seeds[2], mine]);
+    });
+
+    it("works from a team synonym group to a seed verb-noun group", () => {
+      const mine = syn("m", ["LOG IN", "zz"], "team");
+      const result = resolveVariantGroups([...seeds, loginSeed], team([mine]));
+      expect(result.groups).toEqual([...seeds, mine]);
+    });
+
+    it("switches off two seeds that one team group overlaps", () => {
+      const mine = syn("m", ["a1", "c2"], "team");
+      const result = resolveVariantGroups(seeds, team([mine]));
+      expect(result.groups).toEqual([seeds[1], mine]);
+    });
+
+    it("keeps the seed position for a same-id group and switches off another overlapped seed", () => {
+      const mine = syn("b", ["b1", "c1"], "team");
+      const result = resolveVariantGroups(seeds, team([mine]));
+      expect(result.groups).toEqual([seeds[0], mine]);
+    });
+
+    it("keeps same-id replacement in place when nothing else overlaps", () => {
+      const mine = syn("b", ["q1", "q2"], "team");
+      const result = resolveVariantGroups(seeds, team([mine]));
+      expect(result.groups).toEqual([seeds[0], mine, seeds[2]]);
+    });
+
+    it("does not switch off a team group, or fail, when the seed is disabled too", () => {
+      const first = syn("m", ["b1", "zz"], "team");
+      const second = syn("n", ["zz", "yy"], "team");
+      const result = resolveVariantGroups(
+        seeds,
+        team([first, second], ["b", "gone"]),
+      );
+      expect(result.groups).toEqual([seeds[0], seeds[2], first, second]);
+      expect(result.unmatchedDisabled).toEqual(["gone"]);
+    });
+
+    it("gives the same result as before when no word overlaps", () => {
+      const mine = syn("m", ["m1", "m2"], "team");
+      const result = resolveVariantGroups(seeds, team([mine]));
+      expect(result.groups).toEqual([...seeds, mine]);
+    });
+
+    it(
+      "stays fast for 1,000 team groups of 20 words",
+      { timeout: 30_000 },
+      () => {
+        const many = (prefix: string, source: "seed" | "team") =>
+          Array.from({ length: 1000 }, (_, i) =>
+            syn(
+              `${prefix}${String(i)}`,
+              Array.from(
+                { length: 20 },
+                (_w, w) => `${prefix}w${String(i)}x${String(w)}`,
+              ),
+              source,
+            ),
+          );
+        const manySeeds = many("s", "seed");
+        const manyTeam = many("t", "team");
+        // Good code takes about 10 ms here; a nested scan of all team words per
+        // seed word takes about 650 ms. 300 ms leaves good code about 20 times
+        // headroom for slower CI machines and still catches that scan.
+        const start = performance.now();
+        const result = resolveVariantGroups(manySeeds, team(manyTeam));
+        expect(performance.now() - start).toBeLessThan(300);
+        expect(result.groups).toHaveLength(2000);
+      },
+    );
+  });
 });
