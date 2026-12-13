@@ -238,3 +238,13 @@ describe("createVerbNounExtractor", () => {
     ]);
   });
 });
+
+describe("plural or -ing nouns before in/on", () => {
+  it("records nothing for a noun use and a verb for a verb use", () => {
+    expect(run("Find the logs in `/var/log`.").found).toEqual([]);
+    expect(run("GitLab logs in JSON format.").found).toEqual([]);
+    expect(run("The user logs in.").found).toEqual([
+      "login-form.verb = log in",
+    ]);
+  });
+});

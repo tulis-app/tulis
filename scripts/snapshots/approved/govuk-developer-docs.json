@@ -1946,22 +1946,18 @@
           "dimension": "term.checkin.verb",
           "status": "convention",
           "winner": "#086977782914",
-          "totalObservations": 7,
-          "docs": 6,
+          "totalObservations": 5,
+          "docs": 5,
           "values": [
             {
               "value": "#086977782914",
-              "observations": 7,
-              "docs": 6,
+              "observations": 5,
+              "docs": 5,
               "share": 1,
               "evidence": [
                 {
                   "file": "source/manual/add-missing-user-events-to-site-search.html.md",
                   "line": 35
-                },
-                {
-                  "file": "source/manual/debug-docs-showing-incorrectly-in-site-search.html.md",
-                  "line": 37
                 },
                 {
                   "file": "source/manual/gtm-change-process.html.md",
@@ -1974,6 +1970,10 @@
                 {
                   "file": "source/manual/howto-change-slug-and-create-redirect.html.md",
                   "line": 102
+                },
+                {
+                  "file": "source/manual/publisher-unprocessed-fact-check-emails.html.md",
+                  "line": 62
                 }
               ]
             }
@@ -2548,24 +2548,6 @@
               "value": "#04f416b9d3b7",
               "observations": 2,
               "docs": 2,
-              "share": 1,
-              "evidence": []
-            }
-          ],
-          "otherValues": 0,
-          "otherObservations": 0
-        },
-        {
-          "dimension": "term.dropin.verb",
-          "status": "too-few-docs",
-          "winner": null,
-          "totalObservations": 2,
-          "docs": 1,
-          "values": [
-            {
-              "value": "#04f416b9d3b7",
-              "observations": 2,
-              "docs": 1,
               "share": 1,
               "evidence": []
             }
@@ -3916,34 +3898,34 @@
           "dimension": "term.login.verb",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 57,
-          "docs": 33,
+          "totalObservations": 44,
+          "docs": 25,
           "values": [
             {
               "value": "#7f0348c1e2dd",
-              "observations": 39,
-              "docs": 24,
-              "share": 0.6842,
+              "observations": 26,
+              "docs": 16,
+              "share": 0.5909,
               "evidence": [
                 {
                   "file": "source/kubernetes/creating-a-new-database/create-readonly-credentials-for-your-rds-database.html.md",
                   "line": 46
                 },
                 {
-                  "file": "source/manual/alerts/whitehall-error-ratio-too-high.html.md",
-                  "line": 26
-                },
-                {
-                  "file": "source/kubernetes/job-requests/user-guide/index.html.md",
-                  "line": 371
+                  "file": "source/manual/convert-postgres-to-use-owner-roles.html.md",
+                  "line": 39
                 },
                 {
                   "file": "source/kubernetes/manage-app/get-app-info/index.html.md",
-                  "line": 87
+                  "line": 153
                 },
                 {
-                  "file": "source/manual/convert-postgres-to-use-owner-roles.html.md",
-                  "line": 39
+                  "file": "source/manual/data-gov-uk-2nd-line.html.md",
+                  "line": 105
+                },
+                {
+                  "file": "source/manual/documentdb-mongo.html.md",
+                  "line": 139
                 }
               ]
             },
@@ -3951,7 +3933,7 @@
               "value": "login",
               "observations": 18,
               "docs": 11,
-              "share": 0.3158,
+              "share": 0.4091,
               "evidence": [
                 {
                   "file": "source/manual/data-gov-uk-2nd-line.html.md",
@@ -3983,12 +3965,12 @@
           "dimension": "term.logon.verb",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 4,
+          "totalObservations": 3,
           "docs": 2,
           "values": [
             {
               "value": "#460f414f602d",
-              "observations": 4,
+              "observations": 3,
               "docs": 2,
               "share": 1,
               "evidence": []
@@ -10193,17 +10175,6 @@
               "yes": 150,
               "no": 52
             }
-          },
-          {
-            "checkId": "term.login.verb",
-            "name": "Wording: Login (verb)",
-            "lines": [
-              26
-            ],
-            "counts": {
-              "#7f0348c1e2dd": 20,
-              "login": 11
-            }
           }
         ]
       }
@@ -13456,7 +13427,7 @@
               484
             ],
             "counts": {
-              "#7f0348c1e2dd": 20,
+              "#7f0348c1e2dd": 13,
               "login": 10
             }
           },
@@ -15671,7 +15642,7 @@
               139
             ],
             "counts": {
-              "#7f0348c1e2dd": 20,
+              "#7f0348c1e2dd": 13,
               "login": 11
             }
           }
@@ -17586,17 +17557,6 @@
               "healthcheck": 4,
               "#753ed007e6df": 3
             }
-          },
-          {
-            "checkId": "term.login.verb",
-            "name": "Wording: Login (verb)",
-            "lines": [
-              255
-            ],
-            "counts": {
-              "#7f0348c1e2dd": 20,
-              "login": 11
-            }
           }
         ]
       }
@@ -17786,7 +17746,7 @@
               45
             ],
             "counts": {
-              "#7f0348c1e2dd": 21,
+              "#7f0348c1e2dd": 14,
               "login": 10
             }
           },
@@ -19785,7 +19745,7 @@
               153
             ],
             "counts": {
-              "#7f0348c1e2dd": 20,
+              "#7f0348c1e2dd": 13,
               "login": 11
             }
           },
@@ -21794,7 +21754,7 @@
               152
             ],
             "counts": {
-              "#7f0348c1e2dd": 20,
+              "#7f0348c1e2dd": 13,
               "login": 11
             }
           },
@@ -22745,17 +22705,6 @@
               "yes": 151,
               "no": 51
             }
-          },
-          {
-            "checkId": "term.login.verb",
-            "name": "Wording: Login (verb)",
-            "lines": [
-              22
-            ],
-            "counts": {
-              "#7f0348c1e2dd": 20,
-              "login": 11
-            }
           }
         ]
       }
@@ -23606,7 +23555,7 @@
               58
             ],
             "counts": {
-              "#7f0348c1e2dd": 20,
+              "#7f0348c1e2dd": 13,
               "login": 11
             }
           }
@@ -24226,7 +24175,7 @@
               24
             ],
             "counts": {
-              "#7f0348c1e2dd": 21,
+              "#7f0348c1e2dd": 14,
               "login": 10
             }
           },
@@ -25879,7 +25828,7 @@
               15
             ],
             "counts": {
-              "#7f0348c1e2dd": 20,
+              "#7f0348c1e2dd": 13,
               "login": 11
             }
           },

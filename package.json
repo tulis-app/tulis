@@ -13,6 +13,7 @@
     "test": "vitest run",
     "corpora": "node scripts/corpora/main.ts",
     "bench": "node scripts/bench/main.ts",
+    "demo": "node scripts/demo/main.ts",
     "snapshots": "node scripts/snapshots/main.ts",
     "precision:sample": "node scripts/precision/main.ts sample",
     "precision:score": "node scripts/precision/main.ts score",

@@ -25,7 +25,7 @@
       "untypedDocs": 6
     },
     "tooFewDocs": null,
-    "conventionCount": 106,
+    "conventionCount": 105,
     "evidenceUnavailableDocs": 0,
     "repo": {
       "docs": 437,
@@ -2097,38 +2097,17 @@
         },
         {
           "dimension": "term.checkin.verb",
-          "status": "convention",
-          "winner": "#086977782914",
-          "totalObservations": 9,
-          "docs": 9,
+          "status": "too-few-docs",
+          "winner": null,
+          "totalObservations": 3,
+          "docs": 3,
           "values": [
             {
               "value": "#086977782914",
-              "observations": 9,
-              "docs": 9,
+              "observations": 3,
+              "docs": 3,
               "share": 1,
-              "evidence": [
-                {
-                  "file": "packages/docs/content/docs/administration/locations-and-facilities.md",
-                  "line": 127
-                },
-                {
-                  "file": "packages/docs/content/docs/auth/embedded-login.md",
-                  "line": 36
-                },
-                {
-                  "file": "packages/docs/content/docs/communications/creating-your-first-thread.md",
-                  "line": 18
-                },
-                {
-                  "file": "packages/docs/content/docs/deploying-resources-from-source-control.md",
-                  "line": 224
-                },
-                {
-                  "file": "packages/docs/content/docs/fhir-datastore/updating-data.md",
-                  "line": 85
-                }
-              ]
+              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -4945,14 +4924,14 @@
           "dimension": "term.login.verb",
           "status": "convention",
           "winner": "#7f0348c1e2dd",
-          "totalObservations": 53,
-          "docs": 33,
+          "totalObservations": 48,
+          "docs": 29,
           "values": [
             {
               "value": "#7f0348c1e2dd",
-              "observations": 50,
-              "docs": 32,
-              "share": 0.9434,
+              "observations": 45,
+              "docs": 28,
+              "share": 0.9375,
               "evidence": [
                 {
                   "file": "packages/docs/content/docs/_index.md",
@@ -4980,7 +4959,7 @@
               "value": "login",
               "observations": 3,
               "docs": 2,
-              "share": 0.0566,
+              "share": 0.0625,
               "evidence": []
             }
           ],
@@ -4991,13 +4970,13 @@
           "dimension": "term.logon.verb",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 3,
-          "docs": 3,
+          "totalObservations": 1,
+          "docs": 1,
           "values": [
             {
               "value": "#460f414f602d",
-              "observations": 3,
-              "docs": 3,
+              "observations": 1,
+              "docs": 1,
               "share": 1,
               "evidence": []
             }
@@ -8350,14 +8329,14 @@
           "dimension": "term.signin.verb",
           "status": "convention",
           "winner": "#2456d866eeb3",
-          "totalObservations": 36,
-          "docs": 24,
+          "totalObservations": 35,
+          "docs": 23,
           "values": [
             {
               "value": "#2456d866eeb3",
-              "observations": 35,
-              "docs": 24,
-              "share": 0.9722,
+              "observations": 34,
+              "docs": 23,
+              "share": 0.9714,
               "evidence": [
                 {
                   "file": "packages/docs/content/docs/access/projects/index.md",
@@ -8368,16 +8347,16 @@
                   "line": 228
                 },
                 {
-                  "file": "packages/docs/content/docs/api/oauth/authorize.md",
-                  "line": 7
-                },
-                {
                   "file": "packages/docs/content/docs/app/sign-in-page/index.md",
                   "line": 16
                 },
                 {
                   "file": "packages/docs/content/docs/auth/domain-level-identity-providers.md",
                   "line": 10
+                },
+                {
+                  "file": "packages/docs/content/docs/communications/thread-lifecycle-participants-access-control.md",
+                  "line": 115
                 }
               ]
             },
@@ -8385,7 +8364,7 @@
               "value": "sign-in",
               "observations": 1,
               "docs": 1,
-              "share": 0.0278,
+              "share": 0.0286,
               "evidence": []
             }
           ],
@@ -17703,7 +17682,7 @@
             "expected": "#7f0348c1e2dd",
             "suggestion": "#7f0348c1e2dd",
             "counts": {
-              "#7f0348c1e2dd": 31,
+              "#7f0348c1e2dd": 27,
               "login": 1
             },
             "countsFrom": {
@@ -17756,7 +17735,7 @@
             "expected": "#7f0348c1e2dd",
             "suggestion": "#7f0348c1e2dd",
             "counts": {
-              "#7f0348c1e2dd": 31,
+              "#7f0348c1e2dd": 27,
               "login": 1
             },
             "countsFrom": {
@@ -18980,7 +18959,7 @@
             "expected": "#2456d866eeb3",
             "suggestion": "#2456d866eeb3",
             "counts": {
-              "#2456d866eeb3": 23
+              "#2456d866eeb3": 22
             },
             "countsFrom": {
               "kind": "repo",

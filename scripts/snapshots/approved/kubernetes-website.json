@@ -6218,19 +6218,15 @@
           "dimension": "term.login.verb",
           "status": "convention",
           "winner": "#7f0348c1e2dd",
-          "totalObservations": 11,
-          "docs": 10,
+          "totalObservations": 7,
+          "docs": 6,
           "values": [
             {
               "value": "#7f0348c1e2dd",
-              "observations": 11,
-              "docs": 10,
+              "observations": 7,
+              "docs": 6,
               "share": 1,
               "evidence": [
-                {
-                  "file": "content/en/docs/concepts/cluster-administration/_index.md",
-                  "line": 103
-                },
                 {
                   "file": "content/en/docs/contribute/advanced.md",
                   "line": 182
@@ -6244,8 +6240,12 @@
                   "line": 135
                 },
                 {
-                  "file": "content/en/docs/concepts/cluster-administration/logging.md",
-                  "line": 263
+                  "file": "content/en/docs/reference/access-authn-authz/authorization.md",
+                  "line": 18
+                },
+                {
+                  "file": "content/en/docs/tasks/configure-pod-container/pull-image-private-registry.md",
+                  "line": 27
                 }
               ]
             }
