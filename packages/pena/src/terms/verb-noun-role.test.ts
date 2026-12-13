@@ -121,6 +121,224 @@ describe("rule 1: inflection", () => {
   });
 });
 
+describe("rule 1a: plural or -ing noun before in/on", () => {
+  // Tags are the real tagger output for each sentence.
+  it("records nothing when a determiner comes before", () => {
+    const tags = tagsOf(
+      "Find/verb",
+      "the/determiner",
+      "logs/noun",
+      "in/noun",
+      "{CODE}/placeholder",
+    );
+    expect(termRole(tags, 2, 3, "log in")).toBe(undefined);
+    // Only (a) applies: nothing follows.
+    expect(
+      termRole(
+        tagsOf("the/determiner", "logs/noun", "on/noun"),
+        1,
+        2,
+        "log on",
+      ),
+    ).toBe(undefined);
+    expect(
+      termRole(tagsOf("your/pronoun", "logs/noun", "on/noun"), 1, 2, "log on"),
+    ).toBe(undefined);
+  });
+
+  it.each([
+    ["a placeholder", "{CODE}/placeholder"],
+    ["a noun", "JSON/noun"],
+    ["a proper noun", "GitLab/properNoun"],
+    ["a number", "3/number"],
+    ["an adjective", "third-party/adjective"],
+    ["a determiner", "your/pronoun"],
+    ["a determiner word", "the/determiner"],
+  ])("records nothing when %s follows", (_name, next) => {
+    const tags = tagsOf("GitLab/noun", "logs/verb", "in/verb", next);
+    expect(termRole(tags, 1, 2, "log in")).toBe(undefined);
+  });
+
+  it("records nothing for a sentence-start plural before a noun phrase", () => {
+    const tags = tagsOf(
+      "Logs/verb",
+      "in/verb",
+      "your/pronoun",
+      "GitLab/properNoun",
+      "installation/noun",
+    );
+    expect(termRole(tags, 0, 1, "log in")).toBe(undefined);
+  });
+
+  it("records nothing for an -ing form before a noun phrase", () => {
+    const tags = tagsOf(
+      "structured/verb",
+      "logging/verb",
+      "in/verb",
+      "place/noun",
+    );
+    expect(termRole(tags, 1, 2, "log in")).toBe(undefined);
+    expect(
+      termRole(tagsOf("opting/verb", "in/verb", "JSON/noun"), 0, 1, "opt in"),
+    ).toBe(undefined);
+  });
+
+  it("applies to every verb ending in in or on", () => {
+    expect(
+      termRole(tagsOf("signs/verb", "on/verb", "JSON/noun"), 0, 1, "sign on"),
+    ).toBe(undefined);
+    expect(
+      termRole(tagsOf("adds/verb", "on/verb", "JSON/noun"), 0, 1, "add on"),
+    ).toBe(undefined);
+  });
+
+  it("keeps verbs", () => {
+    const cases: readonly [string[], number, number][] = [
+      [
+        [
+          "The/determiner",
+          "user/noun",
+          "logs/verb",
+          "in/verb",
+          "./punctuation",
+        ],
+        2,
+        3,
+      ],
+      [
+        [
+          "The/determiner",
+          "user/noun",
+          "logs/verb",
+          "in/verb",
+          "to/preposition",
+          "GitLab/properNoun",
+        ],
+        2,
+        3,
+      ],
+      [
+        [
+          "Signing/verb",
+          "in/verb",
+          "to/preposition",
+          "GitLab/properNoun",
+          "is/verb",
+        ],
+        0,
+        1,
+      ],
+      [
+        [
+          "After/conjunction",
+          "she/pronoun",
+          "logs/verb",
+          "in/verb",
+          ",/punctuation",
+          "the/determiner",
+        ],
+        2,
+        3,
+      ],
+      [
+        [
+          "Each/determiner",
+          "user/noun",
+          "logs/verb",
+          "in/verb",
+          "with/preposition",
+          "a/determiner",
+          "token/noun",
+        ],
+        2,
+        3,
+      ],
+    ];
+    for (const [pieces, first, last] of cases) {
+      expect(termRole(tagsOf(...pieces), first, last, "log in")).toBe("verb");
+    }
+  });
+
+  it("keeps a verb before a time or frequency phrase", () => {
+    const tags = tagsOf(
+      "The/determiner",
+      "user/noun",
+      "logs/verb",
+      "in/preposition",
+      "each/determiner",
+      "time/noun",
+    );
+    expect(termRole(tags, 2, 3, "log in")).toBe("verb");
+  });
+
+  it("leaves -ed forms alone", () => {
+    expect(
+      termRole(
+        tagsOf("Logged/verb", "in/verb", "users/noun", "see/verb"),
+        0,
+        1,
+        "log in",
+      ),
+    ).toBe("verb");
+    expect(
+      termRole(
+        tagsOf("Logged/verb", "in/verb", "to/preposition", "GitLab/properNoun"),
+        0,
+        1,
+        "log in",
+      ),
+    ).toBe("verb");
+  });
+
+  it("leaves a value ending in up alone", () => {
+    expect(
+      termRole(
+        tagsOf(
+          "The/determiner",
+          "script/noun",
+          "sets/verb",
+          "up/verb",
+          "the/determiner",
+          "runner/noun",
+        ),
+        2,
+        3,
+        "set up",
+      ),
+    ).toBe("verb");
+    expect(
+      termRole(
+        tagsOf("the/determiner", "sets/noun", "up/verb", "JSON/noun"),
+        1,
+        2,
+        "set up",
+      ),
+    ).toBe("verb");
+  });
+
+  it("leaves closed and hyphen forms alone", () => {
+    expect(termRole(tagsOf("logins/noun", "JSON/noun"), 0, 0, "login")).toBe(
+      "noun",
+    );
+    expect(
+      termRole(
+        tagsOf("the/determiner", "logs-in/verb", "the/determiner"),
+        1,
+        1,
+        "log in",
+      ),
+    ).toBe("verb");
+    expect(
+      termRole(
+        tagsOf("logs/verb", "-", "in/verb", "the/determiner"),
+        0,
+        2,
+        "log in",
+      ),
+    ).toBe("verb");
+  });
+});
+
 describe("rule 2: noun phrase before", () => {
   it("calls a word after a determiner a noun", () => {
     expect(termRole(tagsOf("the", "setup/verb"), 1, 1, "setup")).toBe("noun");

@@ -25,7 +25,7 @@
       "untypedDocs": 4
     },
     "tooFewDocs": null,
-    "conventionCount": 275,
+    "conventionCount": 274,
     "evidenceUnavailableDocs": 0,
     "repo": {
       "docs": 3158,
@@ -3419,34 +3419,34 @@
           "dimension": "term.checkin.verb",
           "status": "convention",
           "winner": "#086977782914",
-          "totalObservations": 53,
-          "docs": 45,
+          "totalObservations": 30,
+          "docs": 27,
           "values": [
             {
               "value": "#086977782914",
-              "observations": 53,
-              "docs": 45,
+              "observations": 30,
+              "docs": 27,
               "share": 1,
               "evidence": [
                 {
-                  "file": "doc/administration/geo/disaster_recovery/planned_failover.md",
-                  "line": 332
+                  "file": "doc/administration/geo/secondary_proxy/runners.md",
+                  "line": 63
                 },
                 {
                   "file": "doc/development/advanced_search.md",
                   "line": 2980
                 },
                 {
-                  "file": "doc/releases/16/gitlab-16-10-released.md",
-                  "line": 336
-                },
-                {
-                  "file": "doc/update/convert_to_ee/package_troubleshooting.md",
-                  "line": 41
-                },
-                {
                   "file": "doc/user/application_security/dependency_scanning/legacy_dependency_scanning/_index.md",
                   "line": 917
+                },
+                {
+                  "file": "doc/administration/incoming_email.md",
+                  "line": 110
+                },
+                {
+                  "file": "doc/administration/postgresql/vacuum.md",
+                  "line": 198
                 }
               ]
             }
@@ -8817,24 +8817,6 @@
           "otherObservations": 0
         },
         {
-          "dimension": "term.lockin.verb",
-          "status": "too-few-docs",
-          "winner": null,
-          "totalObservations": 1,
-          "docs": 1,
-          "values": [
-            {
-              "value": "#39acea90924d",
-              "observations": 1,
-              "docs": 1,
-              "share": 1,
-              "evidence": []
-            }
-          ],
-          "otherValues": 0,
-          "otherObservations": 0
-        },
-        {
           "dimension": "term.login.noun",
           "status": "convention",
           "winner": "login",
@@ -8877,34 +8859,34 @@
           "dimension": "term.login.verb",
           "status": "convention",
           "winner": "#7f0348c1e2dd",
-          "totalObservations": 122,
-          "docs": 90,
+          "totalObservations": 72,
+          "docs": 56,
           "values": [
             {
               "value": "#7f0348c1e2dd",
-              "observations": 120,
-              "docs": 89,
-              "share": 0.9836,
+              "observations": 70,
+              "docs": 55,
+              "share": 0.9722,
               "evidence": [
                 {
-                  "file": "doc/administration/auth/oidc.md",
-                  "line": 526
+                  "file": "doc/administration/cicd/limits.md",
+                  "line": 474
                 },
                 {
                   "file": "doc/api/graphql/reference/enums.md",
                   "line": 6472
                 },
                 {
-                  "file": "doc/ci/jobs/job_logs.md",
-                  "line": 28
+                  "file": "doc/ci/services/mysql.md",
+                  "line": 83
                 },
                 {
                   "file": "doc/development/advanced_search.md",
                   "line": 1958
                 },
                 {
-                  "file": "doc/editor_extensions/jetbrains_ide/jetbrains_troubleshooting.md",
-                  "line": 96
+                  "file": "doc/install/self_compiled/_index.md",
+                  "line": 1052
                 }
               ]
             },
@@ -8912,7 +8894,7 @@
               "value": "login",
               "observations": 2,
               "docs": 2,
-              "share": 0.0164,
+              "share": 0.0278,
               "evidence": []
             }
           ],
@@ -8939,38 +8921,17 @@
         },
         {
           "dimension": "term.logon.verb",
-          "status": "convention",
-          "winner": "#460f414f602d",
-          "totalObservations": 12,
-          "docs": 12,
+          "status": "too-few-docs",
+          "winner": null,
+          "totalObservations": 3,
+          "docs": 3,
           "values": [
             {
               "value": "#460f414f602d",
-              "observations": 12,
-              "docs": 12,
+              "observations": 3,
+              "docs": 3,
               "share": 1,
-              "evidence": [
-                {
-                  "file": "doc/administration/geo/replication/troubleshooting/synchronization_verification.md",
-                  "line": 521
-                },
-                {
-                  "file": "doc/ci/jobs/job_logs.md",
-                  "line": 231
-                },
-                {
-                  "file": "doc/development/documentation/styleguide/word_list.md",
-                  "line": 1848
-                },
-                {
-                  "file": "doc/releases/19/gitlab-19-6-released/gitlab-runner-19-6.md",
-                  "line": 39
-                },
-                {
-                  "file": "doc/security/security_telemetry.md",
-                  "line": 134
-                }
-              ]
+              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -15612,13 +15573,13 @@
           "dimension": "term.signin.verb",
           "status": "convention",
           "winner": "#2456d866eeb3",
-          "totalObservations": 958,
-          "docs": 375,
+          "totalObservations": 954,
+          "docs": 372,
           "values": [
             {
               "value": "#2456d866eeb3",
-              "observations": 952,
-              "docs": 375,
+              "observations": 948,
+              "docs": 372,
               "share": 0.9937,
               "evidence": [
                 {
@@ -15733,13 +15694,13 @@
           "dimension": "term.signon.verb",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 4,
-          "docs": 4,
+          "totalObservations": 3,
+          "docs": 3,
           "values": [
             {
               "value": "#f764d83cc406",
-              "observations": 4,
-              "docs": 4,
+              "observations": 3,
+              "docs": 3,
               "share": 1,
               "evidence": []
             }

@@ -1,4 +1,5 @@
 import type { TaggedToken } from "../language/tag-tokens.js";
+import { wordFormOf } from "./word-forms.js";
 
 export type TermRole = "verb" | "noun";
 
@@ -76,6 +77,28 @@ const NOUN_LIKE: ReadonlySet<string> = new Set([
   "number",
 ]);
 
+/** Last words of a verb form that a plural or "-ing" noun can also precede. */
+const PREPOSITION_PARTICLES: ReadonlySet<string> = new Set(["in", "on"]);
+
+/** Tags of a token that starts a noun phrase after the match (rule 1a). */
+const NOUN_PHRASE_START: ReadonlySet<string> = new Set([
+  "noun",
+  "properNoun",
+  "placeholder",
+  "number",
+  "adjective",
+]);
+
+/**
+ * Determiners that, right after the match, usually start a time or frequency
+ * phrase and not a noun phrase ("logs in every morning", "logs in each time").
+ */
+const TIME_OR_QUANTITY_STARTS: ReadonlySet<string> = new Set([
+  "every",
+  "each",
+  "another",
+]);
+
 /** How many adverb tokens rule 4 may skip between a verb-before word and the match. */
 const MAX_ADVERBS_BEFORE = 2;
 
@@ -122,6 +145,42 @@ function words(text: string): string[] {
     .toLowerCase()
     .split(/[ -]/u)
     .filter((word) => word !== "");
+}
+
+/**
+ * Rule 1a: "logs in" and "logging in" are nouns before a noun phrase ("the
+ * logs in /var/log", "logs in JSON format"), so the rules record nothing.
+ * Only the "-s"/"-es" and "-ing" forms of an open verb form ending in "in" or
+ * "on" are looked at.
+ */
+function isNounBeforePreposition(
+  tags: readonly TaggedToken[],
+  first: number,
+  last: number,
+  value: string,
+  matchedText: string,
+): boolean {
+  const lastWord = words(value).at(-1);
+  if (lastWord === undefined || !PREPOSITION_PARTICLES.has(lastWord)) {
+    return false;
+  }
+  const form = wordFormOf(value, matchedText);
+  if (form !== "third" && form !== "ing") {
+    return false;
+  }
+  const beforeWord = lower(tags[first - 1]);
+  if (beforeWord !== undefined && isDeterminer(beforeWord)) {
+    return true;
+  }
+  const after = tags[last + 1];
+  if (after === undefined) {
+    return false;
+  }
+  const afterWord = after.text.toLowerCase();
+  if (TIME_OR_QUANTITY_STARTS.has(afterWord)) {
+    return false;
+  }
+  return isDeterminer(afterWord) || NOUN_PHRASE_START.has(after.pos);
 }
 
 /**
@@ -175,6 +234,13 @@ export function termRole(
   if (matchedFirst !== undefined && valueFirst !== undefined) {
     if (matchedWords.length >= 2) {
       if (matchedFirst !== valueFirst) {
+        const matchedText = matched.map((token) => token.text).join(" ");
+        if (
+          isOpen &&
+          isNounBeforePreposition(tags, first, last, value, matchedText)
+        ) {
+          return undefined;
+        }
         return "verb";
       }
     } else if (

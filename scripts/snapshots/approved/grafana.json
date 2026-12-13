@@ -1177,13 +1177,13 @@
           "dimension": "term.addon.verb",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 2,
-          "docs": 2,
+          "totalObservations": 1,
+          "docs": 1,
           "values": [
             {
               "value": "#ed447993f36b",
-              "observations": 2,
-              "docs": 2,
+              "observations": 1,
+              "docs": 1,
               "share": 1,
               "evidence": []
             }
@@ -2400,24 +2400,6 @@
                   "line": 42
                 }
               ]
-            }
-          ],
-          "otherValues": 0,
-          "otherObservations": 0
-        },
-        {
-          "dimension": "term.checkin.verb",
-          "status": "too-few-docs",
-          "winner": null,
-          "totalObservations": 2,
-          "docs": 2,
-          "values": [
-            {
-              "value": "#086977782914",
-              "observations": 2,
-              "docs": 2,
-              "share": 1,
-              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -5827,22 +5809,22 @@
           "dimension": "term.login.verb",
           "status": "convention",
           "winner": "#7f0348c1e2dd",
-          "totalObservations": 208,
-          "docs": 87,
+          "totalObservations": 185,
+          "docs": 69,
           "values": [
             {
               "value": "#7f0348c1e2dd",
-              "observations": 187,
-              "docs": 84,
-              "share": 0.899,
+              "observations": 164,
+              "docs": 66,
+              "share": 0.8865,
               "evidence": [
                 {
                   "file": "docs/sources/administration/enterprise-licensing/_index.md",
                   "line": 140
                 },
                 {
-                  "file": "docs/sources/alerting/_index.md",
-                  "line": 62
+                  "file": "docs/sources/alerting/set-up/configure-rbac/_index.md",
+                  "line": 22
                 },
                 {
                   "file": "docs/sources/as-code/git-sync/git-sync-setup/_index.md",
@@ -5862,7 +5844,7 @@
               "value": "login",
               "observations": 21,
               "docs": 16,
-              "share": 0.101,
+              "share": 0.1135,
               "evidence": []
             }
           ],

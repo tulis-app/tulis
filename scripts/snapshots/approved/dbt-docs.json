@@ -2544,26 +2544,18 @@
           "dimension": "term.checkin.verb",
           "status": "convention",
           "winner": "#086977782914",
-          "totalObservations": 15,
-          "docs": 13,
+          "totalObservations": 8,
+          "docs": 7,
           "values": [
             {
               "value": "#086977782914",
-              "observations": 15,
-              "docs": 13,
+              "observations": 8,
+              "docs": 7,
               "share": 1,
               "evidence": [
                 {
                   "file": "website/docs/community/resources/maintaining-a-channel.md",
                   "line": 39
-                },
-                {
-                  "file": "website/docs/docs/build/project-checks.md",
-                  "line": 15
-                },
-                {
-                  "file": "website/docs/reference/project-configs/check-paths.md",
-                  "line": 22
                 },
                 {
                   "file": "website/docs/docs/dbt-ai/wizard-telemetry.md",
@@ -2572,6 +2564,14 @@
                 {
                   "file": "website/docs/docs/dbt-versions/2023-release-notes.md",
                   "line": 566
+                },
+                {
+                  "file": "website/docs/docs/deploy/ci-jobs.md",
+                  "line": 93
+                },
+                {
+                  "file": "website/docs/docs/platform/connect-data-platform/connect-postgresql-alloydb.md",
+                  "line": 63
                 }
               ]
             }
@@ -6372,13 +6372,13 @@
           "dimension": "term.lockin.verb",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 2,
-          "docs": 2,
+          "totalObservations": 1,
+          "docs": 1,
           "values": [
             {
               "value": "#39acea90924d",
-              "observations": 2,
-              "docs": 2,
+              "observations": 1,
+              "docs": 1,
               "share": 1,
               "evidence": []
             }
@@ -6436,14 +6436,14 @@
           "dimension": "term.login.verb",
           "status": "convention",
           "winner": "#7f0348c1e2dd",
-          "totalObservations": 135,
-          "docs": 73,
+          "totalObservations": 128,
+          "docs": 68,
           "values": [
             {
               "value": "#7f0348c1e2dd",
-              "observations": 126,
-              "docs": 68,
-              "share": 0.9333,
+              "observations": 119,
+              "docs": 63,
+              "share": 0.9297,
               "evidence": [
                 {
                   "file": "website/docs/docs/about-dbt-extension.md",
@@ -6471,7 +6471,7 @@
               "value": "login",
               "observations": 9,
               "docs": 9,
-              "share": 0.0667,
+              "share": 0.0703,
               "evidence": []
             }
           ],
@@ -7790,14 +7790,14 @@
           "dimension": "term.optin.verb",
           "status": "convention",
           "winner": "#d858ca6d8cdc",
-          "totalObservations": 25,
-          "docs": 21,
+          "totalObservations": 24,
+          "docs": 20,
           "values": [
             {
               "value": "#d858ca6d8cdc",
-              "observations": 22,
-              "docs": 19,
-              "share": 0.88,
+              "observations": 21,
+              "docs": 18,
+              "share": 0.875,
               "evidence": [
                 {
                   "file": "website/docs/docs/about-dbt-extension.md",
@@ -7825,7 +7825,7 @@
               "value": "opt-in",
               "observations": 3,
               "docs": 3,
-              "share": 0.12,
+              "share": 0.125,
               "evidence": []
             }
           ],
@@ -11025,12 +11025,12 @@
           "dimension": "term.signin.verb",
           "status": "convention",
           "winner": "#2456d866eeb3",
-          "totalObservations": 132,
+          "totalObservations": 131,
           "docs": 58,
           "values": [
             {
               "value": "#2456d866eeb3",
-              "observations": 131,
+              "observations": 130,
               "docs": 58,
               "share": 0.9924,
               "evidence": [
@@ -18334,7 +18334,7 @@
             "expected": "#7f0348c1e2dd",
             "suggestion": "#7f0348c1e2dd",
             "counts": {
-              "#7f0348c1e2dd": 48,
+              "#7f0348c1e2dd": 46,
               "login": 7
             },
             "countsFrom": {
@@ -18342,11 +18342,6 @@
               "docType": "docs"
             },
             "evidence": [
-              {
-                "file": "website/docs/docs/dbt-versions/2023-release-notes.md",
-                "line": 698,
-                "text": "#88a3ef93249a"
-              },
               {
                 "file": "website/docs/docs/dbt-versions/dbt-platform-release-notes-gen.md",
                 "line": 384,
@@ -18363,9 +18358,14 @@
                 "text": "#6e67d9dd7bac"
               },
               {
-                "file": "website/docs/docs/dbt-versions/dbt-upgrade/01-upgrading-to-v2.md",
-                "line": 651,
-                "text": "#ae54d078ed68"
+                "file": "website/docs/docs/platform/manage-access/about-access.md",
+                "line": 128,
+                "text": "#4c0b757d2543"
+              },
+              {
+                "file": "website/docs/docs/dbt-ai/pricing-billing/trial-and-billing.md",
+                "line": 59,
+                "text": "#c694fef8c9ce"
               }
             ]
           },
@@ -26260,7 +26260,7 @@
             "expected": "#7f0348c1e2dd",
             "suggestion": "#7f0348c1e2dd",
             "counts": {
-              "#7f0348c1e2dd": 49,
+              "#7f0348c1e2dd": 47,
               "login": 7
             },
             "countsFrom": {
@@ -27373,7 +27373,7 @@
             "expected": "#7f0348c1e2dd",
             "suggestion": "#7f0348c1e2dd",
             "counts": {
-              "#7f0348c1e2dd": 48,
+              "#7f0348c1e2dd": 46,
               "login": 7
             },
             "countsFrom": {
