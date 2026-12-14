@@ -22,6 +22,25 @@ function tagsOf(...pieces: string[]): TaggedToken[] {
   });
 }
 
+describe("rule 0: hyphen form before and / or", () => {
+  it.each(["and", "or", "And"])("skips when %s follows", (word) => {
+    expect(
+      termRole(tagsOf("sign-in/noun", word, "x/noun"), 0, 0, "sign in"),
+    ).toBe(undefined);
+  });
+
+  it("still reads an open form before and", () => {
+    expect(
+      termRole(
+        tagsOf("you", "sign/verb", "in/adverb", "and", "x/noun"),
+        1,
+        2,
+        "sign in",
+      ),
+    ).toBe("verb");
+  });
+});
+
 describe("rule 0a: hyphen form before a modifier target", () => {
   it.each(["noun", "properNoun", "adjective", "placeholder"])(
     "skips when a %s follows",

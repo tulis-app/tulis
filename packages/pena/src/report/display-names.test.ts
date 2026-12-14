@@ -51,6 +51,12 @@ describe("dimensionLabel", () => {
     expect(dimensionLabel("term.sign-in")).toBe("Sign in");
     expect(dimensionLabel("term.sign-in.verb")).toBe("Sign in (verb)");
     expect(dimensionLabel("term.sign-in.noun")).toBe("Sign in (noun)");
+    expect(dimensionLabel("term.howto.before-noun")).toBe(
+      "Howto (before a noun)",
+    );
+    expect(dimensionLabel("term.read-only.elsewhere")).toBe(
+      "Read only (elsewhere)",
+    );
   });
 
   it("labels code language groups", () => {
@@ -173,6 +179,12 @@ describe("plain labels", () => {
     expect(plainDimensionLabel("term.sign-in")).toBe("Sign in");
     expect(plainDimensionLabel("term.sign-in.verb")).toBe("Sign in (verb)");
     expect(plainDimensionLabel("term.set-up.noun")).toBe("Set up (noun)");
+    expect(plainDimensionLabel("term.how-to.before-noun")).toBe(
+      "How to (before a noun)",
+    );
+    expect(plainDimensionLabel("term.how-to.elsewhere")).toBe(
+      "How to (elsewhere)",
+    );
     expect(plainDimensionLabel("mystery.a_b")).toBe("mystery.a_b");
   });
 

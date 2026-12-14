@@ -831,6 +831,12 @@ describe("check messages", () => {
   it("names checks: terms get a Wording prefix", () => {
     expect(plainCheckName("term.sign-in")).toBe("Wording: Sign in");
     expect(plainCheckName("term.sign-in.verb")).toBe("Wording: Sign in (verb)");
+    expect(plainCheckName("term.how-to.before-noun")).toBe(
+      "Wording: How to (before a noun)",
+    );
+    expect(plainCheckName("term.how-to.elsewhere")).toBe(
+      "Wording: How to (elsewhere)",
+    );
     expect(plainCheckName("heading.case.h1")).toBe("Page title case");
   });
 
