@@ -2,7 +2,7 @@ import type { SourceRange } from "../markdown/ignored-ranges.js";
 import type { PreparedSentence } from "../prepare/prepare-doc.js";
 import { MAX_OBSERVATION_VALUE_LENGTH } from "../extract/observation.js";
 import { termKey } from "./term-key.js";
-import { inflectedForms } from "./word-forms.js";
+import { inflectedForms, wordFormOf } from "./word-forms.js";
 
 export interface TermEntry {
   /** A variant as written in its group. */
@@ -42,6 +42,10 @@ interface KeyTarget {
   readonly baseWordKey: string;
   /** Key of the same word in the inflected form (inflected keys only). */
   readonly formWordKey: string;
+  /** An "-ed" or "-ing" form (inflected keys only). */
+  readonly verbEnding: boolean;
+  /** Key characters before the ending starts (inflected keys only). */
+  readonly endingAt: number;
 }
 
 interface Candidate {
@@ -53,6 +57,10 @@ interface Candidate {
 
 const WHITESPACE = /\s+/gu;
 const BLANK = /^\s*$/u;
+/** How far a code-like check looks to each side of a match. */
+const RUN_LIMIT = 200;
+/** How far back a shortcode opener is searched for. */
+const SHORTCODE_LOOKBACK = 2000;
 const HYPHEN_2010 = String.fromCodePoint(0x2010);
 const HYPHEN_2011 = String.fromCodePoint(0x2011);
 const SOFT_HYPHEN = String.fromCodePoint(0x00ad);
@@ -136,6 +144,92 @@ function changedWord(
   return { offset: 0, baseWordKey: "", formWordKey: "" };
 }
 
+function isSpace(char: string): boolean {
+  return char.trim() === "";
+}
+
+function isLetter(char: string): boolean {
+  return char.toLowerCase() !== char.toUpperCase();
+}
+
+function isLetterOrDigit(char: string): boolean {
+  return isLetter(char) || (char >= "0" && char <= "9");
+}
+
+function isLower(char: string): boolean {
+  return char.toUpperCase() !== char && char.toLowerCase() === char;
+}
+
+function isUpper(char: string): boolean {
+  return char.toLowerCase() !== char && char.toUpperCase() === char;
+}
+
+/**
+ * Whether text reads like code: a lower case letter straight before a capital
+ * (camelCase), one of `_ / \ = @`, or a colon with a letter, a digit or `//`
+ * straight after. One pass, no backtracking.
+ */
+function looksLikeCode(text: string): boolean {
+  for (let i = 0; i < text.length; i += 1) {
+    const char = text.charAt(i);
+    const next = text.charAt(i + 1);
+    if (
+      char === "_" ||
+      char === "/" ||
+      char === "\\" ||
+      char === "=" ||
+      char === "@"
+    ) {
+      return true;
+    }
+    if (
+      char === ":" &&
+      (isLetterOrDigit(next) || text.startsWith("//", i + 1))
+    ) {
+      return true;
+    }
+    if (next !== "" && isLower(char) && isUpper(next)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * The non-whitespace text around a masked range: the match, and up to
+ * RUN_LIMIT characters on each side that touch it without whitespace.
+ */
+function runAround(text: string, start: number, end: number): string {
+  let from = start;
+  while (
+    from > 0 &&
+    start - from < RUN_LIMIT &&
+    !isSpace(text.charAt(from - 1))
+  ) {
+    from -= 1;
+  }
+  let to = end;
+  while (
+    to < text.length &&
+    to - end < RUN_LIMIT &&
+    !isSpace(text.charAt(to))
+  ) {
+    to += 1;
+  }
+  return text.slice(from, to);
+}
+
+/** Whether a source offset sits inside a `{{< ... >}}` or `{{% ... %}}`. */
+function insideShortcode(source: string, offset: number): boolean {
+  const before = source.slice(Math.max(0, offset - SHORTCODE_LOOKBACK), offset);
+  const open = Math.max(before.lastIndexOf("{{<"), before.lastIndexOf("{{%"));
+  if (open < 0) {
+    return false;
+  }
+  const rest = before.slice(open + 3);
+  return !rest.includes(">}}") && !rest.includes("%}}");
+}
+
 function byKey(
   a: { readonly key: string },
   b: { readonly key: string },
@@ -173,19 +267,27 @@ export function createTermMatcher(entries: readonly TermEntry[]): TermMatcher {
         offset: 0,
         baseWordKey: baseKey,
         formWordKey: baseKey,
+        verbEnding: false,
+        endingAt: 0,
       },
     });
     for (const form of inflectedForms(entry.text)) {
       const key = termKey(form);
       if (key !== "" && !seen.has(key)) {
         seen.add(key);
+        const changed = changedWord(baseWords, baseWordKeys, form);
+        const shape = wordFormOf(entry.text, form);
         records.push({
           key,
           target: {
             group: entry.group,
             entry: entryIndex,
             isBase: false,
-            ...changedWord(baseWords, baseWordKeys, form),
+            ...changed,
+            verbEnding: shape === "past" || shape === "ing",
+            endingAt:
+              changed.offset +
+              commonPrefixLength(changed.formWordKey, changed.baseWordKey),
           },
         });
       }
@@ -272,6 +374,37 @@ export function createTermMatcher(entries: readonly TermEntry[]): TermMatcher {
       }
       return ok;
     };
+    /**
+     * The written text is two or more whitespace-separated words and the verb
+     * ending starts in the last of them ("file named" for "filename").
+     */
+    const endsOnLastOfSeveral = (
+      start: number,
+      end: number,
+      keyLength: number,
+      endingAt: number,
+    ): boolean => {
+      let word = end;
+      let wordKeyLength = 0;
+      while (word > start) {
+        const previous = tokens[word - 1];
+        const current = tokens[word];
+        if (
+          previous === undefined ||
+          current === undefined ||
+          previous.source.end !== current.source.start
+        ) {
+          break;
+        }
+        wordKeyLength += keyOf(word).length;
+        word -= 1;
+      }
+      if (word === start) {
+        return false;
+      }
+      wordKeyLength += keyOf(word).length;
+      return endingAt >= keyLength - wordKeyLength;
+    };
     const lastEnd = new Map<number, number>();
     const matches: TermMatch[] = [];
 
@@ -322,6 +455,12 @@ export function createTermMatcher(entries: readonly TermEntry[]): TermMatcher {
           if (target === undefined) {
             continue;
           }
+          if (
+            target.verbEnding &&
+            endsOnLastOfSeveral(start, end, windowKey.length, target.endingAt)
+          ) {
+            continue;
+          }
           const candidate: Candidate = {
             target,
             matchedKey: windowKey,
@@ -350,6 +489,17 @@ export function createTermMatcher(entries: readonly TermEntry[]): TermMatcher {
           ? written
           : restoreBase(written, candidate.target);
         if (value.length > MAX_OBSERVATION_VALUE_LENGTH) {
+          continue;
+        }
+        const runText = runAround(
+          sentence.text,
+          first.maskedStart - sentence.maskedStart,
+          last.maskedEnd - sentence.maskedStart,
+        );
+        if (
+          looksLikeCode(runText) ||
+          insideShortcode(source, first.source.start)
+        ) {
           continue;
         }
         lastEnd.set(group, candidate.lastToken);

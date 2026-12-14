@@ -1336,14 +1336,14 @@
           "dimension": "term.argocd",
           "status": "convention",
           "winner": "#b9549e9e9e77",
-          "totalObservations": 45,
-          "docs": 23,
+          "totalObservations": 38,
+          "docs": 19,
           "values": [
             {
               "value": "#b9549e9e9e77",
               "observations": 38,
               "docs": 19,
-              "share": 0.8444,
+              "share": 1,
               "evidence": [
                 {
                   "file": "source/kubernetes/cheatsheet.html.md",
@@ -1366,13 +1366,6 @@
                   "line": 69
                 }
               ]
-            },
-            {
-              "value": "argocd",
-              "observations": 7,
-              "docs": 4,
-              "share": 0.1556,
-              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -1478,28 +1471,21 @@
           "dimension": "term.automerge",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 6,
+          "totalObservations": 4,
           "docs": 2,
           "values": [
             {
               "value": "auto-merge",
               "observations": 3,
               "docs": 1,
-              "share": 0.5,
-              "evidence": []
-            },
-            {
-              "value": "#24ef2adb7599",
-              "observations": 2,
-              "docs": 1,
-              "share": 0.3333,
+              "share": 0.75,
               "evidence": []
             },
             {
               "value": "automerge",
               "observations": 1,
               "docs": 1,
-              "share": 0.1667,
+              "share": 0.25,
               "evidence": []
             }
           ],
@@ -1610,13 +1596,13 @@
           "dimension": "term.backup.noun",
           "status": "convention",
           "winner": "backup",
-          "totalObservations": 70,
-          "docs": 11,
+          "totalObservations": 57,
+          "docs": 10,
           "values": [
             {
               "value": "backup",
-              "observations": 70,
-              "docs": 11,
+              "observations": 57,
+              "docs": 10,
               "share": 1,
               "evidence": [
                 {
@@ -1632,12 +1618,12 @@
                   "line": 249
                 },
                 {
-                  "file": "source/manual/databases.html.md",
-                  "line": 31
-                },
-                {
                   "file": "source/manual/fall-back-to-aws-cloudfront.html.md",
                   "line": 9
+                },
+                {
+                  "file": "source/manual/fix-out-of-date-search-indices.html.md",
+                  "line": 15
                 }
               ]
             }
@@ -1649,21 +1635,21 @@
           "dimension": "term.backup.verb",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 11,
+          "totalObservations": 10,
           "docs": 3,
           "values": [
             {
               "value": "#1cd0a91b4f07",
-              "observations": 9,
+              "observations": 8,
               "docs": 1,
-              "share": 0.8182,
+              "share": 0.8,
               "evidence": []
             },
             {
               "value": "backup",
               "observations": 2,
               "docs": 2,
-              "share": 0.1818,
+              "share": 0.2,
               "evidence": []
             }
           ],
@@ -2271,12 +2257,12 @@
           "dimension": "term.datasource",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 4,
+          "totalObservations": 3,
           "docs": 3,
           "values": [
             {
               "value": "#40c265bedde3",
-              "observations": 4,
+              "observations": 3,
               "docs": 3,
               "share": 1,
               "evidence": []
@@ -2855,21 +2841,14 @@
           "dimension": "term.filename",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 6,
-          "docs": 3,
+          "totalObservations": 4,
+          "docs": 1,
           "values": [
             {
               "value": "filename",
               "observations": 4,
               "docs": 1,
-              "share": 0.6667,
-              "evidence": []
-            },
-            {
-              "value": "#879d92bdd5bb",
-              "observations": 2,
-              "docs": 2,
-              "share": 0.3333,
+              "share": 1,
               "evidence": []
             }
           ],
@@ -3012,14 +2991,14 @@
           "dimension": "term.hardcode",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 12,
-          "docs": 9,
+          "totalObservations": 11,
+          "docs": 8,
           "values": [
             {
               "value": "hardcode",
               "observations": 6,
               "docs": 6,
-              "share": 0.5,
+              "share": 0.5455,
               "evidence": [
                 {
                   "file": "source/manual/architecture-shallow-dive.html.md",
@@ -3047,7 +3026,7 @@
               "value": "hard-code",
               "observations": 5,
               "docs": 3,
-              "share": 0.4167,
+              "share": 0.4545,
               "evidence": [
                 {
                   "file": "source/manual/architecture-shallow-dive.html.md",
@@ -3062,13 +3041,6 @@
                   "line": 32
                 }
               ]
-            },
-            {
-              "value": "#1cb8ce02cfea",
-              "observations": 1,
-              "docs": 1,
-              "share": 0.0833,
-              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -4001,13 +3973,13 @@
           "dimension": "term.logout.verb",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 4,
-          "docs": 4,
+          "totalObservations": 3,
+          "docs": 3,
           "values": [
             {
               "value": "#6a832af49de9",
-              "observations": 4,
-              "docs": 4,
+              "observations": 3,
+              "docs": 3,
               "share": 1,
               "evidence": []
             }
@@ -4174,24 +4146,6 @@
               "observations": 1,
               "docs": 1,
               "share": 0.5,
-              "evidence": []
-            }
-          ],
-          "otherValues": 0,
-          "otherObservations": 0
-        },
-        {
-          "dimension": "term.macos",
-          "status": "too-few-docs",
-          "winner": null,
-          "totalObservations": 4,
-          "docs": 3,
-          "values": [
-            {
-              "value": "macos",
-              "observations": 4,
-              "docs": 3,
-              "share": 1,
               "evidence": []
             }
           ],
@@ -5498,46 +5452,24 @@
         },
         {
           "dimension": "term.reuse",
-          "status": "no-clear-convention",
+          "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 7,
+          "totalObservations": 6,
           "docs": 5,
           "values": [
             {
               "value": "reuse",
               "observations": 5,
               "docs": 4,
-              "share": 0.7143,
-              "evidence": [
-                {
-                  "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                  "line": 144
-                },
-                {
-                  "file": "source/manual/add-a-new-field-to-an-opensearch-document-type.html.md",
-                  "line": 16
-                },
-                {
-                  "file": "source/manual/test-and-build-a-project-with-github-actions.html.md",
-                  "line": 62
-                },
-                {
-                  "file": "source/manual/testing.html.md",
-                  "line": 56
-                }
-              ]
+              "share": 0.8333,
+              "evidence": []
             },
             {
               "value": "re-use",
-              "observations": 2,
+              "observations": 1,
               "docs": 1,
-              "share": 0.2857,
-              "evidence": [
-                {
-                  "file": "source/manual/intro-to-docker-advanced.html.md",
-                  "line": 242
-                }
-              ]
+              "share": 0.1667,
+              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -5666,14 +5598,14 @@
           "dimension": "term.rollout.noun",
           "status": "convention",
           "winner": "rollout",
-          "totalObservations": 20,
-          "docs": 11,
+          "totalObservations": 19,
+          "docs": 10,
           "values": [
             {
               "value": "rollout",
-              "observations": 18,
-              "docs": 9,
-              "share": 0.9,
+              "observations": 17,
+              "docs": 8,
+              "share": 0.8947,
               "evidence": [
                 {
                   "file": "source/kubernetes/cheatsheet.html.md",
@@ -5684,8 +5616,8 @@
                   "line": 95
                 },
                 {
-                  "file": "source/kubernetes/contact-platform-engineering-team.html.md",
-                  "line": 9
+                  "file": "source/kubernetes/index.html.md",
+                  "line": 25
                 },
                 {
                   "file": "source/kubernetes/manage-app/set-env-var/index.html.md",
@@ -5701,7 +5633,7 @@
               "value": "#0073ee070807",
               "observations": 2,
               "docs": 2,
-              "share": 0.1,
+              "share": 0.1053,
               "evidence": []
             }
           ],
@@ -6048,28 +5980,14 @@
           "dimension": "term.signin.noun",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 5,
-          "docs": 3,
+          "totalObservations": 3,
+          "docs": 2,
           "values": [
             {
               "value": "#2456d866eeb3",
               "observations": 3,
               "docs": 2,
-              "share": 0.6,
-              "evidence": []
-            },
-            {
-              "value": "sign-in",
-              "observations": 1,
-              "docs": 1,
-              "share": 0.2,
-              "evidence": []
-            },
-            {
-              "value": "signin",
-              "observations": 1,
-              "docs": 1,
-              "share": 0.2,
+              "share": 1,
               "evidence": []
             }
           ],
@@ -6126,14 +6044,14 @@
           "dimension": "term.signon.noun",
           "status": "convention",
           "winner": "signon",
-          "totalObservations": 29,
+          "totalObservations": 28,
           "docs": 13,
           "values": [
             {
               "value": "signon",
-              "observations": 28,
+              "observations": 27,
               "docs": 12,
-              "share": 0.9655,
+              "share": 0.9643,
               "evidence": [
                 {
                   "file": "source/manual/alerts/signon-api-user-token-expires-soon.html.md",
@@ -6161,7 +6079,7 @@
               "value": "sign-on",
               "observations": 1,
               "docs": 1,
-              "share": 0.0345,
+              "share": 0.0357,
               "evidence": []
             }
           ],
@@ -6208,21 +6126,21 @@
           "dimension": "term.signup.noun",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 16,
+          "totalObservations": 15,
           "docs": 4,
           "values": [
             {
               "value": "signup",
-              "observations": 12,
+              "observations": 11,
               "docs": 4,
-              "share": 0.75,
+              "share": 0.7333,
               "evidence": []
             },
             {
               "value": "#b8a1397fa72e",
               "observations": 4,
               "docs": 2,
-              "share": 0.25,
+              "share": 0.2667,
               "evidence": []
             }
           ],
@@ -6277,24 +6195,6 @@
           "values": [
             {
               "value": "#f3243bc436bf",
-              "observations": 1,
-              "docs": 1,
-              "share": 1,
-              "evidence": []
-            }
-          ],
-          "otherValues": 0,
-          "otherObservations": 0
-        },
-        {
-          "dimension": "term.singlesign",
-          "status": "too-few-docs",
-          "winner": null,
-          "totalObservations": 1,
-          "docs": 1,
-          "values": [
-            {
-              "value": "#c7ea464c2cd5",
               "observations": 1,
               "docs": 1,
               "share": 1,
@@ -7175,14 +7075,14 @@
           "dimension": "term.username",
           "status": "convention",
           "winner": "username",
-          "totalObservations": 21,
-          "docs": 11,
+          "totalObservations": 20,
+          "docs": 10,
           "values": [
             {
               "value": "username",
-              "observations": 20,
-              "docs": 11,
-              "share": 0.9524,
+              "observations": 19,
+              "docs": 10,
+              "share": 0.95,
               "evidence": [
                 {
                   "file": "source/kubernetes/creating-a-new-database/create-readonly-credentials-for-your-rds-database.html.md",
@@ -7197,12 +7097,12 @@
                   "line": 94
                 },
                 {
-                  "file": "source/manual/architecture-shallow-dive.html.md",
-                  "line": 108
-                },
-                {
                   "file": "source/manual/data-gov-uk-2nd-line.html.md",
                   "line": 105
+                },
+                {
+                  "file": "source/manual/github.html.md",
+                  "line": 52
                 }
               ]
             },
@@ -7210,7 +7110,7 @@
               "value": "#7935f40392d2",
               "observations": 1,
               "docs": 1,
-              "share": 0.0476,
+              "share": 0.05,
               "evidence": []
             }
           ],
@@ -7776,61 +7676,6 @@
             "otherObservations": 0
           },
           {
-            "dimension": "term.argocd",
-            "status": "no-clear-convention",
-            "winner": null,
-            "totalObservations": 15,
-            "docs": 10,
-            "values": [
-              {
-                "value": "#b9549e9e9e77",
-                "observations": 11,
-                "docs": 8,
-                "share": 0.7333,
-                "evidence": [
-                  {
-                    "file": "source/kubernetes/cheatsheet.html.md",
-                    "line": 99
-                  },
-                  {
-                    "file": "source/kubernetes/create-app/index.html.md",
-                    "line": 62
-                  },
-                  {
-                    "file": "source/kubernetes/get-started/tutorials/app-update-deploy-monitor-logs/index.html.md",
-                    "line": 27
-                  },
-                  {
-                    "file": "source/kubernetes/how-platform-works/index.html.md",
-                    "line": 69
-                  },
-                  {
-                    "file": "source/kubernetes/manage-app/manage-secrets/index.html.md",
-                    "line": 160
-                  }
-                ]
-              },
-              {
-                "value": "argocd",
-                "observations": 4,
-                "docs": 2,
-                "share": 0.2667,
-                "evidence": [
-                  {
-                    "file": "source/kubernetes/creating-a-new-database/create-readonly-credentials-for-your-rds-database.html.md",
-                    "line": 115
-                  },
-                  {
-                    "file": "source/kubernetes/how-to-disable-or-re-enable-an-app/index.html.md",
-                    "line": 55
-                  }
-                ]
-              }
-            ],
-            "otherValues": 0,
-            "otherObservations": 0
-          },
-          {
             "dimension": "term.prerequisite",
             "status": "convention",
             "winner": "prerequisite",
@@ -8170,7 +8015,7 @@
               {
                 "file": "source/kubernetes/cheatsheet.html.md",
                 "line": 17,
-                "text": "#9d82c8b99256"
+                "text": "#d25bc6b1fbee"
               },
               {
                 "file": "source/kubernetes/get-started/index.html.md",
@@ -8180,17 +8025,17 @@
               {
                 "file": "source/kubernetes/get-started/access-eks-cluster/index.html.md",
                 "line": 26,
-                "text": "#6861b8f6ac09"
+                "text": "#52ae15a884fa"
               },
               {
                 "file": "source/kubernetes/get-started/tutorials/app-config-deploy-helm-chart/index.html.md",
                 "line": 13,
-                "text": "#4f757f3132a1"
+                "text": "#d302b2daf339"
               },
               {
                 "file": "source/kubernetes/get-started/tutorials/app-update-deploy-monitor-logs/index.html.md",
                 "line": 13,
-                "text": "#b137006dce03"
+                "text": "#29f1352c8cad"
               }
             ]
           },
@@ -8274,7 +8119,7 @@
               {
                 "file": "source/kubernetes/manage-app/manage-secrets/index.html.md",
                 "line": 102,
-                "text": "#b729357c1868"
+                "text": "#a6302e16a5d8"
               },
               {
                 "file": "source/manual/alerts/data-gov-uk-high-traffic-alert.html.md",
@@ -8326,7 +8171,7 @@
               {
                 "file": "source/kubernetes/manage-app/manage-secrets/index.html.md",
                 "line": 102,
-                "text": "#b729357c1868"
+                "text": "#a6302e16a5d8"
               },
               {
                 "file": "source/manual/alerts/data-gov-uk-high-traffic-alert.html.md",
@@ -8426,18 +8271,6 @@
             "counts": {
               "period": 9,
               "none": 7
-            }
-          },
-          {
-            "checkId": "term.argocd",
-            "name": "Wording: Argocd",
-            "lines": [
-              62,
-              139
-            ],
-            "counts": {
-              "#b9549e9e9e77": 7,
-              "argocd": 2
             }
           }
         ]
@@ -8727,17 +8560,6 @@
             }
           },
           {
-            "checkId": "term.argocd",
-            "name": "Wording: Argocd",
-            "lines": [
-              27
-            ],
-            "counts": {
-              "#b9549e9e9e77": 7,
-              "argocd": 2
-            }
-          },
-          {
             "checkId": "term.redeploy",
             "name": "Wording: Redeploy",
             "lines": [
@@ -8797,7 +8619,7 @@
               {
                 "file": "source/manual/architecture-deep-dive.html.md",
                 "line": 219,
-                "text": "#60a4d565c58d"
+                "text": "#c6598a713dc4"
               },
               {
                 "file": "source/manual/architecture-shallow-dive.html.md",
@@ -8827,17 +8649,6 @@
             "counts": {
               "yes": 23,
               "no": 6
-            }
-          },
-          {
-            "checkId": "term.argocd",
-            "name": "Wording: Argocd",
-            "lines": [
-              69
-            ],
-            "counts": {
-              "#b9549e9e9e77": 7,
-              "argocd": 2
             }
           },
           {
@@ -9025,17 +8836,6 @@
             }
           },
           {
-            "checkId": "term.argocd",
-            "name": "Wording: Argocd",
-            "lines": [
-              160
-            ],
-            "counts": {
-              "#b9549e9e9e77": 7,
-              "argocd": 2
-            }
-          },
-          {
             "checkId": "ui.format",
             "name": "UI label format",
             "lines": [
@@ -9101,7 +8901,7 @@
               {
                 "file": "source/kubernetes/cheatsheet.html.md",
                 "line": 17,
-                "text": "#9d82c8b99256"
+                "text": "#d25bc6b1fbee"
               },
               {
                 "file": "source/kubernetes/create-app/index.html.md",
@@ -9116,12 +8916,12 @@
               {
                 "file": "source/kubernetes/get-started/access-eks-cluster/index.html.md",
                 "line": 26,
-                "text": "#6861b8f6ac09"
+                "text": "#52ae15a884fa"
               },
               {
                 "file": "source/kubernetes/get-started/tutorials/app-config-deploy-helm-chart/index.html.md",
                 "line": 13,
-                "text": "#4f757f3132a1"
+                "text": "#d302b2daf339"
               }
             ]
           }
@@ -9171,17 +8971,6 @@
             "counts": {
               "yes": 23,
               "no": 6
-            }
-          },
-          {
-            "checkId": "term.argocd",
-            "name": "Wording: Argocd",
-            "lines": [
-              17
-            ],
-            "counts": {
-              "#b9549e9e9e77": 7,
-              "argocd": 2
             }
           }
         ]
@@ -9280,7 +9069,7 @@
               {
                 "file": "source/kubernetes/cheatsheet.html.md",
                 "line": 17,
-                "text": "#9d82c8b99256"
+                "text": "#d25bc6b1fbee"
               },
               {
                 "file": "source/kubernetes/create-app/index.html.md",
@@ -9295,12 +9084,12 @@
               {
                 "file": "source/kubernetes/get-started/access-eks-cluster/index.html.md",
                 "line": 26,
-                "text": "#6861b8f6ac09"
+                "text": "#52ae15a884fa"
               },
               {
                 "file": "source/kubernetes/get-started/tutorials/app-config-deploy-helm-chart/index.html.md",
                 "line": 13,
-                "text": "#4f757f3132a1"
+                "text": "#d302b2daf339"
               }
             ]
           }
@@ -9370,18 +9159,6 @@
             "counts": {
               "period": 9,
               "none": 8
-            }
-          },
-          {
-            "checkId": "term.argocd",
-            "name": "Wording: Argocd",
-            "lines": [
-              21,
-              39
-            ],
-            "counts": {
-              "#b9549e9e9e77": 7,
-              "argocd": 2
             }
           }
         ]
@@ -9701,7 +9478,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -10615,7 +10392,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           }
@@ -11084,8 +10861,7 @@
             ],
             "counts": {
               "hardcode": 5,
-              "hard-code": 3,
-              "#1cb8ce02cfea": 1
+              "hard-code": 3
             }
           }
         ]
@@ -11329,7 +11105,7 @@
               {
                 "file": "source/manual/architecture-deep-dive.html.md",
                 "line": 128,
-                "text": "#0ce9478fcbeb"
+                "text": "#f6c5564999ba"
               },
               {
                 "file": "source/manual/architecture-shallow-dive.html.md",
@@ -11442,7 +11218,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -11494,7 +11270,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -11546,7 +11322,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           }
@@ -11741,7 +11517,7 @@
             "expected": "username",
             "suggestion": "username",
             "counts": {
-              "username": 8
+              "username": 7
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -11752,11 +11528,6 @@
                 "file": "source/manual/amazonmq.html.md",
                 "line": 40,
                 "text": "#047bed5f934d"
-              },
-              {
-                "file": "source/manual/architecture-shallow-dive.html.md",
-                "line": 108,
-                "text": "#72468fa542a9"
               },
               {
                 "file": "source/manual/github.html.md",
@@ -11772,6 +11543,11 @@
                 "file": "source/manual/manage-opensearch-on-aws.html.md",
                 "line": 64,
                 "text": "#0fe5aa1379ad"
+              },
+              {
+                "file": "source/manual/rotating-rds.credentials.html.md",
+                "line": 468,
+                "text": "#043986c89824"
               }
             ]
           },
@@ -12173,7 +11949,7 @@
               {
                 "file": "source/manual/backups.html.md",
                 "line": 87,
-                "text": "#93d40a99d876"
+                "text": "#281fd09994f2"
               },
               {
                 "file": "source/manual/fix-out-of-date-search-indices.html.md",
@@ -12226,7 +12002,7 @@
               {
                 "file": "source/manual/backups.html.md",
                 "line": 87,
-                "text": "#93d40a99d876"
+                "text": "#281fd09994f2"
               },
               {
                 "file": "source/manual/fix-out-of-date-search-indices.html.md",
@@ -12279,7 +12055,7 @@
               {
                 "file": "source/manual/backups.html.md",
                 "line": 87,
-                "text": "#93d40a99d876"
+                "text": "#281fd09994f2"
               },
               {
                 "file": "source/manual/fix-out-of-date-search-indices.html.md",
@@ -12398,7 +12174,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -12450,7 +12226,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -12502,7 +12278,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -12554,7 +12330,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -12606,7 +12382,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -12658,7 +12434,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -12710,7 +12486,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -12762,7 +12538,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -12814,7 +12590,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -12866,7 +12642,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -12918,7 +12694,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -12970,7 +12746,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -13022,7 +12798,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -14637,8 +14413,7 @@
             ],
             "counts": {
               "hardcode": 5,
-              "hard-code": 3,
-              "#1cb8ce02cfea": 1
+              "hard-code": 3
             }
           }
         ]
@@ -14757,7 +14532,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -14809,7 +14584,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -14913,7 +14688,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -14965,7 +14740,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -15433,7 +15208,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -15537,7 +15312,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           }
@@ -15710,7 +15485,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -15762,7 +15537,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -15866,7 +15641,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -15970,7 +15745,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           },
@@ -16022,7 +15797,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           }
@@ -17622,7 +17397,7 @@
               {
                 "file": "source/manual/search-alerts-and-monitoring.html.md",
                 "line": 201,
-                "text": "#5c7c3320c940"
+                "text": "#eda55b157156"
               }
             ]
           },
@@ -17825,12 +17600,12 @@
               {
                 "file": "source/manual/data-gov-uk-2nd-line.html.md",
                 "line": 33,
-                "text": "#32aa24782bce"
+                "text": "#1513f1e0018c"
               },
               {
                 "file": "source/manual/environments.html.md",
                 "line": 54,
-                "text": "#938c84ff5f81"
+                "text": "#b7e951460207"
               },
               {
                 "file": "source/manual/local-frontend-development.html.md",
@@ -20188,7 +19963,7 @@
               {
                 "file": "source/manual/github.html.md",
                 "line": 41,
-                "text": "#89c2029257c1"
+                "text": "#080d9c7abb5a"
               },
               {
                 "file": "source/manual/how-to-query-mysql-database-on-eks.html.md",
@@ -20203,7 +19978,7 @@
               {
                 "file": "source/manual/intro-to-docker-advanced.html.md",
                 "line": 22,
-                "text": "#e57c72dad860"
+                "text": "#bb2aed3ff112"
               }
             ]
           }
@@ -20491,7 +20266,7 @@
               {
                 "file": "source/manual/howto-diagnose-and-fix-chromedriver-and-chromium-issues-with-frontend-tests.html.md",
                 "line": 50,
-                "text": "#0783bc011ea8"
+                "text": "#b746839389d2"
               }
             ]
           },
@@ -20543,7 +20318,7 @@
               {
                 "file": "source/manual/howto-diagnose-and-fix-chromedriver-and-chromium-issues-with-frontend-tests.html.md",
                 "line": 50,
-                "text": "#0783bc011ea8"
+                "text": "#b746839389d2"
               }
             ]
           },
@@ -20595,7 +20370,7 @@
               {
                 "file": "source/manual/howto-diagnose-and-fix-chromedriver-and-chromium-issues-with-frontend-tests.html.md",
                 "line": 50,
-                "text": "#0783bc011ea8"
+                "text": "#b746839389d2"
               }
             ]
           },
@@ -20647,7 +20422,7 @@
               {
                 "file": "source/manual/howto-diagnose-and-fix-chromedriver-and-chromium-issues-with-frontend-tests.html.md",
                 "line": 50,
-                "text": "#0783bc011ea8"
+                "text": "#b746839389d2"
               }
             ]
           },
@@ -20699,7 +20474,7 @@
               {
                 "file": "source/manual/howto-diagnose-and-fix-chromedriver-and-chromium-issues-with-frontend-tests.html.md",
                 "line": 50,
-                "text": "#0783bc011ea8"
+                "text": "#b746839389d2"
               }
             ]
           },
@@ -20751,7 +20526,7 @@
               {
                 "file": "source/manual/howto-diagnose-and-fix-chromedriver-and-chromium-issues-with-frontend-tests.html.md",
                 "line": 50,
-                "text": "#0783bc011ea8"
+                "text": "#b746839389d2"
               }
             ]
           },
@@ -20803,7 +20578,7 @@
               {
                 "file": "source/manual/howto-diagnose-and-fix-chromedriver-and-chromium-issues-with-frontend-tests.html.md",
                 "line": 50,
-                "text": "#0783bc011ea8"
+                "text": "#b746839389d2"
               }
             ]
           },
@@ -20855,7 +20630,7 @@
               {
                 "file": "source/manual/howto-diagnose-and-fix-chromedriver-and-chromium-issues-with-frontend-tests.html.md",
                 "line": 50,
-                "text": "#0783bc011ea8"
+                "text": "#b746839389d2"
               }
             ]
           },
@@ -20907,7 +20682,7 @@
               {
                 "file": "source/manual/howto-diagnose-and-fix-chromedriver-and-chromium-issues-with-frontend-tests.html.md",
                 "line": 50,
-                "text": "#0783bc011ea8"
+                "text": "#b746839389d2"
               }
             ]
           },
@@ -20959,7 +20734,7 @@
               {
                 "file": "source/manual/howto-diagnose-and-fix-chromedriver-and-chromium-issues-with-frontend-tests.html.md",
                 "line": 50,
-                "text": "#0783bc011ea8"
+                "text": "#b746839389d2"
               }
             ]
           },
@@ -21011,7 +20786,7 @@
               {
                 "file": "source/manual/howto-diagnose-and-fix-chromedriver-and-chromium-issues-with-frontend-tests.html.md",
                 "line": 50,
-                "text": "#0783bc011ea8"
+                "text": "#b746839389d2"
               }
             ]
           },
@@ -21063,7 +20838,7 @@
               {
                 "file": "source/manual/howto-diagnose-and-fix-chromedriver-and-chromium-issues-with-frontend-tests.html.md",
                 "line": 50,
-                "text": "#0783bc011ea8"
+                "text": "#b746839389d2"
               }
             ]
           },
@@ -21115,7 +20890,7 @@
               {
                 "file": "source/manual/howto-diagnose-and-fix-chromedriver-and-chromium-issues-with-frontend-tests.html.md",
                 "line": 50,
-                "text": "#0783bc011ea8"
+                "text": "#b746839389d2"
               }
             ]
           }
@@ -22005,7 +21780,7 @@
               {
                 "file": "source/manual/cdn.html.md",
                 "line": 187,
-                "text": "#85839e52ea5a"
+                "text": "#ccf9c27e2497"
               },
               {
                 "file": "source/manual/convert-postgres-to-use-owner-roles.html.md",
@@ -22025,7 +21800,7 @@
               {
                 "file": "source/manual/pingdom.html.md",
                 "line": 21,
-                "text": "#de953ef79d83"
+                "text": "#242a37ccbcc7"
               }
             ]
           },
@@ -23506,7 +23281,7 @@
               {
                 "file": "source/manual/create-a-local-transaction.html.md",
                 "line": 72,
-                "text": "#926f8490ad8e"
+                "text": "#0971ffc240d5"
               }
             ]
           }
@@ -23867,7 +23642,7 @@
               {
                 "file": "source/manual/data-gov-uk-2nd-line.html.md",
                 "line": 182,
-                "text": "#0a94efcb89d1"
+                "text": "#f1a4e08c266a"
               },
               {
                 "file": "source/manual/govuk-notify.html.md",
@@ -25648,8 +25423,7 @@
             ],
             "counts": {
               "hardcode": 5,
-              "hard-code": 3,
-              "#1cb8ce02cfea": 1
+              "hard-code": 3
             }
           },
           {

@@ -268,9 +268,13 @@ function isOneSyllable(word: string): boolean {
   return groups === 1;
 }
 
-function writtenVerbForm(word: string, form: WordForm): string | undefined {
+function writtenVerbForm(
+  word: string,
+  form: WordForm,
+  doubleLast = false,
+): string | undefined {
   const forms = verbForms(word);
-  const doubles = isOneSyllable(word);
+  const doubles = doubleLast || isOneSyllable(word);
   if (form === "third") {
     return forms.third;
   }
@@ -305,4 +309,88 @@ export function applyWordForm(variant: string, form: WordForm): string {
     return variant;
   }
   return words.with(index, changed).join(" ");
+}
+
+const PIECE_BREAKS = /[\s\u2010\u2011-]+/u;
+
+/** Spelling keys of the words of a text, split at spaces and hyphens. */
+function pieceKeys(text: string): string[] {
+  return text
+    .split(PIECE_BREAKS)
+    .map(termKey)
+    .filter((key) => key !== "");
+}
+
+function commonPrefix(a: string, b: string): number {
+  const limit = Math.min(a.length, b.length);
+  let i = 0;
+  while (i < limit && a[i] === b[i]) {
+    i += 1;
+  }
+  return i;
+}
+
+/**
+ * Whether the writer's ending sits on the last word of the base variant
+ * ("datasources", "use-cases", "version-controlled", "file names") and not
+ * on the first of several ("logged in", "setting up"). A single word counts
+ * as its last word for "-s" only. The ending starts where the writer's spelling stops
+ * matching the base spelling; one that starts at a word boundary belongs to
+ * the word before it.
+ */
+function endsOnLastWord(
+  base: string,
+  written: string,
+  form: WordForm,
+): boolean {
+  const keys = pieceKeys(base);
+  if (keys.length < 2) {
+    // One plain word: a plural "-s" is on its last word, but "-ed" and "-ing"
+    // mean a verb ("configured" for "set up"), so they keep working as the
+    // first word of the winner.
+    return form === "third" || form === "plural";
+  }
+  const lastStart = keys.join("").length - (keys[keys.length - 1] ?? "").length;
+  return commonPrefix(termKey(base), termKey(written)) > lastStart;
+}
+
+/** Whether the writer doubled the last letter of the base's last word. */
+function writerDoubled(base: string, written: string): boolean {
+  const baseLast = pieceKeys(base).at(-1) ?? "";
+  const writtenLast = pieceKeys(written).at(-1) ?? "";
+  return (
+    baseLast !== "" &&
+    writtenLast.length > baseLast.length &&
+    writtenLast.startsWith(baseLast + baseLast.slice(-1))
+  );
+}
+
+/**
+ * The winning variant in the same form the writer used for the base: the
+ * ending goes on the winner's word at the same end as in the base. An ending
+ * on the base's last word goes on the winner's last word ("-s" as a plural,
+ * "-ed" and "-ing" as endings, a doubled letter kept when the writer doubled
+ * it); otherwise it works like `applyWordForm`. The winner comes back
+ * unchanged when its word is not plain lower case letters.
+ */
+export function applyWrittenForm(
+  winner: string,
+  base: string,
+  written: string,
+): string {
+  const form = wordFormOf(base, written) ?? "base";
+  if (form === "base" || !endsOnLastWord(base, written, form)) {
+    return applyWordForm(winner, form);
+  }
+  const words = winner.trim().replace(WHITESPACE, " ").split(" ");
+  const index = words.length - 1;
+  const word = words[index] ?? "";
+  if (!isInflectable(word)) {
+    return winner;
+  }
+  const changed =
+    form === "third" || form === "plural"
+      ? addS(word)
+      : writtenVerbForm(word, form, writerDoubled(base, written));
+  return changed === undefined ? winner : words.with(index, changed).join(" ");
 }

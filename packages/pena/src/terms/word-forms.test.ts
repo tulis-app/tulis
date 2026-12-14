@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { applyWordForm, inflectedForms, wordFormOf } from "./word-forms.js";
+import {
+  applyWordForm,
+  applyWrittenForm,
+  inflectedForms,
+  wordFormOf,
+} from "./word-forms.js";
 
 function expectForms(variant: string, expected: readonly string[]): void {
   expect(inflectedForms(variant)).toEqual(
@@ -168,5 +173,45 @@ describe("applyWordForm", () => {
         expect(inflectedForms(variant)).toContain(applyWordForm(variant, form));
       }
     }
+  });
+});
+
+describe("applyWrittenForm", () => {
+  it("puts an ending on the base's last word on the winner's last word", () => {
+    expect(applyWrittenForm("data source", "datasource", "datasources")).toBe(
+      "data sources",
+    );
+    expect(applyWrittenForm("use case", "use-case", "use-cases")).toBe(
+      "use cases",
+    );
+    expect(
+      applyWrittenForm(
+        "version control",
+        "version-control",
+        "version-controlled",
+      ),
+    ).toBe("version controlled");
+    expect(applyWrittenForm("file name", "filename", "file names")).toBe(
+      "file names",
+    );
+  });
+
+  it("keeps a first-word ending on the first word", () => {
+    expect(applyWrittenForm("sign in", "log in", "logged in")).toBe(
+      "signed in",
+    );
+    expect(applyWrittenForm("sign in", "log in", "logs in")).toBe("signs in");
+    expect(applyWrittenForm("set up", "configure", "configured")).toBe(
+      "set up",
+    );
+  });
+
+  it("leaves a winner it cannot inflect, and the base form, alone", () => {
+    expect(applyWrittenForm("the API", "use-case", "use-cases")).toBe(
+      "the API",
+    );
+    expect(applyWrittenForm("data source", "datasource", "datasource")).toBe(
+      "data source",
+    );
   });
 });

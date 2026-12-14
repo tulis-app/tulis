@@ -25,7 +25,7 @@
       "untypedDocs": 2
     },
     "tooFewDocs": null,
-    "conventionCount": 135,
+    "conventionCount": 134,
     "evidenceUnavailableDocs": 0,
     "repo": {
       "docs": 1727,
@@ -1259,14 +1259,14 @@
           "dimension": "term.addon.noun",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 136,
-          "docs": 52,
+          "totalObservations": 131,
+          "docs": 51,
           "values": [
             {
               "value": "addon",
-              "observations": 90,
-              "docs": 42,
-              "share": 0.6618,
+              "observations": 85,
+              "docs": 40,
+              "share": 0.6489,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/architecture/_index.md",
@@ -1294,7 +1294,7 @@
               "value": "add-on",
               "observations": 46,
               "docs": 17,
-              "share": 0.3382,
+              "share": 0.3511,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/architecture/_index.md",
@@ -1484,14 +1484,14 @@
           "dimension": "term.antiaffinity",
           "status": "convention",
           "winner": "anti-affinity",
-          "totalObservations": 60,
-          "docs": 15,
+          "totalObservations": 53,
+          "docs": 14,
           "values": [
             {
               "value": "anti-affinity",
-              "observations": 58,
-              "docs": 15,
-              "share": 0.9667,
+              "observations": 51,
+              "docs": 14,
+              "share": 0.9623,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/policy/resource-quotas.md",
@@ -1519,7 +1519,7 @@
               "value": "#8adaf44efca9",
               "observations": 2,
               "docs": 1,
-              "share": 0.0333,
+              "share": 0.0377,
               "evidence": []
             }
           ],
@@ -1718,22 +1718,22 @@
           "dimension": "term.autoscaling",
           "status": "convention",
           "winner": "autoscaling",
-          "totalObservations": 132,
-          "docs": 36,
+          "totalObservations": 114,
+          "docs": 33,
           "values": [
             {
               "value": "autoscaling",
-              "observations": 125,
-              "docs": 31,
-              "share": 0.947,
+              "observations": 107,
+              "docs": 28,
+              "share": 0.9386,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/architecture/nodes.md",
                   "line": 308
                 },
                 {
-                  "file": "content/en/docs/reference/kubectl/_index.md",
-                  "line": 221
+                  "file": "content/en/docs/reference/kubectl/generated/kubectl_top/_index.md",
+                  "line": 31
                 },
                 {
                   "file": "content/en/docs/setup/best-practices/cluster-large.md",
@@ -1753,14 +1753,14 @@
               "value": "auto-scaling",
               "observations": 6,
               "docs": 5,
-              "share": 0.0455,
+              "share": 0.0526,
               "evidence": []
             },
             {
               "value": "#ce10f35bc694",
               "observations": 1,
               "docs": 1,
-              "share": 0.0076,
+              "share": 0.0088,
               "evidence": []
             }
           ],
@@ -2478,21 +2478,14 @@
           "dimension": "term.camelcase",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 5,
-          "docs": 3,
+          "totalObservations": 3,
+          "docs": 1,
           "values": [
             {
               "value": "#dfee20134776",
               "observations": 3,
               "docs": 1,
-              "share": 0.6,
-              "evidence": []
-            },
-            {
-              "value": "camelcase",
-              "observations": 2,
-              "docs": 2,
-              "share": 0.4,
+              "share": 1,
               "evidence": []
             }
           ],
@@ -2749,21 +2742,21 @@
           "dimension": "term.cherrypick",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 12,
+          "totalObservations": 10,
           "docs": 2,
           "values": [
             {
               "value": "#fb8ab4053a76",
-              "observations": 10,
+              "observations": 8,
               "docs": 2,
-              "share": 0.8333,
+              "share": 0.8,
               "evidence": []
             },
             {
               "value": "cherry-pick",
               "observations": 2,
               "docs": 2,
-              "share": 0.1667,
+              "share": 0.2,
               "evidence": []
             }
           ],
@@ -3045,14 +3038,14 @@
           "dimension": "term.codebase",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 13,
-          "docs": 9,
+          "totalObservations": 12,
+          "docs": 8,
           "values": [
             {
               "value": "codebase",
               "observations": 9,
               "docs": 6,
-              "share": 0.6923,
+              "share": 0.75,
               "evidence": [
                 {
                   "file": "content/en/docs/reference/access-authn-authz/service-accounts-admin.md",
@@ -3078,21 +3071,17 @@
             },
             {
               "value": "#1e429edf2527",
-              "observations": 4,
-              "docs": 3,
-              "share": 0.3077,
+              "observations": 3,
+              "docs": 2,
+              "share": 0.25,
               "evidence": [
                 {
-                  "file": "content/en/docs/concepts/cluster-administration/system-logs.md",
-                  "line": 128
+                  "file": "content/en/docs/concepts/storage/volumes.md",
+                  "line": 204
                 },
                 {
                   "file": "content/en/docs/contribute/review/reviewing-prs.md",
                   "line": 14
-                },
-                {
-                  "file": "content/en/docs/concepts/storage/volumes.md",
-                  "line": 204
                 }
               ]
             }
@@ -3302,14 +3291,14 @@
           "dimension": "term.crashloop",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 13,
-          "docs": 10,
+          "totalObservations": 10,
+          "docs": 8,
           "values": [
             {
               "value": "#f14b5f5795a6",
-              "observations": 8,
-              "docs": 6,
-              "share": 0.6154,
+              "observations": 5,
+              "docs": 4,
+              "share": 0.5,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins.md",
@@ -3324,10 +3313,6 @@
                   "line": 126
                 },
                 {
-                  "file": "content/en/docs/concepts/workloads/controllers/deployment.md",
-                  "line": 380
-                },
-                {
                   "file": "content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
                   "line": 208
                 }
@@ -3337,7 +3322,7 @@
               "value": "crashloop",
               "observations": 5,
               "docs": 4,
-              "share": 0.3846,
+              "share": 0.5,
               "evidence": [
                 {
                   "file": "content/en/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm.md",
@@ -3493,14 +3478,14 @@
           "dimension": "term.datasource",
           "status": "convention",
           "winner": "#40c265bedde3",
-          "totalObservations": 36,
-          "docs": 11,
+          "totalObservations": 31,
+          "docs": 9,
           "values": [
             {
               "value": "#40c265bedde3",
               "observations": 29,
               "docs": 9,
-              "share": 0.8056,
+              "share": 0.9355,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/storage/ephemeral-volumes.md",
@@ -3525,17 +3510,10 @@
               ]
             },
             {
-              "value": "datasource",
-              "observations": 5,
-              "docs": 3,
-              "share": 0.1389,
-              "evidence": []
-            },
-            {
               "value": "data-source",
               "observations": 2,
               "docs": 1,
-              "share": 0.0556,
+              "share": 0.0645,
               "evidence": []
             }
           ],
@@ -3544,62 +3522,24 @@
         },
         {
           "dimension": "term.datastore",
-          "status": "no-clear-convention",
+          "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 22,
-          "docs": 15,
+          "totalObservations": 11,
+          "docs": 6,
           "values": [
-            {
-              "value": "#348321f15231",
-              "observations": 13,
-              "docs": 12,
-              "share": 0.5909,
-              "evidence": [
-                {
-                  "file": "content/en/docs/concepts/configuration/configmap.md",
-                  "line": 36
-                },
-                {
-                  "file": "content/en/docs/reference/storage/volume-types.md",
-                  "line": 26
-                },
-                {
-                  "file": "content/en/docs/tasks/access-application-cluster/communicate-containers-same-pod-shared-volume.md",
-                  "line": 124
-                },
-                {
-                  "file": "content/en/docs/tutorials/configuration/configure-redis-using-configmap.md",
-                  "line": 40
-                },
-                {
-                  "file": "content/en/docs/concepts/configuration/secret.md",
-                  "line": 36
-                }
-              ]
-            },
             {
               "value": "datastore",
               "observations": 9,
               "docs": 4,
-              "share": 0.4091,
-              "evidence": [
-                {
-                  "file": "content/en/docs/concepts/security/api-server-bypass-risks.md",
-                  "line": 101
-                },
-                {
-                  "file": "content/en/docs/reference/glossary/service-catalog.md",
-                  "line": 12
-                },
-                {
-                  "file": "content/en/docs/concepts/security/security-checklist.md",
-                  "line": 76
-                },
-                {
-                  "file": "content/en/docs/concepts/storage/storage-classes.md",
-                  "line": 320
-                }
-              ]
+              "share": 0.8182,
+              "evidence": []
+            },
+            {
+              "value": "#348321f15231",
+              "observations": 2,
+              "docs": 2,
+              "share": 0.1818,
+              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -3645,21 +3585,14 @@
           "dimension": "term.datetime",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 2,
-          "docs": 2,
+          "totalObservations": 1,
+          "docs": 1,
           "values": [
             {
               "value": "date-time",
               "observations": 1,
               "docs": 1,
-              "share": 0.5,
-              "evidence": []
-            },
-            {
-              "value": "datetime",
-              "observations": 1,
-              "docs": 1,
-              "share": 0.5,
+              "share": 1,
               "evidence": []
             }
           ],
@@ -3685,35 +3618,17 @@
           "otherObservations": 0
         },
         {
-          "dimension": "term.digitalocean",
-          "status": "too-few-docs",
-          "winner": null,
-          "totalObservations": 4,
-          "docs": 2,
-          "values": [
-            {
-              "value": "digitalocean",
-              "observations": 4,
-              "docs": 2,
-              "share": 1,
-              "evidence": []
-            }
-          ],
-          "otherValues": 0,
-          "otherObservations": 0
-        },
-        {
           "dimension": "term.dockerhub",
           "status": "convention",
           "winner": "#1f6b8212fdab",
-          "totalObservations": 13,
+          "totalObservations": 12,
           "docs": 8,
           "values": [
             {
               "value": "#1f6b8212fdab",
               "observations": 12,
               "docs": 8,
-              "share": 0.9231,
+              "share": 1,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/containers/images.md",
@@ -3736,13 +3651,6 @@
                   "line": 11
                 }
               ]
-            },
-            {
-              "value": "dockerhub",
-              "observations": 1,
-              "docs": 1,
-              "share": 0.0769,
-              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -3770,21 +3678,21 @@
           "dimension": "term.doublequote",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 5,
-          "docs": 4,
+          "totalObservations": 4,
+          "docs": 3,
           "values": [
             {
               "value": "#58132cbcd20c",
-              "observations": 4,
-              "docs": 3,
-              "share": 0.8,
+              "observations": 3,
+              "docs": 2,
+              "share": 0.75,
               "evidence": []
             },
             {
               "value": "double-quote",
               "observations": 1,
               "docs": 1,
-              "share": 0.2,
+              "share": 0.25,
               "evidence": []
             }
           ],
@@ -4079,38 +3987,14 @@
           "dimension": "term.entrypoint",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 13,
-          "docs": 9,
+          "totalObservations": 12,
+          "docs": 8,
           "values": [
-            {
-              "value": "#ff0c2b88e1ef",
-              "observations": 7,
-              "docs": 4,
-              "share": 0.5385,
-              "evidence": [
-                {
-                  "file": "content/en/docs/concepts/services-networking/service.md",
-                  "line": 76
-                },
-                {
-                  "file": "content/en/docs/contribute/docs.md",
-                  "line": 147
-                },
-                {
-                  "file": "content/en/docs/tutorials/stateful-application/zookeeper.md",
-                  "line": 570
-                },
-                {
-                  "file": "content/en/docs/concepts/workloads/controllers/job.md",
-                  "line": 401
-                }
-              ]
-            },
             {
               "value": "entrypoint",
               "observations": 6,
               "docs": 5,
-              "share": 0.4615,
+              "share": 0.5,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/containers/container-lifecycle-hooks.md",
@@ -4131,6 +4015,26 @@
                 {
                   "file": "content/en/docs/concepts/windows/user-guide.md",
                   "line": 140
+                }
+              ]
+            },
+            {
+              "value": "#ff0c2b88e1ef",
+              "observations": 6,
+              "docs": 3,
+              "share": 0.5,
+              "evidence": [
+                {
+                  "file": "content/en/docs/concepts/services-networking/service.md",
+                  "line": 76
+                },
+                {
+                  "file": "content/en/docs/contribute/docs.md",
+                  "line": 147
+                },
+                {
+                  "file": "content/en/docs/tutorials/stateful-application/zookeeper.md",
+                  "line": 570
                 }
               ]
             }
@@ -4327,42 +4231,42 @@
           "dimension": "term.filename",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 88,
-          "docs": 42,
+          "totalObservations": 55,
+          "docs": 26,
           "values": [
             {
               "value": "#879d92bdd5bb",
-              "observations": 60,
-              "docs": 35,
-              "share": 0.6818,
+              "observations": 28,
+              "docs": 17,
+              "share": 0.5091,
               "evidence": [
                 {
-                  "file": "content/en/docs/concepts/configuration/organize-cluster-access-kubeconfig.md",
-                  "line": 17
+                  "file": "content/en/docs/concepts/overview/working-with-objects/object-management.md",
+                  "line": 63
                 },
                 {
                   "file": "content/en/docs/contribute/blog/submission.md",
                   "line": 161
                 },
                 {
-                  "file": "content/en/docs/reference/access-authn-authz/service-accounts-admin.md",
-                  "line": 112
+                  "file": "content/en/docs/reference/kubectl/generated/kubectl.md",
+                  "line": 305
                 },
                 {
-                  "file": "content/en/docs/tasks/access-application-cluster/configure-access-multiple-clusters.md",
-                  "line": 21
+                  "file": "content/en/docs/tasks/configmap-secret/managing-secret-using-kubectl.md",
+                  "line": 70
                 },
                 {
-                  "file": "content/en/docs/tutorials/configuration/configure-redis-using-configmap.md",
-                  "line": 66
+                  "file": "content/en/docs/contribute/style/hugo-shortcodes/index.md",
+                  "line": 215
                 }
               ]
             },
             {
               "value": "filename",
-              "observations": 28,
+              "observations": 27,
               "docs": 10,
-              "share": 0.3182,
+              "share": 0.4909,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/configuration/configmap.md",
@@ -4705,14 +4609,14 @@
           "dimension": "term.groupid",
           "status": "convention",
           "winner": "#a8f6a07cc7cf",
-          "totalObservations": 19,
-          "docs": 7,
+          "totalObservations": 18,
+          "docs": 6,
           "values": [
             {
               "value": "#a8f6a07cc7cf",
               "observations": 18,
               "docs": 6,
-              "share": 0.9474,
+              "share": 1,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/security/linux-kernel-security-constraints.md",
@@ -4735,13 +4639,6 @@
                   "line": 146
                 }
               ]
-            },
-            {
-              "value": "groupid",
-              "observations": 1,
-              "docs": 1,
-              "share": 0.0526,
-              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -4787,14 +4684,14 @@
           "dimension": "term.hardcode",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 12,
-          "docs": 9,
+          "totalObservations": 11,
+          "docs": 8,
           "values": [
             {
               "value": "hardcode",
               "observations": 8,
               "docs": 5,
-              "share": 0.6667,
+              "share": 0.7273,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/cluster-administration/dra.md",
@@ -4819,26 +4716,26 @@
               ]
             },
             {
-              "value": "#1cb8ce02cfea",
+              "value": "hard-code",
               "observations": 2,
               "docs": 2,
-              "share": 0.1667,
+              "share": 0.1818,
               "evidence": [
                 {
-                  "file": "content/en/docs/tasks/administer-cluster/kms-provider.md",
-                  "line": 332
+                  "file": "content/en/docs/concepts/security/hardening-guide/authentication-mechanisms.md",
+                  "line": 70
                 },
                 {
-                  "file": "content/en/docs/tasks/manage-kubernetes-objects/kustomization.md",
-                  "line": 773
+                  "file": "content/en/docs/concepts/workloads/pods/user-namespaces.md",
+                  "line": 250
                 }
               ]
             },
             {
-              "value": "hard-code",
-              "observations": 2,
-              "docs": 2,
-              "share": 0.1667,
+              "value": "#1cb8ce02cfea",
+              "observations": 1,
+              "docs": 1,
+              "share": 0.0909,
               "evidence": []
             }
           ],
@@ -4849,26 +4746,26 @@
           "dimension": "term.healthcheck",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 82,
-          "docs": 29,
+          "totalObservations": 73,
+          "docs": 25,
           "values": [
             {
               "value": "#753ed007e6df",
-              "observations": 64,
-              "docs": 24,
-              "share": 0.7805,
+              "observations": 55,
+              "docs": 20,
+              "share": 0.7534,
               "evidence": [
                 {
-                  "file": "content/en/docs/concepts/architecture/cloud-controller.md",
-                  "line": 74
+                  "file": "content/en/docs/concepts/cluster-administration/flow-control.md",
+                  "line": 478
                 },
                 {
                   "file": "content/en/docs/reference/command-line-tools-reference/feature-gates/ComponentSLIs.md",
                   "line": 27
                 },
                 {
-                  "file": "content/en/docs/setup/best-practices/multiple-zones.md",
-                  "line": 47
+                  "file": "content/en/docs/setup/production-environment/_index.md",
+                  "line": 189
                 },
                 {
                   "file": "content/en/docs/tasks/access-application-cluster/create-external-load-balancer.md",
@@ -4884,7 +4781,7 @@
               "value": "healthcheck",
               "observations": 17,
               "docs": 6,
-              "share": 0.2073,
+              "share": 0.2329,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/cluster-administration/dra.md",
@@ -4912,7 +4809,7 @@
               "value": "health-check",
               "observations": 1,
               "docs": 1,
-              "share": 0.0122,
+              "share": 0.0137,
               "evidence": []
             }
           ],
@@ -5261,22 +5158,22 @@
           "dimension": "term.hostname",
           "status": "convention",
           "winner": "hostname",
-          "totalObservations": 156,
-          "docs": 56,
+          "totalObservations": 146,
+          "docs": 52,
           "values": [
             {
               "value": "hostname",
-              "observations": 151,
-              "docs": 55,
-              "share": 0.9679,
+              "observations": 141,
+              "docs": 51,
+              "share": 0.9658,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/architecture/cloud-controller.md",
                   "line": 52
                 },
                 {
-                  "file": "content/en/docs/reference/access-authn-authz/certificate-signing-requests.md",
-                  "line": 222
+                  "file": "content/en/docs/reference/access-authn-authz/node.md",
+                  "line": 64
                 },
                 {
                   "file": "content/en/docs/setup/production-environment/tools/kubeadm/install-kubeadm.md",
@@ -5296,7 +5193,7 @@
               "value": "#d710d34b9f7f",
               "observations": 5,
               "docs": 5,
-              "share": 0.0321,
+              "share": 0.0342,
               "evidence": []
             }
           ],
@@ -5502,21 +5399,14 @@
           "dimension": "term.instancetype",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 8,
+          "totalObservations": 5,
           "docs": 2,
           "values": [
             {
               "value": "#698e7a8368d0",
               "observations": 5,
               "docs": 2,
-              "share": 0.625,
-              "evidence": []
-            },
-            {
-              "value": "instance-type",
-              "observations": 3,
-              "docs": 1,
-              "share": 0.375,
+              "share": 1,
               "evidence": []
             }
           ],
@@ -5527,22 +5417,22 @@
           "dimension": "term.inuse",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 65,
-          "docs": 49,
+          "totalObservations": 61,
+          "docs": 45,
           "values": [
             {
               "value": "#64c6c17ec05d",
-              "observations": 49,
-              "docs": 40,
-              "share": 0.7538,
+              "observations": 45,
+              "docs": 36,
+              "share": 0.7377,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/cluster-administration/logging.md",
                   "line": 228
                 },
                 {
-                  "file": "content/en/docs/contribute/docs.md",
-                  "line": 183
+                  "file": "content/en/docs/contribute/review/reviewing-prs.md",
+                  "line": 140
                 },
                 {
                   "file": "content/en/docs/reference/access-authn-authz/admission-controllers.md",
@@ -5553,8 +5443,8 @@
                   "line": 77
                 },
                 {
-                  "file": "content/en/docs/tasks/access-application-cluster/configure-access-single-cluster.md",
-                  "line": 158
+                  "file": "content/en/docs/tasks/access-application-cluster/port-forward-access-application-cluster.md",
+                  "line": 188
                 }
               ]
             },
@@ -5562,7 +5452,7 @@
               "value": "in-use",
               "observations": 16,
               "docs": 11,
-              "share": 0.2462,
+              "share": 0.2623,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/extend-kubernetes/compute-storage-net/device-plugins.md",
@@ -5665,14 +5555,14 @@
           "dimension": "term.keypair",
           "status": "convention",
           "winner": "#9c4aaf060bce",
-          "totalObservations": 20,
+          "totalObservations": 19,
           "docs": 10,
           "values": [
             {
               "value": "#9c4aaf060bce",
-              "observations": 19,
+              "observations": 18,
               "docs": 9,
-              "share": 0.95,
+              "share": 0.9474,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/configuration/secret.md",
@@ -5700,7 +5590,7 @@
               "value": "keypair",
               "observations": 1,
               "docs": 1,
-              "share": 0.05,
+              "share": 0.0526,
               "evidence": []
             }
           ],
@@ -5775,13 +5665,13 @@
           "dimension": "term.layout.noun",
           "status": "convention",
           "winner": "layout",
-          "totalObservations": 18,
-          "docs": 9,
+          "totalObservations": 17,
+          "docs": 8,
           "values": [
             {
               "value": "layout",
-              "observations": 18,
-              "docs": 9,
+              "observations": 17,
+              "docs": 8,
               "share": 1,
               "evidence": [
                 {
@@ -5793,16 +5683,16 @@
                   "line": 19
                 },
                 {
-                  "file": "content/en/docs/test.md",
-                  "line": 381
-                },
-                {
                   "file": "content/en/docs/concepts/resource-management/dynamic-resource-allocation/dra-observability.md",
                   "line": 315
                 },
                 {
                   "file": "content/en/docs/concepts/scheduling-eviction/assign-pod-node.md",
                   "line": 589
+                },
+                {
+                  "file": "content/en/docs/concepts/services-networking/dns-pod-service.md",
+                  "line": 64
                 }
               ]
             }
@@ -5832,14 +5722,14 @@
           "dimension": "term.leastprivilege",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 20,
-          "docs": 14,
+          "totalObservations": 18,
+          "docs": 13,
           "values": [
             {
               "value": "#5b9cc3a4da68",
-              "observations": 13,
-              "docs": 10,
-              "share": 0.65,
+              "observations": 11,
+              "docs": 9,
+              "share": 0.6111,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/security/hardening-guide/dynamic-resource-allocation.md",
@@ -5855,7 +5745,7 @@
                 },
                 {
                   "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-certs.md",
-                  "line": 399
+                  "line": 400
                 },
                 {
                   "file": "content/en/docs/tutorials/security/cluster-level-pss.md",
@@ -5867,7 +5757,7 @@
               "value": "least-privilege",
               "observations": 7,
               "docs": 5,
-              "share": 0.35,
+              "share": 0.3889,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/configuration/secret.md",
@@ -5917,14 +5807,14 @@
           "dimension": "term.lifecycle",
           "status": "convention",
           "winner": "lifecycle",
-          "totalObservations": 191,
+          "totalObservations": 190,
           "docs": 82,
           "values": [
             {
               "value": "lifecycle",
-              "observations": 187,
+              "observations": 186,
               "docs": 82,
-              "share": 0.9791,
+              "share": 0.9789,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/architecture/cloud-controller.md",
@@ -5952,7 +5842,7 @@
               "value": "#3ee3e85e1eaf",
               "observations": 4,
               "docs": 2,
-              "share": 0.0209,
+              "share": 0.0211,
               "evidence": []
             }
           ],
@@ -6002,14 +5892,14 @@
           "dimension": "term.loadbalancer",
           "status": "convention",
           "winner": "#7a34bf90b5e9",
-          "totalObservations": 298,
-          "docs": 61,
+          "totalObservations": 270,
+          "docs": 57,
           "values": [
             {
               "value": "#7a34bf90b5e9",
               "observations": 247,
               "docs": 46,
-              "share": 0.8289,
+              "share": 0.9148,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/architecture/_index.md",
@@ -6034,17 +5924,17 @@
               ]
             },
             {
-              "value": "loadbalancer",
-              "observations": 35,
-              "docs": 20,
-              "share": 0.1174,
+              "value": "load-balancer",
+              "observations": 14,
+              "docs": 8,
+              "share": 0.0519,
               "evidence": []
             },
             {
-              "value": "load-balancer",
-              "observations": 16,
-              "docs": 10,
-              "share": 0.0537,
+              "value": "loadbalancer",
+              "observations": 9,
+              "docs": 7,
+              "share": 0.0333,
               "evidence": []
             }
           ],
@@ -6108,22 +5998,18 @@
           "dimension": "term.localhost",
           "status": "convention",
           "winner": "localhost",
-          "totalObservations": 31,
-          "docs": 20,
+          "totalObservations": 25,
+          "docs": 15,
           "values": [
             {
               "value": "localhost",
-              "observations": 30,
-              "docs": 19,
-              "share": 0.9677,
+              "observations": 24,
+              "docs": 14,
+              "share": 0.96,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/cluster-administration/proxies.md",
                   "line": 20
-                },
-                {
-                  "file": "content/en/docs/contribute/generate-ref-docs/kubernetes-api.md",
-                  "line": 167
                 },
                 {
                   "file": "content/en/docs/reference/command-line-tools-reference/feature-gates/KubeProxyNFTablesLocalhostNodePorts.md",
@@ -6136,6 +6022,10 @@
                 {
                   "file": "content/en/docs/tasks/access-application-cluster/access-cluster.md",
                   "line": 62
+                },
+                {
+                  "file": "content/en/docs/tutorials/services/connect-applications-service.md",
+                  "line": 21
                 }
               ]
             },
@@ -6143,7 +6033,7 @@
               "value": "#25db4454e0b9",
               "observations": 1,
               "docs": 1,
-              "share": 0.0323,
+              "share": 0.04,
               "evidence": []
             }
           ],
@@ -6721,45 +6611,6 @@
           "otherObservations": 0
         },
         {
-          "dimension": "term.macos",
-          "status": "convention",
-          "winner": "macos",
-          "totalObservations": 40,
-          "docs": 18,
-          "values": [
-            {
-              "value": "macos",
-              "observations": 40,
-              "docs": 18,
-              "share": 1,
-              "evidence": [
-                {
-                  "file": "content/en/docs/contribute/generate-ref-docs/prerequisites-ref-docs.md",
-                  "line": 4
-                },
-                {
-                  "file": "content/en/docs/reference/using-api/deprecation-guide.md",
-                  "line": 420
-                },
-                {
-                  "file": "content/en/docs/setup/learning-environment/_index.md",
-                  "line": 31
-                },
-                {
-                  "file": "content/en/docs/tasks/access-application-cluster/configure-access-single-cluster.md",
-                  "line": 26
-                },
-                {
-                  "file": "content/en/docs/tutorials/kubernetes-basics/create-cluster/cluster-intro.md",
-                  "line": 25
-                }
-              ]
-            }
-          ],
-          "otherValues": 0,
-          "otherObservations": 0
-        },
-        {
           "dimension": "term.makeup.verb",
           "status": "convention",
           "winner": "#481df0ab8e0c",
@@ -6820,14 +6671,14 @@
           "dimension": "term.metadata",
           "status": "convention",
           "winner": "metadata",
-          "totalObservations": 151,
+          "totalObservations": 149,
           "docs": 57,
           "values": [
             {
               "value": "metadata",
-              "observations": 150,
+              "observations": 148,
               "docs": 56,
-              "share": 0.9934,
+              "share": 0.9933,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/architecture/nodes.md",
@@ -6855,7 +6706,7 @@
               "value": "#94608a793799",
               "observations": 1,
               "docs": 1,
-              "share": 0.0066,
+              "share": 0.0067,
               "evidence": []
             }
           ],
@@ -7066,14 +6917,14 @@
           "dimension": "term.newlycreated",
           "status": "convention",
           "winner": "#2afa42c19773",
-          "totalObservations": 31,
-          "docs": 24,
+          "totalObservations": 30,
+          "docs": 23,
           "values": [
             {
               "value": "#2afa42c19773",
-              "observations": 29,
-              "docs": 23,
-              "share": 0.9355,
+              "observations": 28,
+              "docs": 22,
+              "share": 0.9333,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/scheduling-eviction/kube-scheduler.md",
@@ -7101,7 +6952,7 @@
               "value": "newly-created",
               "observations": 2,
               "docs": 2,
-              "share": 0.0645,
+              "share": 0.0667,
               "evidence": []
             }
           ],
@@ -7383,14 +7234,14 @@
           "dimension": "term.opensource",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 35,
-          "docs": 27,
+          "totalObservations": 34,
+          "docs": 26,
           "values": [
             {
               "value": "#1ae64990e804",
-              "observations": 25,
-              "docs": 20,
-              "share": 0.7143,
+              "observations": 24,
+              "docs": 19,
+              "share": 0.7059,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/cluster-administration/addons.md",
@@ -7418,7 +7269,7 @@
               "value": "open-source",
               "observations": 10,
               "docs": 9,
-              "share": 0.2857,
+              "share": 0.2941,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/containers/images.md",
@@ -8116,21 +7967,21 @@
           "dimension": "term.prefilter",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 9,
-          "docs": 3,
+          "totalObservations": 5,
+          "docs": 2,
           "values": [
             {
               "value": "prefilter",
-              "observations": 7,
-              "docs": 2,
-              "share": 0.7778,
+              "observations": 3,
+              "docs": 1,
+              "share": 0.6,
               "evidence": []
             },
             {
               "value": "pre-filter",
               "observations": 2,
               "docs": 1,
-              "share": 0.2222,
+              "share": 0.4,
               "evidence": []
             }
           ],
@@ -8467,14 +8318,14 @@
           "dimension": "term.readonly",
           "status": "convention",
           "winner": "read-only",
-          "totalObservations": 85,
+          "totalObservations": 83,
           "docs": 38,
           "values": [
             {
               "value": "read-only",
               "observations": 77,
               "docs": 34,
-              "share": 0.9059,
+              "share": 0.9277,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/cluster-administration/admission-webhooks-good-practices.md",
@@ -8502,14 +8353,14 @@
               "value": "#1e5e3ce20c72",
               "observations": 4,
               "docs": 3,
-              "share": 0.0471,
+              "share": 0.0482,
               "evidence": []
             },
             {
               "value": "readonly",
-              "observations": 4,
-              "docs": 3,
-              "share": 0.0471,
+              "observations": 2,
+              "docs": 2,
+              "share": 0.0241,
               "evidence": []
             }
           ],
@@ -8640,14 +8491,14 @@
           "dimension": "term.recreate",
           "status": "convention",
           "winner": "recreate",
-          "totalObservations": 112,
+          "totalObservations": 111,
           "docs": 63,
           "values": [
             {
               "value": "recreate",
-              "observations": 99,
+              "observations": 98,
               "docs": 54,
-              "share": 0.8839,
+              "share": 0.8829,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/cluster-administration/node-autoscaling.md",
@@ -8675,7 +8526,7 @@
               "value": "re-create",
               "observations": 13,
               "docs": 12,
-              "share": 0.1161,
+              "share": 0.1171,
               "evidence": []
             }
           ],
@@ -8868,12 +8719,12 @@
           "dimension": "term.resourcetype",
           "status": "convention",
           "winner": "#35e1c63be11a",
-          "totalObservations": 132,
+          "totalObservations": 131,
           "docs": 62,
           "values": [
             {
               "value": "#35e1c63be11a",
-              "observations": 132,
+              "observations": 131,
               "docs": 62,
               "share": 1,
               "evidence": [
@@ -9081,13 +8932,13 @@
           "dimension": "term.rollback.noun",
           "status": "convention",
           "winner": "rollback",
-          "totalObservations": 34,
-          "docs": 17,
+          "totalObservations": 33,
+          "docs": 16,
           "values": [
             {
               "value": "rollback",
-              "observations": 34,
-              "docs": 17,
+              "observations": 33,
+              "docs": 16,
               "share": 1,
               "evidence": [
                 {
@@ -9107,8 +8958,8 @@
                   "line": 73
                 },
                 {
-                  "file": "content/en/docs/concepts/resource-management/dynamic-resource-allocation/dra-api.md",
-                  "line": 245
+                  "file": "content/en/docs/concepts/scheduling-eviction/podgroup-scheduling.md",
+                  "line": 196
                 }
               ]
             }
@@ -9183,13 +9034,13 @@
           "dimension": "term.rollout.noun",
           "status": "convention",
           "winner": "rollout",
-          "totalObservations": 150,
-          "docs": 32,
+          "totalObservations": 149,
+          "docs": 31,
           "values": [
             {
               "value": "rollout",
-              "observations": 149,
-              "docs": 31,
+              "observations": 148,
+              "docs": 30,
               "share": 0.9933,
               "evidence": [
                 {
@@ -9406,14 +9257,14 @@
           "dimension": "term.scaledown.noun",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 9,
-          "docs": 6,
+          "totalObservations": 8,
+          "docs": 5,
           "values": [
             {
               "value": "scale-down",
               "observations": 3,
               "docs": 3,
-              "share": 0.3333,
+              "share": 0.375,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/cluster-administration/node-autoscaling.md",
@@ -9430,30 +9281,26 @@
               ]
             },
             {
-              "value": "scaledown",
+              "value": "#eb43c94b3db2",
               "observations": 3,
-              "docs": 3,
-              "share": 0.3333,
+              "docs": 2,
+              "share": 0.375,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale.md",
-                  "line": 219
+                  "line": 187
                 },
                 {
-                  "file": "content/en/docs/reference/command-line-tools-reference/feature-gates/LogarithmicScaleDown.md",
-                  "line": 21
-                },
-                {
-                  "file": "content/en/docs/reference/kubernetes-api/autoscaling/horizontal-pod-autoscaler-v2.md",
-                  "line": 338
+                  "file": "content/en/docs/concepts/workloads/controllers/replicaset.md",
+                  "line": 386
                 }
               ]
             },
             {
-              "value": "#eb43c94b3db2",
-              "observations": 3,
+              "value": "scaledown",
+              "observations": 2,
               "docs": 2,
-              "share": 0.3333,
+              "share": 0.25,
               "evidence": []
             }
           ],
@@ -9503,28 +9350,21 @@
           "dimension": "term.scaleup.noun",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 7,
-          "docs": 4,
+          "totalObservations": 6,
+          "docs": 3,
           "values": [
             {
               "value": "scale-up",
               "observations": 4,
               "docs": 3,
-              "share": 0.5714,
+              "share": 0.6667,
               "evidence": []
             },
             {
               "value": "#5fbf7a9d604e",
               "observations": 2,
               "docs": 1,
-              "share": 0.2857,
-              "evidence": []
-            },
-            {
-              "value": "scaleup",
-              "observations": 1,
-              "docs": 1,
-              "share": 0.1429,
+              "share": 0.3333,
               "evidence": []
             }
           ],
@@ -9936,14 +9776,14 @@
           "dimension": "term.shutdown.noun",
           "status": "convention",
           "winner": "shutdown",
-          "totalObservations": 121,
-          "docs": 23,
+          "totalObservations": 118,
+          "docs": 21,
           "values": [
             {
               "value": "shutdown",
-              "observations": 119,
-              "docs": 22,
-              "share": 0.9835,
+              "observations": 116,
+              "docs": 20,
+              "share": 0.9831,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/architecture/nodes.md",
@@ -9971,7 +9811,7 @@
               "value": "#53a25cb61867",
               "observations": 2,
               "docs": 2,
-              "share": 0.0165,
+              "share": 0.0169,
               "evidence": []
             }
           ],
@@ -10411,46 +10251,17 @@
         },
         {
           "dimension": "term.stackoverflow",
-          "status": "no-clear-convention",
+          "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 7,
-          "docs": 5,
+          "totalObservations": 5,
+          "docs": 3,
           "values": [
             {
               "value": "#000d18240b7c",
               "observations": 5,
               "docs": 3,
-              "share": 0.7143,
-              "evidence": [
-                {
-                  "file": "content/en/docs/contribute/docs.md",
-                  "line": 190
-                },
-                {
-                  "file": "content/en/docs/tasks/debug/_index.md",
-                  "line": 53
-                },
-                {
-                  "file": "content/en/docs/contribute/review/for-approvers.md",
-                  "line": 212
-                }
-              ]
-            },
-            {
-              "value": "stackoverflow",
-              "observations": 2,
-              "docs": 2,
-              "share": 0.2857,
-              "evidence": [
-                {
-                  "file": "content/en/docs/setup/production-environment/tools/kubeadm/troubleshooting-kubeadm.md",
-                  "line": 19
-                },
-                {
-                  "file": "content/en/docs/tasks/debug/debug-cluster/windows.md",
-                  "line": 173
-                }
-              ]
+              "share": 1,
+              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -10478,14 +10289,14 @@
           "dimension": "term.startup.noun",
           "status": "convention",
           "winner": "startup",
-          "totalObservations": 131,
-          "docs": 62,
+          "totalObservations": 130,
+          "docs": 61,
           "values": [
             {
               "value": "startup",
-              "observations": 129,
-              "docs": 61,
-              "share": 0.9847,
+              "observations": 128,
+              "docs": 60,
+              "share": 0.9846,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/cluster-administration/dra.md",
@@ -10513,7 +10324,7 @@
               "value": "start-up",
               "observations": 2,
               "docs": 2,
-              "share": 0.0153,
+              "share": 0.0154,
               "evidence": []
             }
           ],
@@ -10802,34 +10613,34 @@
           "dimension": "term.subpath",
           "status": "convention",
           "winner": "subpath",
-          "totalObservations": 20,
-          "docs": 15,
+          "totalObservations": 11,
+          "docs": 10,
           "values": [
             {
               "value": "subpath",
-              "observations": 18,
-              "docs": 14,
-              "share": 0.9,
+              "observations": 9,
+              "docs": 8,
+              "share": 0.8182,
               "evidence": [
                 {
-                  "file": "content/en/docs/concepts/configuration/configmap.md",
-                  "line": 208
+                  "file": "content/en/docs/concepts/services-networking/ingress.md",
+                  "line": 222
                 },
                 {
                   "file": "content/en/docs/reference/access-authn-authz/abac.md",
                   "line": 54
                 },
                 {
-                  "file": "content/en/docs/tasks/configure-pod-container/configure-pod-configmap.md",
-                  "line": 757
+                  "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning.md",
+                  "line": 674
                 },
                 {
-                  "file": "content/en/docs/tutorials/configuration/configure-persistent-volume-storage.md",
-                  "line": 250
+                  "file": "content/en/docs/concepts/storage/windows-storage.md",
+                  "line": 37
                 },
                 {
-                  "file": "content/en/docs/concepts/configuration/secret.md",
-                  "line": 534
+                  "file": "content/en/docs/reference/access-authn-authz/extensible-admission-controllers.md",
+                  "line": 1004
                 }
               ]
             },
@@ -10837,14 +10648,14 @@
               "value": "#09c306ce7031",
               "observations": 1,
               "docs": 1,
-              "share": 0.05,
+              "share": 0.0909,
               "evidence": []
             },
             {
               "value": "sub-path",
               "observations": 1,
               "docs": 1,
-              "share": 0.05,
+              "share": 0.0909,
               "evidence": []
             }
           ],
@@ -10880,14 +10691,14 @@
           "dimension": "term.subresource",
           "status": "convention",
           "winner": "subresource",
-          "totalObservations": 165,
+          "totalObservations": 153,
           "docs": 48,
           "values": [
             {
               "value": "subresource",
-              "observations": 154,
+              "observations": 142,
               "docs": 45,
-              "share": 0.9333,
+              "share": 0.9281,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/architecture/cloud-controller.md",
@@ -10915,7 +10726,7 @@
               "value": "sub-resource",
               "observations": 11,
               "docs": 5,
-              "share": 0.0667,
+              "share": 0.0719,
               "evidence": []
             }
           ],
@@ -11373,21 +11184,21 @@
           "dimension": "term.timezone",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 16,
+          "totalObservations": 15,
           "docs": 3,
           "values": [
             {
               "value": "#986d68af9901",
               "observations": 11,
               "docs": 3,
-              "share": 0.6875,
+              "share": 0.7333,
               "evidence": []
             },
             {
               "value": "timezone",
-              "observations": 5,
+              "observations": 4,
               "docs": 2,
-              "share": 0.3125,
+              "share": 0.2667,
               "evidence": []
             }
           ],
@@ -11522,21 +11333,14 @@
           "dimension": "term.typechecking",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 15,
+          "totalObservations": 13,
           "docs": 4,
           "values": [
             {
               "value": "#f554304bc7be",
               "observations": 13,
               "docs": 4,
-              "share": 0.8667,
-              "evidence": []
-            },
-            {
-              "value": "typechecking",
-              "observations": 2,
-              "docs": 1,
-              "share": 0.1333,
+              "share": 1,
               "evidence": []
             }
           ],
@@ -11776,14 +11580,14 @@
           "dimension": "term.userid",
           "status": "convention",
           "winner": "#9b55b418959c",
-          "totalObservations": 10,
-          "docs": 6,
+          "totalObservations": 9,
+          "docs": 5,
           "values": [
             {
               "value": "#9b55b418959c",
               "observations": 9,
               "docs": 5,
-              "share": 0.9,
+              "share": 1,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/workloads/pods/user-namespaces.md",
@@ -11806,13 +11610,6 @@
                   "line": 13
                 }
               ]
-            },
-            {
-              "value": "userid",
-              "observations": 1,
-              "docs": 1,
-              "share": 0.1,
-              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -11822,14 +11619,14 @@
           "dimension": "term.username",
           "status": "convention",
           "winner": "username",
-          "totalObservations": 113,
+          "totalObservations": 107,
           "docs": 35,
           "values": [
             {
               "value": "username",
-              "observations": 96,
+              "observations": 95,
               "docs": 34,
-              "share": 0.8496,
+              "share": 0.8879,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/cluster-administration/flow-control.md",
@@ -11855,9 +11652,9 @@
             },
             {
               "value": "#7935f40392d2",
-              "observations": 17,
-              "docs": 7,
-              "share": 0.1504,
+              "observations": 12,
+              "docs": 5,
+              "share": 0.1121,
               "evidence": []
             }
           ],
@@ -12046,13 +11843,13 @@
           "dimension": "term.webhook",
           "status": "convention",
           "winner": "webhook",
-          "totalObservations": 674,
-          "docs": 69,
+          "totalObservations": 666,
+          "docs": 67,
           "values": [
             {
               "value": "webhook",
-              "observations": 674,
-              "docs": 69,
+              "observations": 666,
+              "docs": 67,
               "share": 1,
               "evidence": [
                 {
@@ -12103,14 +11900,14 @@
           "dimension": "term.webserver",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 44,
+          "totalObservations": 43,
           "docs": 22,
           "values": [
             {
               "value": "#f16d75445484",
-              "observations": 30,
+              "observations": 29,
               "docs": 16,
-              "share": 0.6818,
+              "share": 0.6744,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/scheduling-eviction/assign-pod-node.md",
@@ -12138,7 +11935,7 @@
               "value": "webserver",
               "observations": 14,
               "docs": 8,
-              "share": 0.3182,
+              "share": 0.3256,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/services-networking/ingress-controllers.md",
@@ -12170,14 +11967,14 @@
           "dimension": "term.website",
           "status": "convention",
           "winner": "website",
-          "totalObservations": 104,
-          "docs": 41,
+          "totalObservations": 74,
+          "docs": 36,
           "values": [
             {
               "value": "website",
-              "observations": 103,
-              "docs": 40,
-              "share": 0.9904,
+              "observations": 73,
+              "docs": 35,
+              "share": 0.9865,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/overview/working-with-objects/common-labels.md",
@@ -12205,7 +12002,7 @@
               "value": "#64a4163296d0",
               "observations": 1,
               "docs": 1,
-              "share": 0.0096,
+              "share": 0.0135,
               "evidence": []
             }
           ],
@@ -13065,34 +12862,34 @@
             "dimension": "term.healthcheck",
             "status": "convention",
             "winner": "#753ed007e6df",
-            "totalObservations": 35,
-            "docs": 14,
+            "totalObservations": 28,
+            "docs": 10,
             "values": [
               {
                 "value": "#753ed007e6df",
-                "observations": 32,
-                "docs": 13,
-                "share": 0.9143,
+                "observations": 25,
+                "docs": 9,
+                "share": 0.8929,
                 "evidence": [
                   {
-                    "file": "content/en/docs/concepts/architecture/cloud-controller.md",
-                    "line": 74
+                    "file": "content/en/docs/concepts/cluster-administration/flow-control.md",
+                    "line": 478
                   },
                   {
                     "file": "content/en/docs/reference/labels-annotations-taints/_index.md",
                     "line": 2306
                   },
                   {
-                    "file": "content/en/docs/setup/best-practices/multiple-zones.md",
-                    "line": 47
+                    "file": "content/en/docs/concepts/overview/_index.md",
+                    "line": 64
                   },
                   {
-                    "file": "content/en/docs/concepts/architecture/nodes.md",
-                    "line": 69
+                    "file": "content/en/docs/concepts/services-networking/ingress.md",
+                    "line": 541
                   },
                   {
-                    "file": "content/en/docs/concepts/cluster-administration/flow-control.md",
-                    "line": 478
+                    "file": "content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
+                    "line": 229
                   }
                 ]
               },
@@ -13100,14 +12897,14 @@
                 "value": "healthcheck",
                 "observations": 2,
                 "docs": 1,
-                "share": 0.0571,
+                "share": 0.0714,
                 "evidence": []
               },
               {
                 "value": "health-check",
                 "observations": 1,
                 "docs": 1,
-                "share": 0.0286,
+                "share": 0.0357,
                 "evidence": []
               }
             ],
@@ -13482,73 +13279,6 @@
             ],
             "otherValues": 0,
             "otherObservations": 0
-          },
-          {
-            "dimension": "term.username",
-            "status": "no-clear-convention",
-            "winner": null,
-            "totalObservations": 70,
-            "docs": 20,
-            "values": [
-              {
-                "value": "username",
-                "observations": 55,
-                "docs": 19,
-                "share": 0.7857,
-                "evidence": [
-                  {
-                    "file": "content/en/docs/concepts/cluster-administration/flow-control.md",
-                    "line": 186
-                  },
-                  {
-                    "file": "content/en/docs/contribute/new-content/open-a-pr.md",
-                    "line": 106
-                  },
-                  {
-                    "file": "content/en/docs/reference/access-authn-authz/abac.md",
-                    "line": 35
-                  },
-                  {
-                    "file": "content/en/docs/concepts/configuration/configmap.md",
-                    "line": 225
-                  },
-                  {
-                    "file": "content/en/docs/concepts/containers/images.md",
-                    "line": 471
-                  }
-                ]
-              },
-              {
-                "value": "#7935f40392d2",
-                "observations": 15,
-                "docs": 5,
-                "share": 0.2143,
-                "evidence": [
-                  {
-                    "file": "content/en/docs/concepts/configuration/secret.md",
-                    "line": 318
-                  },
-                  {
-                    "file": "content/en/docs/reference/access-authn-authz/authentication.md",
-                    "line": 163
-                  },
-                  {
-                    "file": "content/en/docs/concepts/security/controlling-access.md",
-                    "line": 60
-                  },
-                  {
-                    "file": "content/en/docs/reference/access-authn-authz/node.md",
-                    "line": 56
-                  },
-                  {
-                    "file": "content/en/docs/reference/access-authn-authz/rbac.md",
-                    "line": 477
-                  }
-                ]
-              }
-            ],
-            "otherValues": 0,
-            "otherObservations": 0
           }
         ],
         "commonSections": [
@@ -13876,19 +13606,15 @@
             "dimension": "term.inuse",
             "status": "convention",
             "winner": "#64c6c17ec05d",
-            "totalObservations": 16,
-            "docs": 14,
+            "totalObservations": 14,
+            "docs": 12,
             "values": [
               {
                 "value": "#64c6c17ec05d",
-                "observations": 16,
-                "docs": 14,
+                "observations": 14,
+                "docs": 12,
                 "share": 1,
                 "evidence": [
-                  {
-                    "file": "content/en/docs/tasks/access-application-cluster/configure-access-single-cluster.md",
-                    "line": 158
-                  },
                   {
                     "file": "content/en/docs/tasks/access-application-cluster/port-forward-access-application-cluster.md",
                     "line": 188
@@ -13904,82 +13630,12 @@
                   {
                     "file": "content/en/docs/tasks/configure-pod-container/configure-service-account.md",
                     "line": 59
+                  },
+                  {
+                    "file": "content/en/docs/tasks/network/reconfigure-default-service-ip-ranges.md",
+                    "line": 84
                   }
                 ]
-              }
-            ],
-            "otherValues": 0,
-            "otherObservations": 0
-          },
-          {
-            "dimension": "term.loadbalancer",
-            "status": "no-clear-convention",
-            "winner": null,
-            "totalObservations": 53,
-            "docs": 11,
-            "values": [
-              {
-                "value": "#7a34bf90b5e9",
-                "observations": 38,
-                "docs": 5,
-                "share": 0.717,
-                "evidence": [
-                  {
-                    "file": "content/en/docs/setup/production-environment/tools/kubeadm/high-availability.md",
-                    "line": 118
-                  },
-                  {
-                    "file": "content/en/docs/tasks/access-application-cluster/create-external-load-balancer.md",
-                    "line": 9
-                  },
-                  {
-                    "file": "content/en/docs/tasks/administer-cluster/configure-upgrade-etcd.md",
-                    "line": 128
-                  },
-                  {
-                    "file": "content/en/docs/tasks/debug/debug-cluster/troubleshoot-kubectl.md",
-                    "line": 99
-                  },
-                  {
-                    "file": "content/en/docs/tasks/network/validate-dual-stack.md",
-                    "line": 253
-                  }
-                ]
-              },
-              {
-                "value": "loadbalancer",
-                "observations": 11,
-                "docs": 6,
-                "share": 0.2075,
-                "evidence": [
-                  {
-                    "file": "content/en/docs/setup/production-environment/tools/kubeadm/high-availability.md",
-                    "line": 31
-                  },
-                  {
-                    "file": "content/en/docs/tasks/access-application-cluster/create-external-load-balancer.md",
-                    "line": 129
-                  },
-                  {
-                    "file": "content/en/docs/tasks/administer-cluster/dns-custom-nameservers.md",
-                    "line": 132
-                  },
-                  {
-                    "file": "content/en/docs/tasks/configure-pod-container/translate-compose-kubernetes.md",
-                    "line": 426
-                  },
-                  {
-                    "file": "content/en/docs/tasks/manage-kubernetes-objects/imperative-command.md",
-                    "line": 53
-                  }
-                ]
-              },
-              {
-                "value": "load-balancer",
-                "observations": 4,
-                "docs": 2,
-                "share": 0.0755,
-                "evidence": []
               }
             ],
             "otherValues": 0,
@@ -14780,76 +14436,6 @@
             ],
             "otherValues": 0,
             "otherObservations": 0
-          },
-          {
-            "dimension": "term.loadbalancer",
-            "status": "no-clear-convention",
-            "winner": null,
-            "totalObservations": 25,
-            "docs": 9,
-            "values": [
-              {
-                "value": "#7a34bf90b5e9",
-                "observations": 18,
-                "docs": 8,
-                "share": 0.72,
-                "evidence": [
-                  {
-                    "file": "content/en/docs/tasks/access-application-cluster/connecting-frontend-backend.md",
-                    "line": 28
-                  },
-                  {
-                    "file": "content/en/docs/tutorials/hello-minikube.md",
-                    "line": 228
-                  },
-                  {
-                    "file": "content/en/docs/tutorials/kubernetes-basics/expose/expose-intro.md",
-                    "line": 58
-                  },
-                  {
-                    "file": "content/en/docs/tutorials/services/connect-applications-service.md",
-                    "line": 487
-                  },
-                  {
-                    "file": "content/en/docs/tutorials/stateless-application/expose-external-ip-address.md",
-                    "line": 17
-                  }
-                ]
-              },
-              {
-                "value": "loadbalancer",
-                "observations": 6,
-                "docs": 4,
-                "share": 0.24,
-                "evidence": [
-                  {
-                    "file": "content/en/docs/tasks/access-application-cluster/connecting-frontend-backend.md",
-                    "line": 164
-                  },
-                  {
-                    "file": "content/en/docs/tutorials/kubernetes-basics/expose/expose-intro.md",
-                    "line": 58
-                  },
-                  {
-                    "file": "content/en/docs/tutorials/services/connect-applications-service.md",
-                    "line": 448
-                  },
-                  {
-                    "file": "content/en/docs/tutorials/services/source-ip.md",
-                    "line": 380
-                  }
-                ]
-              },
-              {
-                "value": "load-balancer",
-                "observations": 1,
-                "docs": 1,
-                "share": 0.04,
-                "evidence": []
-              }
-            ],
-            "otherValues": 0,
-            "otherObservations": 0
           }
         ],
         "commonSections": [
@@ -15269,12 +14855,12 @@
               {
                 "file": "content/en/docs/concepts/workloads/pods/advanced-pod-config.md",
                 "line": 160,
-                "text": "#cef12a070ad6"
+                "text": "#5803fe4314e3"
               },
               {
                 "file": "content/en/docs/concepts/configuration/manage-resources-containers.md",
                 "line": 127,
-                "text": "#b21ad4f2c055"
+                "text": "#ed39a80aa760"
               }
             ]
           }
@@ -15478,7 +15064,7 @@
               {
                 "file": "content/en/docs/concepts/services-networking/cluster-ip-allocation.md",
                 "line": 46,
-                "text": "#e00658240c11"
+                "text": "#e88b6c762b0f"
               },
               {
                 "file": "content/en/docs/concepts/services-networking/dual-stack.md",
@@ -15488,7 +15074,7 @@
               {
                 "file": "content/en/docs/concepts/services-networking/endpoint-slices.md",
                 "line": 40,
-                "text": "#1575132b2d93"
+                "text": "#ec72a37fd0b0"
               },
               {
                 "file": "content/en/docs/concepts/services-networking/gateway.md",
@@ -15530,7 +15116,7 @@
               {
                 "file": "content/en/docs/concepts/services-networking/cluster-ip-allocation.md",
                 "line": 46,
-                "text": "#e00658240c11"
+                "text": "#e88b6c762b0f"
               },
               {
                 "file": "content/en/docs/concepts/services-networking/dual-stack.md",
@@ -15540,7 +15126,7 @@
               {
                 "file": "content/en/docs/concepts/services-networking/endpoint-slices.md",
                 "line": 40,
-                "text": "#1575132b2d93"
+                "text": "#ec72a37fd0b0"
               },
               {
                 "file": "content/en/docs/concepts/services-networking/gateway.md",
@@ -15582,7 +15168,7 @@
               {
                 "file": "content/en/docs/concepts/services-networking/cluster-ip-allocation.md",
                 "line": 46,
-                "text": "#e00658240c11"
+                "text": "#e88b6c762b0f"
               },
               {
                 "file": "content/en/docs/concepts/services-networking/dual-stack.md",
@@ -15592,7 +15178,7 @@
               {
                 "file": "content/en/docs/concepts/services-networking/endpoint-slices.md",
                 "line": 40,
-                "text": "#1575132b2d93"
+                "text": "#ec72a37fd0b0"
               },
               {
                 "file": "content/en/docs/concepts/services-networking/gateway.md",
@@ -15634,7 +15220,7 @@
               {
                 "file": "content/en/docs/concepts/services-networking/cluster-ip-allocation.md",
                 "line": 46,
-                "text": "#e00658240c11"
+                "text": "#e88b6c762b0f"
               },
               {
                 "file": "content/en/docs/concepts/services-networking/dual-stack.md",
@@ -15644,7 +15230,7 @@
               {
                 "file": "content/en/docs/concepts/services-networking/endpoint-slices.md",
                 "line": 40,
-                "text": "#1575132b2d93"
+                "text": "#ec72a37fd0b0"
               },
               {
                 "file": "content/en/docs/concepts/services-networking/gateway.md",
@@ -15686,7 +15272,7 @@
               {
                 "file": "content/en/docs/concepts/services-networking/cluster-ip-allocation.md",
                 "line": 46,
-                "text": "#e00658240c11"
+                "text": "#e88b6c762b0f"
               },
               {
                 "file": "content/en/docs/concepts/services-networking/dual-stack.md",
@@ -15696,7 +15282,7 @@
               {
                 "file": "content/en/docs/concepts/services-networking/endpoint-slices.md",
                 "line": 40,
-                "text": "#1575132b2d93"
+                "text": "#ec72a37fd0b0"
               },
               {
                 "file": "content/en/docs/concepts/services-networking/gateway.md",
@@ -15796,17 +15382,17 @@
               {
                 "file": "content/en/docs/concepts/services-networking/topology-aware-routing.md",
                 "line": 56,
-                "text": "#98ee579bcfa1"
+                "text": "#7bfa127af91c"
               },
               {
                 "file": "content/en/docs/concepts/overview/working-with-objects/_index.md",
                 "line": 150,
-                "text": "#ba75bf755741"
+                "text": "#70f8148de5a4"
               },
               {
                 "file": "content/en/docs/concepts/workloads/autoscaling/vertical-pod-autoscale.md",
                 "line": 137,
-                "text": "#9095c8781ea1"
+                "text": "#b84103e9b308"
               },
               {
                 "file": "content/en/docs/reference/using-api/api-concepts.md",
@@ -15895,7 +15481,7 @@
               {
                 "file": "content/en/docs/concepts/services-networking/cluster-ip-allocation.md",
                 "line": 46,
-                "text": "#e00658240c11"
+                "text": "#e88b6c762b0f"
               },
               {
                 "file": "content/en/docs/concepts/services-networking/dual-stack.md",
@@ -15905,7 +15491,7 @@
               {
                 "file": "content/en/docs/concepts/services-networking/endpoint-slices.md",
                 "line": 40,
-                "text": "#1575132b2d93"
+                "text": "#ec72a37fd0b0"
               },
               {
                 "file": "content/en/docs/concepts/services-networking/gateway.md",
@@ -15947,7 +15533,7 @@
               {
                 "file": "content/en/docs/concepts/services-networking/cluster-ip-allocation.md",
                 "line": 46,
-                "text": "#e00658240c11"
+                "text": "#e88b6c762b0f"
               },
               {
                 "file": "content/en/docs/concepts/services-networking/dual-stack.md",
@@ -15957,7 +15543,7 @@
               {
                 "file": "content/en/docs/concepts/services-networking/endpoint-slices.md",
                 "line": 40,
-                "text": "#1575132b2d93"
+                "text": "#ec72a37fd0b0"
               },
               {
                 "file": "content/en/docs/concepts/services-networking/gateway.md",
@@ -16143,17 +15729,6 @@
               "end": 136,
               "start": 132
             }
-          },
-          {
-            "checkId": "term.filename",
-            "name": "Wording: Filename",
-            "lines": [
-              96
-            ],
-            "counts": {
-              "#879d92bdd5bb": 7,
-              "filename": 4
-            }
           }
         ]
       }
@@ -16205,7 +15780,7 @@
               {
                 "file": "content/en/docs/concepts/workloads/controllers/job.md",
                 "line": 461,
-                "text": "#05067ca0bbaf"
+                "text": "#f06c16014c9b"
               },
               {
                 "file": "content/en/docs/concepts/workloads/controllers/statefulset.md",
@@ -16215,12 +15790,12 @@
               {
                 "file": "content/en/docs/concepts/containers/_index.md",
                 "line": 46,
-                "text": "#2133b1f685fb"
+                "text": "#fce73bfd592a"
               },
               {
                 "file": "content/en/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale.md",
                 "line": 496,
-                "text": "#262994a8ed7e"
+                "text": "#1ba32d5f90f4"
               }
             ]
           },
@@ -16367,7 +15942,7 @@
               {
                 "file": "content/en/docs/reference/access-authn-authz/certificate-signing-requests.md",
                 "line": 489,
-                "text": "#a9426da0ef7d"
+                "text": "#180b545a5ee0"
               },
               {
                 "file": "content/en/docs/concepts/workloads/pods/pod-lifecycle.md",
@@ -16954,7 +16529,7 @@
             ],
             "counts": {
               "add-on": 10,
-              "addon": 14
+              "addon": 12
             }
           },
           {
@@ -17124,7 +16699,7 @@
               {
                 "file": "content/en/docs/reference/labels-annotations-taints/_index.md",
                 "line": 795,
-                "text": "#9b37be5d8aae"
+                "text": "#758137c1dd58"
               },
               {
                 "file": "content/en/docs/concepts/overview/working-with-objects/annotations.md",
@@ -17152,7 +16727,7 @@
               38
             ],
             "counts": {
-              "#1ae64990e804": 13,
+              "#1ae64990e804": 12,
               "open-source": 5
             }
           }
@@ -17200,12 +16775,12 @@
               {
                 "file": "content/en/docs/contribute/new-content/new-features.md",
                 "line": 105,
-                "text": "#e1b974e54b20"
+                "text": "#76005864c40d"
               },
               {
                 "file": "content/en/docs/contribute/review/reviewing-prs.md",
                 "line": 99,
-                "text": "#1fb7aaf02e90"
+                "text": "#98b010118088"
               },
               {
                 "file": "content/en/docs/contribute/new-content/open-a-pr.md",
@@ -17252,12 +16827,12 @@
               {
                 "file": "content/en/docs/contribute/new-content/new-features.md",
                 "line": 105,
-                "text": "#e1b974e54b20"
+                "text": "#76005864c40d"
               },
               {
                 "file": "content/en/docs/contribute/review/reviewing-prs.md",
                 "line": 99,
-                "text": "#1fb7aaf02e90"
+                "text": "#98b010118088"
               },
               {
                 "file": "content/en/docs/contribute/new-content/open-a-pr.md",
@@ -17305,7 +16880,7 @@
               {
                 "file": "content/en/docs/contribute/style/content-organization.md",
                 "line": 25,
-                "text": "#bad3d552e67b"
+                "text": "#535d64d959da"
               },
               {
                 "file": "content/en/docs/contribute/blog/_index.md",
@@ -17320,7 +16895,7 @@
               {
                 "file": "content/en/docs/contribute/new-content/new-features.md",
                 "line": 146,
-                "text": "#7aacb00fdf5d"
+                "text": "#f433baa02189"
               },
               {
                 "file": "content/en/docs/contribute/participate/pr-wranglers.md",
@@ -17363,12 +16938,12 @@
               {
                 "file": "content/en/docs/concepts/security/_index.md",
                 "line": 15,
-                "text": "#d8b3b89e0053"
+                "text": "#81f328de9d89"
               },
               {
                 "file": "content/en/docs/concepts/cluster-administration/addons.md",
                 "line": 73,
-                "text": "#185c68573bdd"
+                "text": "#ba6a79bed0ce"
               },
               {
                 "file": "content/en/docs/concepts/extend-kubernetes/operator.md",
@@ -17378,7 +16953,7 @@
               {
                 "file": "content/en/docs/concepts/windows/intro.md",
                 "line": 17,
-                "text": "#290046d1b21e"
+                "text": "#b670ad1bd369"
               }
             ]
           },
@@ -18021,11 +17596,10 @@
             "checkId": "term.filename",
             "name": "Wording: Filename",
             "lines": [
-              99,
-              173
+              99
             ],
             "counts": {
-              "#879d92bdd5bb": 8,
+              "#879d92bdd5bb": 4,
               "filename": 3
             }
           },
@@ -18047,7 +17621,7 @@
               353
             ],
             "counts": {
-              "#1ae64990e804": 13,
+              "#1ae64990e804": 12,
               "open-source": 4
             }
           }
@@ -18106,7 +17680,7 @@
               {
                 "file": "content/en/docs/reference/using-api/api-concepts.md",
                 "line": 1297,
-                "text": "#2840a1b72b60"
+                "text": "#72af52f2cb15"
               },
               {
                 "file": "content/en/docs/concepts/cluster-administration/admission-webhooks-good-practices.md",
@@ -18116,7 +17690,7 @@
               {
                 "file": "content/en/docs/concepts/architecture/controller.md",
                 "line": 37,
-                "text": "#9aa8e6cc88e9"
+                "text": "#4a4594013ea8"
               }
             ]
           },
@@ -18153,7 +17727,7 @@
               {
                 "file": "content/en/docs/concepts/resource-management/dynamic-resource-allocation/dra-api.md",
                 "line": 415,
-                "text": "#a7bacaa70ea8"
+                "text": "#e45812d416c7"
               },
               {
                 "file": "content/en/docs/concepts/containers/images.md",
@@ -18163,7 +17737,7 @@
               {
                 "file": "content/en/docs/concepts/security/multi-tenancy.md",
                 "line": 77,
-                "text": "#bd1019d7a894"
+                "text": "#c61a83fac534"
               },
               {
                 "file": "content/en/docs/concepts/security/rbac-good-practices.md",
@@ -18253,7 +17827,7 @@
               {
                 "file": "content/en/docs/reference/access-authn-authz/rbac.md",
                 "line": 272,
-                "text": "#fa65cbcb91be"
+                "text": "#8f59e5f1ad97"
               },
               {
                 "file": "content/en/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale.md",
@@ -18268,7 +17842,7 @@
               {
                 "file": "content/en/docs/reference/using-api/api-concepts.md",
                 "line": 384,
-                "text": "#c610e14829ea"
+                "text": "#ff7c7f56712b"
               },
               {
                 "file": "content/en/docs/concepts/workloads/management.md",
@@ -18506,19 +18080,8 @@
               886
             ],
             "counts": {
-              "#64c6c17ec05d": 24,
+              "#64c6c17ec05d": 22,
               "in-use": 8
-            }
-          },
-          {
-            "checkId": "term.username",
-            "name": "Wording: Username",
-            "lines": [
-              610
-            ],
-            "counts": {
-              "username": 18,
-              "#7935f40392d2": 5
             }
           }
         ]
@@ -18941,7 +18504,7 @@
               20
             ],
             "counts": {
-              "#64c6c17ec05d": 39,
+              "#64c6c17ec05d": 35,
               "in-use": 11
             }
           }
@@ -19536,8 +19099,8 @@
             "suggestion": "#7a34bf90b5e9",
             "counts": {
               "#7a34bf90b5e9": 46,
-              "loadbalancer": 19,
-              "load-balancer": 10
+              "load-balancer": 8,
+              "loadbalancer": 6
             },
             "countsFrom": {
               "kind": "repo",
@@ -19552,61 +19115,7 @@
               {
                 "file": "content/en/docs/reference/labels-annotations-taints/_index.md",
                 "line": 967,
-                "text": "#1ad200c068eb"
-              },
-              {
-                "file": "content/en/docs/setup/production-environment/_index.md",
-                "line": 111,
-                "text": "#3e18fb8e971b"
-              },
-              {
-                "file": "content/en/docs/reference/networking/ports-and-protocols.md",
-                "line": 30,
-                "text": "#159adcf5175d"
-              },
-              {
-                "file": "content/en/docs/reference/using-api/api-concepts.md",
-                "line": 1796,
-                "text": "#598c118d71a6"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/reference/kubectl/generated/kubectl_create/kubectl_create_service.md",
-            "range": {
-              "start": {
-                "line": 317,
-                "col": 94
-              },
-              "end": {
-                "line": 317,
-                "col": 106
-              }
-            },
-            "checkId": "term.loadbalancer",
-            "name": "Wording: Loadbalancer",
-            "found": "loadbalancer",
-            "expected": "#7a34bf90b5e9",
-            "suggestion": "#50027bda7908",
-            "counts": {
-              "#7a34bf90b5e9": 46,
-              "loadbalancer": 19,
-              "load-balancer": 10
-            },
-            "countsFrom": {
-              "kind": "repo",
-              "reason": "too-few-docs-in-doc-type"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/concepts/architecture/_index.md",
-                "line": 87,
-                "text": "#a87827bcb652"
-              },
-              {
-                "file": "content/en/docs/reference/labels-annotations-taints/_index.md",
-                "line": 967,
-                "text": "#1ad200c068eb"
+                "text": "#fd1d9b40dd2f"
               },
               {
                 "file": "content/en/docs/setup/production-environment/_index.md",
@@ -19641,62 +19150,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "content/en/docs/reference/kubectl/generated/kubectl_create/kubectl_create_service_loadbalancer.md",
-            "range": {
-              "start": {
-                "line": 26,
-                "col": 10
-              },
-              "end": {
-                "line": 26,
-                "col": 22
-              }
-            },
-            "checkId": "term.loadbalancer",
-            "name": "Wording: Loadbalancer",
-            "found": "loadbalancer",
-            "expected": "#7a34bf90b5e9",
-            "suggestion": "#50027bda7908",
-            "counts": {
-              "#7a34bf90b5e9": 46,
-              "loadbalancer": 19,
-              "load-balancer": 10
-            },
-            "countsFrom": {
-              "kind": "repo",
-              "reason": "too-few-docs-in-doc-type"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/concepts/architecture/_index.md",
-                "line": 87,
-                "text": "#a87827bcb652"
-              },
-              {
-                "file": "content/en/docs/reference/labels-annotations-taints/_index.md",
-                "line": 967,
-                "text": "#1ad200c068eb"
-              },
-              {
-                "file": "content/en/docs/setup/production-environment/_index.md",
-                "line": 111,
-                "text": "#3e18fb8e971b"
-              },
-              {
-                "file": "content/en/docs/reference/networking/ports-and-protocols.md",
-                "line": 30,
-                "text": "#159adcf5175d"
-              },
-              {
-                "file": "content/en/docs/reference/using-api/api-concepts.md",
-                "line": 1796,
-                "text": "#598c118d71a6"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": []
       }
     },
@@ -19742,12 +19196,12 @@
               {
                 "file": "content/en/docs/concepts/configuration/_index.md",
                 "line": 38,
-                "text": "#6137ce1dd57e"
+                "text": "#e7ad850fcd28"
               },
               {
                 "file": "content/en/docs/reference/labels-annotations-taints/_index.md",
                 "line": 454,
-                "text": "#36facff7b895"
+                "text": "#5a8d6ed64b37"
               },
               {
                 "file": "content/en/docs/tasks/extend-kubernetes/configure-aggregation-layer.md",
@@ -19795,12 +19249,12 @@
               {
                 "file": "content/en/docs/concepts/configuration/_index.md",
                 "line": 38,
-                "text": "#6137ce1dd57e"
+                "text": "#e7ad850fcd28"
               },
               {
                 "file": "content/en/docs/reference/labels-annotations-taints/_index.md",
                 "line": 454,
-                "text": "#36facff7b895"
+                "text": "#5a8d6ed64b37"
               },
               {
                 "file": "content/en/docs/tasks/extend-kubernetes/configure-aggregation-layer.md",
@@ -19932,7 +19386,7 @@
               {
                 "file": "content/en/docs/concepts/overview/_index.md",
                 "line": 99,
-                "text": "#777024ab0918"
+                "text": "#9e21438b1aa0"
               },
               {
                 "file": "content/en/docs/concepts/policy/_index.md",
@@ -19986,7 +19440,7 @@
               {
                 "file": "content/en/docs/concepts/overview/_index.md",
                 "line": 99,
-                "text": "#777024ab0918"
+                "text": "#9e21438b1aa0"
               },
               {
                 "file": "content/en/docs/concepts/policy/_index.md",
@@ -20019,8 +19473,8 @@
             "suggestion": "#7a34bf90b5e9",
             "counts": {
               "#7a34bf90b5e9": 46,
-              "loadbalancer": 19,
-              "load-balancer": 10
+              "load-balancer": 8,
+              "loadbalancer": 6
             },
             "countsFrom": {
               "kind": "repo",
@@ -20035,7 +19489,7 @@
               {
                 "file": "content/en/docs/reference/labels-annotations-taints/_index.md",
                 "line": 967,
-                "text": "#1ad200c068eb"
+                "text": "#fd1d9b40dd2f"
               },
               {
                 "file": "content/en/docs/setup/production-environment/_index.md",
@@ -20094,7 +19548,7 @@
               {
                 "file": "content/en/docs/concepts/overview/_index.md",
                 "line": 99,
-                "text": "#777024ab0918"
+                "text": "#9e21438b1aa0"
               },
               {
                 "file": "content/en/docs/concepts/policy/_index.md",
@@ -20148,7 +19602,7 @@
               {
                 "file": "content/en/docs/concepts/overview/_index.md",
                 "line": 99,
-                "text": "#777024ab0918"
+                "text": "#9e21438b1aa0"
               },
               {
                 "file": "content/en/docs/concepts/policy/_index.md",
@@ -20163,20 +19617,7 @@
             ]
           }
         ],
-        "noClearConvention": [
-          {
-            "checkId": "term.scaledown.noun",
-            "name": "Wording: Scaledown (noun)",
-            "lines": [
-              338
-            ],
-            "counts": {
-              "scale-down": 3,
-              "#eb43c94b3db2": 2,
-              "scaledown": 2
-            }
-          }
-        ]
+        "noClearConvention": []
       }
     },
     {
@@ -20421,8 +19862,8 @@
             ],
             "counts": {
               "hardcode": 4,
-              "#1cb8ce02cfea": 2,
-              "hard-code": 2
+              "hard-code": 2,
+              "#1cb8ce02cfea": 1
             }
           }
         ]
@@ -20678,7 +20119,7 @@
             ],
             "counts": {
               "add-on": 11,
-              "addon": 13
+              "addon": 11
             }
           },
           {
@@ -20766,12 +20207,12 @@
               {
                 "file": "content/en/docs/concepts/containers/_index.md",
                 "line": 46,
-                "text": "#2133b1f685fb"
+                "text": "#fce73bfd592a"
               },
               {
                 "file": "content/en/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale.md",
                 "line": 496,
-                "text": "#262994a8ed7e"
+                "text": "#1ba32d5f90f4"
               },
               {
                 "file": "content/en/docs/reference/labels-annotations-taints/_index.md",
@@ -20786,7 +20227,7 @@
               {
                 "file": "content/en/docs/concepts/workloads/autoscaling/vertical-pod-autoscale.md",
                 "line": 63,
-                "text": "#1cf093046625"
+                "text": "#9290ad2c9dab"
               }
             ]
           }
@@ -21354,17 +20795,6 @@
             }
           },
           {
-            "checkId": "term.datastore",
-            "name": "Wording: Datastore",
-            "lines": [
-              124
-            ],
-            "counts": {
-              "#348321f15231": 11,
-              "datastore": 4
-            }
-          },
-          {
             "checkId": "term.webserver",
             "name": "Wording: Webserver",
             "lines": [
@@ -21434,13 +20864,12 @@
             "checkId": "term.filename",
             "name": "Wording: Filename",
             "lines": [
-              41,
               72,
               180
             ],
             "counts": {
-              "#879d92bdd5bb": 10,
-              "filename": 4
+              "filename": 4,
+              "#879d92bdd5bb": 3
             }
           }
         ]
@@ -21760,7 +21189,7 @@
               196
             ],
             "counts": {
-              "#753ed007e6df": 23,
+              "#753ed007e6df": 19,
               "healthcheck": 6,
               "health-check": 1
             }
@@ -21774,28 +21203,22 @@
               16,
               28,
               37,
-              129,
-              138,
               164,
               172,
               176,
-              177,
-              179,
               181,
-              183,
               185,
               186,
               189,
               191,
-              193,
               194,
               195,
               196
             ],
             "counts": {
               "#7a34bf90b5e9": 4,
-              "loadbalancer": 5,
-              "load-balancer": 2
+              "load-balancer": 2,
+              "loadbalancer": 2
             }
           }
         ]
@@ -22257,7 +21680,7 @@
               107
             ],
             "counts": {
-              "#f14b5f5795a6": 6,
+              "#f14b5f5795a6": 4,
               "crashloop": 3
             }
           }
@@ -22359,12 +21782,12 @@
               {
                 "file": "content/en/docs/tasks/administer-cluster/decrypt-data.md",
                 "line": 13,
-                "text": "#6aaca773b290"
+                "text": "#0b57bfb8a5cf"
               },
               {
                 "file": "content/en/docs/tasks/administer-cluster/encrypt-data.md",
                 "line": 16,
-                "text": "#6aaca773b290"
+                "text": "#0b57bfb8a5cf"
               },
               {
                 "file": "content/en/docs/tasks/administer-cluster/kubelet-config-file.md",
@@ -22379,7 +21802,7 @@
               {
                 "file": "content/en/docs/tasks/administer-cluster/reserve-compute-resources.md",
                 "line": 80,
-                "text": "#43676a176d1f"
+                "text": "#de206d6bf04c"
               }
             ]
           },
@@ -22412,12 +21835,12 @@
               {
                 "file": "content/en/docs/concepts/configuration/_index.md",
                 "line": 38,
-                "text": "#6137ce1dd57e"
+                "text": "#e7ad850fcd28"
               },
               {
                 "file": "content/en/docs/reference/labels-annotations-taints/_index.md",
                 "line": 454,
-                "text": "#36facff7b895"
+                "text": "#5a8d6ed64b37"
               },
               {
                 "file": "content/en/docs/tasks/extend-kubernetes/configure-aggregation-layer.md",
@@ -22465,12 +21888,12 @@
               {
                 "file": "content/en/docs/tasks/administer-cluster/decrypt-data.md",
                 "line": 13,
-                "text": "#6aaca773b290"
+                "text": "#0b57bfb8a5cf"
               },
               {
                 "file": "content/en/docs/tasks/administer-cluster/encrypt-data.md",
                 "line": 16,
-                "text": "#6aaca773b290"
+                "text": "#0b57bfb8a5cf"
               },
               {
                 "file": "content/en/docs/tasks/administer-cluster/kubelet-config-file.md",
@@ -22485,7 +21908,7 @@
               {
                 "file": "content/en/docs/tasks/administer-cluster/reserve-compute-resources.md",
                 "line": 80,
-                "text": "#43676a176d1f"
+                "text": "#de206d6bf04c"
               }
             ]
           },
@@ -22557,9 +21980,9 @@
             "name": "Wording: Healthcheck",
             "found": "healthcheck",
             "expected": "#753ed007e6df",
-            "suggestion": "#5b6fa6f65837",
+            "suggestion": "#3ac906f5758c",
             "counts": {
-              "#753ed007e6df": 23,
+              "#753ed007e6df": 19,
               "healthcheck": 5,
               "health-check": 1
             },
@@ -22571,7 +21994,7 @@
               {
                 "file": "content/en/docs/concepts/overview/_index.md",
                 "line": 64,
-                "text": "#4e030747da36"
+                "text": "#7abcc0e48c7f"
               },
               {
                 "file": "content/en/docs/reference/labels-annotations-taints/_index.md",
@@ -22584,14 +22007,14 @@
                 "text": "#ba1de0456b5b"
               },
               {
-                "file": "content/en/docs/concepts/security/api-server-bypass-risks.md",
-                "line": 122,
-                "text": "#b41902e4d1ba"
-              },
-              {
                 "file": "content/en/docs/reference/setup-tools/kubeadm/implementation-details.md",
                 "line": 413,
                 "text": "#71628f9ca900"
+              },
+              {
+                "file": "content/en/docs/reference/networking/virtual-ips.md",
+                "line": 625,
+                "text": "#96355a6a9a01"
               }
             ]
           },
@@ -22613,7 +22036,7 @@
             "expected": "#753ed007e6df",
             "suggestion": "#14290e1d0681",
             "counts": {
-              "#753ed007e6df": 23,
+              "#753ed007e6df": 19,
               "healthcheck": 5,
               "health-check": 1
             },
@@ -22625,7 +22048,7 @@
               {
                 "file": "content/en/docs/concepts/overview/_index.md",
                 "line": 64,
-                "text": "#4e030747da36"
+                "text": "#7abcc0e48c7f"
               },
               {
                 "file": "content/en/docs/reference/labels-annotations-taints/_index.md",
@@ -22638,14 +22061,14 @@
                 "text": "#ba1de0456b5b"
               },
               {
-                "file": "content/en/docs/concepts/security/api-server-bypass-risks.md",
-                "line": 122,
-                "text": "#b41902e4d1ba"
-              },
-              {
                 "file": "content/en/docs/reference/setup-tools/kubeadm/implementation-details.md",
                 "line": 413,
                 "text": "#71628f9ca900"
+              },
+              {
+                "file": "content/en/docs/reference/networking/virtual-ips.md",
+                "line": 625,
+                "text": "#96355a6a9a01"
               }
             ]
           },
@@ -22667,7 +22090,7 @@
             "expected": "#753ed007e6df",
             "suggestion": "#14290e1d0681",
             "counts": {
-              "#753ed007e6df": 23,
+              "#753ed007e6df": 19,
               "healthcheck": 5,
               "health-check": 1
             },
@@ -22679,7 +22102,7 @@
               {
                 "file": "content/en/docs/concepts/overview/_index.md",
                 "line": 64,
-                "text": "#4e030747da36"
+                "text": "#7abcc0e48c7f"
               },
               {
                 "file": "content/en/docs/reference/labels-annotations-taints/_index.md",
@@ -22692,14 +22115,14 @@
                 "text": "#ba1de0456b5b"
               },
               {
-                "file": "content/en/docs/concepts/security/api-server-bypass-risks.md",
-                "line": 122,
-                "text": "#b41902e4d1ba"
-              },
-              {
                 "file": "content/en/docs/reference/setup-tools/kubeadm/implementation-details.md",
                 "line": 413,
                 "text": "#71628f9ca900"
+              },
+              {
+                "file": "content/en/docs/reference/networking/virtual-ips.md",
+                "line": 625,
+                "text": "#96355a6a9a01"
               }
             ]
           },
@@ -22721,7 +22144,7 @@
             "expected": "#753ed007e6df",
             "suggestion": "#14290e1d0681",
             "counts": {
-              "#753ed007e6df": 23,
+              "#753ed007e6df": 19,
               "healthcheck": 5,
               "health-check": 1
             },
@@ -22733,7 +22156,7 @@
               {
                 "file": "content/en/docs/concepts/overview/_index.md",
                 "line": 64,
-                "text": "#4e030747da36"
+                "text": "#7abcc0e48c7f"
               },
               {
                 "file": "content/en/docs/reference/labels-annotations-taints/_index.md",
@@ -22746,14 +22169,14 @@
                 "text": "#ba1de0456b5b"
               },
               {
-                "file": "content/en/docs/concepts/security/api-server-bypass-risks.md",
-                "line": 122,
-                "text": "#b41902e4d1ba"
-              },
-              {
                 "file": "content/en/docs/reference/setup-tools/kubeadm/implementation-details.md",
                 "line": 413,
                 "text": "#71628f9ca900"
+              },
+              {
+                "file": "content/en/docs/reference/networking/virtual-ips.md",
+                "line": 625,
+                "text": "#96355a6a9a01"
               }
             ]
           },
@@ -22773,9 +22196,9 @@
             "name": "Wording: Healthcheck",
             "found": "healthcheck",
             "expected": "#753ed007e6df",
-            "suggestion": "#5b6fa6f65837",
+            "suggestion": "#3ac906f5758c",
             "counts": {
-              "#753ed007e6df": 23,
+              "#753ed007e6df": 19,
               "healthcheck": 5,
               "health-check": 1
             },
@@ -22787,7 +22210,7 @@
               {
                 "file": "content/en/docs/concepts/overview/_index.md",
                 "line": 64,
-                "text": "#4e030747da36"
+                "text": "#7abcc0e48c7f"
               },
               {
                 "file": "content/en/docs/reference/labels-annotations-taints/_index.md",
@@ -22800,14 +22223,14 @@
                 "text": "#ba1de0456b5b"
               },
               {
-                "file": "content/en/docs/concepts/security/api-server-bypass-risks.md",
-                "line": 122,
-                "text": "#b41902e4d1ba"
-              },
-              {
                 "file": "content/en/docs/reference/setup-tools/kubeadm/implementation-details.md",
                 "line": 413,
                 "text": "#71628f9ca900"
+              },
+              {
+                "file": "content/en/docs/reference/networking/virtual-ips.md",
+                "line": 625,
+                "text": "#96355a6a9a01"
               }
             ]
           },
@@ -22829,7 +22252,7 @@
             "expected": "#753ed007e6df",
             "suggestion": "#14290e1d0681",
             "counts": {
-              "#753ed007e6df": 23,
+              "#753ed007e6df": 19,
               "healthcheck": 5,
               "health-check": 1
             },
@@ -22841,7 +22264,7 @@
               {
                 "file": "content/en/docs/concepts/overview/_index.md",
                 "line": 64,
-                "text": "#4e030747da36"
+                "text": "#7abcc0e48c7f"
               },
               {
                 "file": "content/en/docs/reference/labels-annotations-taints/_index.md",
@@ -22854,14 +22277,14 @@
                 "text": "#ba1de0456b5b"
               },
               {
-                "file": "content/en/docs/concepts/security/api-server-bypass-risks.md",
-                "line": 122,
-                "text": "#b41902e4d1ba"
-              },
-              {
                 "file": "content/en/docs/reference/setup-tools/kubeadm/implementation-details.md",
                 "line": 413,
                 "text": "#71628f9ca900"
+              },
+              {
+                "file": "content/en/docs/reference/networking/virtual-ips.md",
+                "line": 625,
+                "text": "#96355a6a9a01"
               }
             ]
           },
@@ -22883,7 +22306,7 @@
             "expected": "#753ed007e6df",
             "suggestion": "#14290e1d0681",
             "counts": {
-              "#753ed007e6df": 23,
+              "#753ed007e6df": 19,
               "healthcheck": 5,
               "health-check": 1
             },
@@ -22895,7 +22318,7 @@
               {
                 "file": "content/en/docs/concepts/overview/_index.md",
                 "line": 64,
-                "text": "#4e030747da36"
+                "text": "#7abcc0e48c7f"
               },
               {
                 "file": "content/en/docs/reference/labels-annotations-taints/_index.md",
@@ -22908,14 +22331,14 @@
                 "text": "#ba1de0456b5b"
               },
               {
-                "file": "content/en/docs/concepts/security/api-server-bypass-risks.md",
-                "line": 122,
-                "text": "#b41902e4d1ba"
-              },
-              {
                 "file": "content/en/docs/reference/setup-tools/kubeadm/implementation-details.md",
                 "line": 413,
                 "text": "#71628f9ca900"
+              },
+              {
+                "file": "content/en/docs/reference/networking/virtual-ips.md",
+                "line": 625,
+                "text": "#96355a6a9a01"
               }
             ]
           },
@@ -22937,7 +22360,7 @@
             "expected": "#753ed007e6df",
             "suggestion": "#753ed007e6df",
             "counts": {
-              "#753ed007e6df": 23,
+              "#753ed007e6df": 19,
               "healthcheck": 5,
               "health-check": 1
             },
@@ -22949,7 +22372,7 @@
               {
                 "file": "content/en/docs/concepts/overview/_index.md",
                 "line": 64,
-                "text": "#4e030747da36"
+                "text": "#7abcc0e48c7f"
               },
               {
                 "file": "content/en/docs/reference/labels-annotations-taints/_index.md",
@@ -22962,14 +22385,14 @@
                 "text": "#ba1de0456b5b"
               },
               {
-                "file": "content/en/docs/concepts/security/api-server-bypass-risks.md",
-                "line": 122,
-                "text": "#b41902e4d1ba"
-              },
-              {
                 "file": "content/en/docs/reference/setup-tools/kubeadm/implementation-details.md",
                 "line": 413,
                 "text": "#71628f9ca900"
+              },
+              {
+                "file": "content/en/docs/reference/networking/virtual-ips.md",
+                "line": 625,
+                "text": "#96355a6a9a01"
               }
             ]
           },
@@ -22989,9 +22412,9 @@
             "name": "Wording: Healthcheck",
             "found": "healthcheck",
             "expected": "#753ed007e6df",
-            "suggestion": "#ec225a24cd69",
+            "suggestion": "#dc9a3d9258bd",
             "counts": {
-              "#753ed007e6df": 23,
+              "#753ed007e6df": 19,
               "healthcheck": 5,
               "health-check": 1
             },
@@ -23003,7 +22426,7 @@
               {
                 "file": "content/en/docs/concepts/overview/_index.md",
                 "line": 64,
-                "text": "#4e030747da36"
+                "text": "#7abcc0e48c7f"
               },
               {
                 "file": "content/en/docs/reference/labels-annotations-taints/_index.md",
@@ -23016,14 +22439,14 @@
                 "text": "#ba1de0456b5b"
               },
               {
-                "file": "content/en/docs/concepts/security/api-server-bypass-risks.md",
-                "line": 122,
-                "text": "#b41902e4d1ba"
-              },
-              {
                 "file": "content/en/docs/reference/setup-tools/kubeadm/implementation-details.md",
                 "line": 413,
                 "text": "#71628f9ca900"
+              },
+              {
+                "file": "content/en/docs/reference/networking/virtual-ips.md",
+                "line": 625,
+                "text": "#96355a6a9a01"
               }
             ]
           },
@@ -23143,18 +22566,6 @@
             "counts": {
               "#4e473a3b6f38": 8,
               "fully-qualified": 4
-            }
-          },
-          {
-            "checkId": "term.hardcode",
-            "name": "Wording: Hardcode",
-            "lines": [
-              332
-            ],
-            "counts": {
-              "hardcode": 5,
-              "hard-code": 2,
-              "#1cb8ce02cfea": 1
             }
           },
           {
@@ -23636,12 +23047,12 @@
               {
                 "file": "content/en/docs/tasks/manage-kubernetes-objects/declarative-config.md",
                 "line": 421,
-                "text": "#939082717ffb"
+                "text": "#69d8c1855176"
               },
               {
                 "file": "content/en/docs/contribute/style/hugo-shortcodes/index.md",
                 "line": 324,
-                "text": "#4e2b2c48ee51"
+                "text": "#0398e247e0c1"
               },
               {
                 "file": "content/en/docs/reference/kubectl/generated/kubectl_create/kubectl_create_configmap.md",
@@ -23689,12 +23100,12 @@
               {
                 "file": "content/en/docs/tasks/manage-kubernetes-objects/declarative-config.md",
                 "line": 421,
-                "text": "#939082717ffb"
+                "text": "#69d8c1855176"
               },
               {
                 "file": "content/en/docs/contribute/style/hugo-shortcodes/index.md",
                 "line": 324,
-                "text": "#4e2b2c48ee51"
+                "text": "#0398e247e0c1"
               },
               {
                 "file": "content/en/docs/reference/kubectl/generated/kubectl_create/kubectl_create_configmap.md",
@@ -23848,12 +23259,12 @@
               {
                 "file": "content/en/docs/tasks/extend-kubectl/kubectl-plugins.md",
                 "line": 385,
-                "text": "#7a1e41cfd362"
+                "text": "#c192a3802c12"
               },
               {
                 "file": "content/en/docs/tasks/tools/_index.md",
                 "line": 15,
-                "text": "#7b4ad9749165"
+                "text": "#3afb77f113a6"
               },
               {
                 "file": "content/en/docs/contribute/generate-ref-docs/config-api.md",
@@ -23863,7 +23274,7 @@
               {
                 "file": "content/en/docs/tasks/administer-cluster/access-cluster-api.md",
                 "line": 26,
-                "text": "#f642c3271588"
+                "text": "#6d4f7701a90c"
               },
               {
                 "file": "content/en/docs/tasks/administer-cluster/migrating-from-dockershim/change-runtime-containerd.md",
@@ -24081,11 +23492,10 @@
             "checkId": "term.leastprivilege",
             "name": "Wording: Leastprivilege",
             "lines": [
-              399,
               400
             ],
             "counts": {
-              "#5b9cc3a4da68": 9,
+              "#5b9cc3a4da68": 8,
               "least-privilege": 5
             }
           },
@@ -24483,7 +23893,7 @@
               {
                 "file": "content/en/docs/tasks/administer-cluster/access-cluster-api.md",
                 "line": 26,
-                "text": "#f642c3271588"
+                "text": "#6d4f7701a90c"
               },
               {
                 "file": "content/en/docs/tasks/administer-cluster/configure-upgrade-etcd.md",
@@ -24503,7 +23913,7 @@
               {
                 "file": "content/en/docs/tasks/administer-cluster/ip-masq-agent.md",
                 "line": 155,
-                "text": "#9a6cf3b0c750"
+                "text": "#fba7023d612e"
               }
             ]
           },
@@ -25228,7 +24638,7 @@
               {
                 "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning.md",
                 "line": 105,
-                "text": "#990e78613e2f"
+                "text": "#3c697890e3b1"
               },
               {
                 "file": "content/en/docs/tasks/debug/debug-cluster/_index.md",
@@ -25243,7 +24653,7 @@
               {
                 "file": "content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
                 "line": 73,
-                "text": "#b224f8146066"
+                "text": "#35e785d94f46"
               },
               {
                 "file": "content/en/docs/contribute/generate-ref-docs/config-api.md",
@@ -25335,7 +24745,7 @@
               {
                 "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning.md",
                 "line": 105,
-                "text": "#990e78613e2f"
+                "text": "#3c697890e3b1"
               },
               {
                 "file": "content/en/docs/tasks/debug/debug-cluster/_index.md",
@@ -25350,7 +24760,7 @@
               {
                 "file": "content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
                 "line": 73,
-                "text": "#b224f8146066"
+                "text": "#35e785d94f46"
               },
               {
                 "file": "content/en/docs/contribute/generate-ref-docs/config-api.md",
@@ -25387,7 +24797,7 @@
               {
                 "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning.md",
                 "line": 105,
-                "text": "#990e78613e2f"
+                "text": "#3c697890e3b1"
               },
               {
                 "file": "content/en/docs/tasks/debug/debug-cluster/_index.md",
@@ -25402,7 +24812,7 @@
               {
                 "file": "content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
                 "line": 73,
-                "text": "#b224f8146066"
+                "text": "#35e785d94f46"
               },
               {
                 "file": "content/en/docs/contribute/generate-ref-docs/config-api.md",
@@ -25439,7 +24849,7 @@
               {
                 "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning.md",
                 "line": 105,
-                "text": "#990e78613e2f"
+                "text": "#3c697890e3b1"
               },
               {
                 "file": "content/en/docs/tasks/debug/debug-cluster/_index.md",
@@ -25454,7 +24864,7 @@
               {
                 "file": "content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
                 "line": 73,
-                "text": "#b224f8146066"
+                "text": "#35e785d94f46"
               },
               {
                 "file": "content/en/docs/contribute/generate-ref-docs/config-api.md",
@@ -25595,7 +25005,7 @@
               {
                 "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning.md",
                 "line": 105,
-                "text": "#990e78613e2f"
+                "text": "#3c697890e3b1"
               },
               {
                 "file": "content/en/docs/tasks/debug/debug-cluster/_index.md",
@@ -25610,7 +25020,7 @@
               {
                 "file": "content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
                 "line": 73,
-                "text": "#b224f8146066"
+                "text": "#35e785d94f46"
               },
               {
                 "file": "content/en/docs/contribute/generate-ref-docs/config-api.md",
@@ -25647,7 +25057,7 @@
               {
                 "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning.md",
                 "line": 105,
-                "text": "#990e78613e2f"
+                "text": "#3c697890e3b1"
               },
               {
                 "file": "content/en/docs/tasks/debug/debug-cluster/_index.md",
@@ -25662,7 +25072,7 @@
               {
                 "file": "content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
                 "line": 73,
-                "text": "#b224f8146066"
+                "text": "#35e785d94f46"
               },
               {
                 "file": "content/en/docs/contribute/generate-ref-docs/config-api.md",
@@ -25699,7 +25109,7 @@
               {
                 "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning.md",
                 "line": 105,
-                "text": "#990e78613e2f"
+                "text": "#3c697890e3b1"
               },
               {
                 "file": "content/en/docs/tasks/debug/debug-cluster/_index.md",
@@ -25714,7 +25124,7 @@
               {
                 "file": "content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
                 "line": 73,
-                "text": "#b224f8146066"
+                "text": "#35e785d94f46"
               },
               {
                 "file": "content/en/docs/contribute/generate-ref-docs/config-api.md",
@@ -25751,7 +25161,7 @@
               {
                 "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning.md",
                 "line": 105,
-                "text": "#990e78613e2f"
+                "text": "#3c697890e3b1"
               },
               {
                 "file": "content/en/docs/tasks/debug/debug-cluster/_index.md",
@@ -25766,7 +25176,7 @@
               {
                 "file": "content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
                 "line": 73,
-                "text": "#b224f8146066"
+                "text": "#35e785d94f46"
               },
               {
                 "file": "content/en/docs/contribute/generate-ref-docs/config-api.md",
@@ -28035,18 +27445,6 @@
             "counts": {
               "end": 31,
               "start": 25
-            }
-          },
-          {
-            "checkId": "term.loadbalancer",
-            "name": "Wording: Loadbalancer",
-            "lines": [
-              58
-            ],
-            "counts": {
-              "#7a34bf90b5e9": 7,
-              "loadbalancer": 3,
-              "load-balancer": 1
             }
           }
         ]

@@ -131,6 +131,27 @@ describe("tulis check: flags", () => {
     expect(evidence[0]?.["text"]).toBe("You log in first.");
   });
 
+  it("shows the matched word in an example line that is longer than 100 characters", async () => {
+    const lead =
+      "Before anything else, read the notes for the whole team and then ";
+    const long = `${lead}${lead}you log in to the portal and carry on with the rest of the work.`;
+    expect(long.indexOf("log in")).toBeGreaterThan(100);
+    const repo = await checkRepo({
+      "docs/guides/guide-0.md": ["# Long line", "", long, ""].join("\n"),
+    });
+    await commitEdit(repo, { [GUIDE]: editedGuide() });
+
+    const text = capture(repo.dir);
+    expect(await runCli(["check", GUIDE], text.io)).toBe(0);
+    const example = text
+      .stdout()
+      .split("\n")
+      .find((line) => line.includes("guide-0.md, line 3:"));
+    expect(example).toBeDefined();
+    expect(example).toContain('line 3: "...');
+    expect(example).toContain("log in");
+  });
+
   it("leaves out an old drift line with --scope changed and shows it with --scope file", async () => {
     const repo = await checkRepo();
     await commitEdit(repo, { [GUIDE]: editedGuide() });
