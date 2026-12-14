@@ -1655,14 +1655,14 @@
           "dimension": "term.allowlist",
           "status": "convention",
           "winner": "allowlist",
-          "totalObservations": 460,
-          "docs": 123,
+          "totalObservations": 459,
+          "docs": 122,
           "values": [
             {
               "value": "allowlist",
-              "observations": 441,
-              "docs": 115,
-              "share": 0.9587,
+              "observations": 440,
+              "docs": 114,
+              "share": 0.9586,
               "evidence": [
                 {
                   "file": "doc/administration/clusters/kas.md",
@@ -1697,7 +1697,7 @@
               "value": "#f39dd7dff1e6",
               "observations": 7,
               "docs": 6,
-              "share": 0.0152,
+              "share": 0.0153,
               "evidence": []
             }
           ],
@@ -1760,24 +1760,6 @@
             {
               "value": "#8adaf44efca9",
               "observations": 1,
-              "docs": 1,
-              "share": 1,
-              "evidence": []
-            }
-          ],
-          "otherValues": 0,
-          "otherObservations": 0
-        },
-        {
-          "dimension": "term.argocd",
-          "status": "too-few-docs",
-          "winner": null,
-          "totalObservations": 4,
-          "docs": 1,
-          "values": [
-            {
-              "value": "argocd",
-              "observations": 4,
               "docs": 1,
               "share": 1,
               "evidence": []
@@ -2066,14 +2048,14 @@
           "dimension": "term.autoscaling",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 85,
-          "docs": 39,
+          "totalObservations": 84,
+          "docs": 38,
           "values": [
             {
               "value": "autoscaling",
-              "observations": 62,
-              "docs": 35,
-              "share": 0.7294,
+              "observations": 61,
+              "docs": 34,
+              "share": 0.7262,
               "evidence": [
                 {
                   "file": "doc/administration/dedicated/hosted_runners.md",
@@ -2101,7 +2083,7 @@
               "value": "#ce10f35bc694",
               "observations": 19,
               "docs": 7,
-              "share": 0.2235,
+              "share": 0.2262,
               "evidence": [
                 {
                   "file": "doc/administration/reference_architectures/10k_users.md",
@@ -2129,7 +2111,7 @@
               "value": "auto-scaling",
               "observations": 4,
               "docs": 4,
-              "share": 0.0471,
+              "share": 0.0476,
               "evidence": []
             }
           ],
@@ -2140,14 +2122,14 @@
           "dimension": "term.backend",
           "status": "convention",
           "winner": "backend",
-          "totalObservations": 646,
-          "docs": 227,
+          "totalObservations": 641,
+          "docs": 226,
           "values": [
             {
               "value": "backend",
-              "observations": 640,
-              "docs": 223,
-              "share": 0.9907,
+              "observations": 635,
+              "docs": 222,
+              "share": 0.9906,
               "evidence": [
                 {
                   "file": "doc/administration/auth/oidc.md",
@@ -2310,12 +2292,12 @@
           "dimension": "term.backup.noun",
           "status": "convention",
           "winner": "backup",
-          "totalObservations": 1018,
+          "totalObservations": 1014,
           "docs": 152,
           "values": [
             {
               "value": "backup",
-              "observations": 1016,
+              "observations": 1012,
               "docs": 152,
               "share": 0.998,
               "evidence": [
@@ -3093,56 +3075,23 @@
         },
         {
           "dimension": "term.camelcase",
-          "status": "no-clear-convention",
+          "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 8,
-          "docs": 7,
+          "totalObservations": 3,
+          "docs": 3,
           "values": [
-            {
-              "value": "camelcase",
-              "observations": 5,
-              "docs": 4,
-              "share": 0.625,
-              "evidence": [
-                {
-                  "file": "doc/development/aggregation_engines.md",
-                  "line": 683
-                },
-                {
-                  "file": "doc/development/feature_flags/_index.md",
-                  "line": 671
-                },
-                {
-                  "file": "doc/development/permissions/authorizations.md",
-                  "line": 74
-                },
-                {
-                  "file": "doc/development/testing_guide/frontend_testing.md",
-                  "line": 1687
-                }
-              ]
-            },
             {
               "value": "#dfee20134776",
               "observations": 2,
               "docs": 2,
-              "share": 0.25,
-              "evidence": [
-                {
-                  "file": "doc/administration/operations/rails_console.md",
-                  "line": 328
-                },
-                {
-                  "file": "doc/development/cascading_settings.md",
-                  "line": 385
-                }
-              ]
+              "share": 0.6667,
+              "evidence": []
             },
             {
               "value": "camel-case",
               "observations": 1,
               "docs": 1,
-              "share": 0.125,
+              "share": 0.3333,
               "evidence": []
             }
           ],
@@ -3302,14 +3251,14 @@
           "dimension": "term.changelog",
           "status": "convention",
           "winner": "changelog",
-          "totalObservations": 235,
-          "docs": 73,
+          "totalObservations": 234,
+          "docs": 72,
           "values": [
             {
               "value": "changelog",
               "observations": 225,
               "docs": 70,
-              "share": 0.9574,
+              "share": 0.9615,
               "evidence": [
                 {
                   "file": "doc/administration/instance_limits.md",
@@ -3335,9 +3284,9 @@
             },
             {
               "value": "#e00cb9b69591",
-              "observations": 10,
-              "docs": 5,
-              "share": 0.0426,
+              "observations": 9,
+              "docs": 4,
+              "share": 0.0385,
               "evidence": []
             }
           ],
@@ -3705,14 +3654,14 @@
           "dimension": "term.cleanup.verb",
           "status": "convention",
           "winner": "#0ef8e24130d9",
-          "totalObservations": 193,
-          "docs": 104,
+          "totalObservations": 192,
+          "docs": 103,
           "values": [
             {
               "value": "#0ef8e24130d9",
-              "observations": 186,
-              "docs": 101,
-              "share": 0.9637,
+              "observations": 185,
+              "docs": 100,
+              "share": 0.9635,
               "evidence": [
                 {
                   "file": "doc/administration/backup_restore/backup_archive_process.md",
@@ -3740,7 +3689,7 @@
               "value": "cleanup",
               "observations": 7,
               "docs": 7,
-              "share": 0.0363,
+              "share": 0.0365,
               "evidence": []
             }
           ],
@@ -3935,14 +3884,14 @@
           "dimension": "term.codebase",
           "status": "convention",
           "winner": "codebase",
-          "totalObservations": 393,
-          "docs": 233,
+          "totalObservations": 388,
+          "docs": 231,
           "values": [
             {
               "value": "codebase",
               "observations": 385,
               "docs": 230,
-              "share": 0.9796,
+              "share": 0.9923,
               "evidence": [
                 {
                   "file": "doc/AGENTS.md",
@@ -3968,9 +3917,9 @@
             },
             {
               "value": "#1e429edf2527",
-              "observations": 8,
-              "docs": 8,
-              "share": 0.0204,
+              "observations": 3,
+              "docs": 3,
+              "share": 0.0077,
               "evidence": []
             }
           ],
@@ -4328,14 +4277,14 @@
           "dimension": "term.dataloss",
           "status": "convention",
           "winner": "#44f8c4465e4a",
-          "totalObservations": 170,
-          "docs": 79,
+          "totalObservations": 168,
+          "docs": 78,
           "values": [
             {
               "value": "#44f8c4465e4a",
-              "observations": 168,
-              "docs": 78,
-              "share": 0.9882,
+              "observations": 166,
+              "docs": 77,
+              "share": 0.9881,
               "evidence": [
                 {
                   "file": "doc/administration/backup_restore/_index.md",
@@ -4363,7 +4312,7 @@
               "value": "data-loss",
               "observations": 2,
               "docs": 2,
-              "share": 0.0118,
+              "share": 0.0119,
               "evidence": []
             }
           ],
@@ -4399,14 +4348,14 @@
           "dimension": "term.dataset",
           "status": "convention",
           "winner": "dataset",
-          "totalObservations": 138,
-          "docs": 50,
+          "totalObservations": 136,
+          "docs": 48,
           "values": [
             {
               "value": "dataset",
               "observations": 118,
               "docs": 37,
-              "share": 0.8551,
+              "share": 0.8676,
               "evidence": [
                 {
                   "file": "doc/administration/dedicated/user_rate_limits.md",
@@ -4432,9 +4381,9 @@
             },
             {
               "value": "#57415fb80d15",
-              "observations": 20,
-              "docs": 14,
-              "share": 0.1449,
+              "observations": 18,
+              "docs": 12,
+              "share": 0.1324,
               "evidence": []
             }
           ],
@@ -4484,19 +4433,15 @@
           "dimension": "term.datastore",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 59,
-          "docs": 44,
+          "totalObservations": 44,
+          "docs": 33,
           "values": [
             {
               "value": "#348321f15231",
-              "observations": 38,
-              "docs": 29,
-              "share": 0.6441,
+              "observations": 23,
+              "docs": 17,
+              "share": 0.5227,
               "evidence": [
-                {
-                  "file": "doc/administration/geo/disaster_recovery/bring_primary_back.md",
-                  "line": 30
-                },
                 {
                   "file": "doc/development/application_secrets.md",
                   "line": 9
@@ -4510,8 +4455,12 @@
                   "line": 51
                 },
                 {
-                  "file": "doc/update/deprecations.md",
-                  "line": 3547
+                  "file": "doc/user/application_security/dast/browser/checks/287.1.md",
+                  "line": 18
+                },
+                {
+                  "file": "doc/development/cicd/_index.md",
+                  "line": 293
                 }
               ]
             },
@@ -4519,7 +4468,7 @@
               "value": "datastore",
               "observations": 21,
               "docs": 16,
-              "share": 0.3559,
+              "share": 0.4773,
               "evidence": [
                 {
                   "file": "doc/administration/dedicated/disaster_recovery.md",
@@ -4675,34 +4624,34 @@
           "dimension": "term.datetime",
           "status": "convention",
           "winner": "datetime",
-          "totalObservations": 367,
-          "docs": 58,
+          "totalObservations": 327,
+          "docs": 52,
           "values": [
             {
               "value": "datetime",
-              "observations": 341,
-              "docs": 53,
-              "share": 0.9292,
+              "observations": 301,
+              "docs": 47,
+              "share": 0.9205,
               "evidence": [
                 {
                   "file": "doc/api/admin/batched_background_migrations.md",
                   "line": 43
                 },
                 {
-                  "file": "doc/development/aggregation_engines.md",
-                  "line": 104
+                  "file": "doc/development/ai_features/unit_primitives.md",
+                  "line": 79
                 },
                 {
-                  "file": "doc/operations/incident_management/integrations.md",
-                  "line": 126
-                },
-                {
-                  "file": "doc/user/compliance/compliance_center/compliance_violations_report.md",
-                  "line": 166
+                  "file": "doc/user/model_context_protocol/mcp_server_tools.md",
+                  "line": 1811
                 },
                 {
                   "file": "doc/api/attestations.md",
                   "line": 63
+                },
+                {
+                  "file": "doc/api/graphql/reference/queries.md",
+                  "line": 2312
                 }
               ]
             },
@@ -4710,14 +4659,14 @@
               "value": "#1eb784d55a5e",
               "observations": 22,
               "docs": 5,
-              "share": 0.0599,
+              "share": 0.0673,
               "evidence": []
             },
             {
               "value": "date-time",
               "observations": 4,
               "docs": 3,
-              "share": 0.0109,
+              "share": 0.0122,
               "evidence": []
             }
           ],
@@ -4893,14 +4842,14 @@
           "dimension": "term.denylist",
           "status": "convention",
           "winner": "denylist",
-          "totalObservations": 42,
-          "docs": 15,
+          "totalObservations": 41,
+          "docs": 14,
           "values": [
             {
               "value": "denylist",
-              "observations": 38,
-              "docs": 13,
-              "share": 0.9048,
+              "observations": 37,
+              "docs": 12,
+              "share": 0.9024,
               "evidence": [
                 {
                   "file": "doc/administration/settings/sign_up_restrictions.md",
@@ -4928,14 +4877,14 @@
               "value": "deny-list",
               "observations": 3,
               "docs": 2,
-              "share": 0.0714,
+              "share": 0.0732,
               "evidence": []
             },
             {
               "value": "#0cbe476d91ff",
               "observations": 1,
               "docs": 1,
-              "share": 0.0238,
+              "share": 0.0244,
               "evidence": []
             }
           ],
@@ -4944,44 +4893,23 @@
         },
         {
           "dimension": "term.devtools",
-          "status": "convention",
-          "winner": "devtools",
-          "totalObservations": 37,
-          "docs": 13,
+          "status": "too-few-docs",
+          "winner": null,
+          "totalObservations": 3,
+          "docs": 3,
           "values": [
-            {
-              "value": "devtools",
-              "observations": 35,
-              "docs": 11,
-              "share": 0.9459,
-              "evidence": [
-                {
-                  "file": "doc/administration/logs/tracing_correlation_id.md",
-                  "line": 35
-                },
-                {
-                  "file": "doc/development/ai_features/duo_agent_platform.md",
-                  "line": 480
-                },
-                {
-                  "file": "doc/releases/16/gitlab-16-10-released.md",
-                  "line": 661
-                },
-                {
-                  "file": "doc/user/application_security/dast/browser/configuration/authentication.md",
-                  "line": 473
-                },
-                {
-                  "file": "doc/development/fe_guide/accessibility/_index.md",
-                  "line": 85
-                }
-              ]
-            },
             {
               "value": "#d291da87197b",
               "observations": 2,
               "docs": 2,
-              "share": 0.0541,
+              "share": 0.6667,
+              "evidence": []
+            },
+            {
+              "value": "devtools",
+              "observations": 1,
+              "docs": 1,
+              "share": 0.3333,
               "evidence": []
             }
           ],
@@ -4990,58 +4918,17 @@
         },
         {
           "dimension": "term.digitalocean",
-          "status": "no-clear-convention",
+          "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 17,
-          "docs": 10,
+          "totalObservations": 5,
+          "docs": 3,
           "values": [
-            {
-              "value": "digitalocean",
-              "observations": 12,
-              "docs": 7,
-              "share": 0.7059,
-              "evidence": [
-                {
-                  "file": "doc/user/application_security/dast/browser/checks/798.135.md",
-                  "line": 10
-                },
-                {
-                  "file": "doc/user/application_security/dast/browser/checks/798.136.md",
-                  "line": 10
-                },
-                {
-                  "file": "doc/user/application_security/secret_detection/detected_secrets.md",
-                  "line": 210
-                },
-                {
-                  "file": "doc/user/application_security/vulnerabilities/validity_check.md",
-                  "line": 115
-                },
-                {
-                  "file": "doc/user/project/pages/custom_domains_ssl_tls_certification/dns_concepts.md",
-                  "line": 44
-                }
-              ]
-            },
             {
               "value": "#e9c47e757e67",
               "observations": 5,
               "docs": 3,
-              "share": 0.2941,
-              "evidence": [
-                {
-                  "file": "doc/administration/backup_restore/backup_gitlab.md",
-                  "line": 957
-                },
-                {
-                  "file": "doc/user/clusters/agent/install/_index.md",
-                  "line": 24
-                },
-                {
-                  "file": "doc/administration/object_storage.md",
-                  "line": 65
-                }
-              ]
+              "share": 1,
+              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -5051,14 +4938,14 @@
           "dimension": "term.dockerhub",
           "status": "convention",
           "winner": "#1f6b8212fdab",
-          "totalObservations": 88,
-          "docs": 35,
+          "totalObservations": 77,
+          "docs": 32,
           "values": [
             {
               "value": "#1f6b8212fdab",
               "observations": 77,
               "docs": 32,
-              "share": 0.875,
+              "share": 1,
               "evidence": [
                 {
                   "file": "doc/administration/dedicated/hosted_runners.md",
@@ -5081,13 +4968,6 @@
                   "line": 21
                 }
               ]
-            },
-            {
-              "value": "dockerhub",
-              "observations": 11,
-              "docs": 4,
-              "share": 0.125,
-              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -5482,13 +5362,13 @@
           "dimension": "term.email",
           "status": "convention",
           "winner": "email",
-          "totalObservations": 2484,
-          "docs": 413,
+          "totalObservations": 2483,
+          "docs": 412,
           "values": [
             {
               "value": "email",
-              "observations": 2483,
-              "docs": 413,
+              "observations": 2482,
+              "docs": 412,
               "share": 0.9996,
               "evidence": [
                 {
@@ -5754,12 +5634,12 @@
           "dimension": "term.failover.noun",
           "status": "convention",
           "winner": "failover",
-          "totalObservations": 345,
+          "totalObservations": 344,
           "docs": 71,
           "values": [
             {
               "value": "failover",
-              "observations": 345,
+              "observations": 344,
               "docs": 71,
               "share": 1,
               "evidence": [
@@ -5860,13 +5740,13 @@
           "dimension": "term.fallback.noun",
           "status": "convention",
           "winner": "fallback",
-          "totalObservations": 176,
-          "docs": 86,
+          "totalObservations": 175,
+          "docs": 85,
           "values": [
             {
               "value": "fallback",
-              "observations": 176,
-              "docs": 86,
+              "observations": 175,
+              "docs": 85,
               "share": 1,
               "evidence": [
                 {
@@ -5886,8 +5766,8 @@
                   "line": 109
                 },
                 {
-                  "file": "doc/development/access_tokens_for_gitlab_project.md",
-                  "line": 67
+                  "file": "doc/development/agent_principles/manifest_reference.md",
+                  "line": 39
                 }
               ]
             }
@@ -5981,12 +5861,12 @@
           "dimension": "term.featureflag",
           "status": "convention",
           "winner": "#fe888396877c",
-          "totalObservations": 3935,
+          "totalObservations": 3934,
           "docs": 731,
           "values": [
             {
               "value": "#fe888396877c",
-              "observations": 3924,
+              "observations": 3923,
               "docs": 731,
               "share": 0.9972,
               "evidence": [
@@ -6025,16 +5905,16 @@
         },
         {
           "dimension": "term.filename",
-          "status": "no-clear-convention",
-          "winner": null,
-          "totalObservations": 585,
-          "docs": 248,
+          "status": "convention",
+          "winner": "filename",
+          "totalObservations": 501,
+          "docs": 215,
           "values": [
             {
               "value": "filename",
-              "observations": 458,
+              "observations": 455,
               "docs": 194,
-              "share": 0.7829,
+              "share": 0.9082,
               "evidence": [
                 {
                   "file": "doc/administration/auth/oidc.md",
@@ -6060,31 +5940,10 @@
             },
             {
               "value": "#879d92bdd5bb",
-              "observations": 127,
-              "docs": 82,
-              "share": 0.2171,
-              "evidence": [
-                {
-                  "file": "doc/administration/cicd/job_artifacts_troubleshooting.md",
-                  "line": 24
-                },
-                {
-                  "file": "doc/api/graphql/reference/input_objects.md",
-                  "line": 141
-                },
-                {
-                  "file": "doc/ci/docker/using_buildkit.md",
-                  "line": 630
-                },
-                {
-                  "file": "doc/development/ai_features/actions.md",
-                  "line": 187
-                },
-                {
-                  "file": "doc/editor_extensions/neovim/neovim_troubleshooting.md",
-                  "line": 76
-                }
-              ]
+              "observations": 46,
+              "docs": 31,
+              "share": 0.0918,
+              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -6232,14 +6091,14 @@
           "dimension": "term.flamegraph",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 29,
-          "docs": 8,
+          "totalObservations": 27,
+          "docs": 7,
           "values": [
             {
               "value": "flamegraph",
-              "observations": 23,
-              "docs": 8,
-              "share": 0.7931,
+              "observations": 21,
+              "docs": 7,
+              "share": 0.7778,
               "evidence": [
                 {
                   "file": "doc/administration/monitoring/performance/performance_bar.md",
@@ -6258,8 +6117,8 @@
                   "line": 77
                 },
                 {
-                  "file": "doc/development/database/understanding_explain_plans.md",
-                  "line": 761
+                  "file": "doc/development/performance.md",
+                  "line": 244
                 }
               ]
             },
@@ -6267,7 +6126,7 @@
               "value": "#29fd843abdea",
               "observations": 6,
               "docs": 2,
-              "share": 0.2069,
+              "share": 0.2222,
               "evidence": [
                 {
                   "file": "doc/development/performance.md",
@@ -6446,14 +6305,14 @@
           "dimension": "term.frontend",
           "status": "convention",
           "winner": "frontend",
-          "totalObservations": 569,
+          "totalObservations": 565,
           "docs": 170,
           "values": [
             {
               "value": "frontend",
-              "observations": 559,
+              "observations": 555,
               "docs": 166,
-              "share": 0.9824,
+              "share": 0.9823,
               "evidence": [
                 {
                   "file": "doc/administration/clusters/kas.md",
@@ -6481,7 +6340,7 @@
               "value": "front-end",
               "observations": 7,
               "docs": 6,
-              "share": 0.0123,
+              "share": 0.0124,
               "evidence": []
             },
             {
@@ -6714,14 +6573,14 @@
           "dimension": "term.groupid",
           "status": "convention",
           "winner": "#a8f6a07cc7cf",
-          "totalObservations": 120,
-          "docs": 57,
+          "totalObservations": 115,
+          "docs": 55,
           "values": [
             {
               "value": "#a8f6a07cc7cf",
-              "observations": 119,
-              "docs": 56,
-              "share": 0.9917,
+              "observations": 115,
+              "docs": 55,
+              "share": 1,
               "evidence": [
                 {
                   "file": "doc/administration/logs/_index.md",
@@ -6744,13 +6603,6 @@
                   "line": 57
                 }
               ]
-            },
-            {
-              "value": "groupid",
-              "observations": 1,
-              "docs": 1,
-              "share": 0.0083,
-              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -6841,14 +6693,14 @@
           "dimension": "term.hardcode",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 122,
-          "docs": 75,
+          "totalObservations": 111,
+          "docs": 70,
           "values": [
             {
               "value": "hardcode",
               "observations": 77,
               "docs": 50,
-              "share": 0.6311,
+              "share": 0.6937,
               "evidence": [
                 {
                   "file": "doc/administration/postgresql/replication_and_failover_troubleshooting.md",
@@ -6876,7 +6728,7 @@
               "value": "hard-code",
               "observations": 33,
               "docs": 23,
-              "share": 0.2705,
+              "share": 0.2973,
               "evidence": [
                 {
                   "file": "doc/administration/object_storage.md",
@@ -6902,9 +6754,9 @@
             },
             {
               "value": "#1cb8ce02cfea",
-              "observations": 12,
-              "docs": 9,
-              "share": 0.0984,
+              "observations": 1,
+              "docs": 1,
+              "share": 0.009,
               "evidence": []
             }
           ],
@@ -6915,14 +6767,14 @@
           "dimension": "term.healthcheck",
           "status": "convention",
           "winner": "#753ed007e6df",
-          "totalObservations": 194,
-          "docs": 77,
+          "totalObservations": 183,
+          "docs": 72,
           "values": [
             {
               "value": "#753ed007e6df",
-              "observations": 189,
-              "docs": 77,
-              "share": 0.9742,
+              "observations": 178,
+              "docs": 72,
+              "share": 0.9727,
               "evidence": [
                 {
                   "file": "doc/administration/admin_area.md",
@@ -6950,7 +6802,7 @@
               "value": "health-check",
               "observations": 5,
               "docs": 1,
-              "share": 0.0258,
+              "share": 0.0273,
               "evidence": []
             }
           ],
@@ -6961,14 +6813,14 @@
           "dimension": "term.highavailability",
           "status": "convention",
           "winner": "#df6d8e17792d",
-          "totalObservations": 94,
+          "totalObservations": 93,
           "docs": 46,
           "values": [
             {
               "value": "#df6d8e17792d",
-              "observations": 86,
+              "observations": 85,
               "docs": 43,
-              "share": 0.9149,
+              "share": 0.914,
               "evidence": [
                 {
                   "file": "doc/administration/auth/ldap/ldap-troubleshooting.md",
@@ -6996,7 +6848,7 @@
               "value": "high-availability",
               "observations": 8,
               "docs": 6,
-              "share": 0.0851,
+              "share": 0.086,
               "evidence": []
             }
           ],
@@ -7380,14 +7232,14 @@
           "dimension": "term.hightraffic",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 31,
-          "docs": 17,
+          "totalObservations": 30,
+          "docs": 16,
           "values": [
             {
               "value": "high-traffic",
-              "observations": 24,
-              "docs": 13,
-              "share": 0.7742,
+              "observations": 23,
+              "docs": 12,
+              "share": 0.7667,
               "evidence": [
                 {
                   "file": "doc/development/database/avoiding_downtime_in_migrations.md",
@@ -7415,7 +7267,7 @@
               "value": "#bf116c331b1f",
               "observations": 7,
               "docs": 5,
-              "share": 0.2258,
+              "share": 0.2333,
               "evidence": [
                 {
                   "file": "doc/administration/gitaly/cgroups.md",
@@ -7514,14 +7366,14 @@
           "dimension": "term.hostname",
           "status": "convention",
           "winner": "hostname",
-          "totalObservations": 340,
+          "totalObservations": 338,
           "docs": 143,
           "values": [
             {
               "value": "hostname",
-              "observations": 324,
+              "observations": 323,
               "docs": 135,
-              "share": 0.9529,
+              "share": 0.9556,
               "evidence": [
                 {
                   "file": "doc/administration/auth/oidc.md",
@@ -7547,9 +7399,9 @@
             },
             {
               "value": "#d710d34b9f7f",
-              "observations": 16,
-              "docs": 11,
-              "share": 0.0471,
+              "observations": 15,
+              "docs": 10,
+              "share": 0.0444,
               "evidence": []
             }
           ],
@@ -7611,50 +7463,17 @@
         },
         {
           "dimension": "term.huggingface",
-          "status": "no-clear-convention",
+          "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 10,
-          "docs": 6,
+          "totalObservations": 5,
+          "docs": 4,
           "values": [
             {
               "value": "#e3ce9cc5efa9",
               "observations": 5,
               "docs": 4,
-              "share": 0.5,
-              "evidence": [
-                {
-                  "file": "doc/administration/gitlab_duo_self_hosted/offline_deployment.md",
-                  "line": 238
-                },
-                {
-                  "file": "doc/development/ai_features/local_models.md",
-                  "line": 19
-                },
-                {
-                  "file": "doc/user/application_security/secret_detection/detected_secrets.md",
-                  "line": 288
-                },
-                {
-                  "file": "doc/user/application_security/vulnerabilities/validity_check.md",
-                  "line": 139
-                }
-              ]
-            },
-            {
-              "value": "huggingface",
-              "observations": 5,
-              "docs": 2,
-              "share": 0.5,
-              "evidence": [
-                {
-                  "file": "doc/administration/gitlab_duo_self_hosted/supported_llm_serving_platforms.md",
-                  "line": 100
-                },
-                {
-                  "file": "doc/install/ai_gateway_troubleshooting.md",
-                  "line": 40
-                }
-              ]
+              "share": 1,
+              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -7915,14 +7734,14 @@
           "dimension": "term.inuse",
           "status": "convention",
           "winner": "#64c6c17ec05d",
-          "totalObservations": 124,
-          "docs": 93,
+          "totalObservations": 95,
+          "docs": 75,
           "values": [
             {
               "value": "#64c6c17ec05d",
-              "observations": 120,
-              "docs": 90,
-              "share": 0.9677,
+              "observations": 91,
+              "docs": 72,
+              "share": 0.9579,
               "evidence": [
                 {
                   "file": "doc/administration/admin_area.md",
@@ -7933,16 +7752,16 @@
                   "line": 5234
                 },
                 {
-                  "file": "doc/auth/passkeys.md",
-                  "line": 159
-                },
-                {
                   "file": "doc/ci/jobs/job_artifacts_troubleshooting.md",
                   "line": 113
                 },
                 {
                   "file": "doc/development/ai_features/local_models.md",
                   "line": 54
+                },
+                {
+                  "file": "doc/editor_extensions/visual_studio_code/ssl.md",
+                  "line": 78
                 }
               ]
             },
@@ -7950,7 +7769,7 @@
               "value": "in-use",
               "observations": 4,
               "docs": 4,
-              "share": 0.0323,
+              "share": 0.0421,
               "evidence": []
             }
           ],
@@ -8277,14 +8096,14 @@
           "dimension": "term.leastprivilege",
           "status": "convention",
           "winner": "#5b9cc3a4da68",
-          "totalObservations": 46,
+          "totalObservations": 44,
           "docs": 34,
           "values": [
             {
               "value": "#5b9cc3a4da68",
-              "observations": 42,
-              "docs": 31,
-              "share": 0.913,
+              "observations": 40,
+              "docs": 30,
+              "share": 0.9091,
               "evidence": [
                 {
                   "file": "doc/auth/auth_practices.md",
@@ -8312,7 +8131,7 @@
               "value": "least-privilege",
               "observations": 4,
               "docs": 4,
-              "share": 0.087,
+              "share": 0.0909,
               "evidence": []
             }
           ],
@@ -8558,14 +8377,14 @@
           "dimension": "term.loadbalancer",
           "status": "convention",
           "winner": "#7a34bf90b5e9",
-          "totalObservations": 609,
-          "docs": 85,
+          "totalObservations": 606,
+          "docs": 84,
           "values": [
             {
               "value": "#7a34bf90b5e9",
-              "observations": 605,
-              "docs": 85,
-              "share": 0.9934,
+              "observations": 604,
+              "docs": 84,
+              "share": 0.9967,
               "evidence": [
                 {
                   "file": "doc/administration/auth/ldap/ldap-troubleshooting.md",
@@ -8591,13 +8410,6 @@
             },
             {
               "value": "load-balancer",
-              "observations": 2,
-              "docs": 2,
-              "share": 0.0033,
-              "evidence": []
-            },
-            {
-              "value": "loadbalancer",
               "observations": 2,
               "docs": 2,
               "share": 0.0033,
@@ -9655,45 +9467,6 @@
           "otherObservations": 0
         },
         {
-          "dimension": "term.macos",
-          "status": "convention",
-          "winner": "macos",
-          "totalObservations": 210,
-          "docs": 97,
-          "values": [
-            {
-              "value": "macos",
-              "observations": 210,
-              "docs": 97,
-              "share": 1,
-              "evidence": [
-                {
-                  "file": "doc/administration/docs_self_host.md",
-                  "line": 300
-                },
-                {
-                  "file": "doc/ci/_index.md",
-                  "line": 74
-                },
-                {
-                  "file": "doc/development/ai_features/duo_in_slack.md",
-                  "line": 67
-                },
-                {
-                  "file": "doc/editor_extensions/eclipse/setup.md",
-                  "line": 60
-                },
-                {
-                  "file": "doc/install/install_methods.md",
-                  "line": 91
-                }
-              ]
-            }
-          ],
-          "otherValues": 0,
-          "otherObservations": 0
-        },
-        {
           "dimension": "term.makeup.noun",
           "status": "convention",
           "winner": "makeup",
@@ -10095,13 +9868,13 @@
           "dimension": "term.multitenant",
           "status": "convention",
           "winner": "multi-tenant",
-          "totalObservations": 16,
-          "docs": 13,
+          "totalObservations": 15,
+          "docs": 12,
           "values": [
             {
               "value": "multi-tenant",
-              "observations": 16,
-              "docs": 13,
+              "observations": 15,
+              "docs": 12,
               "share": 1,
               "evidence": [
                 {
@@ -11304,12 +11077,12 @@
           "dimension": "term.passthrough.noun",
           "status": "convention",
           "winner": "passthrough",
-          "totalObservations": 115,
+          "totalObservations": 110,
           "docs": 18,
           "values": [
             {
               "value": "passthrough",
-              "observations": 115,
+              "observations": 110,
               "docs": 18,
               "share": 1,
               "evidence": [
@@ -11587,14 +11360,14 @@
           "dimension": "term.peruser",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 233,
-          "docs": 78,
+          "totalObservations": 231,
+          "docs": 76,
           "values": [
             {
               "value": "#f0692414a6f9",
-              "observations": 157,
-              "docs": 59,
-              "share": 0.6738,
+              "observations": 155,
+              "docs": 57,
+              "share": 0.671,
               "evidence": [
                 {
                   "file": "doc/administration/cicd/limits.md",
@@ -11622,7 +11395,7 @@
               "value": "per-user",
               "observations": 76,
               "docs": 26,
-              "share": 0.3262,
+              "share": 0.329,
               "evidence": [
                 {
                   "file": "doc/administration/cicd/limits.md",
@@ -12659,14 +12432,14 @@
           "dimension": "term.querytime",
           "status": "convention",
           "winner": "#850b4911165a",
-          "totalObservations": 27,
+          "totalObservations": 24,
           "docs": 19,
           "values": [
             {
               "value": "#850b4911165a",
-              "observations": 24,
+              "observations": 21,
               "docs": 18,
-              "share": 0.8889,
+              "share": 0.875,
               "evidence": [
                 {
                   "file": "doc/administration/logs/_index.md",
@@ -12694,7 +12467,7 @@
               "value": "query-time",
               "observations": 3,
               "docs": 2,
-              "share": 0.1111,
+              "share": 0.125,
               "evidence": []
             }
           ],
@@ -13287,14 +13060,14 @@
           "dimension": "term.redhat",
           "status": "convention",
           "winner": "#8dfe5e6cf73b",
-          "totalObservations": 55,
-          "docs": 24,
+          "totalObservations": 46,
+          "docs": 21,
           "values": [
             {
               "value": "#8dfe5e6cf73b",
-              "observations": 49,
-              "docs": 22,
-              "share": 0.8909,
+              "observations": 46,
+              "docs": 21,
+              "share": 1,
               "evidence": [
                 {
                   "file": "doc/administration/gitlab_duo_self_hosted/offline_deployment.md",
@@ -13317,13 +13090,6 @@
                   "line": 112
                 }
               ]
-            },
-            {
-              "value": "redhat",
-              "observations": 6,
-              "docs": 2,
-              "share": 0.1091,
-              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -13392,14 +13158,14 @@
           "dimension": "term.reindex",
           "status": "convention",
           "winner": "reindex",
-          "totalObservations": 132,
+          "totalObservations": 131,
           "docs": 18,
           "values": [
             {
               "value": "reindex",
-              "observations": 127,
+              "observations": 126,
               "docs": 18,
-              "share": 0.9621,
+              "share": 0.9618,
               "evidence": [
                 {
                   "file": "doc/administration/geo/disaster_recovery/planned_failover.md",
@@ -13411,7 +13177,7 @@
                 },
                 {
                   "file": "doc/integration/advanced_search/elasticsearch.md",
-                  "line": 554
+                  "line": 556
                 },
                 {
                   "file": "doc/update/background_migrations.md",
@@ -13427,7 +13193,7 @@
               "value": "re-index",
               "observations": 5,
               "docs": 3,
-              "share": 0.0379,
+              "share": 0.0382,
               "evidence": []
             }
           ],
@@ -13543,14 +13309,14 @@
           "dimension": "term.reopen",
           "status": "convention",
           "winner": "reopen",
-          "totalObservations": 117,
-          "docs": 49,
+          "totalObservations": 116,
+          "docs": 48,
           "values": [
             {
               "value": "reopen",
-              "observations": 112,
-              "docs": 45,
-              "share": 0.9573,
+              "observations": 111,
+              "docs": 44,
+              "share": 0.9569,
               "evidence": [
                 {
                   "file": "doc/api/discussions.md",
@@ -13578,7 +13344,7 @@
               "value": "re-open",
               "observations": 5,
               "docs": 5,
-              "share": 0.0427,
+              "share": 0.0431,
               "evidence": []
             }
           ],
@@ -14187,14 +13953,14 @@
           "dimension": "term.rollback.verb",
           "status": "convention",
           "winner": "#be5cb6ad8b13",
-          "totalObservations": 92,
-          "docs": 46,
+          "totalObservations": 91,
+          "docs": 45,
           "values": [
             {
               "value": "#be5cb6ad8b13",
-              "observations": 86,
-              "docs": 43,
-              "share": 0.9348,
+              "observations": 85,
+              "docs": 42,
+              "share": 0.9341,
               "evidence": [
                 {
                   "file": "doc/administration/backup_restore/troubleshooting_backup_gitlab.md",
@@ -14222,14 +13988,14 @@
               "value": "rollback",
               "observations": 5,
               "docs": 4,
-              "share": 0.0543,
+              "share": 0.0549,
               "evidence": []
             },
             {
               "value": "roll-back",
               "observations": 1,
               "docs": 1,
-              "share": 0.0109,
+              "share": 0.011,
               "evidence": []
             }
           ],
@@ -14240,14 +14006,14 @@
           "dimension": "term.rollout.noun",
           "status": "convention",
           "winner": "rollout",
-          "totalObservations": 393,
+          "totalObservations": 392,
           "docs": 103,
           "values": [
             {
               "value": "rollout",
-              "observations": 388,
+              "observations": 387,
               "docs": 100,
-              "share": 0.9873,
+              "share": 0.9872,
               "evidence": [
                 {
                   "file": "doc/administration/dedicated/create_instance/_index.md",
@@ -14275,7 +14041,7 @@
               "value": "roll-out",
               "observations": 3,
               "docs": 2,
-              "share": 0.0076,
+              "share": 0.0077,
               "evidence": []
             },
             {
@@ -14293,14 +14059,14 @@
           "dimension": "term.rollout.verb",
           "status": "convention",
           "winner": "#0073ee070807",
-          "totalObservations": 93,
+          "totalObservations": 92,
           "docs": 62,
           "values": [
             {
               "value": "#0073ee070807",
-              "observations": 85,
+              "observations": 84,
               "docs": 57,
-              "share": 0.914,
+              "share": 0.913,
               "evidence": [
                 {
                   "file": "doc/administration/feature_flags/_index.md",
@@ -14328,7 +14094,7 @@
               "value": "rollout",
               "observations": 8,
               "docs": 6,
-              "share": 0.086,
+              "share": 0.087,
               "evidence": []
             }
           ],
@@ -14570,14 +14336,14 @@
           "dimension": "term.ruleset",
           "status": "convention",
           "winner": "ruleset",
-          "totalObservations": 343,
-          "docs": 45,
+          "totalObservations": 324,
+          "docs": 44,
           "values": [
             {
               "value": "ruleset",
               "observations": 316,
               "docs": 40,
-              "share": 0.9213,
+              "share": 0.9753,
               "evidence": [
                 {
                   "file": "doc/api/graphql/reference/enums.md",
@@ -14603,9 +14369,9 @@
             },
             {
               "value": "#cd6b2afe4ca6",
-              "observations": 27,
-              "docs": 8,
-              "share": 0.0787,
+              "observations": 8,
+              "docs": 6,
+              "share": 0.0247,
               "evidence": []
             }
           ],
@@ -15052,12 +14818,12 @@
           "dimension": "term.setup.verb",
           "status": "convention",
           "winner": "#ec153694483b",
-          "totalObservations": 1596,
+          "totalObservations": 1595,
           "docs": 577,
           "values": [
             {
               "value": "#ec153694483b",
-              "observations": 1588,
+              "observations": 1587,
               "docs": 574,
               "share": 0.995,
               "evidence": [
@@ -15098,14 +14864,14 @@
           "dimension": "term.sha1",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 58,
-          "docs": 26,
+          "totalObservations": 56,
+          "docs": 25,
           "values": [
             {
               "value": "sha1",
-              "observations": 33,
-              "docs": 16,
-              "share": 0.569,
+              "observations": 32,
+              "docs": 15,
+              "share": 0.5714,
               "evidence": [
                 {
                   "file": "doc/administration/dedicated/configure_instance/authentication/saml.md",
@@ -15131,9 +14897,9 @@
             },
             {
               "value": "sha-1",
-              "observations": 25,
+              "observations": 24,
               "docs": 12,
-              "share": 0.431,
+              "share": 0.4286,
               "evidence": [
                 {
                   "file": "doc/administration/operations/gitlab_sshd.md",
@@ -15165,14 +14931,14 @@
           "dimension": "term.sha256",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 136,
+          "totalObservations": 134,
           "docs": 52,
           "values": [
             {
               "value": "sha256",
               "observations": 97,
               "docs": 33,
-              "share": 0.7132,
+              "share": 0.7239,
               "evidence": [
                 {
                   "file": "doc/administration/geo/replication/datatypes.md",
@@ -15198,9 +14964,9 @@
             },
             {
               "value": "sha-256",
-              "observations": 39,
+              "observations": 37,
               "docs": 20,
-              "share": 0.2868,
+              "share": 0.2761,
               "evidence": [
                 {
                   "file": "doc/administration/dedicated/configure_instance/network_security.md",
@@ -15232,14 +14998,14 @@
           "dimension": "term.sha512",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 8,
-          "docs": 6,
+          "totalObservations": 7,
+          "docs": 5,
           "values": [
             {
               "value": "sha512",
               "observations": 5,
               "docs": 3,
-              "share": 0.625,
+              "share": 0.7143,
               "evidence": [
                 {
                   "file": "doc/install/package/_index.md",
@@ -15257,17 +15023,13 @@
             },
             {
               "value": "sha-512",
-              "observations": 3,
-              "docs": 3,
-              "share": 0.375,
+              "observations": 2,
+              "docs": 2,
+              "share": 0.2857,
               "evidence": [
                 {
                   "file": "doc/development/authentication.md",
                   "line": 58
-                },
-                {
-                  "file": "doc/integration/saml.md",
-                  "line": 3614
                 },
                 {
                   "file": "doc/development/fe_guide/dependencies.md",
@@ -15940,24 +15702,6 @@
           "otherObservations": 0
         },
         {
-          "dimension": "term.singlesign",
-          "status": "too-few-docs",
-          "winner": null,
-          "totalObservations": 5,
-          "docs": 4,
-          "values": [
-            {
-              "value": "#c7ea464c2cd5",
-              "observations": 5,
-              "docs": 4,
-              "share": 1,
-              "evidence": []
-            }
-          ],
-          "otherValues": 0,
-          "otherObservations": 0
-        },
-        {
           "dimension": "term.singlesignon",
           "status": "convention",
           "winner": "#9098089952ab",
@@ -16161,44 +15905,16 @@
         },
         {
           "dimension": "term.softdelete",
-          "status": "no-clear-convention",
-          "winner": null,
-          "totalObservations": 17,
-          "docs": 10,
+          "status": "convention",
+          "winner": "soft-delete",
+          "totalObservations": 10,
+          "docs": 7,
           "values": [
-            {
-              "value": "#7e4214f590ae",
-              "observations": 9,
-              "docs": 6,
-              "share": 0.5294,
-              "evidence": [
-                {
-                  "file": "doc/api/graphql/reference/enums.md",
-                  "line": 4715
-                },
-                {
-                  "file": "doc/development/database/adding_database_indexes.md",
-                  "line": 91
-                },
-                {
-                  "file": "doc/api/graphql/reference/interfaces.md",
-                  "line": 74
-                },
-                {
-                  "file": "doc/api/users.md",
-                  "line": 868
-                },
-                {
-                  "file": "doc/development/database/clickhouse/reviewer_guidelines.md",
-                  "line": 219
-                }
-              ]
-            },
             {
               "value": "soft-delete",
               "observations": 8,
               "docs": 5,
-              "share": 0.4706,
+              "share": 0.8,
               "evidence": [
                 {
                   "file": "doc/api/graphql/reference/mutations.md",
@@ -16221,6 +15937,13 @@
                   "line": 85
                 }
               ]
+            },
+            {
+              "value": "#7e4214f590ae",
+              "observations": 2,
+              "docs": 2,
+              "share": 0.2,
+              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -16269,14 +15992,14 @@
           "dimension": "term.stackoverflow",
           "status": "convention",
           "winner": "#000d18240b7c",
-          "totalObservations": 8,
-          "docs": 7,
+          "totalObservations": 7,
+          "docs": 6,
           "values": [
             {
               "value": "#000d18240b7c",
               "observations": 7,
               "docs": 6,
-              "share": 0.875,
+              "share": 1,
               "evidence": [
                 {
                   "file": "doc/administration/backup_restore/restore_gitlab.md",
@@ -16299,13 +16022,6 @@
                   "line": 212
                 }
               ]
-            },
-            {
-              "value": "stackoverflow",
-              "observations": 1,
-              "docs": 1,
-              "share": 0.125,
-              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -16835,14 +16551,14 @@
           "dimension": "term.subgroup",
           "status": "convention",
           "winner": "subgroup",
-          "totalObservations": 1268,
-          "docs": 304,
+          "totalObservations": 1259,
+          "docs": 303,
           "values": [
             {
               "value": "subgroup",
-              "observations": 1261,
-              "docs": 303,
-              "share": 0.9945,
+              "observations": 1256,
+              "docs": 302,
+              "share": 0.9976,
               "evidence": [
                 {
                   "file": "doc/administration/admin_area.md",
@@ -16861,23 +16577,16 @@
                   "line": 44
                 },
                 {
-                  "file": "doc/development/access_tokens_for_gitlab_project.md",
-                  "line": 65
+                  "file": "doc/development/advanced_search.md",
+                  "line": 2460
                 }
               ]
             },
             {
               "value": "sub-group",
-              "observations": 6,
-              "docs": 5,
-              "share": 0.0047,
-              "evidence": []
-            },
-            {
-              "value": "#f54fd36e6ac2",
-              "observations": 1,
-              "docs": 1,
-              "share": 0.0008,
+              "observations": 3,
+              "docs": 3,
+              "share": 0.0024,
               "evidence": []
             }
           ],
@@ -17481,16 +17190,16 @@
         },
         {
           "dimension": "term.teardown.verb",
-          "status": "no-clear-convention",
-          "winner": null,
-          "totalObservations": 7,
+          "status": "convention",
+          "winner": "#a1813110a2fe",
+          "totalObservations": 6,
           "docs": 6,
           "values": [
             {
               "value": "#a1813110a2fe",
               "observations": 5,
               "docs": 5,
-              "share": 0.7143,
+              "share": 0.8333,
               "evidence": [
                 {
                   "file": "doc/administration/redis/troubleshooting.md",
@@ -17516,19 +17225,10 @@
             },
             {
               "value": "teardown",
-              "observations": 2,
-              "docs": 2,
-              "share": 0.2857,
-              "evidence": [
-                {
-                  "file": "doc/development/remote_development/local_development_setup.md",
-                  "line": 428
-                },
-                {
-                  "file": "doc/development/testing_guide/frontend_testing.md",
-                  "line": 959
-                }
-              ]
+              "observations": 1,
+              "docs": 1,
+              "share": 0.1667,
+              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -17734,16 +17434,16 @@
         },
         {
           "dimension": "term.timeframe",
-          "status": "convention",
-          "winner": "#60805a548b71",
-          "totalObservations": 45,
+          "status": "no-clear-convention",
+          "winner": null,
+          "totalObservations": 39,
           "docs": 26,
           "values": [
             {
               "value": "#60805a548b71",
-              "observations": 37,
+              "observations": 31,
               "docs": 22,
-              "share": 0.8222,
+              "share": 0.7949,
               "evidence": [
                 {
                   "file": "doc/administration/cicd/job_artifacts_troubleshooting.md",
@@ -17771,14 +17471,35 @@
               "value": "timeframe",
               "observations": 5,
               "docs": 5,
-              "share": 0.1111,
-              "evidence": []
+              "share": 0.1282,
+              "evidence": [
+                {
+                  "file": "doc/administration/dormant_project_deletion.md",
+                  "line": 29
+                },
+                {
+                  "file": "doc/api/graphql/reference/enums.md",
+                  "line": 5085
+                },
+                {
+                  "file": "doc/development/documentation/styleguide/word_list.md",
+                  "line": 2810
+                },
+                {
+                  "file": "doc/releases/18/gitlab-18-2-released.md",
+                  "line": 479
+                },
+                {
+                  "file": "doc/user/compliance/audit_events.md",
+                  "line": 33
+                }
+              ]
             },
             {
               "value": "time-frame",
               "observations": 3,
               "docs": 3,
-              "share": 0.0667,
+              "share": 0.0769,
               "evidence": []
             }
           ],
@@ -17789,12 +17510,12 @@
           "dimension": "term.timeout.noun",
           "status": "convention",
           "winner": "timeout",
-          "totalObservations": 588,
+          "totalObservations": 585,
           "docs": 214,
           "values": [
             {
               "value": "timeout",
-              "observations": 586,
+              "observations": 583,
               "docs": 213,
               "share": 0.9966,
               "evidence": [
@@ -17804,7 +17525,7 @@
                 },
                 {
                   "file": "doc/api/container_virtual_registries.md",
-                  "line": 337
+                  "line": 732
                 },
                 {
                   "file": "doc/ci/debugging.md",
@@ -17842,14 +17563,14 @@
           "dimension": "term.timeout.verb",
           "status": "convention",
           "winner": "#371c45cf5115",
-          "totalObservations": 154,
-          "docs": 102,
+          "totalObservations": 153,
+          "docs": 101,
           "values": [
             {
               "value": "#371c45cf5115",
               "observations": 137,
               "docs": 93,
-              "share": 0.8896,
+              "share": 0.8954,
               "evidence": [
                 {
                   "file": "doc/administration/auth/ldap/ldap-troubleshooting.md",
@@ -17875,16 +17596,16 @@
             },
             {
               "value": "timeout",
-              "observations": 15,
-              "docs": 13,
-              "share": 0.0974,
+              "observations": 14,
+              "docs": 12,
+              "share": 0.0915,
               "evidence": []
             },
             {
               "value": "time-out",
               "observations": 2,
               "docs": 1,
-              "share": 0.013,
+              "share": 0.0131,
               "evidence": []
             }
           ],
@@ -17941,14 +17662,14 @@
           "dimension": "term.timestamp",
           "status": "convention",
           "winner": "timestamp",
-          "totalObservations": 513,
-          "docs": 157,
+          "totalObservations": 511,
+          "docs": 155,
           "values": [
             {
               "value": "timestamp",
-              "observations": 510,
-              "docs": 155,
-              "share": 0.9942,
+              "observations": 509,
+              "docs": 154,
+              "share": 0.9961,
               "evidence": [
                 {
                   "file": "doc/administration/admin_area.md",
@@ -17974,9 +17695,9 @@
             },
             {
               "value": "#097c6ba7ca43",
-              "observations": 3,
-              "docs": 2,
-              "share": 0.0058,
+              "observations": 2,
+              "docs": 1,
+              "share": 0.0039,
               "evidence": []
             }
           ],
@@ -18737,14 +18458,14 @@
           "dimension": "term.userid",
           "status": "convention",
           "winner": "#9b55b418959c",
-          "totalObservations": 195,
+          "totalObservations": 194,
           "docs": 80,
           "values": [
             {
               "value": "#9b55b418959c",
               "observations": 194,
               "docs": 80,
-              "share": 0.9949,
+              "share": 1,
               "evidence": [
                 {
                   "file": "doc/administration/gitlab_duo_self_hosted/_index.md",
@@ -18767,13 +18488,6 @@
                   "line": 141
                 }
               ]
-            },
-            {
-              "value": "userid",
-              "observations": 1,
-              "docs": 1,
-              "share": 0.0051,
-              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -18850,14 +18564,14 @@
           "dimension": "term.username",
           "status": "convention",
           "winner": "username",
-          "totalObservations": 1075,
-          "docs": 352,
+          "totalObservations": 1034,
+          "docs": 348,
           "values": [
             {
               "value": "username",
-              "observations": 1050,
-              "docs": 341,
-              "share": 0.9767,
+              "observations": 1016,
+              "docs": 339,
+              "share": 0.9826,
               "evidence": [
                 {
                   "file": "doc/administration/admin_area.md",
@@ -18883,9 +18597,9 @@
             },
             {
               "value": "#7935f40392d2",
-              "observations": 25,
-              "docs": 20,
-              "share": 0.0233,
+              "observations": 18,
+              "docs": 14,
+              "share": 0.0174,
               "evidence": []
             }
           ],
@@ -18921,14 +18635,14 @@
           "dimension": "term.versioncontrol",
           "status": "convention",
           "winner": "#c87a5566f563",
-          "totalObservations": 57,
-          "docs": 45,
+          "totalObservations": 54,
+          "docs": 42,
           "values": [
             {
               "value": "#c87a5566f563",
-              "observations": 53,
-              "docs": 41,
-              "share": 0.9298,
+              "observations": 50,
+              "docs": 38,
+              "share": 0.9259,
               "evidence": [
                 {
                   "file": "doc/administration/backup_restore/_index.md",
@@ -18956,7 +18670,7 @@
               "value": "version-control",
               "observations": 4,
               "docs": 4,
-              "share": 0.0702,
+              "share": 0.0741,
               "evidence": []
             }
           ],
@@ -19144,12 +18858,12 @@
           "dimension": "term.webhook",
           "status": "convention",
           "winner": "webhook",
-          "totalObservations": 1100,
+          "totalObservations": 1099,
           "docs": 146,
           "values": [
             {
               "value": "webhook",
-              "observations": 1086,
+              "observations": 1085,
               "docs": 142,
               "share": 0.9873,
               "evidence": [
@@ -19197,14 +18911,14 @@
           "dimension": "term.webpage",
           "status": "convention",
           "winner": "#03f284969994",
-          "totalObservations": 66,
+          "totalObservations": 65,
           "docs": 26,
           "values": [
             {
               "value": "#03f284969994",
               "observations": 59,
               "docs": 22,
-              "share": 0.8939,
+              "share": 0.9077,
               "evidence": [
                 {
                   "file": "doc/ci/testing/accessibility_testing.md",
@@ -19230,9 +18944,9 @@
             },
             {
               "value": "webpage",
-              "observations": 7,
-              "docs": 6,
-              "share": 0.1061,
+              "observations": 6,
+              "docs": 5,
+              "share": 0.0923,
               "evidence": []
             }
           ],
@@ -20006,14 +19720,14 @@
             "dimension": "term.datastore",
             "status": "convention",
             "winner": "#348321f15231",
-            "totalObservations": 8,
-            "docs": 8,
+            "totalObservations": 7,
+            "docs": 7,
             "values": [
               {
                 "value": "#348321f15231",
-                "observations": 7,
-                "docs": 7,
-                "share": 0.875,
+                "observations": 6,
+                "docs": 6,
+                "share": 0.8571,
                 "evidence": [
                   {
                     "file": "doc/user/application_security/dast/browser/checks/287.1.md",
@@ -20041,100 +19755,7 @@
                 "value": "datastore",
                 "observations": 1,
                 "docs": 1,
-                "share": 0.125,
-                "evidence": []
-              }
-            ],
-            "otherValues": 0,
-            "otherObservations": 0
-          },
-          {
-            "dimension": "term.datetime",
-            "status": "no-clear-convention",
-            "winner": null,
-            "totalObservations": 7,
-            "docs": 5,
-            "values": [
-              {
-                "value": "datetime",
-                "observations": 4,
-                "docs": 3,
-                "share": 0.5714,
-                "evidence": [
-                  {
-                    "file": "doc/user/compliance/compliance_center/compliance_violations_report.md",
-                    "line": 166
-                  },
-                  {
-                    "file": "doc/user/model_context_protocol/mcp_server_tools.md",
-                    "line": 1811
-                  },
-                  {
-                    "file": "doc/user/search/advanced_search.md",
-                    "line": 145
-                  }
-                ]
-              },
-              {
-                "value": "date-time",
-                "observations": 3,
-                "docs": 2,
-                "share": 0.4286,
-                "evidence": [
-                  {
-                    "file": "doc/user/gitlab_duo/use_cases.md",
-                    "line": 1073
-                  },
-                  {
-                    "file": "doc/user/glql/_index.md",
-                    "line": 364
-                  }
-                ]
-              }
-            ],
-            "otherValues": 0,
-            "otherObservations": 0
-          },
-          {
-            "dimension": "term.digitalocean",
-            "status": "convention",
-            "winner": "digitalocean",
-            "totalObservations": 13,
-            "docs": 8,
-            "values": [
-              {
-                "value": "digitalocean",
-                "observations": 12,
-                "docs": 7,
-                "share": 0.9231,
-                "evidence": [
-                  {
-                    "file": "doc/user/application_security/dast/browser/checks/798.135.md",
-                    "line": 10
-                  },
-                  {
-                    "file": "doc/user/project/pages/custom_domains_ssl_tls_certification/dns_concepts.md",
-                    "line": 44
-                  },
-                  {
-                    "file": "doc/user/application_security/dast/browser/checks/798.136.md",
-                    "line": 10
-                  },
-                  {
-                    "file": "doc/user/application_security/secret_detection/detected_secrets.md",
-                    "line": 210
-                  },
-                  {
-                    "file": "doc/user/application_security/vulnerabilities/validity_check.md",
-                    "line": 115
-                  }
-                ]
-              },
-              {
-                "value": "#e9c47e757e67",
-                "observations": 1,
-                "docs": 1,
-                "share": 0.0769,
+                "share": 0.1429,
                 "evidence": []
               }
             ],
@@ -21103,52 +20724,6 @@
             "otherObservations": 0
           },
           {
-            "dimension": "term.filename",
-            "status": "convention",
-            "winner": "filename",
-            "totalObservations": 118,
-            "docs": 65,
-            "values": [
-              {
-                "value": "filename",
-                "observations": 101,
-                "docs": 55,
-                "share": 0.8559,
-                "evidence": [
-                  {
-                    "file": "doc/development/advanced_search.md",
-                    "line": 308
-                  },
-                  {
-                    "file": "doc/development/ai_features/foundational_flows.md",
-                    "line": 145
-                  },
-                  {
-                    "file": "doc/development/audit_event_guide/_index.md",
-                    "line": 202
-                  },
-                  {
-                    "file": "doc/development/cicd/pipeline_wizard.md",
-                    "line": 135
-                  },
-                  {
-                    "file": "doc/development/code_owners/_index.md",
-                    "line": 62
-                  }
-                ]
-              },
-              {
-                "value": "#879d92bdd5bb",
-                "observations": 17,
-                "docs": 15,
-                "share": 0.1441,
-                "evidence": []
-              }
-            ],
-            "otherValues": 0,
-            "otherObservations": 0
-          },
-          {
             "dimension": "term.frequentlyaccessed",
             "status": "convention",
             "winner": "#6d7a9adea46a",
@@ -21198,14 +20773,14 @@
             "dimension": "term.hightraffic",
             "status": "convention",
             "winner": "high-traffic",
-            "totalObservations": 24,
-            "docs": 12,
+            "totalObservations": 23,
+            "docs": 11,
             "values": [
               {
                 "value": "high-traffic",
-                "observations": 22,
-                "docs": 11,
-                "share": 0.9167,
+                "observations": 21,
+                "docs": 10,
+                "share": 0.913,
                 "evidence": [
                   {
                     "file": "doc/development/database/avoiding_downtime_in_migrations.md",
@@ -21233,7 +20808,7 @@
                 "value": "#bf116c331b1f",
                 "observations": 2,
                 "docs": 2,
-                "share": 0.0833,
+                "share": 0.087,
                 "evidence": []
               }
             ],
@@ -21750,6 +21325,59 @@
             "otherObservations": 0
           },
           {
+            "dimension": "term.timeframe",
+            "status": "convention",
+            "winner": "#60805a548b71",
+            "totalObservations": 14,
+            "docs": 10,
+            "values": [
+              {
+                "value": "#60805a548b71",
+                "observations": 12,
+                "docs": 10,
+                "share": 0.8571,
+                "evidence": [
+                  {
+                    "file": "doc/development/database/partitioning/date_range.md",
+                    "line": 20
+                  },
+                  {
+                    "file": "doc/development/deprecation_guidelines/_index.md",
+                    "line": 37
+                  },
+                  {
+                    "file": "doc/development/documentation/styleguide/word_list.md",
+                    "line": 3203
+                  },
+                  {
+                    "file": "doc/development/internal_analytics/_index.md",
+                    "line": 47
+                  },
+                  {
+                    "file": "doc/development/organization/sharding/_index.md",
+                    "line": 925
+                  }
+                ]
+              },
+              {
+                "value": "time-frame",
+                "observations": 1,
+                "docs": 1,
+                "share": 0.0714,
+                "evidence": []
+              },
+              {
+                "value": "timeframe",
+                "observations": 1,
+                "docs": 1,
+                "share": 0.0714,
+                "evidence": []
+              }
+            ],
+            "otherValues": 0,
+            "otherObservations": 0
+          },
+          {
             "dimension": "term.timerange",
             "status": "no-clear-convention",
             "winner": null,
@@ -21907,65 +21535,6 @@
                   {
                     "file": "doc/development/testing_guide/testing_levels.md",
                     "line": 466
-                  }
-                ]
-              }
-            ],
-            "otherValues": 0,
-            "otherObservations": 0
-          },
-          {
-            "dimension": "term.webpage",
-            "status": "no-clear-convention",
-            "winner": null,
-            "totalObservations": 13,
-            "docs": 9,
-            "values": [
-              {
-                "value": "#03f284969994",
-                "observations": 10,
-                "docs": 7,
-                "share": 0.7692,
-                "evidence": [
-                  {
-                    "file": "doc/development/architecture.md",
-                    "line": 39
-                  },
-                  {
-                    "file": "doc/development/documentation/styleguide/language.md",
-                    "line": 195
-                  },
-                  {
-                    "file": "doc/development/fe_guide/performance.md",
-                    "line": 455
-                  },
-                  {
-                    "file": "doc/development/internal_analytics/browser_sdk.md",
-                    "line": 119
-                  },
-                  {
-                    "file": "doc/development/testing_guide/end_to_end/beginners_guide/resources.md",
-                    "line": 17
-                  }
-                ]
-              },
-              {
-                "value": "webpage",
-                "observations": 3,
-                "docs": 3,
-                "share": 0.2308,
-                "evidence": [
-                  {
-                    "file": "doc/development/documentation/styleguide/word_list.md",
-                    "line": 2024
-                  },
-                  {
-                    "file": "doc/development/fe_guide/performance.md",
-                    "line": 454
-                  },
-                  {
-                    "file": "doc/development/testing_guide/end_to_end/best_practices/dynamic_element_validation.md",
-                    "line": 36
                   }
                 ]
               }
@@ -22300,52 +21869,6 @@
                     "line": 172
                   }
                 ]
-              }
-            ],
-            "otherValues": 0,
-            "otherObservations": 0
-          },
-          {
-            "dimension": "term.filename",
-            "status": "convention",
-            "winner": "filename",
-            "totalObservations": 67,
-            "docs": 21,
-            "values": [
-              {
-                "value": "filename",
-                "observations": 58,
-                "docs": 19,
-                "share": 0.8657,
-                "evidence": [
-                  {
-                    "file": "doc/administration/auth/oidc.md",
-                    "line": 725
-                  },
-                  {
-                    "file": "doc/administration/backup_restore/backup_archive_process.md",
-                    "line": 174
-                  },
-                  {
-                    "file": "doc/administration/cicd/job_artifacts.md",
-                    "line": 321
-                  },
-                  {
-                    "file": "doc/administration/dedicated/migrate_with_geo/secrets.md",
-                    "line": 79
-                  },
-                  {
-                    "file": "doc/administration/gitaly/configure_gitaly.md",
-                    "line": 992
-                  }
-                ]
-              },
-              {
-                "value": "#879d92bdd5bb",
-                "observations": 9,
-                "docs": 6,
-                "share": 0.1343,
-                "evidence": []
               }
             ],
             "otherValues": 0,
@@ -22885,6 +22408,53 @@
             "otherObservations": 0
           },
           {
+            "dimension": "term.filename",
+            "status": "no-clear-convention",
+            "winner": null,
+            "totalObservations": 5,
+            "docs": 5,
+            "values": [
+              {
+                "value": "filename",
+                "observations": 3,
+                "docs": 3,
+                "share": 0.6,
+                "evidence": [
+                  {
+                    "file": "doc/releases/16/gitlab-16-1-released.md",
+                    "line": 410
+                  },
+                  {
+                    "file": "doc/releases/17/gitlab-17-1-released.md",
+                    "line": 98
+                  },
+                  {
+                    "file": "doc/releases/19/gitlab-19-4-released/mcp-semantic-search.md",
+                    "line": 14
+                  }
+                ]
+              },
+              {
+                "value": "#879d92bdd5bb",
+                "observations": 2,
+                "docs": 2,
+                "share": 0.4,
+                "evidence": [
+                  {
+                    "file": "doc/releases/16/gitlab-16-2-released.md",
+                    "line": 117
+                  },
+                  {
+                    "file": "doc/releases/17/gitlab-17-4-released.md",
+                    "line": 372
+                  }
+                ]
+              }
+            ],
+            "otherValues": 0,
+            "otherObservations": 0
+          },
+          {
             "dimension": "term.followup.noun",
             "status": "no-clear-convention",
             "winner": null,
@@ -23125,52 +22695,6 @@
         "ownCounts": true,
         "differences": [
           {
-            "dimension": "term.filename",
-            "status": "convention",
-            "winner": "filename",
-            "totalObservations": 77,
-            "docs": 20,
-            "values": [
-              {
-                "value": "filename",
-                "observations": 66,
-                "docs": 16,
-                "share": 0.8571,
-                "evidence": [
-                  {
-                    "file": "doc/api/discussions.md",
-                    "line": 1201
-                  },
-                  {
-                    "file": "doc/api/graphql/reference/interfaces.md",
-                    "line": 410
-                  },
-                  {
-                    "file": "doc/api/packages/conan_v1.md",
-                    "line": 144
-                  },
-                  {
-                    "file": "doc/api/graphql/reference/mutations.md",
-                    "line": 6926
-                  },
-                  {
-                    "file": "doc/api/group_markdown_uploads.md",
-                    "line": 174
-                  }
-                ]
-              },
-              {
-                "value": "#879d92bdd5bb",
-                "observations": 11,
-                "docs": 5,
-                "share": 0.1429,
-                "evidence": []
-              }
-            ],
-            "otherValues": 0,
-            "otherObservations": 0
-          },
-          {
             "dimension": "term.hostname",
             "status": "no-clear-convention",
             "winner": null,
@@ -23383,52 +22907,6 @@
                 "observations": 2,
                 "docs": 1,
                 "share": 0.125,
-                "evidence": []
-              }
-            ],
-            "otherValues": 0,
-            "otherObservations": 0
-          },
-          {
-            "dimension": "term.filename",
-            "status": "convention",
-            "winner": "filename",
-            "totalObservations": 51,
-            "docs": 24,
-            "values": [
-              {
-                "value": "filename",
-                "observations": 42,
-                "docs": 18,
-                "share": 0.8235,
-                "evidence": [
-                  {
-                    "file": "doc/ci/_index.md",
-                    "line": 33
-                  },
-                  {
-                    "file": "doc/ci/cloud_deployment/_index.md",
-                    "line": 107
-                  },
-                  {
-                    "file": "doc/ci/components/_index.md",
-                    "line": 99
-                  },
-                  {
-                    "file": "doc/ci/functions/_index.md",
-                    "line": 290
-                  },
-                  {
-                    "file": "doc/ci/inputs/_index.md",
-                    "line": 743
-                  }
-                ]
-              },
-              {
-                "value": "#879d92bdd5bb",
-                "observations": 9,
-                "docs": 7,
-                "share": 0.1765,
                 "evidence": []
               }
             ],
@@ -25598,7 +25076,7 @@
               {
                 "file": "doc/administration/gitaly/praefect/configure.md",
                 "line": 301,
-                "text": "#17278358fa1a"
+                "text": "#0c6bc66aae07"
               },
               {
                 "file": "doc/administration/packages/container_registry.md",
@@ -25641,7 +25119,7 @@
               {
                 "file": "doc/administration/monitoring/performance/_index.md",
                 "line": 57,
-                "text": "#75042e488f8d"
+                "text": "#77f02b4fdf27"
               },
               {
                 "file": "doc/administration/packages/container_registry.md",
@@ -26040,7 +25518,7 @@
               {
                 "file": "doc/administration/gitaly/praefect/configure.md",
                 "line": 301,
-                "text": "#17278358fa1a"
+                "text": "#0c6bc66aae07"
               },
               {
                 "file": "doc/administration/packages/container_registry.md",
@@ -26093,7 +25571,7 @@
               {
                 "file": "doc/administration/gitaly/praefect/configure.md",
                 "line": 301,
-                "text": "#17278358fa1a"
+                "text": "#0c6bc66aae07"
               },
               {
                 "file": "doc/administration/packages/container_registry.md",
@@ -26146,7 +25624,7 @@
               {
                 "file": "doc/administration/gitaly/praefect/configure.md",
                 "line": 301,
-                "text": "#17278358fa1a"
+                "text": "#0c6bc66aae07"
               },
               {
                 "file": "doc/administration/packages/container_registry.md",
@@ -26268,112 +25746,6 @@
             "file": "doc/administration/object_storage.md",
             "range": {
               "start": {
-                "line": 455,
-                "col": 35
-              },
-              "end": {
-                "line": 455,
-                "col": 45
-              }
-            },
-            "checkId": "term.filename",
-            "name": "Wording: Filename",
-            "found": "#879d92bdd5bb",
-            "expected": "filename",
-            "suggestion": "filename",
-            "counts": {
-              "filename": 18,
-              "#879d92bdd5bb": 5
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "administration"
-            },
-            "evidence": [
-              {
-                "file": "doc/administration/instance_limits.md",
-                "line": 956,
-                "text": "#26264aea63cd"
-              },
-              {
-                "file": "doc/administration/license_file.md",
-                "line": 41,
-                "text": "#cea9dd9444a9"
-              },
-              {
-                "file": "doc/administration/repository_storage_paths.md",
-                "line": 287,
-                "text": "#4fb4c888107c"
-              },
-              {
-                "file": "doc/administration/server_hooks.md",
-                "line": 57,
-                "text": "#190308d1ae7b"
-              },
-              {
-                "file": "doc/administration/backup_restore/backup_archive_process.md",
-                "line": 174,
-                "text": "#ec36acfd698a"
-              }
-            ]
-          },
-          {
-            "file": "doc/administration/object_storage.md",
-            "range": {
-              "start": {
-                "line": 659,
-                "col": 35
-              },
-              "end": {
-                "line": 659,
-                "col": 45
-              }
-            },
-            "checkId": "term.filename",
-            "name": "Wording: Filename",
-            "found": "#879d92bdd5bb",
-            "expected": "filename",
-            "suggestion": "filename",
-            "counts": {
-              "filename": 18,
-              "#879d92bdd5bb": 5
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "administration"
-            },
-            "evidence": [
-              {
-                "file": "doc/administration/instance_limits.md",
-                "line": 956,
-                "text": "#26264aea63cd"
-              },
-              {
-                "file": "doc/administration/license_file.md",
-                "line": 41,
-                "text": "#cea9dd9444a9"
-              },
-              {
-                "file": "doc/administration/repository_storage_paths.md",
-                "line": 287,
-                "text": "#4fb4c888107c"
-              },
-              {
-                "file": "doc/administration/server_hooks.md",
-                "line": 57,
-                "text": "#190308d1ae7b"
-              },
-              {
-                "file": "doc/administration/backup_restore/backup_archive_process.md",
-                "line": 174,
-                "text": "#ec36acfd698a"
-              }
-            ]
-          },
-          {
-            "file": "doc/administration/object_storage.md",
-            "range": {
-              "start": {
                 "line": 871,
                 "col": 6
               },
@@ -26471,59 +25843,6 @@
                 "file": "doc/administration/auditor_users.md",
                 "line": 40,
                 "text": "#ebbc7aef772b"
-              }
-            ]
-          },
-          {
-            "file": "doc/administration/object_storage.md",
-            "range": {
-              "start": {
-                "line": 1011,
-                "col": 35
-              },
-              "end": {
-                "line": 1011,
-                "col": 45
-              }
-            },
-            "checkId": "term.filename",
-            "name": "Wording: Filename",
-            "found": "#879d92bdd5bb",
-            "expected": "filename",
-            "suggestion": "filename",
-            "counts": {
-              "filename": 18,
-              "#879d92bdd5bb": 5
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "administration"
-            },
-            "evidence": [
-              {
-                "file": "doc/administration/instance_limits.md",
-                "line": 956,
-                "text": "#26264aea63cd"
-              },
-              {
-                "file": "doc/administration/license_file.md",
-                "line": 41,
-                "text": "#cea9dd9444a9"
-              },
-              {
-                "file": "doc/administration/repository_storage_paths.md",
-                "line": 287,
-                "text": "#4fb4c888107c"
-              },
-              {
-                "file": "doc/administration/server_hooks.md",
-                "line": 57,
-                "text": "#190308d1ae7b"
-              },
-              {
-                "file": "doc/administration/backup_restore/backup_archive_process.md",
-                "line": 174,
-                "text": "#ec36acfd698a"
               }
             ]
           },
@@ -26820,26 +26139,15 @@
             }
           },
           {
-            "checkId": "term.digitalocean",
-            "name": "Wording: Digitalocean",
-            "lines": [
-              65
-            ],
-            "counts": {
-              "digitalocean": 7,
-              "#e9c47e757e67": 2
-            }
-          },
-          {
             "checkId": "term.hardcode",
             "name": "Wording: Hardcode",
             "lines": [
               282
             ],
             "counts": {
-              "hard-code": 3,
-              "#1cb8ce02cfea": 1,
-              "hardcode": 1
+              "hardcode": 50,
+              "hard-code": 22,
+              "#1cb8ce02cfea": 1
             }
           },
           {
@@ -26875,61 +26183,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "doc/administration/redis/tls.md",
-            "range": {
-              "start": {
-                "line": 68,
-                "col": 13
-              },
-              "end": {
-                "line": 68,
-                "col": 23
-              }
-            },
-            "checkId": "term.filename",
-            "name": "Wording: Filename",
-            "found": "#879d92bdd5bb",
-            "expected": "filename",
-            "suggestion": "filename",
-            "counts": {
-              "filename": 18,
-              "#879d92bdd5bb": 5
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "administration"
-            },
-            "evidence": [
-              {
-                "file": "doc/administration/backup_restore/backup_archive_process.md",
-                "line": 174,
-                "text": "#ec36acfd698a"
-              },
-              {
-                "file": "doc/administration/logs/log_parsing.md",
-                "line": 35,
-                "text": "#1bf307a4c7ba"
-              },
-              {
-                "file": "doc/administration/backup_restore/backup_gitlab.md",
-                "line": 388,
-                "text": "#ec36acfd698a"
-              },
-              {
-                "file": "doc/administration/gitlab_duo_self_hosted/logging.md",
-                "line": 193,
-                "text": "#4863003a1a39"
-              },
-              {
-                "file": "doc/administration/settings/continuous_integration.md",
-                "line": 236,
-                "text": "#e25f3578729c"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "phrasing.purpose-clause",
@@ -27407,12 +26661,12 @@
               {
                 "file": "doc/administration/logs/_index.md",
                 "line": 1165,
-                "text": "#de0fb2172572"
+                "text": "#81c3a4cb988c"
               },
               {
                 "file": "doc/administration/monitoring/prometheus/gitlab_exporter.md",
                 "line": 50,
-                "text": "#7a0db4282df4"
+                "text": "#ef3237fa6b3f"
               },
               {
                 "file": "doc/administration/operations/fast_ssh_key_lookup.md",
@@ -28037,6 +27291,20 @@
               "end": 219,
               "start": 101
             }
+          },
+          {
+            "checkId": "term.timeframe",
+            "name": "Wording: Timeframe",
+            "lines": [
+              119,
+              120,
+              164
+            ],
+            "counts": {
+              "#60805a548b71": 21,
+              "timeframe": 5,
+              "time-frame": 3
+            }
           }
         ]
       }
@@ -28384,12 +27652,12 @@
               {
                 "file": "doc/ci/docker/buildah_rootless_tutorial.md",
                 "line": 40,
-                "text": "#d62fdb29d11a"
+                "text": "#03c301332da6"
               },
               {
                 "file": "doc/ci/docker/docker_in_docker.md",
                 "line": 48,
-                "text": "#096dba5fc1e8"
+                "text": "#5907f7e2dfe7"
               },
               {
                 "file": "doc/ci/docker/using_docker_build.md",
@@ -28561,7 +27829,7 @@
               {
                 "file": "doc/editor_extensions/jetbrains_ide/setup.md",
                 "line": 150,
-                "text": "#fba033bae0f0"
+                "text": "#81b3659f14bb"
               },
               {
                 "file": "doc/update/package/package_troubleshooting.md",
@@ -29424,7 +28692,7 @@
               {
                 "file": "doc/ci/cloud_deployment/_index.md",
                 "line": 48,
-                "text": "#96d3c325f33e"
+                "text": "#86bd0fa2be52"
               },
               {
                 "file": "doc/ci/cloud_deployment/ecs/deploy_to_aws_ecs.md",
@@ -29477,7 +28745,7 @@
               {
                 "file": "doc/ci/cloud_deployment/_index.md",
                 "line": 48,
-                "text": "#96d3c325f33e"
+                "text": "#86bd0fa2be52"
               },
               {
                 "file": "doc/ci/cloud_deployment/ecs/deploy_to_aws_ecs.md",
@@ -29530,7 +28798,7 @@
               {
                 "file": "doc/ci/cloud_deployment/_index.md",
                 "line": 48,
-                "text": "#96d3c325f33e"
+                "text": "#86bd0fa2be52"
               },
               {
                 "file": "doc/ci/cloud_deployment/ecs/deploy_to_aws_ecs.md",
@@ -29635,7 +28903,7 @@
               {
                 "file": "doc/ci/cloud_deployment/_index.md",
                 "line": 48,
-                "text": "#96d3c325f33e"
+                "text": "#86bd0fa2be52"
               },
               {
                 "file": "doc/ci/cloud_deployment/ecs/deploy_to_aws_ecs.md",
@@ -29740,7 +29008,7 @@
               {
                 "file": "doc/ci/cloud_deployment/_index.md",
                 "line": 48,
-                "text": "#96d3c325f33e"
+                "text": "#86bd0fa2be52"
               },
               {
                 "file": "doc/ci/cloud_deployment/ecs/deploy_to_aws_ecs.md",
@@ -29793,7 +29061,7 @@
               {
                 "file": "doc/ci/cloud_deployment/_index.md",
                 "line": 48,
-                "text": "#96d3c325f33e"
+                "text": "#86bd0fa2be52"
               },
               {
                 "file": "doc/ci/cloud_deployment/ecs/deploy_to_aws_ecs.md",
@@ -29846,7 +29114,7 @@
               {
                 "file": "doc/ci/cloud_deployment/_index.md",
                 "line": 48,
-                "text": "#96d3c325f33e"
+                "text": "#86bd0fa2be52"
               },
               {
                 "file": "doc/ci/cloud_deployment/ecs/deploy_to_aws_ecs.md",
@@ -29951,7 +29219,7 @@
               {
                 "file": "doc/ci/cloud_deployment/_index.md",
                 "line": 48,
-                "text": "#96d3c325f33e"
+                "text": "#86bd0fa2be52"
               },
               {
                 "file": "doc/ci/cloud_deployment/ecs/deploy_to_aws_ecs.md",
@@ -30056,7 +29324,7 @@
               {
                 "file": "doc/ci/cloud_deployment/_index.md",
                 "line": 48,
-                "text": "#96d3c325f33e"
+                "text": "#86bd0fa2be52"
               },
               {
                 "file": "doc/ci/cloud_deployment/ecs/deploy_to_aws_ecs.md",
@@ -30109,7 +29377,7 @@
               {
                 "file": "doc/ci/cloud_deployment/_index.md",
                 "line": 48,
-                "text": "#96d3c325f33e"
+                "text": "#86bd0fa2be52"
               },
               {
                 "file": "doc/ci/cloud_deployment/ecs/deploy_to_aws_ecs.md",
@@ -30162,7 +29430,7 @@
               {
                 "file": "doc/ci/cloud_deployment/_index.md",
                 "line": 48,
-                "text": "#96d3c325f33e"
+                "text": "#86bd0fa2be52"
               },
               {
                 "file": "doc/ci/cloud_deployment/ecs/deploy_to_aws_ecs.md",
@@ -30267,7 +29535,7 @@
               {
                 "file": "doc/ci/cloud_deployment/_index.md",
                 "line": 48,
-                "text": "#96d3c325f33e"
+                "text": "#86bd0fa2be52"
               },
               {
                 "file": "doc/ci/cloud_deployment/ecs/deploy_to_aws_ecs.md",
@@ -31861,7 +31129,7 @@
             "expected": "#be5cb6ad8b13",
             "suggestion": "#be5cb6ad8b13",
             "counts": {
-              "#be5cb6ad8b13": 20,
+              "#be5cb6ad8b13": 19,
               "rollback": 3,
               "roll-back": 1
             },
@@ -31873,17 +31141,17 @@
               {
                 "file": "doc/development/database/avoiding_downtime_in_migrations.md",
                 "line": 30,
-                "text": "#cbc3e31858ea"
+                "text": "#6dd64332fe51"
               },
               {
                 "file": "doc/development/database/database_debugging.md",
                 "line": 211,
-                "text": "#82c71c25a47c"
+                "text": "#4edec9bd4166"
               },
               {
                 "file": "doc/development/database/dbcheck-migrations-job.md",
                 "line": 80,
-                "text": "#c80d81acf3dc"
+                "text": "#4f857dec2c79"
               },
               {
                 "file": "doc/development/database/deduplicate_database_records.md",
@@ -31920,17 +31188,6 @@
             "counts": {
               "colon": 240,
               "heading": 97
-            }
-          },
-          {
-            "checkId": "term.flamegraph",
-            "name": "Wording: Flamegraph",
-            "lines": [
-              761
-            ],
-            "counts": {
-              "flamegraph": 5,
-              "#29fd843abdea": 2
             }
           },
           {
@@ -32931,7 +32188,7 @@
               {
                 "file": "doc/development/go_guide/_index.md",
                 "line": 399,
-                "text": "#407963b5c7c6"
+                "text": "#e59dc4f67a70"
               },
               {
                 "file": "doc/development/secure_coding_guidelines/_index.md",
@@ -34553,7 +33810,7 @@
               {
                 "file": "doc/development/aggregation_engines.md",
                 "line": 269,
-                "text": "#07444a4a98ad"
+                "text": "#65e65f093de0"
               },
               {
                 "file": "doc/development/api_graphql_styleguide.md",
@@ -34606,7 +33863,7 @@
               {
                 "file": "doc/development/aggregation_engines.md",
                 "line": 269,
-                "text": "#07444a4a98ad"
+                "text": "#65e65f093de0"
               },
               {
                 "file": "doc/development/api_graphql_styleguide.md",
@@ -34664,12 +33921,12 @@
               {
                 "file": "doc/development/avoiding_required_stops.md",
                 "line": 52,
-                "text": "#3f5d25471ba9"
+                "text": "#c7a22b163e53"
               },
               {
                 "file": "doc/development/fe_guide/_index.md",
                 "line": 100,
-                "text": "#6482239964dc"
+                "text": "#e319d889c475"
               },
               {
                 "file": "doc/development/labels/_index.md",
@@ -35422,7 +34679,7 @@
               {
                 "file": "doc/editor_extensions/jetbrains_ide/setup.md",
                 "line": 150,
-                "text": "#fba033bae0f0"
+                "text": "#81b3659f14bb"
               },
               {
                 "file": "doc/update/package/package_troubleshooting.md",
@@ -36805,17 +36062,6 @@
             }
           },
           {
-            "checkId": "term.datastore",
-            "name": "Wording: Datastore",
-            "lines": [
-              204
-            ],
-            "counts": {
-              "#348321f15231": 10,
-              "datastore": 7
-            }
-          },
-          {
             "checkId": "term.projectlevel",
             "name": "Wording: Projectlevel",
             "lines": [
@@ -36937,12 +36183,12 @@
               {
                 "file": "doc/development/advanced_search/tips.md",
                 "line": 200,
-                "text": "#d9d6c1b33ebc"
+                "text": "#29ec542b743c"
               },
               {
                 "file": "doc/development/backup_and_restore/backup_gitlab.md",
                 "line": 35,
-                "text": "#082b62ebbe15"
+                "text": "#57cb4411231c"
               },
               {
                 "file": "doc/development/database/clickhouse/_index.md",
@@ -36952,7 +36198,7 @@
               {
                 "file": "doc/development/duo_agent_platform/mcp/_index.md",
                 "line": 1214,
-                "text": "#c48fd33f3c58"
+                "text": "#d4bcf191d69e"
               }
             ]
           }
@@ -38051,7 +37297,7 @@
               {
                 "file": "doc/integration/advanced_search/elasticsearch.md",
                 "line": 1099,
-                "text": "#a5fa3e5231ea"
+                "text": "#9f697e956d01"
               },
               {
                 "file": "doc/integration/jira/dvcs/_index.md",
@@ -38520,7 +37766,7 @@
               {
                 "file": "doc/integration/advanced_search/elasticsearch.md",
                 "line": 1099,
-                "text": "#a5fa3e5231ea"
+                "text": "#9f697e956d01"
               },
               {
                 "file": "doc/integration/jira/dvcs/_index.md",
@@ -38651,7 +37897,7 @@
               706
             ],
             "counts": {
-              "#f0692414a6f9": 58,
+              "#f0692414a6f9": 56,
               "per-user": 25
             }
           },
@@ -38798,20 +38044,7 @@
             ]
           }
         ],
-        "noClearConvention": [
-          {
-            "checkId": "term.filename",
-            "name": "Wording: Filename",
-            "lines": [
-              46,
-              133
-            ],
-            "counts": {
-              "filename": 6,
-              "#879d92bdd5bb": 4
-            }
-          }
-        ]
+        "noClearConvention": []
       }
     },
     {
@@ -38877,7 +38110,7 @@
               {
                 "file": "doc/administration/geo/disaster_recovery/_index.md",
                 "line": 175,
-                "text": "#24005431f937"
+                "text": "#4751c297029d"
               },
               {
                 "file": "doc/administration/geo/secondary_proxy/_index.md",
@@ -38941,7 +38174,7 @@
               {
                 "file": "doc/administration/gitaly/praefect/_index.md",
                 "line": 324,
-                "text": "#cd72311d1834"
+                "text": "#a5e49b8dae83"
               },
               {
                 "file": "doc/administration/operations/_index.md",
@@ -39399,19 +38632,6 @@
             }
           },
           {
-            "checkId": "term.filename",
-            "name": "Wording: Filename",
-            "lines": [
-              17,
-              28,
-              29
-            ],
-            "counts": {
-              "filename": 64,
-              "#879d92bdd5bb": 35
-            }
-          },
-          {
             "checkId": "term.hardcode",
             "name": "Wording: Hardcode",
             "lines": [
@@ -39420,7 +38640,7 @@
             "counts": {
               "hardcode": 13,
               "hard-code": 4,
-              "#1cb8ce02cfea": 3
+              "#1cb8ce02cfea": 1
             }
           }
         ]
@@ -40559,7 +39779,7 @@
               {
                 "file": "doc/user/application_security/vulnerability_report/_index.md",
                 "line": 514,
-                "text": "#87d67d20ae37"
+                "text": "#ea17e808f4c1"
               },
               {
                 "file": "doc/user/crm/_index.md",
@@ -40877,7 +40097,7 @@
               {
                 "file": "doc/user/clusters/agent/ci_cd_workflow.md",
                 "line": 312,
-                "text": "#8020e023dda2"
+                "text": "#04090da8d799"
               },
               {
                 "file": "doc/user/model_context_protocol/mcp_server_tools.md",
@@ -40914,7 +40134,7 @@
             "expected": "datetime",
             "suggestion": "datetime",
             "counts": {
-              "datetime": 53,
+              "datetime": 47,
               "#1eb784d55a5e": 5,
               "date-time": 2
             },
@@ -40927,11 +40147,6 @@
                 "file": "doc/api/releases/_index.md",
                 "line": 495,
                 "text": "datetime"
-              },
-              {
-                "file": "doc/development/audit_event_guide/_index.md",
-                "line": 38,
-                "text": "#606223ce9171"
               },
               {
                 "file": "doc/api/admin/batched_background_migrations.md",
@@ -40947,6 +40162,11 @@
                 "file": "doc/user/search/advanced_search.md",
                 "line": 145,
                 "text": "#f6fe0e909aac"
+              },
+              {
+                "file": "doc/development/internal_api/orbit.md",
+                "line": 404,
+                "text": "datetime"
               }
             ]
           },
@@ -41222,6 +40442,59 @@
             "file": "doc/user/import/gitlab_instances/offline-transfer-migrations.md",
             "range": {
               "start": {
+                "line": 49,
+                "col": 69
+              },
+              "end": {
+                "line": 49,
+                "col": 79
+              }
+            },
+            "checkId": "term.filename",
+            "name": "Wording: Filename",
+            "found": "#879d92bdd5bb",
+            "expected": "filename",
+            "suggestion": "filenames",
+            "counts": {
+              "filename": 65,
+              "#879d92bdd5bb": 10
+            },
+            "countsFrom": {
+              "kind": "doc-type",
+              "docType": "user"
+            },
+            "evidence": [
+              {
+                "file": "doc/user/application_security/container_scanning/_index.md",
+                "line": 861,
+                "text": "#e431baae0c77"
+              },
+              {
+                "file": "doc/user/application_security/coverage_fuzzing/_index.md",
+                "line": 120,
+                "text": "#9e4c41c14698"
+              },
+              {
+                "file": "doc/user/application_security/dependency_scanning/dependency_scanning_sbom/_index.md",
+                "line": 519,
+                "text": "#5b508676859b"
+              },
+              {
+                "file": "doc/user/application_security/dependency_scanning/legacy_dependency_scanning/_index.md",
+                "line": 583,
+                "text": "#eb5518f56ac3"
+              },
+              {
+                "file": "doc/user/application_security/iac_scanning/_index.md",
+                "line": 114,
+                "text": "#41e05142742a"
+              }
+            ]
+          },
+          {
+            "file": "doc/user/import/gitlab_instances/offline-transfer-migrations.md",
+            "range": {
+              "start": {
                 "line": 108,
                 "col": 5
               },
@@ -41351,17 +40624,6 @@
             "counts": {
               "yes": 690,
               "no": 234
-            }
-          },
-          {
-            "checkId": "term.filename",
-            "name": "Wording: Filename",
-            "lines": [
-              49
-            ],
-            "counts": {
-              "filename": 65,
-              "#879d92bdd5bb": 34
             }
           }
         ]
@@ -41669,7 +40931,7 @@
               {
                 "file": "doc/user/application_security/dependency_scanning/legacy_dependency_scanning/_index.md",
                 "line": 227,
-                "text": "#a9ed018bbc7a"
+                "text": "#7f977991822d"
               },
               {
                 "file": "doc/user/application_security/terminology/_index.md",
@@ -41722,7 +40984,7 @@
               {
                 "file": "doc/user/application_security/dependency_scanning/legacy_dependency_scanning/_index.md",
                 "line": 227,
-                "text": "#a9ed018bbc7a"
+                "text": "#7f977991822d"
               },
               {
                 "file": "doc/user/application_security/terminology/_index.md",
@@ -41894,7 +41156,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -41949,7 +41211,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -42004,7 +41266,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -42059,7 +41321,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -42114,7 +41376,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -42221,7 +41483,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -42276,7 +41538,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -42331,7 +41593,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -42386,7 +41648,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -42441,7 +41703,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -42496,7 +41758,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -42551,7 +41813,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -42606,7 +41868,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -42661,7 +41923,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -42716,7 +41978,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -42771,7 +42033,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -42826,7 +42088,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -42881,7 +42143,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -42936,7 +42198,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -42991,7 +42253,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -43046,7 +42308,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -43101,7 +42363,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -43156,7 +42418,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -43211,7 +42473,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -43266,7 +42528,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -43321,7 +42583,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -43376,7 +42638,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -43431,7 +42693,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -43486,7 +42748,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -43541,7 +42803,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -43596,7 +42858,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -43651,7 +42913,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -43706,7 +42968,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -43761,7 +43023,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -43816,7 +43078,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -43871,7 +43133,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -43926,7 +43188,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",
@@ -43981,7 +43243,7 @@
               {
                 "file": "doc/user/work_items/_index.md",
                 "line": 159,
-                "text": "#43332cc5be5d"
+                "text": "#ca9bdc911309"
               },
               {
                 "file": "doc/user/work_items/board_view.md",

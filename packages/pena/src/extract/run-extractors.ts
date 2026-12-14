@@ -25,8 +25,6 @@ export interface ExtractionResult {
   readonly problems: readonly ExtractionProblem[];
 }
 
-const EVIDENCE_LEAD = 100;
-
 function isHighSurrogate(code: number): boolean {
   return code >= 0xd800 && code <= 0xdbff;
 }
@@ -109,36 +107,166 @@ function isGoodFinding(
   );
 }
 
+/** Collapsed characters that may sit before the match in cut evidence. */
+const EVIDENCE_LEAD = 40;
+/** A match that ends within this many collapsed characters needs no cut. */
+const EVIDENCE_HEAD = 90;
+const EVIDENCE_MARKER = "...";
+/**
+ * Most source characters one evidence call reads on its own, so a unit made
+ * of huge whitespace runs costs the same per observation as any other.
+ */
+const EVIDENCE_READ_BUDGET = 4000;
+/**
+ * How far back from the match the cut start is searched for. Half the read
+ * budget, so the read that follows the cut still reaches the match.
+ */
+const EVIDENCE_LOOK_BACK = EVIDENCE_READ_BUDGET / 2;
+
+function isSpace(source: string, index: number): boolean {
+  return source.charAt(index).trim() === "";
+}
+
+/**
+ * The source index where the unit's collapsed text has EVIDENCE_HEAD + 1
+ * characters before it (the unit end, or where the read budget ran out, when
+ * the text is shorter), and the index of its first non-space character.
+ */
+function findHead(
+  source: string,
+  unit: SourceRange,
+): { first: number; limit: number } {
+  const stop = Math.min(unit.end, unit.start + EVIDENCE_READ_BUDGET);
+  let first = unit.start;
+  while (first < stop && isSpace(source, first)) {
+    first += 1;
+  }
+  let count = 0;
+  let index = first;
+  while (index < stop) {
+    if (!isSpace(source, index)) {
+      if (count >= EVIDENCE_HEAD) {
+        return { first, limit: index };
+      }
+      count += 1;
+    } else if (!isSpace(source, index - 1)) {
+      count += 1;
+    }
+    index += 1;
+  }
+  return { first, limit: index };
+}
+
+/**
+ * Collapsed text read forward from `from`: whitespace runs become one space,
+ * leading and trailing whitespace is dropped, at most `cap` characters, and a
+ * surrogate pair is never split.
+ */
+function collapseForward(
+  source: string,
+  from: number,
+  end: number,
+  cap: number,
+): string {
+  const stop = Math.min(end, from + EVIDENCE_READ_BUDGET);
+  let out = "";
+  let pendingSpace = false;
+  for (let index = from; index < stop; index += 1) {
+    if (isSpace(source, index)) {
+      pendingSpace = out !== "";
+      continue;
+    }
+    const code = source.charCodeAt(index);
+    const pair =
+      isHighSurrogate(code) &&
+      index + 1 < end &&
+      isLowSurrogate(source.charCodeAt(index + 1));
+    const need = (pendingSpace ? 1 : 0) + (pair ? 2 : 1);
+    if (out.length + need > cap) {
+      break;
+    }
+    out +=
+      (pendingSpace ? " " : "") + source.slice(index, index + (pair ? 2 : 1));
+    pendingSpace = false;
+    if (pair) {
+      index += 1;
+    }
+  }
+  return out;
+}
+
+/**
+ * Where cut evidence starts: about EVIDENCE_LEAD collapsed characters before
+ * `rangeStart`, moved forward to the next word start unless that passes
+ * `rangeStart`, and never inside a surrogate pair.
+ */
+function findCutStart(
+  source: string,
+  unit: SourceRange,
+  rangeStart: number,
+): number {
+  let index = rangeStart;
+  let count = 0;
+  const floor = Math.max(unit.start, rangeStart - EVIDENCE_LOOK_BACK);
+  while (index > floor && count < EVIDENCE_LEAD) {
+    // A whitespace run counts once, at its right end.
+    if (!isSpace(source, index - 1) || !isSpace(source, index)) {
+      count += 1;
+    }
+    index -= 1;
+  }
+  if (
+    index > unit.start &&
+    isLowSurrogate(source.charCodeAt(index)) &&
+    isHighSurrogate(source.charCodeAt(index - 1))
+  ) {
+    index += 1;
+  }
+  if (index > unit.start && !isSpace(source, index - 1)) {
+    let next = index;
+    while (next < rangeStart && !isSpace(source, next)) {
+      next += 1;
+    }
+    while (next < rangeStart && isSpace(source, next)) {
+      next += 1;
+    }
+    if (next <= rangeStart && isSpace(source, next - 1)) {
+      index = next;
+    }
+  }
+  return index;
+}
+
 /**
  * Evidence text for a unit of source: the unit's text with whitespace runs
- * collapsed and trimmed, cut to MAX_EVIDENCE_LENGTH around rangeStart.
+ * collapsed and trimmed. A match that ends within its first 90 collapsed
+ * characters keeps the start of the unit; a later one starts about 40
+ * characters before it, behind "...". At most MAX_EVIDENCE_LENGTH characters
+ * either way. `rangeEnd` is where the match ends (the start when unknown).
+ * Reads a bounded stretch of the source, never the whole unit.
  */
 export function evidenceFor(
   source: string,
   unit: SourceRange,
   rangeStart: number,
+  rangeEnd: number = rangeStart,
 ): string {
-  let start = unit.start;
-  let end = unit.end;
-  if (end - start > MAX_EVIDENCE_LENGTH) {
-    start = Math.max(unit.start, rangeStart - EVIDENCE_LEAD);
-    end = Math.min(unit.end, start + MAX_EVIDENCE_LENGTH);
-    if (
-      start > unit.start &&
-      isLowSurrogate(source.charCodeAt(start)) &&
-      isHighSurrogate(source.charCodeAt(start - 1))
-    ) {
-      start += 1;
-    }
-    if (
-      end < unit.end &&
-      isHighSurrogate(source.charCodeAt(end - 1)) &&
-      isLowSurrogate(source.charCodeAt(end))
-    ) {
-      end -= 1;
+  const head = findHead(source, unit);
+  if (rangeEnd > head.limit) {
+    const start = findCutStart(source, unit, rangeStart);
+    if (start > head.first) {
+      return (
+        EVIDENCE_MARKER +
+        collapseForward(
+          source,
+          start,
+          unit.end,
+          MAX_EVIDENCE_LENGTH - EVIDENCE_MARKER.length,
+        )
+      );
     }
   }
-  return source.slice(start, end).replace(/\s+/g, " ").trim();
+  return collapseForward(source, head.first, unit.end, MAX_EVIDENCE_LENGTH);
 }
 
 interface Outcome {
@@ -179,7 +307,7 @@ function runOne(
         value: finding.value,
         range: { start: range.start, end: range.end },
         line: lines.at(range.start).line,
-        text: evidenceFor(source, unit ?? range, range.start),
+        text: evidenceFor(source, unit ?? range, range.start, range.end),
       });
     }
   };

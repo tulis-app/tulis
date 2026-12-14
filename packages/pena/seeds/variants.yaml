@@ -1006,9 +1006,6 @@ groups:
     kind: verb-noun
     noun: "lookback"
     verb: "look back"
-  - id: singlesign
-    kind: synonym
-    variants: ["single sign", "single-sign"]
   - id: randomlygenerated
     kind: synonym
     variants: ["randomly generated", "randomly-generated"]

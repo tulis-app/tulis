@@ -8,9 +8,40 @@ describe("rewriteTerm", () => {
     expect(rewriteTerm("logs in", "log in", "sign in")).toBe("signs in");
   });
 
+  it("puts a single token's ending on the winner's last word", () => {
+    expect(rewriteTerm("use-cases", "use-case", "use case")).toBe("use cases");
+    expect(rewriteTerm("datasources", "datasource", "data source")).toBe(
+      "data sources",
+    );
+    expect(
+      rewriteTerm("version-controlled", "version-control", "version control"),
+    ).toBe("version controlled");
+    expect(
+      rewriteTerm("version-controlling", "version-control", "version control"),
+    ).toBe("version controlling");
+    expect(rewriteTerm("file names", "file name", "filename")).toBe(
+      "filenames",
+    );
+  });
+
+  it("puts the plural of a one-word base on the winner's last word", () => {
+    // Pins today's behaviour: "logins" for "log in" gives "log ins".
+    expect(rewriteTerm("logins", "login", "log in")).toBe("log ins");
+  });
+
+  it("keeps an ending on the first of several words there", () => {
+    expect(rewriteTerm("logged in", "log in", "sign in")).toBe("signed in");
+    expect(rewriteTerm("logged-in", "log in", "sign in")).toBe("signed in");
+    expect(rewriteTerm("loggedin", "log in", "sign in")).toBe("signed in");
+    expect(rewriteTerm("setting up", "set up", "configure")).toBe(
+      "configuring",
+    );
+  });
+
   it("keeps a leading capital", () => {
     expect(rewriteTerm("Logged in", "log in", "sign in")).toBe("Signed in");
     expect(rewriteTerm("Login", "login", "log in")).toBe("Log in");
+    expect(rewriteTerm("Use-cases", "use-case", "use case")).toBe("Use cases");
   });
 
   it("gives the winner as written for the base form", () => {

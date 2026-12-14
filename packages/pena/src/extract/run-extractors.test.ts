@@ -411,7 +411,8 @@ describe("evidence", () => {
       ],
     });
     const text = result.observations[0]?.text ?? "";
-    expect(text).toBe(sentence.slice(500, 800).replace(/\s+/g, " ").trim());
+    // Starts 40 characters before the match, at a word start, behind "...".
+    expect(text).toBe("..." + sentence.slice(560, 560 + 297).trim());
     expect(text.length).toBeLessThanOrEqual(MAX_EVIDENCE_LENGTH);
   });
 
@@ -443,9 +444,8 @@ describe("evidence", () => {
         { dimension: "term.x", value: "v", range: { start: end - 1, end } },
       ],
     });
-    expect(result.observations[0]?.text).toBe(
-      sentence.slice(end - 1 - 100, end).trim(),
-    );
+    const text = result.observations[0]?.text ?? "";
+    expect(text).toBe("..." + sentence.slice(end - 1 - 40).trim());
   });
 
   it("never cuts a surrogate pair at the end of the window", () => {
@@ -460,12 +460,11 @@ describe("evidence", () => {
 
   it("never cuts a surrogate pair at the start of the window", () => {
     const emoji = String.fromCodePoint(0x1f600);
-    // Window start = rangeStart - 100 = 150, the middle of the pair.
+    // The cut lands 40 characters before the match: on the low half (index 150).
     const text = "a".repeat(149) + emoji + "b".repeat(400);
-    const start = 250;
-    const got = evidenceOf(text, start, start + 1);
-    expect(got.startsWith("b")).toBe(true);
-    expect(got.length).toBe(299);
+    const got = evidenceOf(text, 190, 191);
+    expect(got.startsWith("...b")).toBe(true);
+    expect(got.length).toBe(MAX_EVIDENCE_LENGTH);
   });
 
   it("uses the finding's own range for a document extractor", () => {

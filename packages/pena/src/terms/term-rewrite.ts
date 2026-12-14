@@ -1,4 +1,4 @@
-import { applyWordForm, wordFormOf } from "./word-forms.js";
+import { applyWrittenForm } from "./word-forms.js";
 
 function isUpperCase(char: string): boolean {
   return char.toUpperCase() === char && char.toLowerCase() !== char;
@@ -24,8 +24,7 @@ export function rewriteTerm(
   base: string,
   winner: string,
 ): string {
-  const form = wordFormOf(base, written) ?? "base";
-  const result = applyWordForm(winner, form);
+  const result = applyWrittenForm(winner, base, written);
   const first = firstChar(result);
   if (isUpperCase(firstChar(written)) && isLowerCase(first)) {
     return first.toUpperCase() + result.slice(first.length);

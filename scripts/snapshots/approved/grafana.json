@@ -25,7 +25,7 @@
       "untypedDocs": 1
     },
     "tooFewDocs": null,
-    "conventionCount": 148,
+    "conventionCount": 147,
     "evidenceUnavailableDocs": 0,
     "repo": {
       "docs": 794,
@@ -1106,14 +1106,14 @@
           "dimension": "term.accesscontrol",
           "status": "convention",
           "winner": "#bce56360af56",
-          "totalObservations": 224,
+          "totalObservations": 218,
           "docs": 109,
           "values": [
             {
               "value": "#bce56360af56",
               "observations": 214,
               "docs": 109,
-              "share": 0.9554,
+              "share": 0.9817,
               "evidence": [
                 {
                   "file": "docs/sources/administration/announcement-banner/_index.md",
@@ -1139,16 +1139,16 @@
             },
             {
               "value": "access-control",
-              "observations": 6,
-              "docs": 4,
-              "share": 0.0268,
+              "observations": 3,
+              "docs": 3,
+              "share": 0.0138,
               "evidence": []
             },
             {
               "value": "accesscontrol",
-              "observations": 4,
-              "docs": 2,
-              "share": 0.0179,
+              "observations": 1,
+              "docs": 1,
+              "share": 0.0046,
               "evidence": []
             }
           ],
@@ -1393,21 +1393,14 @@
           "dimension": "term.argocd",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 21,
-          "docs": 4,
+          "totalObservations": 2,
+          "docs": 2,
           "values": [
-            {
-              "value": "argocd",
-              "observations": 19,
-              "docs": 2,
-              "share": 0.9048,
-              "evidence": []
-            },
             {
               "value": "#b9549e9e9e77",
               "observations": 2,
               "docs": 2,
-              "share": 0.0952,
+              "share": 1,
               "evidence": []
             }
           ],
@@ -1659,12 +1652,12 @@
           "dimension": "term.backend",
           "status": "convention",
           "winner": "backend",
-          "totalObservations": 272,
+          "totalObservations": 271,
           "docs": 102,
           "values": [
             {
               "value": "backend",
-              "observations": 272,
+              "observations": 271,
               "docs": 102,
               "share": 1,
               "evidence": [
@@ -2324,14 +2317,14 @@
           "dimension": "term.changelog",
           "status": "convention",
           "winner": "changelog",
-          "totalObservations": 44,
-          "docs": 41,
+          "totalObservations": 43,
+          "docs": 40,
           "values": [
             {
               "value": "changelog",
               "observations": 41,
               "docs": 39,
-              "share": 0.9318,
+              "share": 0.9535,
               "evidence": [
                 {
                   "file": "docs/sources/datasources/prometheus/troubleshooting/index.md",
@@ -2357,9 +2350,9 @@
             },
             {
               "value": "#e00cb9b69591",
-              "observations": 3,
-              "docs": 3,
-              "share": 0.0682,
+              "observations": 2,
+              "docs": 2,
+              "share": 0.0465,
               "evidence": []
             }
           ],
@@ -2400,24 +2393,6 @@
                   "line": 42
                 }
               ]
-            }
-          ],
-          "otherValues": 0,
-          "otherObservations": 0
-        },
-        {
-          "dimension": "term.checkout.noun",
-          "status": "too-few-docs",
-          "winner": null,
-          "totalObservations": 1,
-          "docs": 1,
-          "values": [
-            {
-              "value": "checkout",
-              "observations": 1,
-              "docs": 1,
-              "share": 1,
-              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -2803,24 +2778,6 @@
           "otherObservations": 0
         },
         {
-          "dimension": "term.crashloop",
-          "status": "too-few-docs",
-          "winner": null,
-          "totalObservations": 1,
-          "docs": 1,
-          "values": [
-            {
-              "value": "#f14b5f5795a6",
-              "observations": 1,
-              "docs": 1,
-              "share": 1,
-              "evidence": []
-            }
-          ],
-          "otherValues": 0,
-          "otherObservations": 0
-        },
-        {
           "dimension": "term.cutoff.verb",
           "status": "too-few-docs",
           "winner": null,
@@ -2840,20 +2797,20 @@
         },
         {
           "dimension": "term.datacenter",
-          "status": "no-clear-convention",
-          "winner": null,
-          "totalObservations": 41,
+          "status": "convention",
+          "winner": "#7bb73cd26319",
+          "totalObservations": 34,
           "docs": 9,
           "values": [
             {
               "value": "#7bb73cd26319",
-              "observations": 29,
+              "observations": 28,
               "docs": 8,
-              "share": 0.7073,
+              "share": 0.8235,
               "evidence": [
                 {
                   "file": "docs/sources/alerting/configure-notifications/manage-contact-points/integrations/configure-jira.md",
-                  "line": 21
+                  "line": 27
                 },
                 {
                   "file": "docs/sources/as-code/git-sync/git-sync-setup/_index.md",
@@ -2875,15 +2832,10 @@
             },
             {
               "value": "datacenter",
-              "observations": 12,
+              "observations": 6,
               "docs": 1,
-              "share": 0.2927,
-              "evidence": [
-                {
-                  "file": "docs/sources/visualizations/panels-visualizations/query-transform-data/transform-data/index.md",
-                  "line": 1108
-                }
-              ]
+              "share": 0.1765,
+              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -3016,14 +2968,14 @@
           "dimension": "term.datasource",
           "status": "convention",
           "winner": "#40c265bedde3",
-          "totalObservations": 4544,
-          "docs": 440,
+          "totalObservations": 4487,
+          "docs": 438,
           "values": [
             {
               "value": "#40c265bedde3",
-              "observations": 4403,
-              "docs": 438,
-              "share": 0.969,
+              "observations": 4402,
+              "docs": 437,
+              "share": 0.9811,
               "evidence": [
                 {
                   "file": "docs/sources/_index.md",
@@ -3049,9 +3001,9 @@
             },
             {
               "value": "datasource",
-              "observations": 139,
-              "docs": 35,
-              "share": 0.0306,
+              "observations": 83,
+              "docs": 29,
+              "share": 0.0185,
               "evidence": []
             },
             {
@@ -3069,13 +3021,13 @@
           "dimension": "term.datastore",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 4,
-          "docs": 4,
+          "totalObservations": 2,
+          "docs": 2,
           "values": [
             {
               "value": "#348321f15231",
-              "observations": 4,
-              "docs": 4,
+              "observations": 2,
+              "docs": 2,
               "share": 1,
               "evidence": []
             }
@@ -3264,24 +3216,6 @@
           "otherObservations": 0
         },
         {
-          "dimension": "term.digitalocean",
-          "status": "too-few-docs",
-          "winner": null,
-          "totalObservations": 4,
-          "docs": 1,
-          "values": [
-            {
-              "value": "digitalocean",
-              "observations": 4,
-              "docs": 1,
-              "share": 1,
-              "evidence": []
-            }
-          ],
-          "otherValues": 0,
-          "otherObservations": 0
-        },
-        {
           "dimension": "term.dockerhub",
           "status": "too-few-docs",
           "winner": null,
@@ -3328,14 +3262,14 @@
           "dimension": "term.doubleclick",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 12,
-          "docs": 6,
+          "totalObservations": 10,
+          "docs": 5,
           "values": [
             {
               "value": "double-click",
               "observations": 7,
               "docs": 3,
-              "share": 0.5833,
+              "share": 0.7,
               "evidence": [
                 {
                   "file": "docs/sources/shared/visualizations/panel-pan-zoom.md",
@@ -3353,9 +3287,9 @@
             },
             {
               "value": "#412588804744",
-              "observations": 5,
-              "docs": 3,
-              "share": 0.4167,
+              "observations": 3,
+              "docs": 2,
+              "share": 0.3,
               "evidence": [
                 {
                   "file": "docs/sources/tutorials/iis/index.md",
@@ -3364,10 +3298,6 @@
                 {
                   "file": "docs/sources/visualizations/dashboards/use-dashboards/index.md",
                   "line": 351
-                },
-                {
-                  "file": "docs/sources/visualizations/panels-visualizations/visualizations/canvas/index.md",
-                  "line": 118
                 }
               ]
             }
@@ -3379,34 +3309,34 @@
           "dimension": "term.doublequote",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 13,
+          "totalObservations": 12,
           "docs": 9,
           "values": [
             {
               "value": "#58132cbcd20c",
-              "observations": 9,
-              "docs": 7,
-              "share": 0.6923,
+              "observations": 8,
+              "docs": 6,
+              "share": 0.6667,
               "evidence": [
                 {
                   "file": "docs/sources/administration/data-source-management/teamlbac/configure-teamlbac-for-tempo/index.md",
                   "line": 92
                 },
                 {
-                  "file": "docs/sources/datasources/mysql/template-variables/index.md",
-                  "line": 156
+                  "file": "docs/sources/datasources/postgres/query-editor/_index.md",
+                  "line": 57
                 },
                 {
                   "file": "docs/sources/shared/alerts/template-language.md",
                   "line": 115
                 },
                 {
-                  "file": "docs/sources/datasources/postgres/query-editor/_index.md",
-                  "line": 57
-                },
-                {
                   "file": "docs/sources/datasources/postgres/troubleshooting/index.md",
                   "line": 258
+                },
+                {
+                  "file": "docs/sources/datasources/pyroscope/query-editor/index.md",
+                  "line": 89
                 }
               ]
             },
@@ -3414,7 +3344,7 @@
               "value": "double-quote",
               "observations": 4,
               "docs": 3,
-              "share": 0.3077,
+              "share": 0.3333,
               "evidence": [
                 {
                   "file": "docs/sources/datasources/mssql/template-variables/index.md",
@@ -3861,13 +3791,13 @@
           "dimension": "term.fallback.noun",
           "status": "convention",
           "winner": "fallback",
-          "totalObservations": 28,
-          "docs": 10,
+          "totalObservations": 27,
+          "docs": 9,
           "values": [
             {
               "value": "fallback",
-              "observations": 28,
-              "docs": 10,
+              "observations": 27,
+              "docs": 9,
               "share": 1,
               "evidence": [
                 {
@@ -3964,14 +3894,14 @@
           "dimension": "term.featureflag",
           "status": "convention",
           "winner": "#fe888396877c",
-          "totalObservations": 36,
-          "docs": 24,
+          "totalObservations": 33,
+          "docs": 21,
           "values": [
             {
               "value": "#fe888396877c",
               "observations": 33,
               "docs": 21,
-              "share": 0.9167,
+              "share": 1,
               "evidence": [
                 {
                   "file": "docs/sources/alerting/alerting-rules/create-recording-rules/create-grafana-managed-recording-rules.md",
@@ -3994,13 +3924,6 @@
                   "line": 34
                 }
               ]
-            },
-            {
-              "value": "featureflag",
-              "observations": 3,
-              "docs": 3,
-              "share": 0.0833,
-              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -4009,44 +3932,37 @@
         {
           "dimension": "term.filename",
           "status": "convention",
-          "winner": "#879d92bdd5bb",
-          "totalObservations": 87,
-          "docs": 36,
+          "winner": "filename",
+          "totalObservations": 8,
+          "docs": 6,
           "values": [
-            {
-              "value": "#879d92bdd5bb",
-              "observations": 79,
-              "docs": 32,
-              "share": 0.908,
-              "evidence": [
-                {
-                  "file": "docs/sources/administration/migration-guide/manually-migrate-to-grafana-cloud.md",
-                  "line": 234
-                },
-                {
-                  "file": "docs/sources/alerting/set-up/provision-alerting-resources/terraform-provisioning/index.md",
-                  "line": 50
-                },
-                {
-                  "file": "docs/sources/as-code/ansible/ansible-cloud-stack/index.md",
-                  "line": 42
-                },
-                {
-                  "file": "docs/sources/setup-grafana/configure-access/configure-authentication/auth-proxy/index.md",
-                  "line": 164
-                },
-                {
-                  "file": "docs/sources/shared/upgrade/upgrade-common-tasks.md",
-                  "line": 17
-                }
-              ]
-            },
             {
               "value": "filename",
               "observations": 8,
               "docs": 6,
-              "share": 0.092,
-              "evidence": []
+              "share": 1,
+              "evidence": [
+                {
+                  "file": "docs/sources/alerting/configure-notifications/import-alertmanager-configuration.md",
+                  "line": 358
+                },
+                {
+                  "file": "docs/sources/as-code/git-sync/key-concepts.md",
+                  "line": 235
+                },
+                {
+                  "file": "docs/sources/setup-grafana/configure-grafana/_index.md",
+                  "line": 2884
+                },
+                {
+                  "file": "docs/sources/alerting/configure-notifications/template-notifications/images-in-notifications.md",
+                  "line": 51
+                },
+                {
+                  "file": "docs/sources/as-code/git-sync/provisioned-dashboards.md",
+                  "line": 80
+                }
+              ]
             }
           ],
           "otherValues": 0,
@@ -4215,14 +4131,14 @@
           "dimension": "term.flamegraph",
           "status": "convention",
           "winner": "#29fd843abdea",
-          "totalObservations": 106,
+          "totalObservations": 105,
           "docs": 20,
           "values": [
             {
               "value": "#29fd843abdea",
               "observations": 105,
               "docs": 20,
-              "share": 0.9906,
+              "share": 1,
               "evidence": [
                 {
                   "file": "docs/sources/as-code/terraform/cloud-products/terraform-knowledge-graph/profile-configurations.md",
@@ -4245,13 +4161,6 @@
                   "line": 22
                 }
               ]
-            },
-            {
-              "value": "flamegraph",
-              "observations": 1,
-              "docs": 1,
-              "share": 0.0094,
-              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -4467,46 +4376,17 @@
         },
         {
           "dimension": "term.groupid",
-          "status": "no-clear-convention",
+          "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 8,
-          "docs": 5,
+          "totalObservations": 5,
+          "docs": 4,
           "values": [
             {
               "value": "#a8f6a07cc7cf",
               "observations": 5,
               "docs": 4,
-              "share": 0.625,
-              "evidence": [
-                {
-                  "file": "docs/sources/alerting/configure-notifications/manage-contact-points/integrations/configure-slack.md",
-                  "line": 100
-                },
-                {
-                  "file": "docs/sources/setup-grafana/configure-access/configure-authentication/auth-proxy/index.md",
-                  "line": 255
-                },
-                {
-                  "file": "docs/sources/setup-grafana/configure-access/configure-authentication/generic-oauth/index.md",
-                  "line": 394
-                },
-                {
-                  "file": "docs/sources/setup-grafana/configure-access/configure-authentication/google/index.md",
-                  "line": 216
-                }
-              ]
-            },
-            {
-              "value": "groupid",
-              "observations": 3,
-              "docs": 1,
-              "share": 0.375,
-              "evidence": [
-                {
-                  "file": "docs/sources/visualizations/panels-visualizations/query-transform-data/transform-data/index.md",
-                  "line": 1022
-                }
-              ]
+              "share": 1,
+              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -4552,14 +4432,14 @@
           "dimension": "term.hardcode",
           "status": "convention",
           "winner": "hard-code",
-          "totalObservations": 41,
-          "docs": 37,
+          "totalObservations": 39,
+          "docs": 35,
           "values": [
             {
               "value": "hard-code",
               "observations": 34,
               "docs": 31,
-              "share": 0.8293,
+              "share": 0.8718,
               "evidence": [
                 {
                   "file": "docs/sources/alerting/guides/missing-data.md",
@@ -4587,14 +4467,14 @@
               "value": "hardcode",
               "observations": 4,
               "docs": 4,
-              "share": 0.0976,
+              "share": 0.1026,
               "evidence": []
             },
             {
               "value": "#1cb8ce02cfea",
-              "observations": 3,
-              "docs": 3,
-              "share": 0.0732,
+              "observations": 1,
+              "docs": 1,
+              "share": 0.0256,
               "evidence": []
             }
           ],
@@ -4972,16 +4852,16 @@
         },
         {
           "dimension": "term.hostname",
-          "status": "convention",
-          "winner": "hostname",
-          "totalObservations": 92,
-          "docs": 43,
+          "status": "no-clear-convention",
+          "winner": null,
+          "totalObservations": 88,
+          "docs": 42,
           "values": [
             {
               "value": "hostname",
-              "observations": 74,
-              "docs": 34,
-              "share": 0.8043,
+              "observations": 70,
+              "docs": 32,
+              "share": 0.7955,
               "evidence": [
                 {
                   "file": "docs/sources/administration/enterprise-licensing/_index.md",
@@ -5000,8 +4880,8 @@
                   "line": 117
                 },
                 {
-                  "file": "docs/sources/fundamentals/getting-started/first-dashboards/get-started-grafana-ms-sql-server.md",
-                  "line": 43
+                  "file": "docs/sources/setup-grafana/configure-access/configure-authentication/auth-proxy/index.md",
+                  "line": 225
                 }
               ]
             },
@@ -5009,8 +4889,29 @@
               "value": "#d710d34b9f7f",
               "observations": 18,
               "docs": 12,
-              "share": 0.1957,
-              "evidence": []
+              "share": 0.2045,
+              "evidence": [
+                {
+                  "file": "docs/sources/administration/provisioning/index.md",
+                  "line": 202
+                },
+                {
+                  "file": "docs/sources/datasources/graphite/query-editor/index.md",
+                  "line": 129
+                },
+                {
+                  "file": "docs/sources/setup-grafana/configure-access/configure-authentication/entraid/index.md",
+                  "line": 471
+                },
+                {
+                  "file": "docs/sources/datasources/mysql/configure/_index.md",
+                  "line": 92
+                },
+                {
+                  "file": "docs/sources/datasources/pyroscope/troubleshooting/index.md",
+                  "line": 101
+                }
+              ]
             }
           ],
           "otherValues": 0,
@@ -5184,13 +5085,13 @@
           "dimension": "term.inuse",
           "status": "convention",
           "winner": "#64c6c17ec05d",
-          "totalObservations": 18,
-          "docs": 17,
+          "totalObservations": 7,
+          "docs": 7,
           "values": [
             {
               "value": "#64c6c17ec05d",
-              "observations": 18,
-              "docs": 17,
+              "observations": 7,
+              "docs": 7,
               "share": 1,
               "evidence": [
                 {
@@ -5210,8 +5111,8 @@
                   "line": 170
                 },
                 {
-                  "file": "docs/sources/setup-grafana/configure-access/configure-authentication/auth-proxy/index.md",
-                  "line": 233
+                  "file": "docs/sources/setup-grafana/configure-grafana/_index.md",
+                  "line": 3410
                 }
               ]
             }
@@ -5223,21 +5124,21 @@
           "dimension": "term.iso8601",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 6,
-          "docs": 3,
+          "totalObservations": 4,
+          "docs": 2,
           "values": [
-            {
-              "value": "#9c905cb7474a",
-              "observations": 3,
-              "docs": 2,
-              "share": 0.5,
-              "evidence": []
-            },
             {
               "value": "iso8601",
               "observations": 3,
               "docs": 1,
-              "share": 0.5,
+              "share": 0.75,
+              "evidence": []
+            },
+            {
+              "value": "#9c905cb7474a",
+              "observations": 1,
+              "docs": 1,
+              "share": 0.25,
               "evidence": []
             }
           ],
@@ -5649,12 +5550,12 @@
           "dimension": "term.loadbalancer",
           "status": "convention",
           "winner": "#7a34bf90b5e9",
-          "totalObservations": 44,
+          "totalObservations": 41,
           "docs": 20,
           "values": [
             {
               "value": "#7a34bf90b5e9",
-              "observations": 44,
+              "observations": 41,
               "docs": 20,
               "share": 1,
               "evidence": [
@@ -5704,38 +5605,17 @@
         },
         {
           "dimension": "term.localhost",
-          "status": "convention",
-          "winner": "localhost",
-          "totalObservations": 17,
-          "docs": 11,
+          "status": "too-few-docs",
+          "winner": null,
+          "totalObservations": 2,
+          "docs": 2,
           "values": [
             {
               "value": "localhost",
-              "observations": 17,
-              "docs": 11,
+              "observations": 2,
+              "docs": 2,
               "share": 1,
-              "evidence": [
-                {
-                  "file": "docs/sources/datasources/loki/troubleshooting/index.md",
-                  "line": 48
-                },
-                {
-                  "file": "docs/sources/setup-grafana/configure-grafana/proxy/index.md",
-                  "line": 42
-                },
-                {
-                  "file": "docs/sources/tutorials/alerting-get-started-pt2/index.md",
-                  "line": 175
-                },
-                {
-                  "file": "docs/sources/datasources/prometheus/configure/_index.md",
-                  "line": 66
-                },
-                {
-                  "file": "docs/sources/tutorials/alerting-get-started-pt3/index.md",
-                  "line": 230
-                }
-              ]
+              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -5763,14 +5643,14 @@
           "dimension": "term.login.noun",
           "status": "convention",
           "winner": "login",
-          "totalObservations": 221,
-          "docs": 63,
+          "totalObservations": 216,
+          "docs": 62,
           "values": [
             {
               "value": "login",
-              "observations": 219,
-              "docs": 62,
-              "share": 0.991,
+              "observations": 214,
+              "docs": 61,
+              "share": 0.9907,
               "evidence": [
                 {
                   "file": "docs/sources/administration/provisioning/index.md",
@@ -5785,12 +5665,12 @@
                   "line": 73
                 },
                 {
-                  "file": "docs/sources/fundamentals/getting-started/first-dashboards/get-started-grafana-ms-sql-server.md",
-                  "line": 50
-                },
-                {
                   "file": "docs/sources/setup-grafana/configure-access/configure-authentication/_index.md",
                   "line": 23
+                },
+                {
+                  "file": "docs/sources/tutorials/grafana-fundamentals/index.md",
+                  "line": 157
                 }
               ]
             },
@@ -5798,7 +5678,7 @@
               "value": "#7f0348c1e2dd",
               "observations": 2,
               "docs": 1,
-              "share": 0.009,
+              "share": 0.0093,
               "evidence": []
             }
           ],
@@ -5920,13 +5800,13 @@
           "dimension": "term.logout.noun",
           "status": "convention",
           "winner": "logout",
-          "totalObservations": 41,
-          "docs": 16,
+          "totalObservations": 39,
+          "docs": 15,
           "values": [
             {
               "value": "logout",
-              "observations": 41,
-              "docs": 16,
+              "observations": 39,
+              "docs": 15,
               "share": 1,
               "evidence": [
                 {
@@ -6098,12 +5978,12 @@
           "dimension": "term.lookup.noun",
           "status": "convention",
           "winner": "lookup",
-          "totalObservations": 49,
+          "totalObservations": 48,
           "docs": 24,
           "values": [
             {
               "value": "lookup",
-              "observations": 49,
+              "observations": 48,
               "docs": 24,
               "share": 1,
               "evidence": [
@@ -6288,45 +6168,6 @@
               "docs": 1,
               "share": 1,
               "evidence": []
-            }
-          ],
-          "otherValues": 0,
-          "otherObservations": 0
-        },
-        {
-          "dimension": "term.macos",
-          "status": "convention",
-          "winner": "macos",
-          "totalObservations": 32,
-          "docs": 19,
-          "values": [
-            {
-              "value": "macos",
-              "observations": 32,
-              "docs": 19,
-              "share": 1,
-              "evidence": [
-                {
-                  "file": "docs/sources/administration/search/_index.md",
-                  "line": 37
-                },
-                {
-                  "file": "docs/sources/fundamentals/getting-started/first-dashboards/get-started-grafana-prometheus.md",
-                  "line": 270
-                },
-                {
-                  "file": "docs/sources/setup-grafana/configure-grafana/_index.md",
-                  "line": 62
-                },
-                {
-                  "file": "docs/sources/tutorials/alerting-get-started-pt2/index.md",
-                  "line": 64
-                },
-                {
-                  "file": "docs/sources/visualizations/panels-visualizations/query-transform-data/sql-expressions/index.md",
-                  "line": 154
-                }
-              ]
             }
           ],
           "otherValues": 0,
@@ -6814,42 +6655,14 @@
           "dimension": "term.oncall",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 75,
-          "docs": 29,
+          "totalObservations": 34,
+          "docs": 17,
           "values": [
-            {
-              "value": "oncall",
-              "observations": 43,
-              "docs": 15,
-              "share": 0.5733,
-              "evidence": [
-                {
-                  "file": "docs/sources/administration/plugin-management/plugin-install.md",
-                  "line": 80
-                },
-                {
-                  "file": "docs/sources/ai-tools/_index.md",
-                  "line": 49
-                },
-                {
-                  "file": "docs/sources/alerting/configure-notifications/manage-contact-points/integrations/configure-irm.md",
-                  "line": 46
-                },
-                {
-                  "file": "docs/sources/as-code/terraform/cloud-products/terraform-oncall.md",
-                  "line": 24
-                },
-                {
-                  "file": "docs/sources/introduction/_index.md",
-                  "line": 93
-                }
-              ]
-            },
             {
               "value": "on-call",
               "observations": 27,
               "docs": 14,
-              "share": 0.36,
+              "share": 0.7941,
               "evidence": [
                 {
                   "file": "docs/sources/administration/user-management/user-preferences/index.md",
@@ -6877,7 +6690,23 @@
               "value": "#982ffe54f3cf",
               "observations": 5,
               "docs": 2,
-              "share": 0.0667,
+              "share": 0.1471,
+              "evidence": [
+                {
+                  "file": "docs/sources/administration/roles-and-permissions/access-control/plan-rbac-rollout-strategy/index.md",
+                  "line": 341
+                },
+                {
+                  "file": "docs/sources/alerting/guides/best-practices.md",
+                  "line": 24
+                }
+              ]
+            },
+            {
+              "value": "oncall",
+              "observations": 2,
+              "docs": 2,
+              "share": 0.0588,
               "evidence": []
             }
           ],
@@ -7794,13 +7623,13 @@
           "dimension": "term.querytime",
           "status": "convention",
           "winner": "#850b4911165a",
-          "totalObservations": 28,
-          "docs": 18,
+          "totalObservations": 27,
+          "docs": 17,
           "values": [
             {
               "value": "#850b4911165a",
-              "observations": 28,
-              "docs": 18,
+              "observations": 27,
+              "docs": 17,
               "share": 1,
               "evidence": [
                 {
@@ -7833,19 +7662,15 @@
           "dimension": "term.quickstart",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 9,
-          "docs": 7,
+          "totalObservations": 8,
+          "docs": 6,
           "values": [
             {
               "value": "quickstart",
-              "observations": 6,
-              "docs": 4,
-              "share": 0.6667,
+              "observations": 5,
+              "docs": 3,
+              "share": 0.625,
               "evidence": [
-                {
-                  "file": "docs/sources/administration/roles-and-permissions/access-control/plugin-role-definitions/index.md",
-                  "line": 56
-                },
                 {
                   "file": "docs/sources/alerting/configure-notifications/manage-contact-points/integrations/configure-slack.md",
                   "line": 43
@@ -7864,7 +7689,7 @@
               "value": "quick-start",
               "observations": 2,
               "docs": 2,
-              "share": 0.2222,
+              "share": 0.25,
               "evidence": [
                 {
                   "file": "docs/sources/alerting/alerting-rules/create-grafana-managed-rule.md",
@@ -7880,7 +7705,7 @@
               "value": "#87ddbb56c40d",
               "observations": 1,
               "docs": 1,
-              "share": 0.1111,
+              "share": 0.125,
               "evidence": []
             }
           ],
@@ -8522,21 +8347,21 @@
           "dimension": "term.rightclick",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 6,
+          "totalObservations": 4,
           "docs": 4,
           "values": [
             {
               "value": "#ef32a2fc7107",
-              "observations": 4,
+              "observations": 2,
               "docs": 2,
-              "share": 0.6667,
+              "share": 0.5,
               "evidence": []
             },
             {
               "value": "right-click",
               "observations": 2,
               "docs": 2,
-              "share": 0.3333,
+              "share": 0.5,
               "evidence": []
             }
           ],
@@ -9038,13 +8863,13 @@
           "dimension": "term.selfsigned",
           "status": "convention",
           "winner": "self-signed",
-          "totalObservations": 37,
-          "docs": 23,
+          "totalObservations": 36,
+          "docs": 22,
           "values": [
             {
               "value": "self-signed",
-              "observations": 37,
-              "docs": 23,
+              "observations": 36,
+              "docs": 22,
               "share": 1,
               "evidence": [
                 {
@@ -9860,24 +9685,6 @@
           "otherObservations": 0
         },
         {
-          "dimension": "term.singlesign",
-          "status": "too-few-docs",
-          "winner": null,
-          "totalObservations": 3,
-          "docs": 2,
-          "values": [
-            {
-              "value": "#c7ea464c2cd5",
-              "observations": 3,
-              "docs": 2,
-              "share": 1,
-              "evidence": []
-            }
-          ],
-          "otherValues": 0,
-          "otherObservations": 0
-        },
-        {
           "dimension": "term.singlesignon",
           "status": "convention",
           "winner": "#9098089952ab",
@@ -10127,14 +9934,14 @@
           "dimension": "term.subfolder",
           "status": "convention",
           "winner": "subfolder",
-          "totalObservations": 90,
-          "docs": 24,
+          "totalObservations": 89,
+          "docs": 23,
           "values": [
             {
               "value": "subfolder",
-              "observations": 85,
-              "docs": 22,
-              "share": 0.9444,
+              "observations": 84,
+              "docs": 21,
+              "share": 0.9438,
               "evidence": [
                 {
                   "file": "docs/sources/administration/roles-and-permissions/_index.md",
@@ -10153,8 +9960,8 @@
                   "line": 246
                 },
                 {
-                  "file": "docs/sources/tutorials/iis/index.md",
-                  "line": 24
+                  "file": "docs/sources/visualizations/dashboards/manage-dashboards/index.md",
+                  "line": 81
                 }
               ]
             },
@@ -10162,7 +9969,7 @@
               "value": "sub-folder",
               "observations": 5,
               "docs": 2,
-              "share": 0.0556,
+              "share": 0.0562,
               "evidence": []
             }
           ],
@@ -10191,28 +9998,28 @@
           "dimension": "term.subpath",
           "status": "too-few-docs",
           "winner": null,
-          "totalObservations": 31,
+          "totalObservations": 30,
           "docs": 4,
           "values": [
             {
               "value": "#09c306ce7031",
               "observations": 11,
               "docs": 1,
-              "share": 0.3548,
+              "share": 0.3667,
               "evidence": []
             },
             {
               "value": "subpath",
-              "observations": 11,
+              "observations": 10,
               "docs": 1,
-              "share": 0.3548,
+              "share": 0.3333,
               "evidence": []
             },
             {
               "value": "sub-path",
               "observations": 9,
               "docs": 2,
-              "share": 0.2903,
+              "share": 0.3,
               "evidence": []
             }
           ],
@@ -10652,14 +10459,14 @@
           "dimension": "term.timerange",
           "status": "convention",
           "winner": "#98cc28e4b6ac",
-          "totalObservations": 702,
-          "docs": 164,
+          "totalObservations": 700,
+          "docs": 163,
           "values": [
             {
               "value": "#98cc28e4b6ac",
               "observations": 690,
               "docs": 162,
-              "share": 0.9829,
+              "share": 0.9857,
               "evidence": [
                 {
                   "file": "docs/sources/administration/data-source-management/_index.md",
@@ -10687,14 +10494,7 @@
               "value": "time-range",
               "observations": 10,
               "docs": 4,
-              "share": 0.0142,
-              "evidence": []
-            },
-            {
-              "value": "timerange",
-              "observations": 2,
-              "docs": 1,
-              "share": 0.0028,
+              "share": 0.0143,
               "evidence": []
             }
           ],
@@ -10705,14 +10505,14 @@
           "dimension": "term.timestamp",
           "status": "convention",
           "winner": "timestamp",
-          "totalObservations": 198,
-          "docs": 68,
+          "totalObservations": 197,
+          "docs": 67,
           "values": [
             {
               "value": "timestamp",
-              "observations": 192,
-              "docs": 66,
-              "share": 0.9697,
+              "observations": 191,
+              "docs": 65,
+              "share": 0.9695,
               "evidence": [
                 {
                   "file": "docs/sources/administration/provisioning/index.md",
@@ -10740,7 +10540,7 @@
               "value": "#097c6ba7ca43",
               "observations": 6,
               "docs": 4,
-              "share": 0.0303,
+              "share": 0.0305,
               "evidence": []
             }
           ],
@@ -10751,14 +10551,14 @@
           "dimension": "term.timezone",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 117,
+          "totalObservations": 116,
           "docs": 35,
           "values": [
             {
               "value": "timezone",
-              "observations": 62,
-              "docs": 26,
-              "share": 0.5299,
+              "observations": 61,
+              "docs": 25,
+              "share": 0.5259,
               "evidence": [
                 {
                   "file": "docs/sources/administration/organization-preferences/index.md",
@@ -10786,7 +10586,7 @@
               "value": "#986d68af9901",
               "observations": 55,
               "docs": 18,
-              "share": 0.4701,
+              "share": 0.4741,
               "evidence": [
                 {
                   "file": "docs/sources/administration/organization-management/index.md",
@@ -11354,16 +11154,16 @@
         },
         {
           "dimension": "term.userid",
-          "status": "no-clear-convention",
-          "winner": null,
-          "totalObservations": 17,
-          "docs": 13,
+          "status": "convention",
+          "winner": "#9b55b418959c",
+          "totalObservations": 11,
+          "docs": 10,
           "values": [
             {
               "value": "#9b55b418959c",
               "observations": 11,
               "docs": 10,
-              "share": 0.6471,
+              "share": 1,
               "evidence": [
                 {
                   "file": "docs/sources/administration/cli.md",
@@ -11384,26 +11184,6 @@
                 {
                   "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/user.md",
                   "line": 352
-                }
-              ]
-            },
-            {
-              "value": "userid",
-              "observations": 6,
-              "docs": 3,
-              "share": 0.3529,
-              "evidence": [
-                {
-                  "file": "docs/sources/administration/data-source-management/teamlbac/configure-teamlbac-for-tempo/index.md",
-                  "line": 73
-                },
-                {
-                  "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/org.md",
-                  "line": 39
-                },
-                {
-                  "file": "docs/sources/shared/alerts/alerting_provisioning.md",
-                  "line": 369
                 }
               ]
             }
@@ -11440,14 +11220,14 @@
           "dimension": "term.username",
           "status": "convention",
           "winner": "username",
-          "totalObservations": 199,
-          "docs": 84,
+          "totalObservations": 192,
+          "docs": 81,
           "values": [
             {
               "value": "username",
-              "observations": 181,
-              "docs": 76,
-              "share": 0.9095,
+              "observations": 174,
+              "docs": 73,
+              "share": 0.9063,
               "evidence": [
                 {
                   "file": "docs/sources/administration/cli.md",
@@ -11475,7 +11255,7 @@
               "value": "#7935f40392d2",
               "observations": 18,
               "docs": 13,
-              "share": 0.0905,
+              "share": 0.0938,
               "evidence": []
             }
           ],
@@ -11511,26 +11291,22 @@
           "dimension": "term.versioncontrol",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 44,
-          "docs": 29,
+          "totalObservations": 41,
+          "docs": 27,
           "values": [
             {
               "value": "#c87a5566f563",
-              "observations": 29,
-              "docs": 19,
-              "share": 0.6591,
+              "observations": 26,
+              "docs": 16,
+              "share": 0.6341,
               "evidence": [
-                {
-                  "file": "docs/sources/administration/provisioning/index.md",
-                  "line": 20
-                },
                 {
                   "file": "docs/sources/ai-tools/grafana-cli/grafanactl/grafanacli-workflows.md",
                   "line": 87
                 },
                 {
-                  "file": "docs/sources/alerting/set-up/provision-alerting-resources/file-provisioning/index.md",
-                  "line": 21
+                  "file": "docs/sources/alerting/set-up/provision-alerting-resources/gcx-provisioning/index.md",
+                  "line": 26
                 },
                 {
                   "file": "docs/sources/as-code/_index.md",
@@ -11539,6 +11315,10 @@
                 {
                   "file": "docs/sources/datasources/azure-monitor/configure/index.md",
                   "line": 601
+                },
+                {
+                  "file": "docs/sources/visualizations/dashboards/build-dashboards/best-practices/index.md",
+                  "line": 143
                 }
               ]
             },
@@ -11546,7 +11326,7 @@
               "value": "version-control",
               "observations": 15,
               "docs": 14,
-              "share": 0.3409,
+              "share": 0.3659,
               "evidence": [
                 {
                   "file": "docs/sources/ai-tools/_index.md",
@@ -12235,6 +12015,52 @@
                 "observations": 3,
                 "docs": 3,
                 "share": 0.1111,
+                "evidence": []
+              }
+            ],
+            "otherValues": 0,
+            "otherObservations": 0
+          },
+          {
+            "dimension": "term.hostname",
+            "status": "convention",
+            "winner": "hostname",
+            "totalObservations": 47,
+            "docs": 22,
+            "values": [
+              {
+                "value": "hostname",
+                "observations": 44,
+                "docs": 19,
+                "share": 0.9362,
+                "evidence": [
+                  {
+                    "file": "docs/sources/datasources/elasticsearch/configure/index.md",
+                    "line": 117
+                  },
+                  {
+                    "file": "docs/sources/datasources/graphite/configure/index.md",
+                    "line": 75
+                  },
+                  {
+                    "file": "docs/sources/datasources/influxdb/configure/_index.md",
+                    "line": 225
+                  },
+                  {
+                    "file": "docs/sources/datasources/mssql/configure/index.md",
+                    "line": 90
+                  },
+                  {
+                    "file": "docs/sources/datasources/mysql/template-variables/index.md",
+                    "line": 54
+                  }
+                ]
+              },
+              {
+                "value": "#d710d34b9f7f",
+                "observations": 3,
+                "docs": 3,
+                "share": 0.0638,
                 "evidence": []
               }
             ],
@@ -13354,6 +13180,53 @@
             "otherObservations": 0
           },
           {
+            "dimension": "term.datacenter",
+            "status": "no-clear-convention",
+            "winner": null,
+            "totalObservations": 27,
+            "docs": 5,
+            "values": [
+              {
+                "value": "#7bb73cd26319",
+                "observations": 21,
+                "docs": 4,
+                "share": 0.7778,
+                "evidence": [
+                  {
+                    "file": "docs/sources/visualizations/dashboards/variables/_index.md",
+                    "line": 73
+                  },
+                  {
+                    "file": "docs/sources/visualizations/panels-visualizations/visualizations/geomap/index.md",
+                    "line": 66
+                  },
+                  {
+                    "file": "docs/sources/visualizations/dashboards/variables/add-template-variables.md",
+                    "line": 54
+                  },
+                  {
+                    "file": "docs/sources/visualizations/dashboards/variables/advanced-variables.md",
+                    "line": 105
+                  }
+                ]
+              },
+              {
+                "value": "datacenter",
+                "observations": 6,
+                "docs": 1,
+                "share": 0.2222,
+                "evidence": [
+                  {
+                    "file": "docs/sources/visualizations/panels-visualizations/query-transform-data/transform-data/index.md",
+                    "line": 1113
+                  }
+                ]
+              }
+            ],
+            "otherValues": 0,
+            "otherObservations": 0
+          },
+          {
             "dimension": "term.drilldown.verb",
             "status": "no-clear-convention",
             "winner": null,
@@ -13932,73 +13805,6 @@
             "otherObservations": 0
           },
           {
-            "dimension": "term.hostname",
-            "status": "no-clear-convention",
-            "winner": null,
-            "totalObservations": 34,
-            "docs": 14,
-            "values": [
-              {
-                "value": "hostname",
-                "observations": 20,
-                "docs": 8,
-                "share": 0.5882,
-                "evidence": [
-                  {
-                    "file": "docs/sources/setup-grafana/configure-access/configure-authentication/auth-proxy/index.md",
-                    "line": 225
-                  },
-                  {
-                    "file": "docs/sources/setup-grafana/configure-grafana/_index.md",
-                    "line": 401
-                  },
-                  {
-                    "file": "docs/sources/setup-grafana/configure-security/_index.md",
-                    "line": 20
-                  },
-                  {
-                    "file": "docs/sources/setup-grafana/set-up-for-high-availability.md",
-                    "line": 36
-                  },
-                  {
-                    "file": "docs/sources/setup-grafana/configure-access/configure-authentication/gitlab/index.md",
-                    "line": 299
-                  }
-                ]
-              },
-              {
-                "value": "#d710d34b9f7f",
-                "observations": 14,
-                "docs": 8,
-                "share": 0.4118,
-                "evidence": [
-                  {
-                    "file": "docs/sources/setup-grafana/configure-access/configure-authentication/entraid/index.md",
-                    "line": 471
-                  },
-                  {
-                    "file": "docs/sources/setup-grafana/configure-grafana/_index.md",
-                    "line": 568
-                  },
-                  {
-                    "file": "docs/sources/setup-grafana/set-up-nats-for-high-availability.md",
-                    "line": 127
-                  },
-                  {
-                    "file": "docs/sources/setup-grafana/configure-access/configure-authentication/generic-oauth/index.md",
-                    "line": 464
-                  },
-                  {
-                    "file": "docs/sources/setup-grafana/configure-access/configure-authentication/github/index.md",
-                    "line": 262
-                  }
-                ]
-              }
-            ],
-            "otherValues": 0,
-            "otherObservations": 0
-          },
-          {
             "dimension": "term.sha256",
             "status": "convention",
             "winner": "sha256",
@@ -14435,73 +14241,6 @@
                   {
                     "file": "docs/sources/developer-resources/api-reference/synthetic-monitoring-api/_index.md",
                     "line": 14
-                  }
-                ]
-              }
-            ],
-            "otherValues": 0,
-            "otherObservations": 0
-          },
-          {
-            "dimension": "term.datasource",
-            "status": "no-clear-convention",
-            "winner": null,
-            "totalObservations": 231,
-            "docs": 22,
-            "values": [
-              {
-                "value": "#40c265bedde3",
-                "observations": 161,
-                "docs": 21,
-                "share": 0.697,
-                "evidence": [
-                  {
-                    "file": "docs/sources/developer-resources/api-reference/cloud-api/_index.md",
-                    "line": 18
-                  },
-                  {
-                    "file": "docs/sources/developer-resources/developer-tools/_index.md",
-                    "line": 30
-                  },
-                  {
-                    "file": "docs/sources/developer-resources/api-reference/http-api/_index.md",
-                    "line": 26
-                  },
-                  {
-                    "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/annotations.md",
-                    "line": 32
-                  },
-                  {
-                    "file": "docs/sources/developer-resources/api-reference/http-api/examples/_index.md",
-                    "line": 30
-                  }
-                ]
-              },
-              {
-                "value": "datasource",
-                "observations": 70,
-                "docs": 6,
-                "share": 0.303,
-                "evidence": [
-                  {
-                    "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/admin.md",
-                    "line": 630
-                  },
-                  {
-                    "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/correlations.md",
-                    "line": 286
-                  },
-                  {
-                    "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/data_source.md",
-                    "line": 35
-                  },
-                  {
-                    "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/datasource_lbac_rules.md",
-                    "line": 40
-                  },
-                  {
-                    "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/datasource_permissions.md",
-                    "line": 58
                   }
                 ]
               }
@@ -16040,12 +15779,12 @@
               {
                 "file": "docs/sources/administration/data-source-management/_index.md",
                 "line": 91,
-                "text": "#9172e5c67fc1"
+                "text": "#748db4e357b8"
               },
               {
                 "file": "docs/sources/administration/data-source-management/teamlbac/create-teamlbac-rules/index.md",
                 "line": 25,
-                "text": "#73a0e29188b7"
+                "text": "#c0e34fa5bed2"
               },
               {
                 "file": "docs/sources/administration/roles-and-permissions/access-control/manage-rbac-roles/index.md",
@@ -16148,17 +15887,6 @@
             }
           },
           {
-            "checkId": "term.userid",
-            "name": "Wording: Userid",
-            "lines": [
-              233
-            ],
-            "counts": {
-              "#9b55b418959c": 9,
-              "userid": 3
-            }
-          },
-          {
             "checkId": "term.username",
             "name": "Wording: Username",
             "lines": [
@@ -16184,114 +15912,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "docs/sources/administration/correlations/correlation-permissions/index.md",
-            "range": {
-              "start": {
-                "line": 12,
-                "col": 70
-              },
-              "end": {
-                "line": 12,
-                "col": 81
-              }
-            },
-            "checkId": "term.datasource",
-            "name": "Wording: Datasource",
-            "found": "datasource",
-            "expected": "#40c265bedde3",
-            "suggestion": "#61e361ccbc76",
-            "counts": {
-              "#40c265bedde3": 38,
-              "datasource": 2
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "administration"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/administration/correlations/_index.md",
-                "line": 18,
-                "text": "#88eb069f57b6"
-              },
-              {
-                "file": "docs/sources/administration/correlations/add-permissions-to-create-new-correlations/index.md",
-                "line": 22,
-                "text": "#05701888a179"
-              },
-              {
-                "file": "docs/sources/administration/correlations/correlation-configuration/index.md",
-                "line": 34,
-                "text": "#3a7cca7848a2"
-              },
-              {
-                "file": "docs/sources/administration/correlations/create-a-new-correlation/index.md",
-                "line": 14,
-                "text": "#c4ccd6c1dac1"
-              },
-              {
-                "file": "docs/sources/administration/correlations/use-correlations-in-visualizations/index.md",
-                "line": 16,
-                "text": "#aee5254bd844"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/administration/correlations/correlation-permissions/index.md",
-            "range": {
-              "start": {
-                "line": 17,
-                "col": 69
-              },
-              "end": {
-                "line": 17,
-                "col": 80
-              }
-            },
-            "checkId": "term.datasource",
-            "name": "Wording: Datasource",
-            "found": "datasource",
-            "expected": "#40c265bedde3",
-            "suggestion": "#61e361ccbc76",
-            "counts": {
-              "#40c265bedde3": 38,
-              "datasource": 2
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "administration"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/administration/correlations/_index.md",
-                "line": 18,
-                "text": "#88eb069f57b6"
-              },
-              {
-                "file": "docs/sources/administration/correlations/add-permissions-to-create-new-correlations/index.md",
-                "line": 22,
-                "text": "#05701888a179"
-              },
-              {
-                "file": "docs/sources/administration/correlations/correlation-configuration/index.md",
-                "line": 34,
-                "text": "#3a7cca7848a2"
-              },
-              {
-                "file": "docs/sources/administration/correlations/create-a-new-correlation/index.md",
-                "line": 14,
-                "text": "#c4ccd6c1dac1"
-              },
-              {
-                "file": "docs/sources/administration/correlations/use-correlations-in-visualizations/index.md",
-                "line": 16,
-                "text": "#aee5254bd844"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": []
       }
     },
@@ -16412,12 +16033,12 @@
               {
                 "file": "docs/sources/administration/correlations/create-a-new-correlation/index.md",
                 "line": 45,
-                "text": "#cc6b4aa812aa"
+                "text": "#b63b308bee33"
               },
               {
                 "file": "docs/sources/administration/correlations/use-variables-and-transformations/index.md",
                 "line": 27,
-                "text": "#ca94292ae0c9"
+                "text": "#6291999c1642"
               },
               {
                 "file": "docs/sources/administration/data-source-management/_index.md",
@@ -16427,7 +16048,7 @@
               {
                 "file": "docs/sources/administration/data-source-management/teamlbac/_index.md",
                 "line": 113,
-                "text": "#6416c1f8bb12"
+                "text": "#6f042bb5d5c3"
               }
             ]
           }
@@ -16504,12 +16125,12 @@
               {
                 "file": "docs/sources/administration/correlations/create-a-new-correlation/index.md",
                 "line": 45,
-                "text": "#cc6b4aa812aa"
+                "text": "#b63b308bee33"
               },
               {
                 "file": "docs/sources/administration/correlations/use-variables-and-transformations/index.md",
                 "line": 27,
-                "text": "#ca94292ae0c9"
+                "text": "#6291999c1642"
               },
               {
                 "file": "docs/sources/administration/data-source-management/_index.md",
@@ -16519,7 +16140,7 @@
               {
                 "file": "docs/sources/administration/data-source-management/teamlbac/_index.md",
                 "line": 113,
-                "text": "#6416c1f8bb12"
+                "text": "#6f042bb5d5c3"
               }
             ]
           },
@@ -16556,12 +16177,12 @@
               {
                 "file": "docs/sources/administration/correlations/create-a-new-correlation/index.md",
                 "line": 45,
-                "text": "#cc6b4aa812aa"
+                "text": "#b63b308bee33"
               },
               {
                 "file": "docs/sources/administration/correlations/use-variables-and-transformations/index.md",
                 "line": 27,
-                "text": "#ca94292ae0c9"
+                "text": "#6291999c1642"
               },
               {
                 "file": "docs/sources/administration/data-source-management/_index.md",
@@ -16571,7 +16192,7 @@
               {
                 "file": "docs/sources/administration/data-source-management/teamlbac/_index.md",
                 "line": 113,
-                "text": "#6416c1f8bb12"
+                "text": "#6f042bb5d5c3"
               }
             ]
           }
@@ -16661,7 +16282,7 @@
               {
                 "file": "docs/sources/administration/announcement-banner/_index.md",
                 "line": 25,
-                "text": "#580a9d9f7eb4"
+                "text": "#be0bdef52611"
               },
               {
                 "file": "docs/sources/administration/correlations/add-permissions-to-create-new-correlations/index.md",
@@ -16817,7 +16438,7 @@
               {
                 "file": "docs/sources/administration/announcement-banner/_index.md",
                 "line": 25,
-                "text": "#580a9d9f7eb4"
+                "text": "#be0bdef52611"
               },
               {
                 "file": "docs/sources/administration/correlations/add-permissions-to-create-new-correlations/index.md",
@@ -17159,7 +16780,7 @@
               {
                 "file": "docs/sources/administration/enterprise-licensing/_index.md",
                 "line": 140,
-                "text": "#0cc706127d5e"
+                "text": "#ce6c99ac24fe"
               },
               {
                 "file": "docs/sources/administration/organization-preferences/index.md",
@@ -17338,12 +16959,12 @@
               {
                 "file": "docs/sources/administration/correlations/create-a-new-correlation/index.md",
                 "line": 45,
-                "text": "#cc6b4aa812aa"
+                "text": "#b63b308bee33"
               },
               {
                 "file": "docs/sources/administration/correlations/use-variables-and-transformations/index.md",
                 "line": 27,
-                "text": "#ca94292ae0c9"
+                "text": "#6291999c1642"
               },
               {
                 "file": "docs/sources/administration/data-source-management/_index.md",
@@ -17353,7 +16974,7 @@
               {
                 "file": "docs/sources/administration/data-source-management/teamlbac/_index.md",
                 "line": 113,
-                "text": "#6416c1f8bb12"
+                "text": "#6f042bb5d5c3"
               }
             ]
           },
@@ -17390,12 +17011,12 @@
               {
                 "file": "docs/sources/administration/correlations/create-a-new-correlation/index.md",
                 "line": 45,
-                "text": "#cc6b4aa812aa"
+                "text": "#b63b308bee33"
               },
               {
                 "file": "docs/sources/administration/correlations/use-variables-and-transformations/index.md",
                 "line": 27,
-                "text": "#ca94292ae0c9"
+                "text": "#6291999c1642"
               },
               {
                 "file": "docs/sources/administration/data-source-management/_index.md",
@@ -17405,7 +17026,7 @@
               {
                 "file": "docs/sources/administration/data-source-management/teamlbac/_index.md",
                 "line": 113,
-                "text": "#6416c1f8bb12"
+                "text": "#6f042bb5d5c3"
               }
             ]
           }
@@ -17746,7 +17367,7 @@
             "name": "Wording: Datasource",
             "found": "datasource",
             "expected": "#40c265bedde3",
-            "suggestion": "#8f86f4a9208e",
+            "suggestion": "#a22bd608ff67",
             "counts": {
               "#40c265bedde3": 43
             },
@@ -17773,7 +17394,7 @@
               {
                 "file": "docs/sources/alerting/alerting-rules/rule-sequences.md",
                 "line": 33,
-                "text": "#b2397c7f07a1"
+                "text": "#5e750d135c33"
               },
               {
                 "file": "docs/sources/alerting/_index.md",
@@ -17815,7 +17436,7 @@
               {
                 "file": "docs/sources/alerting/alerting-rules/create-grafana-managed-rule.md",
                 "line": 102,
-                "text": "#78483f699047"
+                "text": "#4597d60f1aa8"
               },
               {
                 "file": "docs/sources/alerting/alerting-rules/link-alert-rules-to-panels.md",
@@ -18058,7 +17679,7 @@
             "name": "Wording: Datasource",
             "found": "datasource",
             "expected": "#40c265bedde3",
-            "suggestion": "#8f86f4a9208e",
+            "suggestion": "#a22bd608ff67",
             "counts": {
               "#40c265bedde3": 43
             },
@@ -18085,7 +17706,7 @@
               {
                 "file": "docs/sources/alerting/alerting-rules/rule-sequences.md",
                 "line": 33,
-                "text": "#b2397c7f07a1"
+                "text": "#5e750d135c33"
               },
               {
                 "file": "docs/sources/alerting/_index.md",
@@ -18453,7 +18074,7 @@
               {
                 "file": "docs/sources/datasources/prometheus/alerting/index.md",
                 "line": 274,
-                "text": "#82f528d7f1b4"
+                "text": "#9d5355f7bfae"
               },
               {
                 "file": "docs/sources/datasources/prometheus/troubleshooting/index.md",
@@ -18463,12 +18084,12 @@
               {
                 "file": "docs/sources/datasources/pyroscope/_index.md",
                 "line": 84,
-                "text": "#cb643187ca07"
+                "text": "#2d14ab9806fd"
               },
               {
                 "file": "docs/sources/datasources/pyroscope/query-editor/index.md",
                 "line": 49,
-                "text": "#a2eed80b33e1"
+                "text": "#35e84d138cbb"
               }
             ]
           },
@@ -18501,7 +18122,7 @@
               {
                 "file": "docs/sources/alerting/configure-notifications/inhibition-rules.md",
                 "line": 64,
-                "text": "#f977812431e6"
+                "text": "#5f245d553fb8"
               },
               {
                 "file": "docs/sources/alerting/_index.md",
@@ -18516,7 +18137,7 @@
               {
                 "file": "docs/sources/alerting/fundamentals/notifications/_index.md",
                 "line": 21,
-                "text": "#7ccef1fc88f5"
+                "text": "#205993db8778"
               },
               {
                 "file": "docs/sources/alerting/set-up/configure-alert-state-history/index.md",
@@ -18609,7 +18230,7 @@
               {
                 "file": "docs/sources/alerting/configure-notifications/template-notifications/_index.md",
                 "line": 41,
-                "text": "#d5ffa0bdbbb7"
+                "text": "#b561a09e4cac"
               },
               {
                 "file": "docs/sources/alerting/fundamentals/_index.md",
@@ -18757,7 +18378,7 @@
               {
                 "file": "docs/sources/alerting/configure-notifications/manage-contact-points/integrations/configure-email.md",
                 "line": 33,
-                "text": "#d894835f5ba4"
+                "text": "#38d1a814a990"
               },
               {
                 "file": "docs/sources/alerting/configure-notifications/manage-contact-points/integrations/configure-google-chat.md",
@@ -18767,7 +18388,7 @@
               {
                 "file": "docs/sources/alerting/configure-notifications/manage-contact-points/integrations/configure-irm.md",
                 "line": 48,
-                "text": "#e3fb86dc91c3"
+                "text": "#14e71324a312"
               }
             ]
           },
@@ -18903,12 +18524,12 @@
               {
                 "file": "docs/sources/alerting/configure-notifications/manage-contact-points/integrations/configure-alertmanager.md",
                 "line": 39,
-                "text": "#b16a5c8f717c"
+                "text": "#a741972c59a5"
               },
               {
                 "file": "docs/sources/alerting/configure-notifications/manage-contact-points/integrations/configure-discord.md",
                 "line": 35,
-                "text": "#b16a5c8f717c"
+                "text": "#a741972c59a5"
               },
               {
                 "file": "docs/sources/alerting/configure-notifications/manage-contact-points/integrations/configure-email.md",
@@ -18918,7 +18539,7 @@
               {
                 "file": "docs/sources/alerting/configure-notifications/manage-contact-points/integrations/configure-google-chat.md",
                 "line": 35,
-                "text": "#b16a5c8f717c"
+                "text": "#a741972c59a5"
               },
               {
                 "file": "docs/sources/alerting/configure-notifications/manage-contact-points/integrations/configure-irm.md",
@@ -19017,7 +18638,7 @@
               {
                 "file": "docs/sources/alerting/configure-notifications/manage-contact-points/integrations/configure-email.md",
                 "line": 33,
-                "text": "#d894835f5ba4"
+                "text": "#38d1a814a990"
               },
               {
                 "file": "docs/sources/alerting/configure-notifications/manage-contact-points/integrations/configure-google-chat.md",
@@ -19027,7 +18648,7 @@
               {
                 "file": "docs/sources/alerting/configure-notifications/manage-contact-points/integrations/configure-irm.md",
                 "line": 48,
-                "text": "#e3fb86dc91c3"
+                "text": "#14e71324a312"
               }
             ]
           },
@@ -19116,7 +18737,7 @@
               {
                 "file": "docs/sources/alerting/guides/_index.md",
                 "line": 18,
-                "text": "#7f2f65d633d4"
+                "text": "#5de07d222f75"
               },
               {
                 "file": "docs/sources/alerting/set-up/configure-rbac/_index.md",
@@ -20166,7 +19787,7 @@
               {
                 "file": "docs/sources/alerting/alerting-rules/create-recording-rules/create-data-source-managed-recording-rules.md",
                 "line": 68,
-                "text": "#867d8be56ac1"
+                "text": "#ff8fa10d58a4"
               },
               {
                 "file": "docs/sources/alerting/fundamentals/templates.md",
@@ -20176,7 +19797,7 @@
               {
                 "file": "docs/sources/alerting/alerting-rules/create-recording-rules/create-grafana-managed-recording-rules.md",
                 "line": 128,
-                "text": "#867d8be56ac1"
+                "text": "#ff8fa10d58a4"
               },
               {
                 "file": "docs/sources/alerting/alerting-rules/create-data-source-managed-rule.md",
@@ -20201,7 +19822,7 @@
             "name": "Wording: Whitespace",
             "found": "#b1119bd03a02",
             "expected": "whitespace",
-            "suggestion": "whitespace",
+            "suggestion": "whitespaces",
             "counts": {
               "whitespace": 10,
               "#b1119bd03a02": 1
@@ -20224,12 +19845,12 @@
               {
                 "file": "docs/sources/setup-grafana/configure-grafana/enterprise-configuration/index.md",
                 "line": 82,
-                "text": "#7a22f05995ef"
+                "text": "#f16cb5e54ebd"
               },
               {
                 "file": "docs/sources/alerting/alerting-rules/alert-rule-quality.md",
                 "line": 77,
-                "text": "#f57b0a7a162f"
+                "text": "#1bd015dabaa6"
               },
               {
                 "file": "docs/sources/alerting/alerting-rules/create-recording-rules/create-data-source-managed-recording-rules.md",
@@ -20541,18 +20162,6 @@
             }
           },
           {
-            "checkId": "term.oncall",
-            "name": "Wording: Oncall",
-            "lines": [
-              45
-            ],
-            "counts": {
-              "on-call": 5,
-              "#982ffe54f3cf": 1,
-              "oncall": 1
-            }
-          },
-          {
             "checkId": "term.timezone",
             "name": "Wording: Timezone",
             "lines": [
@@ -20560,7 +20169,7 @@
               228
             ],
             "counts": {
-              "timezone": 25,
+              "timezone": 24,
               "#986d68af9901": 17
             }
           }
@@ -20969,7 +20578,7 @@
               {
                 "file": "docs/sources/alerting/alerting-rules/create-recording-rules/_index.md",
                 "line": 35,
-                "text": "#9beee71f0241"
+                "text": "#b31916e86ef7"
               },
               {
                 "file": "docs/sources/alerting/configure-notifications/_index.md",
@@ -20989,7 +20598,7 @@
               {
                 "file": "docs/sources/alerting/fundamentals/_index.md",
                 "line": 21,
-                "text": "#679cd2d55fc4"
+                "text": "#4f9b4f2e8c13"
               }
             ]
           },
@@ -21125,7 +20734,7 @@
               {
                 "file": "docs/sources/alerting/configure-notifications/manage-contact-points/_index.md",
                 "line": 32,
-                "text": "#47b56e74daae"
+                "text": "#1939bf51554a"
               },
               {
                 "file": "docs/sources/alerting/configure-notifications/template-notifications/_index.md",
@@ -21140,7 +20749,7 @@
               {
                 "file": "docs/sources/alerting/fundamentals/notifications/_index.md",
                 "line": 42,
-                "text": "#d7f1efa5cb52"
+                "text": "#4d9030fe84a8"
               },
               {
                 "file": "docs/sources/alerting/set-up/provision-alerting-resources/terraform-provisioning/index.md",
@@ -21524,17 +21133,6 @@
               "re-run": 8,
               "rerun": 1
             }
-          },
-          {
-            "checkId": "term.versioncontrol",
-            "name": "Wording: Versioncontrol",
-            "lines": [
-              21
-            ],
-            "counts": {
-              "#c87a5566f563": 18,
-              "version-control": 14
-            }
           }
         ]
       }
@@ -21649,7 +21247,7 @@
               161
             ],
             "counts": {
-              "#c87a5566f563": 18,
+              "#c87a5566f563": 15,
               "version-control": 14
             }
           }
@@ -21777,7 +21375,7 @@
               {
                 "file": "docs/sources/as-code/git-sync/permissions-grafana.md",
                 "line": 191,
-                "text": "#6e44ddf290b9"
+                "text": "#0781b9d2d3ec"
               },
               {
                 "file": "docs/sources/as-code/git-sync/provisioned-dashboards.md",
@@ -22260,17 +21858,6 @@
               "#5489ad4e405e": 3,
               "#f96e295d4a30": 1
             }
-          },
-          {
-            "checkId": "term.userid",
-            "name": "Wording: Userid",
-            "lines": [
-              57
-            ],
-            "counts": {
-              "#9b55b418959c": 9,
-              "userid": 3
-            }
           }
         ]
       }
@@ -22322,7 +21909,7 @@
               {
                 "file": "docs/sources/datasources/alertmanager/_index.md",
                 "line": 28,
-                "text": "#1b2a6b7f5190"
+                "text": "#10fb597bbdaf"
               },
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/annotations/index.md",
@@ -22894,7 +22481,7 @@
             "expected": "username",
             "suggestion": "username",
             "counts": {
-              "username": 25,
+              "username": 24,
               "#7935f40392d2": 1
             },
             "countsFrom": {
@@ -22947,7 +22534,7 @@
             "expected": "username",
             "suggestion": "username",
             "counts": {
-              "username": 25,
+              "username": 24,
               "#7935f40392d2": 1
             },
             "countsFrom": {
@@ -23061,17 +22648,6 @@
             "counts": {
               "#e6018157af9b": 2,
               "ad-hoc": 3
-            }
-          },
-          {
-            "checkId": "term.userid",
-            "name": "Wording: Userid",
-            "lines": [
-              92
-            ],
-            "counts": {
-              "#9b55b418959c": 9,
-              "userid": 3
             }
           }
         ]
@@ -23326,7 +22902,7 @@
               {
                 "file": "docs/sources/datasources/alertmanager/_index.md",
                 "line": 81,
-                "text": "#4a0b1bab7e78"
+                "text": "#cf1c4ecfbf68"
               },
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
@@ -23346,7 +22922,7 @@
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
                 "line": 167,
-                "text": "#df15bd66bab8"
+                "text": "#c84af8e17013"
               }
             ]
           },
@@ -23378,7 +22954,7 @@
               {
                 "file": "docs/sources/datasources/alertmanager/_index.md",
                 "line": 81,
-                "text": "#4a0b1bab7e78"
+                "text": "#cf1c4ecfbf68"
               },
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
@@ -23398,7 +22974,7 @@
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
                 "line": 167,
-                "text": "#df15bd66bab8"
+                "text": "#c84af8e17013"
               }
             ]
           },
@@ -23430,7 +23006,7 @@
               {
                 "file": "docs/sources/datasources/alertmanager/_index.md",
                 "line": 81,
-                "text": "#4a0b1bab7e78"
+                "text": "#cf1c4ecfbf68"
               },
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
@@ -23450,7 +23026,7 @@
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
                 "line": 167,
-                "text": "#df15bd66bab8"
+                "text": "#c84af8e17013"
               }
             ]
           },
@@ -23482,7 +23058,7 @@
               {
                 "file": "docs/sources/datasources/alertmanager/_index.md",
                 "line": 81,
-                "text": "#4a0b1bab7e78"
+                "text": "#cf1c4ecfbf68"
               },
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
@@ -23502,7 +23078,7 @@
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
                 "line": 167,
-                "text": "#df15bd66bab8"
+                "text": "#c84af8e17013"
               }
             ]
           },
@@ -23534,7 +23110,7 @@
               {
                 "file": "docs/sources/datasources/alertmanager/_index.md",
                 "line": 81,
-                "text": "#4a0b1bab7e78"
+                "text": "#cf1c4ecfbf68"
               },
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
@@ -23554,7 +23130,7 @@
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
                 "line": 167,
-                "text": "#df15bd66bab8"
+                "text": "#c84af8e17013"
               }
             ]
           },
@@ -23586,7 +23162,7 @@
               {
                 "file": "docs/sources/datasources/alertmanager/_index.md",
                 "line": 81,
-                "text": "#4a0b1bab7e78"
+                "text": "#cf1c4ecfbf68"
               },
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
@@ -23606,7 +23182,7 @@
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
                 "line": 167,
-                "text": "#df15bd66bab8"
+                "text": "#c84af8e17013"
               }
             ]
           },
@@ -23638,7 +23214,7 @@
               {
                 "file": "docs/sources/datasources/alertmanager/_index.md",
                 "line": 81,
-                "text": "#4a0b1bab7e78"
+                "text": "#cf1c4ecfbf68"
               },
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
@@ -23658,7 +23234,7 @@
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
                 "line": 167,
-                "text": "#df15bd66bab8"
+                "text": "#c84af8e17013"
               }
             ]
           },
@@ -23690,7 +23266,7 @@
               {
                 "file": "docs/sources/datasources/alertmanager/_index.md",
                 "line": 81,
-                "text": "#4a0b1bab7e78"
+                "text": "#cf1c4ecfbf68"
               },
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
@@ -23710,7 +23286,7 @@
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
                 "line": 167,
-                "text": "#df15bd66bab8"
+                "text": "#c84af8e17013"
               }
             ]
           },
@@ -23752,7 +23328,7 @@
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/alerting/index.md",
                 "line": 55,
-                "text": "#76b1f32b6264"
+                "text": "#6289419a2d46"
               },
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/annotations/index.md",
@@ -23885,18 +23461,6 @@
               "end": 125,
               "start": 94
             }
-          },
-          {
-            "checkId": "term.datacenter",
-            "name": "Wording: Datacenter",
-            "lines": [
-              122,
-              162
-            ],
-            "counts": {
-              "#7bb73cd26319": 7,
-              "datacenter": 1
-            }
           }
         ]
       }
@@ -24016,7 +23580,7 @@
               {
                 "file": "docs/sources/datasources/tempo/configure-tempo-data-source/provision.md",
                 "line": 118,
-                "text": "#3cbfac012194"
+                "text": "#b4e4ce0d1e7e"
               }
             ]
           }
@@ -24064,7 +23628,7 @@
               57
             ],
             "counts": {
-              "#58132cbcd20c": 4,
+              "#58132cbcd20c": 3,
               "double-quote": 3
             }
           }
@@ -24154,7 +23718,7 @@
             "expected": "username",
             "suggestion": "username",
             "counts": {
-              "username": 24,
+              "username": 23,
               "#7935f40392d2": 1
             },
             "countsFrom": {
@@ -24426,7 +23990,7 @@
               258
             ],
             "counts": {
-              "#58132cbcd20c": 4,
+              "#58132cbcd20c": 3,
               "double-quote": 3
             }
           }
@@ -24474,7 +24038,7 @@
               {
                 "file": "docs/sources/datasources/alertmanager/_index.md",
                 "line": 81,
-                "text": "#4a0b1bab7e78"
+                "text": "#cf1c4ecfbf68"
               },
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
@@ -24494,7 +24058,7 @@
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
                 "line": 167,
-                "text": "#df15bd66bab8"
+                "text": "#c84af8e17013"
               }
             ]
           },
@@ -24734,9 +24298,9 @@
               262
             ],
             "counts": {
-              "oncall": 15,
               "on-call": 13,
-              "#982ffe54f3cf": 2
+              "#982ffe54f3cf": 2,
+              "oncall": 2
             }
           }
         ]
@@ -24793,7 +24357,7 @@
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/alerting/index.md",
                 "line": 55,
-                "text": "#76b1f32b6264"
+                "text": "#6289419a2d46"
               },
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/annotations/index.md",
@@ -24835,7 +24399,7 @@
               {
                 "file": "docs/sources/datasources/alertmanager/_index.md",
                 "line": 81,
-                "text": "#4a0b1bab7e78"
+                "text": "#cf1c4ecfbf68"
               },
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
@@ -24855,7 +24419,7 @@
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
                 "line": 167,
-                "text": "#df15bd66bab8"
+                "text": "#c84af8e17013"
               }
             ]
           },
@@ -25165,7 +24729,7 @@
               {
                 "file": "docs/sources/datasources/tempo/query-editor/_index.md",
                 "line": 186,
-                "text": "#311c13d958a5"
+                "text": "#8d04729c0242"
               },
               {
                 "file": "docs/sources/datasources/_index.md",
@@ -25649,7 +25213,7 @@
               {
                 "file": "docs/sources/datasources/alertmanager/_index.md",
                 "line": 81,
-                "text": "#4a0b1bab7e78"
+                "text": "#cf1c4ecfbf68"
               },
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
@@ -25669,7 +25233,7 @@
               {
                 "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
                 "line": 167,
-                "text": "#df15bd66bab8"
+                "text": "#c84af8e17013"
               }
             ]
           },
@@ -26168,18 +25732,6 @@
               "end": 28,
               "start": 30
             }
-          },
-          {
-            "checkId": "term.datasource",
-            "name": "Wording: Datasource",
-            "lines": [
-              18,
-              1528
-            ],
-            "counts": {
-              "#40c265bedde3": 20,
-              "datasource": 6
-            }
           }
         ]
       }
@@ -26462,11 +26014,11 @@
             "range": {
               "start": {
                 "line": 628,
-                "col": 38
+                "col": 54
               },
               "end": {
                 "line": 628,
-                "col": 51
+                "col": 67
               }
             },
             "checkId": "term.accesscontrol",
@@ -26476,7 +26028,6 @@
             "suggestion": "#bce56360af56",
             "counts": {
               "#bce56360af56": 30,
-              "accesscontrol": 1,
               "access-control": 1
             },
             "countsFrom": {
@@ -26515,23 +26066,22 @@
             "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/admin.md",
             "range": {
               "start": {
-                "line": 628,
+                "line": 630,
                 "col": 54
               },
               "end": {
-                "line": 628,
-                "col": 67
+                "line": 630,
+                "col": 65
               }
             },
-            "checkId": "term.accesscontrol",
-            "name": "Wording: Accesscontrol",
-            "found": "accesscontrol",
-            "expected": "#bce56360af56",
-            "suggestion": "#bce56360af56",
+            "checkId": "term.datasource",
+            "name": "Wording: Datasource",
+            "found": "datasource",
+            "expected": "#40c265bedde3",
+            "suggestion": "#8b34ea9b008b",
             "counts": {
-              "#bce56360af56": 30,
-              "accesscontrol": 1,
-              "access-control": 1
+              "#40c265bedde3": 21,
+              "datasource": 5
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -26539,46 +26089,34 @@
             },
             "evidence": [
               {
-                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/access_control.md",
-                "line": 35,
-                "text": "#faedf282a930"
-              },
-              {
                 "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/annotations.md",
-                "line": 36,
-                "text": "#f0ef697beb7b"
+                "line": 32,
+                "text": "#0d9c2e8876d2"
               },
               {
-                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/dashboard_permissions.md",
-                "line": 40,
-                "text": "#02d26d4fa7f9"
-              },
-              {
-                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/dashboard_public.md",
-                "line": 40,
-                "text": "#149cf28861f3"
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/correlations.md",
+                "line": 27,
+                "text": "#0cf5f31437ea"
               },
               {
                 "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/data_source.md",
-                "line": 29,
-                "text": "#02d26d4fa7f9"
+                "line": 23,
+                "text": "#3d559f9fa26a"
+              },
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/datasource_lbac_rules.md",
+                "line": 24,
+                "text": "#2f7b8848c0b4"
+              },
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/datasource_permissions.md",
+                "line": 28,
+                "text": "#8f9480d1a02f"
               }
             ]
           }
         ],
-        "noClearConvention": [
-          {
-            "checkId": "term.datasource",
-            "name": "Wording: Datasource",
-            "lines": [
-              630
-            ],
-            "counts": {
-              "#40c265bedde3": 21,
-              "datasource": 5
-            }
-          }
-        ]
+        "noClearConvention": []
       }
     },
     {
@@ -26697,6 +26235,218 @@
                 "text": "#98c33b0a0714"
               }
             ]
+          },
+          {
+            "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/datasource_permissions.md",
+            "range": {
+              "start": {
+                "line": 58,
+                "col": 34
+              },
+              "end": {
+                "line": 58,
+                "col": 45
+              }
+            },
+            "checkId": "term.datasource",
+            "name": "Wording: Datasource",
+            "found": "datasource",
+            "expected": "#40c265bedde3",
+            "suggestion": "#8b34ea9b008b",
+            "counts": {
+              "#40c265bedde3": 20,
+              "datasource": 5
+            },
+            "countsFrom": {
+              "kind": "doc-type",
+              "docType": "developer-resources"
+            },
+            "evidence": [
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/annotations.md",
+                "line": 32,
+                "text": "#0d9c2e8876d2"
+              },
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/correlations.md",
+                "line": 27,
+                "text": "#0cf5f31437ea"
+              },
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/data_source.md",
+                "line": 23,
+                "text": "#3d559f9fa26a"
+              },
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/datasource_lbac_rules.md",
+                "line": 24,
+                "text": "#2f7b8848c0b4"
+              },
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/query_and_resource_caching.md",
+                "line": 35,
+                "text": "#d03a67fac740"
+              }
+            ]
+          },
+          {
+            "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/datasource_permissions.md",
+            "range": {
+              "start": {
+                "line": 164,
+                "col": 35
+              },
+              "end": {
+                "line": 164,
+                "col": 46
+              }
+            },
+            "checkId": "term.datasource",
+            "name": "Wording: Datasource",
+            "found": "datasource",
+            "expected": "#40c265bedde3",
+            "suggestion": "#8b34ea9b008b",
+            "counts": {
+              "#40c265bedde3": 20,
+              "datasource": 5
+            },
+            "countsFrom": {
+              "kind": "doc-type",
+              "docType": "developer-resources"
+            },
+            "evidence": [
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/annotations.md",
+                "line": 32,
+                "text": "#0d9c2e8876d2"
+              },
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/correlations.md",
+                "line": 27,
+                "text": "#0cf5f31437ea"
+              },
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/data_source.md",
+                "line": 23,
+                "text": "#3d559f9fa26a"
+              },
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/datasource_lbac_rules.md",
+                "line": 24,
+                "text": "#2f7b8848c0b4"
+              },
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/query_and_resource_caching.md",
+                "line": 35,
+                "text": "#d03a67fac740"
+              }
+            ]
+          },
+          {
+            "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/datasource_permissions.md",
+            "range": {
+              "start": {
+                "line": 242,
+                "col": 35
+              },
+              "end": {
+                "line": 242,
+                "col": 46
+              }
+            },
+            "checkId": "term.datasource",
+            "name": "Wording: Datasource",
+            "found": "datasource",
+            "expected": "#40c265bedde3",
+            "suggestion": "#8b34ea9b008b",
+            "counts": {
+              "#40c265bedde3": 20,
+              "datasource": 5
+            },
+            "countsFrom": {
+              "kind": "doc-type",
+              "docType": "developer-resources"
+            },
+            "evidence": [
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/annotations.md",
+                "line": 32,
+                "text": "#0d9c2e8876d2"
+              },
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/correlations.md",
+                "line": 27,
+                "text": "#0cf5f31437ea"
+              },
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/data_source.md",
+                "line": 23,
+                "text": "#3d559f9fa26a"
+              },
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/datasource_lbac_rules.md",
+                "line": 24,
+                "text": "#2f7b8848c0b4"
+              },
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/query_and_resource_caching.md",
+                "line": 35,
+                "text": "#d03a67fac740"
+              }
+            ]
+          },
+          {
+            "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/datasource_permissions.md",
+            "range": {
+              "start": {
+                "line": 318,
+                "col": 35
+              },
+              "end": {
+                "line": 318,
+                "col": 46
+              }
+            },
+            "checkId": "term.datasource",
+            "name": "Wording: Datasource",
+            "found": "datasource",
+            "expected": "#40c265bedde3",
+            "suggestion": "#8b34ea9b008b",
+            "counts": {
+              "#40c265bedde3": 20,
+              "datasource": 5
+            },
+            "countsFrom": {
+              "kind": "doc-type",
+              "docType": "developer-resources"
+            },
+            "evidence": [
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/annotations.md",
+                "line": 32,
+                "text": "#0d9c2e8876d2"
+              },
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/correlations.md",
+                "line": 27,
+                "text": "#0cf5f31437ea"
+              },
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/data_source.md",
+                "line": 23,
+                "text": "#3d559f9fa26a"
+              },
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/datasource_lbac_rules.md",
+                "line": 24,
+                "text": "#2f7b8848c0b4"
+              },
+              {
+                "file": "docs/sources/developer-resources/api-reference/http-api/api-legacy/query_and_resource_caching.md",
+                "line": 35,
+                "text": "#d03a67fac740"
+              }
+            ]
           }
         ],
         "noClearConvention": [
@@ -26725,33 +26475,6 @@
             "counts": {
               "end": 29,
               "start": 30
-            }
-          },
-          {
-            "checkId": "term.datasource",
-            "name": "Wording: Datasource",
-            "lines": [
-              28,
-              32,
-              36,
-              42,
-              44,
-              48,
-              58,
-              147,
-              151,
-              164,
-              181,
-              223,
-              227,
-              242,
-              299,
-              303,
-              318
-            ],
-            "counts": {
-              "#40c265bedde3": 20,
-              "datasource": 5
             }
           }
         ]
@@ -27113,7 +26836,7 @@
               35
             ],
             "counts": {
-              "timezone": 25,
+              "timezone": 24,
               "#986d68af9901": 18
             }
           }
@@ -27335,7 +27058,7 @@
               {
                 "file": "docs/sources/introduction/grafana-enterprise.md",
                 "line": 14,
-                "text": "#08c73de40929"
+                "text": "#b78aa05f7627"
               },
               {
                 "file": "docs/sources/_index.md",
@@ -27370,18 +27093,6 @@
             "counts": {
               "ad-hoc": 8,
               "#e6018157af9b": 5
-            }
-          },
-          {
-            "checkId": "term.oncall",
-            "name": "Wording: Oncall",
-            "lines": [
-              93
-            ],
-            "counts": {
-              "oncall": 14,
-              "on-call": 14,
-              "#982ffe54f3cf": 2
             }
           }
         ]
@@ -27617,7 +27328,7 @@
             "expected": "username",
             "suggestion": "username",
             "counts": {
-              "username": 13,
+              "username": 12,
               "#7935f40392d2": 3
             },
             "countsFrom": {
@@ -27633,7 +27344,7 @@
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/enhanced-ldap/index.md",
                 "line": 81,
-                "text": "#6c0fcf421d3d"
+                "text": "#11a028302318"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/jwt/index.md",
@@ -27697,27 +27408,27 @@
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/_index.md",
                 "line": 213,
-                "text": "#2f744f1fcbc3"
+                "text": "#1be318ee0e68"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/entraid/index.md",
                 "line": 37,
-                "text": "#70739467be05"
+                "text": "#b39b7c9e9d8e"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/generic-oauth/index.md",
                 "line": 97,
-                "text": "#ca1ffa2d59e0"
+                "text": "#7adcc71f4f40"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/github/index.md",
                 "line": 38,
-                "text": "#be41feb06828"
+                "text": "#c09ebb0cd210"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/gitlab/index.md",
                 "line": 38,
-                "text": "#157d51ee8aed"
+                "text": "#00a647878494"
               }
             ]
           },
@@ -27749,12 +27460,12 @@
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/_index.md",
                 "line": 138,
-                "text": "#59f638e29f7e"
+                "text": "#525efaf2329b"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/anonymous-auth/index.md",
                 "line": 45,
-                "text": "#726285249dec"
+                "text": "#ba5492640d3b"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/auth-proxy/index.md",
@@ -27764,12 +27475,12 @@
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/enhanced-ldap/index.md",
                 "line": 60,
-                "text": "#344a47ede3d5"
+                "text": "#51fc12a106ed"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/entraid/index.md",
                 "line": 165,
-                "text": "#7692d5add7aa"
+                "text": "#0c6594381644"
               }
             ]
           },
@@ -27859,12 +27570,12 @@
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/_index.md",
                 "line": 53,
-                "text": "#a30ca83b14b7"
+                "text": "#2870ea8387db"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/auth-proxy/index.md",
                 "line": 71,
-                "text": "#e30bb8af1443"
+                "text": "#1688ce0581e9"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/entraid/index.md",
@@ -27950,27 +27661,27 @@
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/_index.md",
                 "line": 213,
-                "text": "#2f744f1fcbc3"
+                "text": "#1be318ee0e68"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/entraid/index.md",
                 "line": 37,
-                "text": "#70739467be05"
+                "text": "#b39b7c9e9d8e"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/generic-oauth/index.md",
                 "line": 97,
-                "text": "#ca1ffa2d59e0"
+                "text": "#7adcc71f4f40"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/github/index.md",
                 "line": 38,
-                "text": "#be41feb06828"
+                "text": "#c09ebb0cd210"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/gitlab/index.md",
                 "line": 38,
-                "text": "#157d51ee8aed"
+                "text": "#00a647878494"
               }
             ]
           },
@@ -28053,27 +27764,27 @@
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/entraid/index.md",
                 "line": 244,
-                "text": "#f0281bcc5ccc"
+                "text": "#38b6e5694bc9"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/generic-oauth/index.md",
                 "line": 68,
-                "text": "#b8911cfba708"
+                "text": "#b42db2f30f9f"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/github/index.md",
                 "line": 62,
-                "text": "#47bd9222d24e"
+                "text": "#9f6d7563fcca"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/gitlab/index.md",
                 "line": 62,
-                "text": "#d6d18358af97"
+                "text": "#1f6efaf381f0"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/google/index.md",
                 "line": 62,
-                "text": "#f184bc9a4456"
+                "text": "#55051b7dfbc6"
               }
             ]
           },
@@ -28105,27 +27816,27 @@
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/_index.md",
                 "line": 213,
-                "text": "#2f744f1fcbc3"
+                "text": "#1be318ee0e68"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/entraid/index.md",
                 "line": 37,
-                "text": "#70739467be05"
+                "text": "#b39b7c9e9d8e"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/generic-oauth/index.md",
                 "line": 97,
-                "text": "#ca1ffa2d59e0"
+                "text": "#7adcc71f4f40"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/github/index.md",
                 "line": 38,
-                "text": "#be41feb06828"
+                "text": "#c09ebb0cd210"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/gitlab/index.md",
                 "line": 38,
-                "text": "#157d51ee8aed"
+                "text": "#00a647878494"
               }
             ]
           },
@@ -28419,12 +28130,12 @@
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/_index.md",
                 "line": 138,
-                "text": "#59f638e29f7e"
+                "text": "#525efaf2329b"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/anonymous-auth/index.md",
                 "line": 45,
-                "text": "#726285249dec"
+                "text": "#ba5492640d3b"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/auth-proxy/index.md",
@@ -28434,12 +28145,12 @@
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/enhanced-ldap/index.md",
                 "line": 60,
-                "text": "#344a47ede3d5"
+                "text": "#51fc12a106ed"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/entraid/index.md",
                 "line": 165,
-                "text": "#7692d5add7aa"
+                "text": "#0c6594381644"
               }
             ]
           }
@@ -28521,7 +28232,7 @@
               {
                 "file": "docs/sources/alerting/examples/dynamic-labels.md",
                 "line": 89,
-                "text": "#7ea7012ad753"
+                "text": "#8296ab0b02ca"
               }
             ]
           },
@@ -28541,7 +28252,7 @@
             "name": "Wording: Datasource",
             "found": "datasource",
             "expected": "#40c265bedde3",
-            "suggestion": "#61e361ccbc76",
+            "suggestion": "#8b34ea9b008b",
             "counts": {
               "#40c265bedde3": 23,
               "datasource": 5
@@ -28554,7 +28265,7 @@
               {
                 "file": "docs/sources/setup-grafana/configure-access/_index.md",
                 "line": 65,
-                "text": "#0068f59b9c36"
+                "text": "#b14a28296f48"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/enhanced-ldap/index.md",
@@ -28564,7 +28275,7 @@
               {
                 "file": "docs/sources/setup-grafana/configure-grafana/_index.md",
                 "line": 227,
-                "text": "#c1edb7be1231"
+                "text": "#f3ddc17ae532"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-grafana/configure-tracing/index.md",
@@ -28594,7 +28305,7 @@
             "name": "Wording: Datasource",
             "found": "datasource",
             "expected": "#40c265bedde3",
-            "suggestion": "#61e361ccbc76",
+            "suggestion": "#8b34ea9b008b",
             "counts": {
               "#40c265bedde3": 23,
               "datasource": 5
@@ -28607,7 +28318,7 @@
               {
                 "file": "docs/sources/setup-grafana/configure-access/_index.md",
                 "line": 65,
-                "text": "#0068f59b9c36"
+                "text": "#b14a28296f48"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/enhanced-ldap/index.md",
@@ -28617,7 +28328,7 @@
               {
                 "file": "docs/sources/setup-grafana/configure-grafana/_index.md",
                 "line": 227,
-                "text": "#c1edb7be1231"
+                "text": "#f3ddc17ae532"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-grafana/configure-tracing/index.md",
@@ -28660,7 +28371,7 @@
               {
                 "file": "docs/sources/setup-grafana/configure-access/_index.md",
                 "line": 65,
-                "text": "#0068f59b9c36"
+                "text": "#b14a28296f48"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/enhanced-ldap/index.md",
@@ -28670,7 +28381,7 @@
               {
                 "file": "docs/sources/setup-grafana/configure-grafana/_index.md",
                 "line": 227,
-                "text": "#c1edb7be1231"
+                "text": "#f3ddc17ae532"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-grafana/configure-tracing/index.md",
@@ -28700,7 +28411,7 @@
             "name": "Wording: Datasource",
             "found": "datasource",
             "expected": "#40c265bedde3",
-            "suggestion": "#61e361ccbc76",
+            "suggestion": "#8b34ea9b008b",
             "counts": {
               "#40c265bedde3": 23,
               "datasource": 5
@@ -28713,7 +28424,7 @@
               {
                 "file": "docs/sources/setup-grafana/configure-access/_index.md",
                 "line": 65,
-                "text": "#0068f59b9c36"
+                "text": "#b14a28296f48"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/enhanced-ldap/index.md",
@@ -28723,7 +28434,7 @@
               {
                 "file": "docs/sources/setup-grafana/configure-grafana/_index.md",
                 "line": 227,
-                "text": "#c1edb7be1231"
+                "text": "#f3ddc17ae532"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-grafana/configure-tracing/index.md",
@@ -28757,7 +28468,7 @@
               101
             ],
             "counts": {
-              "quickstart": 4,
+              "quickstart": 3,
               "#87ddbb56c40d": 1,
               "quick-start": 1
             }
@@ -28795,7 +28506,6 @@
             "checkId": "term.hostname",
             "name": "Wording: Hostname",
             "lines": [
-              20,
               22
             ],
             "counts": {
@@ -28902,59 +28612,6 @@
         "linesChecked": "whole-page",
         "warnings": [],
         "flags": [
-          {
-            "file": "docs/sources/setup-grafana/set-up-grafana-monitoring.md",
-            "range": {
-              "start": {
-                "line": 25,
-                "col": 69
-              },
-              "end": {
-                "line": 25,
-                "col": 80
-              }
-            },
-            "checkId": "term.datasource",
-            "name": "Wording: Datasource",
-            "found": "datasource",
-            "expected": "#40c265bedde3",
-            "suggestion": "#61e361ccbc76",
-            "counts": {
-              "#40c265bedde3": 23,
-              "datasource": 5
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "setup-grafana"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/setup-grafana/configure-docker.md",
-                "line": 243,
-                "text": "#ba537387c8d6"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-grafana-live.md",
-                "line": 46,
-                "text": "#d5a7a44ad1fb"
-              },
-              {
-                "file": "docs/sources/setup-grafana/configure-access/_index.md",
-                "line": 65,
-                "text": "#0068f59b9c36"
-              },
-              {
-                "file": "docs/sources/setup-grafana/configure-access/configure-authentication/enhanced-ldap/index.md",
-                "line": 58,
-                "text": "#6f9ce4af97b3"
-              },
-              {
-                "file": "docs/sources/setup-grafana/configure-grafana/_index.md",
-                "line": 227,
-                "text": "#c1edb7be1231"
-              }
-            ]
-          },
           {
             "file": "docs/sources/setup-grafana/set-up-grafana-monitoring.md",
             "range": {
@@ -29514,7 +29171,7 @@
               {
                 "file": "docs/sources/setup-grafana/configure-access/_index.md",
                 "line": 65,
-                "text": "#0068f59b9c36"
+                "text": "#b14a28296f48"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/enhanced-ldap/index.md",
@@ -29524,7 +29181,7 @@
               {
                 "file": "docs/sources/setup-grafana/configure-grafana/_index.md",
                 "line": 227,
-                "text": "#c1edb7be1231"
+                "text": "#f3ddc17ae532"
               }
             ]
           },
@@ -30392,61 +30049,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "docs/sources/shared/visualizations/panel-options-2.md",
-            "range": {
-              "start": {
-                "line": 26,
-                "col": 44
-              },
-              "end": {
-                "line": 26,
-                "col": 55
-              }
-            },
-            "checkId": "term.featureflag",
-            "name": "Wording: Featureflag",
-            "found": "featureflag",
-            "expected": "#fe888396877c",
-            "suggestion": "#fe888396877c",
-            "counts": {
-              "#fe888396877c": 21,
-              "featureflag": 2
-            },
-            "countsFrom": {
-              "kind": "repo",
-              "reason": "too-few-docs-in-doc-type"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/datasources/graphite/annotations/index.md",
-                "line": 34,
-                "text": "#38738d1c1886"
-              },
-              {
-                "file": "docs/sources/datasources/jaeger/query-editor/index.md",
-                "line": 162,
-                "text": "#a0b5db904061"
-              },
-              {
-                "file": "docs/sources/datasources/jaeger/troubleshooting/index.md",
-                "line": 199,
-                "text": "#6e37f851f233"
-              },
-              {
-                "file": "docs/sources/datasources/prometheus/configure/_index.md",
-                "line": 91,
-                "text": "#a49c3ec7ff58"
-              },
-              {
-                "file": "docs/sources/datasources/prometheus/troubleshooting/index.md",
-                "line": 205,
-                "text": "#a25b27530400"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "phrasing.purpose-clause",
@@ -30522,19 +30125,6 @@
             "counts": {
               "yes": 41,
               "no": 36
-            }
-          },
-          {
-            "checkId": "term.doubleclick",
-            "name": "Wording: Doubleclick",
-            "lines": [
-              12,
-              14,
-              15
-            ],
-            "counts": {
-              "#412588804744": 3,
-              "double-click": 2
             }
           }
         ]
@@ -31011,12 +30601,12 @@
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-authentication/ldap/index.md",
                 "line": 366,
-                "text": "#6d8b8010e956"
+                "text": "#cfa763969c45"
               },
               {
                 "file": "docs/sources/setup-grafana/configure-access/configure-scim-provisioning/configure-scim-with-entraid/_index.md",
                 "line": 112,
-                "text": "#4845599e5182"
+                "text": "#6b1cb5a1fbf8"
               },
               {
                 "file": "docs/sources/visualizations/panels-visualizations/query-transform-data/expression-queries/index.md",
@@ -31111,7 +30701,7 @@
               {
                 "file": "docs/sources/visualizations/dashboards/build-dashboards/create-dashboard/_index.md",
                 "line": 115,
-                "text": "#deae09be5fca"
+                "text": "#6366326cb7b9"
               },
               {
                 "file": "docs/sources/visualizations/dashboards/build-dashboards/create-template-dashboards/_index.md",
@@ -31690,7 +31280,7 @@
               {
                 "file": "docs/sources/datasources/google-cloud-monitoring/_index.md",
                 "line": 121,
-                "text": "#17152595a52b"
+                "text": "#ff8f2aa2e3d7"
               },
               {
                 "file": "docs/sources/datasources/influxdb/troubleshooting/index.md",
@@ -31748,7 +31338,7 @@
               {
                 "file": "docs/sources/visualizations/dashboards/build-dashboards/create-dashboard/_index.md",
                 "line": 115,
-                "text": "#deae09be5fca"
+                "text": "#6366326cb7b9"
               },
               {
                 "file": "docs/sources/visualizations/dashboards/build-dashboards/create-template-dashboards/_index.md",
@@ -32625,7 +32215,7 @@
               {
                 "file": "docs/sources/visualizations/dashboards/build-dashboards/create-dashboard/_index.md",
                 "line": 115,
-                "text": "#deae09be5fca"
+                "text": "#6366326cb7b9"
               },
               {
                 "file": "docs/sources/visualizations/dashboards/build-dashboards/create-template-dashboards/_index.md",
@@ -32678,7 +32268,7 @@
               {
                 "file": "docs/sources/visualizations/dashboards/build-dashboards/create-dashboard/_index.md",
                 "line": 115,
-                "text": "#deae09be5fca"
+                "text": "#6366326cb7b9"
               },
               {
                 "file": "docs/sources/visualizations/dashboards/build-dashboards/create-template-dashboards/_index.md",
@@ -32891,7 +32481,7 @@
               275
             ],
             "counts": {
-              "#c87a5566f563": 19,
+              "#c87a5566f563": 16,
               "version-control": 13
             }
           }
@@ -33238,7 +32828,7 @@
               {
                 "file": "docs/sources/administration/data-source-management/teamlbac/configure-teamlbac-for-tempo/index.md",
                 "line": 19,
-                "text": "#bb34bcefbe2c"
+                "text": "#4549857a5905"
               },
               {
                 "file": "docs/sources/administration/roles-and-permissions/access-control/_index.md",
@@ -33395,7 +32985,7 @@
               {
                 "file": "docs/sources/administration/data-source-management/teamlbac/configure-teamlbac-for-tempo/index.md",
                 "line": 19,
-                "text": "#bb34bcefbe2c"
+                "text": "#4549857a5905"
               },
               {
                 "file": "docs/sources/administration/roles-and-permissions/access-control/_index.md",
@@ -33500,7 +33090,7 @@
               {
                 "file": "docs/sources/administration/data-source-management/teamlbac/configure-teamlbac-for-tempo/index.md",
                 "line": 19,
-                "text": "#bb34bcefbe2c"
+                "text": "#4549857a5905"
               },
               {
                 "file": "docs/sources/administration/roles-and-permissions/access-control/_index.md",
@@ -33553,7 +33143,7 @@
               {
                 "file": "docs/sources/administration/data-source-management/teamlbac/configure-teamlbac-for-tempo/index.md",
                 "line": 19,
-                "text": "#bb34bcefbe2c"
+                "text": "#4549857a5905"
               },
               {
                 "file": "docs/sources/administration/roles-and-permissions/access-control/_index.md",
@@ -33655,7 +33245,7 @@
               101
             ],
             "counts": {
-              "timezone": 25,
+              "timezone": 24,
               "#986d68af9901": 17
             }
           }
