@@ -208,6 +208,9 @@ export function termRole(
   const afterWord = lower(after);
 
   // Rule 0: skip.
+  if (hasHyphen && (afterWord === "and" || afterWord === "or")) {
+    return undefined;
+  }
   if (hasHyphen && after !== undefined && MODIFIER_TARGETS.has(after.pos)) {
     return undefined;
   }

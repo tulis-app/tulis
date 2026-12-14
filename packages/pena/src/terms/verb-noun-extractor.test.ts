@@ -181,6 +181,21 @@ describe("createVerbNounExtractor", () => {
     ]);
   });
 
+  it("records nothing for a hyphen form before and (coordinated modifiers)", () => {
+    const signin: readonly VariantGroup[] = [
+      {
+        id: "signin",
+        kind: "verb-noun",
+        noun: "sign-in",
+        verb: "sign in",
+        source: "seed",
+      },
+    ];
+    const text =
+      "Separate account lifecycles, with more sign-in and account-management work.\n";
+    expect(run(text, signin).found).toEqual([]);
+  });
+
   it("gives no findings without verb-noun groups", () => {
     expect(run("Log in to the portal.\n", []).found).toEqual([]);
   });

@@ -38,6 +38,40 @@ function flag(key: string): SampleFlag {
   };
 }
 
+describe("flagKey and position suffixes", () => {
+  const TERM: FlagKeyParts = { ...PARTS, checkId: "term.howto" };
+
+  it.each(["term.howto.before-noun", "term.howto.elsewhere"])(
+    "gives %s the key of term.howto",
+    (checkId) => {
+      expect(flagKey({ ...TERM, checkId })).toBe(flagKey(TERM));
+    },
+  );
+
+  it("keeps verb and noun roles apart from the group", () => {
+    const setup = { ...PARTS, checkId: "term.setup" };
+    expect(flagKey({ ...setup, checkId: "term.setup.verb" })).not.toBe(
+      flagKey(setup),
+    );
+    expect(flagKey({ ...setup, checkId: "term.setup.noun" })).not.toBe(
+      flagKey(setup),
+    );
+  });
+
+  it("hashes a non-term check ID as written", () => {
+    const plain = { ...PARTS, checkId: "heading.x" };
+    expect(flagKey({ ...plain, checkId: "heading.x.elsewhere" })).not.toBe(
+      flagKey(plain),
+    );
+  });
+
+  it("keeps the two position suffixes of one group apart from a longer id", () => {
+    expect(flagKey({ ...TERM, checkId: "term.howto-guide" })).not.toBe(
+      flagKey(TERM),
+    );
+  });
+});
+
 describe("flagKey", () => {
   it("is 16 lowercase hex characters and stable", () => {
     expect(flagKey(PARTS)).toBe(EXPECTED_KEY);

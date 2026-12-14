@@ -124,6 +124,12 @@ function dimensionWords(
     } else if (group.endsWith(".noun")) {
       group = group.slice(0, -".noun".length);
       suffix = " (noun)";
+    } else if (group.endsWith(".before-noun")) {
+      group = group.slice(0, -".before-noun".length);
+      suffix = " (before a noun)";
+    } else if (group.endsWith(".elsewhere")) {
+      group = group.slice(0, -".elsewhere".length);
+      suffix = " (elsewhere)";
     }
     return text(upperFirst(group.replaceAll("-", " "))) + suffix;
   }

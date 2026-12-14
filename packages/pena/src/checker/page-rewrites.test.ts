@@ -53,6 +53,20 @@ describe("addTermSuggestions", () => {
     ]);
   });
 
+  it("gives a position-group flag its suggestion", () => {
+    const text = "Read the how-to guides.";
+    const flags = [
+      flagAt(
+        "term.howto.before-noun",
+        "how-to",
+        { start: 9, end: 15 },
+        "how to",
+      ),
+    ];
+    const [flag] = addTermSuggestions(flags, text);
+    expect(flag?.suggestion).toBe("how to");
+  });
+
   it("leaves other flags without a suggestion", () => {
     const flags = [
       flagAt("heading.case.h1", "title", { start: 0, end: 3 }, "sentence"),

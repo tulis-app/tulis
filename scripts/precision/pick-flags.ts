@@ -12,12 +12,30 @@ export interface FlagKeyParts {
   readonly found: string;
 }
 
+const POSITION_SUFFIXES: readonly string[] = [".before-noun", ".elsewhere"];
+
+/**
+ * The check ID as hashed: a term check loses a trailing position suffix, so
+ * flags labelled before the split keep their key.
+ */
+function keyCheckId(checkId: string): string {
+  if (!checkId.startsWith("term.")) {
+    return checkId;
+  }
+  for (const suffix of POSITION_SUFFIXES) {
+    if (checkId.endsWith(suffix)) {
+      return checkId.slice(0, -suffix.length);
+    }
+  }
+  return checkId;
+}
+
 /** The first 16 hex characters of the SHA-256 of the flag's identity. */
 export function flagKey(parts: FlagKeyParts): string {
   const identity = JSON.stringify([
     parts.corpus,
     parts.file,
-    parts.checkId,
+    keyCheckId(parts.checkId),
     parts.startLine,
     parts.startCol,
     parts.endLine,
