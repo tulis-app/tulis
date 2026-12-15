@@ -851,14 +851,14 @@
           "dimension": "procedure.intro",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 118,
+          "totalObservations": 119,
           "docs": 68,
           "values": [
             {
               "value": "colon",
-              "observations": 62,
+              "observations": 63,
               "docs": 41,
-              "share": 0.5254,
+              "share": 0.5294,
               "evidence": [
                 {
                   "file": "source/kubernetes/create-app/index.html.md",
@@ -886,7 +886,7 @@
               "value": "heading",
               "observations": 56,
               "docs": 36,
-              "share": 0.4746,
+              "share": 0.4706,
               "evidence": [
                 {
                   "file": "source/kubernetes/cheatsheet.html.md",
@@ -918,14 +918,14 @@
           "dimension": "procedure.numbering",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 187,
-          "docs": 86,
+          "totalObservations": 189,
+          "docs": 87,
           "values": [
             {
               "value": "all-ones",
-              "observations": 122,
-              "docs": 57,
-              "share": 0.6524,
+              "observations": 123,
+              "docs": 58,
+              "share": 0.6508,
               "evidence": [
                 {
                   "file": "source/kubernetes/cheatsheet.html.md",
@@ -951,9 +951,9 @@
             },
             {
               "value": "sequential",
-              "observations": 65,
+              "observations": 66,
               "docs": 35,
-              "share": 0.3476,
+              "share": 0.3492,
               "evidence": [
                 {
                   "file": "source/kubernetes/create-app/index.html.md",
@@ -985,14 +985,14 @@
           "dimension": "procedure.step-end-punct",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 757,
-          "docs": 87,
+          "totalObservations": 769,
+          "docs": 88,
           "values": [
             {
               "value": "period",
-              "observations": 500,
-              "docs": 70,
-              "share": 0.6605,
+              "observations": 511,
+              "docs": 71,
+              "share": 0.6645,
               "evidence": [
                 {
                   "file": "source/kubernetes/cheatsheet.html.md",
@@ -1018,9 +1018,9 @@
             },
             {
               "value": "none",
-              "observations": 257,
-              "docs": 60,
-              "share": 0.3395,
+              "observations": 258,
+              "docs": 61,
+              "share": 0.3355,
               "evidence": [
                 {
                   "file": "source/kubernetes/create-app/index.html.md",
@@ -1052,14 +1052,14 @@
           "dimension": "procedure.step-start",
           "status": "convention",
           "winner": "imperative",
-          "totalObservations": 854,
-          "docs": 89,
+          "totalObservations": 844,
+          "docs": 90,
           "values": [
             {
               "value": "imperative",
-              "observations": 769,
-              "docs": 89,
-              "share": 0.9005,
+              "observations": 783,
+              "docs": 90,
+              "share": 0.9277,
               "evidence": [
                 {
                   "file": "source/kubernetes/cheatsheet.html.md",
@@ -1085,9 +1085,9 @@
             },
             {
               "value": "other",
-              "observations": 85,
-              "docs": 45,
-              "share": 0.0995,
+              "observations": 61,
+              "docs": 34,
+              "share": 0.0723,
               "evidence": []
             }
           ],
@@ -10114,8 +10114,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -10350,7 +10350,7 @@
               94
             ],
             "counts": {
-              "all-ones": 46,
+              "all-ones": 47,
               "sequential": 29
             }
           },
@@ -10367,8 +10367,8 @@
               95
             ],
             "counts": {
-              "period": 58,
-              "none": 50
+              "period": 59,
+              "none": 51
             }
           },
           {
@@ -10483,7 +10483,7 @@
               90
             ],
             "counts": {
-              "all-ones": 45,
+              "all-ones": 46,
               "sequential": 29
             }
           },
@@ -10497,8 +10497,8 @@
               95
             ],
             "counts": {
-              "period": 58,
-              "none": 51
+              "period": 59,
+              "none": 52
             }
           },
           {
@@ -11079,7 +11079,7 @@
               151
             ],
             "counts": {
-              "all-ones": 46,
+              "all-ones": 47,
               "sequential": 29
             }
           },
@@ -11094,8 +11094,8 @@
               152
             ],
             "counts": {
-              "period": 58,
-              "none": 50
+              "period": 59,
+              "none": 51
             }
           },
           {
@@ -11159,7 +11159,7 @@
               24
             ],
             "counts": {
-              "all-ones": 46,
+              "all-ones": 47,
               "sequential": 29
             }
           },
@@ -11174,8 +11174,8 @@
               59
             ],
             "counts": {
-              "period": 59,
-              "none": 50
+              "period": 60,
+              "none": 51
             }
           },
           {
@@ -11633,7 +11633,7 @@
               82
             ],
             "counts": {
-              "all-ones": 46,
+              "all-ones": 47,
               "sequential": 29
             }
           },
@@ -11647,8 +11647,8 @@
               83
             ],
             "counts": {
-              "period": 59,
-              "none": 50
+              "period": 60,
+              "none": 51
             }
           },
           {
@@ -12004,7 +12004,7 @@
               13
             ],
             "counts": {
-              "all-ones": 46,
+              "all-ones": 47,
               "sequential": 29
             }
           },
@@ -12018,8 +12018,8 @@
               16
             ],
             "counts": {
-              "period": 59,
-              "none": 50
+              "period": 60,
+              "none": 51
             }
           },
           {
@@ -12077,8 +12077,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -12181,8 +12181,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -12233,8 +12233,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -12285,8 +12285,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -12337,8 +12337,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -12389,60 +12389,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "manual"
-            },
-            "evidence": [
-              {
-                "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                "line": 79,
-                "text": "#fc7fba73e70b"
-              },
-              {
-                "file": "source/manual/add-missing-user-events-to-site-search.html.md",
-                "line": 20,
-                "text": "#6fb4f73b61ee"
-              },
-              {
-                "file": "source/manual/add-support-new-language.html.md",
-                "line": 51,
-                "text": "#7d9e1ffb5704"
-              },
-              {
-                "file": "source/manual/amazonmq.html.md",
-                "line": 16,
-                "text": "#59b31d913a9c"
-              },
-              {
-                "file": "source/manual/cdn.html.md",
-                "line": 31,
-                "text": "#65747f9d1e87"
-              }
-            ]
-          },
-          {
-            "file": "source/manual/data-gov-uk-2nd-line.html.md",
-            "range": {
-              "start": {
-                "line": 192,
-                "col": 4
-              },
-              "end": {
-                "line": 192,
-                "col": 100
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -12493,8 +12441,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -12684,58 +12632,6 @@
                 "file": "source/manual/opensearch-dumps.html.md",
                 "line": 62,
                 "text": "#0d56a144b464"
-              }
-            ]
-          },
-          {
-            "file": "source/manual/data-gov-uk-2nd-line.html.md",
-            "range": {
-              "start": {
-                "line": 497,
-                "col": 4
-              },
-              "end": {
-                "line": 497,
-                "col": 35
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 73,
-              "other": 40
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "manual"
-            },
-            "evidence": [
-              {
-                "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                "line": 79,
-                "text": "#fc7fba73e70b"
-              },
-              {
-                "file": "source/manual/add-missing-user-events-to-site-search.html.md",
-                "line": 20,
-                "text": "#6fb4f73b61ee"
-              },
-              {
-                "file": "source/manual/add-support-new-language.html.md",
-                "line": 51,
-                "text": "#7d9e1ffb5704"
-              },
-              {
-                "file": "source/manual/amazonmq.html.md",
-                "line": 16,
-                "text": "#59b31d913a9c"
-              },
-              {
-                "file": "source/manual/cdn.html.md",
-                "line": 31,
-                "text": "#65747f9d1e87"
               }
             ]
           },
@@ -13678,7 +13574,7 @@
               503
             ],
             "counts": {
-              "all-ones": 45,
+              "all-ones": 46,
               "sequential": 30
             }
           },
@@ -13731,8 +13627,8 @@
               504
             ],
             "counts": {
-              "period": 58,
-              "none": 50
+              "period": 59,
+              "none": 51
             }
           },
           {
@@ -13925,58 +13821,6 @@
             "file": "source/manual/debug-docs-showing-incorrectly-in-site-search.html.md",
             "range": {
               "start": {
-                "line": 39,
-                "col": 4
-              },
-              "end": {
-                "line": 39,
-                "col": 193
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 73,
-              "other": 40
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "manual"
-            },
-            "evidence": [
-              {
-                "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                "line": 79,
-                "text": "#fc7fba73e70b"
-              },
-              {
-                "file": "source/manual/add-missing-user-events-to-site-search.html.md",
-                "line": 20,
-                "text": "#6fb4f73b61ee"
-              },
-              {
-                "file": "source/manual/add-support-new-language.html.md",
-                "line": 51,
-                "text": "#7d9e1ffb5704"
-              },
-              {
-                "file": "source/manual/amazonmq.html.md",
-                "line": 16,
-                "text": "#59b31d913a9c"
-              },
-              {
-                "file": "source/manual/cdn.html.md",
-                "line": 31,
-                "text": "#65747f9d1e87"
-              }
-            ]
-          },
-          {
-            "file": "source/manual/debug-docs-showing-incorrectly-in-site-search.html.md",
-            "range": {
-              "start": {
                 "line": 52,
                 "col": 4
               },
@@ -13990,8 +13834,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -14042,8 +13886,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -14099,7 +13943,7 @@
               37
             ],
             "counts": {
-              "all-ones": 46,
+              "all-ones": 47,
               "sequential": 29
             }
           },
@@ -14123,8 +13967,8 @@
               53
             ],
             "counts": {
-              "period": 58,
-              "none": 50
+              "period": 59,
+              "none": 51
             }
           },
           {
@@ -14326,8 +14170,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -14381,7 +14225,7 @@
               31
             ],
             "counts": {
-              "all-ones": 45,
+              "all-ones": 46,
               "sequential": 30
             }
           },
@@ -14395,8 +14239,8 @@
               34
             ],
             "counts": {
-              "period": 58,
-              "none": 50
+              "period": 59,
+              "none": 51
             }
           },
           {
@@ -14596,7 +14440,7 @@
               14
             ],
             "counts": {
-              "all-ones": 45,
+              "all-ones": 46,
               "sequential": 30
             }
           },
@@ -14613,8 +14457,8 @@
               20
             ],
             "counts": {
-              "period": 59,
-              "none": 50
+              "period": 60,
+              "none": 51
             }
           },
           {
@@ -14870,8 +14714,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -14925,7 +14769,7 @@
               108
             ],
             "counts": {
-              "all-ones": 46,
+              "all-ones": 47,
               "sequential": 29
             }
           },
@@ -14937,8 +14781,8 @@
               109
             ],
             "counts": {
-              "period": 58,
-              "none": 50
+              "period": 59,
+              "none": 51
             }
           },
           {
@@ -16563,8 +16407,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -16615,60 +16459,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "manual"
-            },
-            "evidence": [
-              {
-                "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                "line": 79,
-                "text": "#fc7fba73e70b"
-              },
-              {
-                "file": "source/manual/add-missing-user-events-to-site-search.html.md",
-                "line": 20,
-                "text": "#6fb4f73b61ee"
-              },
-              {
-                "file": "source/manual/add-support-new-language.html.md",
-                "line": 51,
-                "text": "#7d9e1ffb5704"
-              },
-              {
-                "file": "source/manual/amazonmq.html.md",
-                "line": 16,
-                "text": "#59b31d913a9c"
-              },
-              {
-                "file": "source/manual/cdn.html.md",
-                "line": 31,
-                "text": "#65747f9d1e87"
-              }
-            ]
-          },
-          {
-            "file": "source/manual/emergency-publishing.html.md",
-            "range": {
-              "start": {
-                "line": 153,
-                "col": 4
-              },
-              "end": {
-                "line": 153,
-                "col": 92
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -16719,8 +16511,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -16817,7 +16609,7 @@
               184
             ],
             "counts": {
-              "all-ones": 45,
+              "all-ones": 46,
               "sequential": 30
             }
           },
@@ -16840,8 +16632,8 @@
               190
             ],
             "counts": {
-              "period": 58,
-              "none": 50
+              "period": 59,
+              "none": 51
             }
           },
           {
@@ -17210,58 +17002,6 @@
             "file": "source/manual/fall-back-to-mirror.html.md",
             "range": {
               "start": {
-                "line": 218,
-                "col": 6
-              },
-              "end": {
-                "line": 218,
-                "col": 91
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 73,
-              "other": 40
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "manual"
-            },
-            "evidence": [
-              {
-                "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                "line": 79,
-                "text": "#fc7fba73e70b"
-              },
-              {
-                "file": "source/manual/add-missing-user-events-to-site-search.html.md",
-                "line": 20,
-                "text": "#6fb4f73b61ee"
-              },
-              {
-                "file": "source/manual/add-support-new-language.html.md",
-                "line": 51,
-                "text": "#7d9e1ffb5704"
-              },
-              {
-                "file": "source/manual/amazonmq.html.md",
-                "line": 16,
-                "text": "#59b31d913a9c"
-              },
-              {
-                "file": "source/manual/cdn.html.md",
-                "line": 31,
-                "text": "#65747f9d1e87"
-              }
-            ]
-          },
-          {
-            "file": "source/manual/fall-back-to-mirror.html.md",
-            "range": {
-              "start": {
                 "line": 261,
                 "col": 6
               },
@@ -17275,8 +17015,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -17380,8 +17120,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -17517,58 +17257,6 @@
                 "file": "source/manual/add-a-new-field-to-an-opensearch-document-type.html.md",
                 "line": 3,
                 "text": "#736bae818783"
-              }
-            ]
-          },
-          {
-            "file": "source/manual/fall-back-to-mirror.html.md",
-            "range": {
-              "start": {
-                "line": 281,
-                "col": 4
-              },
-              "end": {
-                "line": 281,
-                "col": 86
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 73,
-              "other": 40
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "manual"
-            },
-            "evidence": [
-              {
-                "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                "line": 79,
-                "text": "#fc7fba73e70b"
-              },
-              {
-                "file": "source/manual/add-missing-user-events-to-site-search.html.md",
-                "line": 20,
-                "text": "#6fb4f73b61ee"
-              },
-              {
-                "file": "source/manual/add-support-new-language.html.md",
-                "line": 51,
-                "text": "#7d9e1ffb5704"
-              },
-              {
-                "file": "source/manual/amazonmq.html.md",
-                "line": 16,
-                "text": "#59b31d913a9c"
-              },
-              {
-                "file": "source/manual/cdn.html.md",
-                "line": 31,
-                "text": "#65747f9d1e87"
               }
             ]
           },
@@ -17749,7 +17437,7 @@
               281
             ],
             "counts": {
-              "all-ones": 46,
+              "all-ones": 47,
               "sequential": 29
             }
           },
@@ -17775,8 +17463,8 @@
               281
             ],
             "counts": {
-              "period": 58,
-              "none": 50
+              "period": 59,
+              "none": 51
             }
           },
           {
@@ -17886,8 +17574,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -17954,7 +17642,7 @@
               45
             ],
             "counts": {
-              "all-ones": 45,
+              "all-ones": 46,
               "sequential": 30
             }
           },
@@ -17967,8 +17655,8 @@
               51
             ],
             "counts": {
-              "period": 59,
-              "none": 50
+              "period": 60,
+              "none": 51
             }
           },
           {
@@ -18120,58 +17808,6 @@
             "file": "source/manual/get-started.html.md",
             "range": {
               "start": {
-                "line": 46,
-                "col": 4
-              },
-              "end": {
-                "line": 46,
-                "col": 61
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 73,
-              "other": 40
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "manual"
-            },
-            "evidence": [
-              {
-                "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                "line": 79,
-                "text": "#fc7fba73e70b"
-              },
-              {
-                "file": "source/manual/add-missing-user-events-to-site-search.html.md",
-                "line": 20,
-                "text": "#6fb4f73b61ee"
-              },
-              {
-                "file": "source/manual/add-support-new-language.html.md",
-                "line": 51,
-                "text": "#7d9e1ffb5704"
-              },
-              {
-                "file": "source/manual/amazonmq.html.md",
-                "line": 16,
-                "text": "#59b31d913a9c"
-              },
-              {
-                "file": "source/manual/cdn.html.md",
-                "line": 31,
-                "text": "#65747f9d1e87"
-              }
-            ]
-          },
-          {
-            "file": "source/manual/get-started.html.md",
-            "range": {
-              "start": {
                 "line": 111,
                 "col": 4
               },
@@ -18294,7 +17930,7 @@
               62
             ],
             "counts": {
-              "all-ones": 45,
+              "all-ones": 46,
               "sequential": 30
             }
           },
@@ -18312,8 +17948,8 @@
               68
             ],
             "counts": {
-              "period": 58,
-              "none": 51
+              "period": 59,
+              "none": 52
             }
           },
           {
@@ -18360,8 +17996,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -18445,7 +18081,7 @@
               81
             ],
             "counts": {
-              "all-ones": 45,
+              "all-ones": 46,
               "sequential": 29
             }
           },
@@ -18481,8 +18117,8 @@
               89
             ],
             "counts": {
-              "period": 58,
-              "none": 51
+              "period": 59,
+              "none": 52
             }
           },
           {
@@ -18609,8 +18245,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -18701,7 +18337,7 @@
               91
             ],
             "counts": {
-              "all-ones": 46,
+              "all-ones": 47,
               "sequential": 29
             }
           },
@@ -18713,8 +18349,8 @@
               94
             ],
             "counts": {
-              "period": 58,
-              "none": 51
+              "period": 59,
+              "none": 52
             }
           },
           {
@@ -19081,8 +18717,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -19172,7 +18808,7 @@
               86
             ],
             "counts": {
-              "all-ones": 46,
+              "all-ones": 47,
               "sequential": 29
             }
           },
@@ -19197,8 +18833,8 @@
               88
             ],
             "counts": {
-              "period": 58,
-              "none": 50
+              "period": 59,
+              "none": 51
             }
           },
           {
@@ -19322,8 +18958,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -19392,7 +19028,7 @@
               40
             ],
             "counts": {
-              "all-ones": 46,
+              "all-ones": 47,
               "sequential": 29
             }
           },
@@ -19415,8 +19051,8 @@
               44
             ],
             "counts": {
-              "period": 58,
-              "none": 50
+              "period": 59,
+              "none": 51
             }
           },
           {
@@ -19520,7 +19156,7 @@
               182
             ],
             "counts": {
-              "all-ones": 45,
+              "all-ones": 46,
               "sequential": 30
             }
           },
@@ -19537,8 +19173,8 @@
               184
             ],
             "counts": {
-              "period": 58,
-              "none": 51
+              "period": 59,
+              "none": 52
             }
           },
           {
@@ -19567,60 +19203,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "source/manual/howto-add-organisation-brand-colour-logo.html.md",
-            "range": {
-              "start": {
-                "line": 78,
-                "col": 4
-              },
-              "end": {
-                "line": 78,
-                "col": 199
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 73,
-              "other": 40
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "manual"
-            },
-            "evidence": [
-              {
-                "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                "line": 79,
-                "text": "#fc7fba73e70b"
-              },
-              {
-                "file": "source/manual/add-missing-user-events-to-site-search.html.md",
-                "line": 20,
-                "text": "#6fb4f73b61ee"
-              },
-              {
-                "file": "source/manual/add-support-new-language.html.md",
-                "line": 51,
-                "text": "#7d9e1ffb5704"
-              },
-              {
-                "file": "source/manual/amazonmq.html.md",
-                "line": 16,
-                "text": "#59b31d913a9c"
-              },
-              {
-                "file": "source/manual/cdn.html.md",
-                "line": 31,
-                "text": "#65747f9d1e87"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "admonition.label-format",
@@ -19681,7 +19264,7 @@
               78
             ],
             "counts": {
-              "all-ones": 46,
+              "all-ones": 47,
               "sequential": 29
             }
           },
@@ -19699,8 +19282,8 @@
               79
             ],
             "counts": {
-              "period": 58,
-              "none": 51
+              "period": 59,
+              "none": 52
             }
           },
           {
@@ -19743,60 +19326,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "source/manual/howto-backup-and-restore-in-aws-rds.html.md",
-            "range": {
-              "start": {
-                "line": 164,
-                "col": 4
-              },
-              "end": {
-                "line": 164,
-                "col": 125
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 73,
-              "other": 40
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "manual"
-            },
-            "evidence": [
-              {
-                "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                "line": 79,
-                "text": "#fc7fba73e70b"
-              },
-              {
-                "file": "source/manual/add-missing-user-events-to-site-search.html.md",
-                "line": 20,
-                "text": "#6fb4f73b61ee"
-              },
-              {
-                "file": "source/manual/add-support-new-language.html.md",
-                "line": 51,
-                "text": "#7d9e1ffb5704"
-              },
-              {
-                "file": "source/manual/amazonmq.html.md",
-                "line": 16,
-                "text": "#59b31d913a9c"
-              },
-              {
-                "file": "source/manual/cdn.html.md",
-                "line": 31,
-                "text": "#65747f9d1e87"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "code.lang-name.ruby",
@@ -19897,7 +19427,7 @@
               153
             ],
             "counts": {
-              "all-ones": 45,
+              "all-ones": 46,
               "sequential": 30
             }
           },
@@ -19915,8 +19445,8 @@
               164
             ],
             "counts": {
-              "period": 58,
-              "none": 50
+              "period": 59,
+              "none": 51
             }
           },
           {
@@ -19972,60 +19502,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "source/manual/howto-checkout-and-commit-to-codecommit.html.md",
-            "range": {
-              "start": {
-                "line": 91,
-                "col": 4
-              },
-              "end": {
-                "line": 91,
-                "col": 158
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 73,
-              "other": 40
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "manual"
-            },
-            "evidence": [
-              {
-                "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                "line": 79,
-                "text": "#fc7fba73e70b"
-              },
-              {
-                "file": "source/manual/add-missing-user-events-to-site-search.html.md",
-                "line": 20,
-                "text": "#6fb4f73b61ee"
-              },
-              {
-                "file": "source/manual/add-support-new-language.html.md",
-                "line": 51,
-                "text": "#7d9e1ffb5704"
-              },
-              {
-                "file": "source/manual/amazonmq.html.md",
-                "line": 16,
-                "text": "#59b31d913a9c"
-              },
-              {
-                "file": "source/manual/cdn.html.md",
-                "line": 31,
-                "text": "#65747f9d1e87"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "code.lang-tag",
@@ -20077,7 +19554,7 @@
               91
             ],
             "counts": {
-              "all-ones": 45,
+              "all-ones": 46,
               "sequential": 29
             }
           },
@@ -20095,8 +19572,8 @@
               92
             ],
             "counts": {
-              "period": 58,
-              "none": 50
+              "period": 59,
+              "none": 51
             }
           },
           {
@@ -20139,58 +19616,6 @@
         "linesChecked": "whole-page",
         "warnings": [],
         "flags": [
-          {
-            "file": "source/manual/howto-modify-change-note.html.md",
-            "range": {
-              "start": {
-                "line": 19,
-                "col": 4
-              },
-              "end": {
-                "line": 19,
-                "col": 81
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 73,
-              "other": 40
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "manual"
-            },
-            "evidence": [
-              {
-                "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                "line": 79,
-                "text": "#fc7fba73e70b"
-              },
-              {
-                "file": "source/manual/add-missing-user-events-to-site-search.html.md",
-                "line": 20,
-                "text": "#6fb4f73b61ee"
-              },
-              {
-                "file": "source/manual/add-support-new-language.html.md",
-                "line": 51,
-                "text": "#7d9e1ffb5704"
-              },
-              {
-                "file": "source/manual/amazonmq.html.md",
-                "line": 16,
-                "text": "#59b31d913a9c"
-              },
-              {
-                "file": "source/manual/cdn.html.md",
-                "line": 31,
-                "text": "#65747f9d1e87"
-              }
-            ]
-          },
           {
             "file": "source/manual/howto-modify-change-note.html.md",
             "range": {
@@ -20497,7 +19922,7 @@
               105
             ],
             "counts": {
-              "all-ones": 45,
+              "all-ones": 46,
               "sequential": 30
             }
           },
@@ -20512,8 +19937,8 @@
               141
             ],
             "counts": {
-              "period": 58,
-              "none": 50
+              "period": 59,
+              "none": 51
             }
           },
           {
@@ -21510,162 +20935,6 @@
             "file": "source/manual/logit.html.md",
             "range": {
               "start": {
-                "line": 47,
-                "col": 4
-              },
-              "end": {
-                "line": 48,
-                "col": 15
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 73,
-              "other": 40
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "manual"
-            },
-            "evidence": [
-              {
-                "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                "line": 79,
-                "text": "#fc7fba73e70b"
-              },
-              {
-                "file": "source/manual/add-missing-user-events-to-site-search.html.md",
-                "line": 20,
-                "text": "#6fb4f73b61ee"
-              },
-              {
-                "file": "source/manual/add-support-new-language.html.md",
-                "line": 51,
-                "text": "#7d9e1ffb5704"
-              },
-              {
-                "file": "source/manual/amazonmq.html.md",
-                "line": 16,
-                "text": "#59b31d913a9c"
-              },
-              {
-                "file": "source/manual/cdn.html.md",
-                "line": 31,
-                "text": "#65747f9d1e87"
-              }
-            ]
-          },
-          {
-            "file": "source/manual/logit.html.md",
-            "range": {
-              "start": {
-                "line": 49,
-                "col": 4
-              },
-              "end": {
-                "line": 50,
-                "col": 68
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 73,
-              "other": 40
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "manual"
-            },
-            "evidence": [
-              {
-                "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                "line": 79,
-                "text": "#fc7fba73e70b"
-              },
-              {
-                "file": "source/manual/add-missing-user-events-to-site-search.html.md",
-                "line": 20,
-                "text": "#6fb4f73b61ee"
-              },
-              {
-                "file": "source/manual/add-support-new-language.html.md",
-                "line": 51,
-                "text": "#7d9e1ffb5704"
-              },
-              {
-                "file": "source/manual/amazonmq.html.md",
-                "line": 16,
-                "text": "#59b31d913a9c"
-              },
-              {
-                "file": "source/manual/cdn.html.md",
-                "line": 31,
-                "text": "#65747f9d1e87"
-              }
-            ]
-          },
-          {
-            "file": "source/manual/logit.html.md",
-            "range": {
-              "start": {
-                "line": 51,
-                "col": 4
-              },
-              "end": {
-                "line": 52,
-                "col": 11
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 73,
-              "other": 40
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "manual"
-            },
-            "evidence": [
-              {
-                "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                "line": 79,
-                "text": "#fc7fba73e70b"
-              },
-              {
-                "file": "source/manual/add-missing-user-events-to-site-search.html.md",
-                "line": 20,
-                "text": "#6fb4f73b61ee"
-              },
-              {
-                "file": "source/manual/add-support-new-language.html.md",
-                "line": 51,
-                "text": "#7d9e1ffb5704"
-              },
-              {
-                "file": "source/manual/amazonmq.html.md",
-                "line": 16,
-                "text": "#59b31d913a9c"
-              },
-              {
-                "file": "source/manual/cdn.html.md",
-                "line": 31,
-                "text": "#65747f9d1e87"
-              }
-            ]
-          },
-          {
-            "file": "source/manual/logit.html.md",
-            "range": {
-              "start": {
                 "line": 102,
                 "col": 14
               },
@@ -21833,7 +21102,7 @@
               163
             ],
             "counts": {
-              "all-ones": 45,
+              "all-ones": 46,
               "sequential": 30
             }
           },
@@ -21873,8 +21142,8 @@
               167
             ],
             "counts": {
-              "period": 58,
-              "none": 50
+              "period": 59,
+              "none": 51
             }
           },
           {
@@ -22023,8 +21292,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -22179,8 +21448,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -22281,7 +21550,7 @@
               27
             ],
             "counts": {
-              "all-ones": 45,
+              "all-ones": 46,
               "sequential": 30
             }
           },
@@ -22296,8 +21565,8 @@
               78
             ],
             "counts": {
-              "period": 58,
-              "none": 50
+              "period": 59,
+              "none": 51
             }
           },
           {
@@ -22664,8 +21933,8 @@
               168
             ],
             "counts": {
-              "period": 59,
-              "none": 50
+              "period": 60,
+              "none": 51
             }
           },
           {
@@ -22871,8 +22140,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -22923,8 +22192,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -23012,7 +22281,7 @@
               68
             ],
             "counts": {
-              "all-ones": 45,
+              "all-ones": 46,
               "sequential": 29
             }
           },
@@ -23031,8 +22300,8 @@
               84
             ],
             "counts": {
-              "period": 58,
-              "none": 51
+              "period": 59,
+              "none": 52
             }
           },
           {
@@ -23280,60 +22549,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "source/manual/pingdom.html.md",
-            "range": {
-              "start": {
-                "line": 39,
-                "col": 4
-              },
-              "end": {
-                "line": 41,
-                "col": 31
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 73,
-              "other": 40
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "manual"
-            },
-            "evidence": [
-              {
-                "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                "line": 79,
-                "text": "#fc7fba73e70b"
-              },
-              {
-                "file": "source/manual/add-missing-user-events-to-site-search.html.md",
-                "line": 20,
-                "text": "#6fb4f73b61ee"
-              },
-              {
-                "file": "source/manual/add-support-new-language.html.md",
-                "line": 51,
-                "text": "#7d9e1ffb5704"
-              },
-              {
-                "file": "source/manual/amazonmq.html.md",
-                "line": 16,
-                "text": "#59b31d913a9c"
-              },
-              {
-                "file": "source/manual/cdn.html.md",
-                "line": 31,
-                "text": "#65747f9d1e87"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "phrasing.purpose-clause",
@@ -23353,7 +22569,7 @@
               25
             ],
             "counts": {
-              "all-ones": 45,
+              "all-ones": 46,
               "sequential": 30
             }
           },
@@ -23374,8 +22590,8 @@
               39
             ],
             "counts": {
-              "period": 58,
-              "none": 50
+              "period": 59,
+              "none": 51
             }
           },
           {
@@ -24122,8 +23338,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 73,
-              "other": 40
+              "imperative": 74,
+              "other": 29
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -24188,7 +23404,7 @@
               24
             ],
             "counts": {
-              "all-ones": 46,
+              "all-ones": 47,
               "sequential": 29
             }
           },
@@ -24202,8 +23418,8 @@
               27
             ],
             "counts": {
-              "period": 59,
-              "none": 50
+              "period": 60,
+              "none": 51
             }
           },
           {
@@ -24346,7 +23562,7 @@
               35
             ],
             "counts": {
-              "all-ones": 45,
+              "all-ones": 46,
               "sequential": 30
             }
           },
@@ -24359,8 +23575,8 @@
               37
             ],
             "counts": {
-              "period": 58,
-              "none": 50
+              "period": 59,
+              "none": 51
             }
           },
           {
@@ -24491,7 +23707,7 @@
               43
             ],
             "counts": {
-              "all-ones": 45,
+              "all-ones": 46,
               "sequential": 30
             }
           },
@@ -24503,8 +23719,8 @@
               44
             ],
             "counts": {
-              "period": 58,
-              "none": 50
+              "period": 59,
+              "none": 51
             }
           },
           {
@@ -24886,58 +24102,6 @@
             "file": "source/manual/security-alerts.html.md",
             "range": {
               "start": {
-                "line": 16,
-                "col": 4
-              },
-              "end": {
-                "line": 16,
-                "col": 72
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 73,
-              "other": 40
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "manual"
-            },
-            "evidence": [
-              {
-                "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                "line": 79,
-                "text": "#fc7fba73e70b"
-              },
-              {
-                "file": "source/manual/add-missing-user-events-to-site-search.html.md",
-                "line": 20,
-                "text": "#6fb4f73b61ee"
-              },
-              {
-                "file": "source/manual/add-support-new-language.html.md",
-                "line": 51,
-                "text": "#7d9e1ffb5704"
-              },
-              {
-                "file": "source/manual/amazonmq.html.md",
-                "line": 16,
-                "text": "#59b31d913a9c"
-              },
-              {
-                "file": "source/manual/cdn.html.md",
-                "line": 31,
-                "text": "#65747f9d1e87"
-              }
-            ]
-          },
-          {
-            "file": "source/manual/security-alerts.html.md",
-            "range": {
-              "start": {
                 "line": 22,
                 "col": 5
               },
@@ -25266,7 +24430,7 @@
               16
             ],
             "counts": {
-              "all-ones": 46,
+              "all-ones": 47,
               "sequential": 29
             }
           },
@@ -25279,8 +24443,8 @@
               18
             ],
             "counts": {
-              "period": 58,
-              "none": 51
+              "period": 59,
+              "none": 52
             }
           },
           {
