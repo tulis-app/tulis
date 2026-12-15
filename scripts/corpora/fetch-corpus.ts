@@ -153,12 +153,130 @@ async function isUpToDate(
   }
 }
 
+/** Waits before try 2, 3, 4, ...; its length + 1 is the number of tries. */
+export interface RetryPolicy {
+  readonly waitsMs: readonly number[];
+  readonly sleep: (ms: number) => Promise<void>;
+}
+
+/**
+ * 4 tries, waiting 1, 2, then 4 minutes. `sleep` uses the global setTimeout,
+ * so Vitest fake timers control it.
+ */
+export const DEFAULT_RETRY_POLICY: RetryPolicy = {
+  waitsMs: [60_000, 120_000, 240_000],
+  sleep: (ms) =>
+    new Promise<void>((resolve) => {
+      setTimeout(resolve, ms);
+    }),
+};
+
+const MAX_MATCHED_MESSAGE_CHARS = 8 * 1024;
+
+// Lowercase pieces of git's own messages that mean "busy server or bad
+// network, try again". "remote error" alone is not one of them: git also
+// prints it for a commit the server does not have.
+const RETRYABLE_PHRASES: readonly string[] = [
+  "unable to handle this request due to load",
+  "could not resolve host",
+  "failed to connect",
+  "connection timed out",
+  "connection reset",
+  "connection refused",
+  "operation timed out",
+  "the remote end hung up unexpectedly",
+  "early eof",
+  "unexpected disconnect",
+  "rpc failed; curl",
+  "gnutls_handshake() failed",
+  "ssl_error_syscall",
+  "ssl connection timeout",
+  "timed out after",
+];
+
+// HTTP 429 or 5xx as git and curl print it. No digit may follow the code.
+const RETRYABLE_STATUS_PATTERNS: readonly RegExp[] = [
+  /returned error: (?:429|5\d\d)(?!\d)/,
+  /http (?:429|5\d\d)(?!\d)/,
+];
+
+/** True when the error looks like a busy or refusing server or a network failure. */
+export function isRetryableGitError(error: unknown): boolean {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+  const message = error.message
+    .slice(0, MAX_MATCHED_MESSAGE_CHARS)
+    .toLowerCase();
+  return (
+    RETRYABLE_PHRASES.some((phrase) => message.includes(phrase)) ||
+    RETRYABLE_STATUS_PATTERNS.some((pattern) => pattern.test(message))
+  );
+}
+
+export interface RetryNotice {
+  readonly step: string;
+  readonly nextTry: number;
+  readonly tries: number;
+  readonly waitMs: number;
+}
+
+export interface FetchCorpusOptions {
+  readonly onDownloadStart?: () => void;
+  readonly onRetry?: (notice: RetryNotice) => void;
+  readonly retry?: RetryPolicy;
+}
+
+/**
+ * Runs one git step that talks to the remote. A retryable failure waits and
+ * tries again; anything else is thrown at once, unchanged.
+ */
+async function runWithRetries(
+  git: GitRunner,
+  args: readonly string[],
+  cwd: string,
+  timeoutMs: number,
+  retry: RetryPolicy,
+  onRetry: (notice: RetryNotice) => void,
+): Promise<void> {
+  const tries = retry.waitsMs.length + 1;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await git(args, cwd, timeoutMs);
+      return;
+    } catch (error) {
+      if (!isRetryableGitError(error)) {
+        throw error;
+      }
+      const waitMs = retry.waitsMs[attempt - 1];
+      if (waitMs === undefined) {
+        throw tries === 1 || !(error instanceof Error)
+          ? error
+          : new Error(
+              `${error.message} (gave up after ${String(tries)} tries)`,
+              { cause: error },
+            );
+      }
+      onRetry({
+        step: args[0] ?? "(none)",
+        nextTry: attempt + 1,
+        tries,
+        waitMs,
+      });
+      await retry.sleep(waitMs);
+    }
+  }
+}
+
 async function downloadDocs(
   corpus: Corpus,
   repoDir: string,
   git: GitRunner,
+  retry: RetryPolicy,
+  onRetry: (notice: RetryNotice) => void,
 ): Promise<void> {
-  await git(
+  await runWithRetries(
+    git,
     [
       "fetch",
       "--quiet",
@@ -170,16 +288,21 @@ async function downloadDocs(
     ],
     repoDir,
     LONG_TIMEOUT_MS,
+    retry,
+    onRetry,
   );
   await git(
     ["sparse-checkout", "set", "--", corpus.docsPath],
     repoDir,
     SHORT_TIMEOUT_MS,
   );
-  await git(
+  await runWithRetries(
+    git,
     ["checkout", "--quiet", "--force", "-B", corpus.branch, corpus.commit],
     repoDir,
     LONG_TIMEOUT_MS,
+    retry,
+    onRetry,
   );
   await git(
     ["update-ref", `refs/remotes/origin/${corpus.branch}`, corpus.commit],
@@ -197,12 +320,13 @@ async function downloadDocs(
 /**
  * Brings one corpus to its pinned commit and docs path. `onDownloadStart` is
  * called only when a download is about to begin, so callers can say so.
+ * `onRetry` is called after a retryable failure, before the wait.
  */
 export async function fetchCorpus(
   corpus: Corpus,
   cacheDir: string,
   git: GitRunner,
-  onDownloadStart: () => void = () => undefined,
+  options: FetchCorpusOptions = {},
 ): Promise<FetchOutcome> {
   const repoDir = join(cacheDir, corpus.name);
   if (relative(cacheDir, repoDir) !== corpus.name) {
@@ -229,9 +353,25 @@ export async function fetchCorpus(
       SHORT_TIMEOUT_MS,
     );
   }
-  onDownloadStart();
-  await downloadDocs(corpus, repoDir, git);
+  options.onDownloadStart?.();
+  await downloadDocs(
+    corpus,
+    repoDir,
+    git,
+    options.retry ?? DEFAULT_RETRY_POLICY,
+    options.onRetry ?? (() => undefined),
+  );
   return "fetched";
+}
+
+/** "1 minute", "2 minutes", or whole seconds for a wait under a minute. */
+function describeWait(waitMs: number): string {
+  if (waitMs < 60_000) {
+    const seconds = Math.max(1, Math.round(waitMs / 1000));
+    return `${String(seconds)} second${seconds === 1 ? "" : "s"}`;
+  }
+  const minutes = Math.round(waitMs / 60_000);
+  return `${String(minutes)} minute${minutes === 1 ? "" : "s"}`;
 }
 
 /**
@@ -243,11 +383,22 @@ export async function fetchAllCorpora(
   cacheDir: string,
   git: GitRunner,
   log: (line: string) => void,
+  retry: RetryPolicy = DEFAULT_RETRY_POLICY,
 ): Promise<void> {
   for (const corpus of corpora) {
     const short = corpus.commit.slice(0, 7);
-    const outcome = await fetchCorpus(corpus, cacheDir, git, () => {
-      log(`${corpus.name}: fetching ${short}, docs only (${corpus.docsPath})`);
+    const outcome = await fetchCorpus(corpus, cacheDir, git, {
+      onDownloadStart: () => {
+        log(
+          `${corpus.name}: fetching ${short}, docs only (${corpus.docsPath})`,
+        );
+      },
+      onRetry: (notice) => {
+        log(
+          `${corpus.name}: the server was busy or refused the download. Trying again in ${describeWait(notice.waitMs)} (try ${String(notice.nextTry)} of ${String(notice.tries)}).`,
+        );
+      },
+      retry,
     });
     log(
       outcome === "fetched"

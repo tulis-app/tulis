@@ -23,7 +23,7 @@ jobs:
     name: Rerun the precision score
     runs-on: ubuntu-latest
     # The sample takes about 35 minutes on a fast laptop. A GitHub machine can
-    # be several times slower.
+    # be several times slower, and the download can wait between tries.
     timeout-minutes: 180
     steps:
       - name: Check out the code
@@ -41,11 +41,28 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Type check (also builds the code the scripts use)
         run: pnpm typecheck
-      # A fresh fetch on every run, on purpose: nothing is cached.
-      - name: Fetch the docs corpora
+      # The doc sets are kept after the first successful download and reused,
+      # but only for the same pin list. With no saved copy of its own, the job
+      # starts from the copy the "Corpus snapshots" check keeps for the same
+      # pin list. The fetch still checks every pin.
+      - name: Restore the saved doc sets
+        id: corpora-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/corpora
+          key: precision-corpora-${{ hashFiles('scripts/corpora/corpora.json') }}
+          restore-keys: corpora-${{ hashFiles('scripts/corpora/corpora.json') }}
+      - name: Fetch the docs corpora (checks every pin, downloads only what is missing)
         run: pnpm corpora
+      # Saved right after the download, so a later failure still keeps it.
+      - name: Save the doc sets for later runs
+        if: steps.corpora-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/corpora
+          key: precision-corpora-${{ hashFiles('scripts/corpora/corpora.json') }}
       # The sample holds text from other people's docs. It lives in the
-      # runner's temp folder, outside the repo, and is never uploaded or cached.
+      # runner's temp folder, outside the repo, and is never uploaded or saved.
       - name: Make the sample
         run: pnpm --silent precision:sample "$RUNNER_TEMP/precision-sample.yaml"
       - name: Fill in the published answers
