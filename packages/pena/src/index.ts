@@ -380,12 +380,20 @@ export { labelFormat } from "./admonitions/label-format.js";
 export { createAdmonitionSyntaxExtractor } from "./admonitions/admonition-syntax-extractor.js";
 export { createAdmonitionLabelFormatExtractor } from "./admonitions/admonition-label-format-extractor.js";
 export { findCodeBlocks, codeFence } from "./code-blocks/find-code-blocks.js";
-export type { CodeBlock, CodeFence } from "./code-blocks/find-code-blocks.js";
+export type {
+  BlockBefore,
+  CodeBlock,
+  CodeFence,
+} from "./code-blocks/find-code-blocks.js";
 export {
   LANGUAGE_GROUPS,
   languageGroup,
 } from "./code-blocks/language-groups.js";
 export type { LanguageGroup } from "./code-blocks/language-groups.js";
+export {
+  isOutputBlock,
+  mixesCommandsAndOutput,
+} from "./code-blocks/command-output.js";
 export { shellPrompt } from "./code-blocks/shell-prompt.js";
 export type { ShellPrompt } from "./code-blocks/shell-prompt.js";
 export { createCodeFenceExtractor } from "./code-blocks/code-fence-extractor.js";

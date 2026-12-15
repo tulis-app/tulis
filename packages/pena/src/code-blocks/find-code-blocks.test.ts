@@ -88,3 +88,83 @@ describe("findCodeBlocks", () => {
     expect(findCodeBlocks(doc)).toEqual([]);
   });
 });
+
+describe("findCodeBlocks before", () => {
+  const before = (text: string, syntax: "markdown" | "mdx" = "markdown") =>
+    findCodeBlocks(preparedDoc(text, syntax)).map((b) => b.before);
+
+  it("is the last non-blank line of a paragraph before", () => {
+    expect(before("First line.\nRun this:  \n\n```\nx\n```\n")).toEqual([
+      { kind: "text", lastLine: "Run this:" },
+    ]);
+  });
+
+  it("is the language of a code block before", () => {
+    expect(
+      before("```bash\nls\n```\n\n```\nx\n```\n\n~~~yaml\ny\n~~~\n"),
+    ).toEqual([
+      undefined,
+      { kind: "code", lang: "bash" },
+      { kind: "code", lang: undefined },
+    ]);
+  });
+
+  it("is undefined after a heading, a list, HTML or at the start", () => {
+    expect(
+      before(
+        "```\nfirst\n```\n\n# Title\n\n```\nx\n```\n\n- item\n\n```\ny\n```\n\n<div></div>\n\n```\nz\n```\n",
+      ),
+    ).toEqual([undefined, undefined, undefined, undefined]);
+  });
+
+  it("looks only at the same parent", () => {
+    expect(before("Intro:\n\n1. Step\n\n   ```\n   x\n   ```\n")).toEqual([
+      { kind: "text", lastLine: "Step" },
+    ]);
+    expect(
+      before(
+        "1. Run it, and the output is:\n\n   ```\n   NAME   AGE\n   ```\n",
+      ),
+    ).toEqual([{ kind: "text", lastLine: "Run it, and the output is:" }]);
+  });
+
+  it("keeps the last 300 characters of a long lead-in line", () => {
+    const line = "a".repeat(700) + "b".repeat(300);
+    const [found] = before(`${line}\n\n\`\`\`\nx\n\`\`\`\n`);
+    expect(found).toEqual({ kind: "text", lastLine: "b".repeat(300) });
+    const long = "x".repeat(1000);
+    const [other] = before(`${long}\n\n\`\`\`\nx\n\`\`\`\n`);
+    expect(other).toEqual({ kind: "text", lastLine: "x".repeat(300) });
+  });
+
+  it("reads a paragraph with CRLF line endings", () => {
+    expect(
+      before("Intro\r\nThe output is:\r\n\r\n```\r\nx\r\n```\r\n"),
+    ).toEqual([{ kind: "text", lastLine: "The output is:" }]);
+  });
+
+  it("works after MDX JSX that the walk skips", () => {
+    expect(
+      before("Lead:\n\n<Note>\n\ntext\n\n</Note>\n\n```\nx\n```\n", "mdx"),
+    ).toEqual([undefined]);
+  });
+});
+
+describe("findCodeBlocks before on a parent with many children", () => {
+  it(
+    "stays fast with 40,000 code blocks in one list item",
+    { timeout: 30_000 },
+    () => {
+      // Looking each child up from the start of its parent would take about
+      // 180 ms here; the forward lookup takes about 10 ms.
+      const text = "- item\n\n" + "  ```\n  x\n  ```\n\n".repeat(40_000);
+      const doc = preparedDoc(text, "markdown");
+      const started = performance.now();
+      const found = findCodeBlocks(doc);
+      const elapsed = performance.now() - started;
+      expect(found).toHaveLength(40_000);
+      expect(found[39_999]?.before).toEqual({ kind: "code", lang: undefined });
+      expect(elapsed).toBeLessThan(120);
+    },
+  );
+});

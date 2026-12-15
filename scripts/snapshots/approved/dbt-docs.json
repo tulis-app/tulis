@@ -529,14 +529,14 @@
           "dimension": "code.lang-tag",
           "status": "convention",
           "winner": "present",
-          "totalObservations": 4723,
-          "docs": 777,
+          "totalObservations": 4484,
+          "docs": 764,
           "values": [
             {
               "value": "present",
-              "observations": 4459,
-              "docs": 749,
-              "share": 0.9441,
+              "observations": 4267,
+              "docs": 737,
+              "share": 0.9516,
               "evidence": [
                 {
                   "file": "website/docs/best-practices/best-practice-workflows.md",
@@ -556,15 +556,15 @@
                 },
                 {
                   "file": "website/docs/reference/advanced-config-usage.md",
-                  "line": 9
+                  "line": 25
                 }
               ]
             },
             {
               "value": "missing",
-              "observations": 264,
-              "docs": 125,
-              "share": 0.0559,
+              "observations": 217,
+              "docs": 100,
+              "share": 0.0484,
               "evidence": []
             }
           ],
@@ -575,22 +575,22 @@
           "dimension": "code.shell-prompt",
           "status": "convention",
           "winner": "none",
-          "totalObservations": 890,
-          "docs": 231,
+          "totalObservations": 800,
+          "docs": 212,
           "values": [
             {
               "value": "none",
-              "observations": 842,
-              "docs": 211,
-              "share": 0.9461,
+              "observations": 772,
+              "docs": 198,
+              "share": 0.965,
               "evidence": [
                 {
                   "file": "website/docs/best-practices/best-practice-workflows.md",
                   "line": 118
                 },
                 {
-                  "file": "website/docs/docs/build/about-static-analysis.md",
-                  "line": 134
+                  "file": "website/docs/docs/build/data-tests.md",
+                  "line": 281
                 },
                 {
                   "file": "website/docs/faqs/Core/install-pip-best-practices.md",
@@ -608,9 +608,9 @@
             },
             {
               "value": "dollar",
-              "observations": 48,
-              "docs": 29,
-              "share": 0.0539,
+              "observations": 28,
+              "docs": 16,
+              "share": 0.035,
               "evidence": []
             }
           ],
@@ -16914,14 +16914,14 @@
             "dimension": "code.shell-prompt",
             "status": "no-clear-convention",
             "winner": null,
-            "totalObservations": 35,
-            "docs": 24,
+            "totalObservations": 29,
+            "docs": 19,
             "values": [
               {
                 "value": "none",
-                "observations": 22,
-                "docs": 15,
-                "share": 0.6286,
+                "observations": 20,
+                "docs": 13,
+                "share": 0.6897,
                 "evidence": [
                   {
                     "file": "website/docs/faqs/Core/install-pip-best-practices.md",
@@ -16940,21 +16940,17 @@
                     "line": 11
                   },
                   {
-                    "file": "website/docs/faqs/Troubleshooting/dispatch-could-not-find-package.md",
-                    "line": 11
+                    "file": "website/docs/faqs/Troubleshooting/git-revlist-error.md",
+                    "line": 10
                   }
                 ]
               },
               {
                 "value": "dollar",
-                "observations": 13,
-                "docs": 10,
-                "share": 0.3714,
+                "observations": 9,
+                "docs": 7,
+                "share": 0.3103,
                 "evidence": [
-                  {
-                    "file": "website/docs/faqs/Project/why-so-many-macros.md",
-                    "line": 11
-                  },
                   {
                     "file": "website/docs/faqs/Runs/run-downstream-of-seed.md",
                     "line": 13
@@ -16970,6 +16966,10 @@
                   {
                     "file": "website/docs/faqs/Tests/testing-sources.md",
                     "line": 19
+                  },
+                  {
+                    "file": "website/docs/faqs/Runs/run-one-model.md",
+                    "line": 11
                   }
                 ]
               }
@@ -18317,60 +18317,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "website/docs/docs/build/custom-aliases.md",
-            "range": {
-              "start": {
-                "line": 184,
-                "col": 1
-              },
-              "end": {
-                "line": 193,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 258,
-              "missing": 50
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "docs"
-            },
-            "evidence": [
-              {
-                "file": "website/docs/docs/build/about-metricflow.md",
-                "line": 148,
-                "text": "#51a60cccd93f"
-              },
-              {
-                "file": "website/docs/docs/build/about-static-analysis.md",
-                "line": 110,
-                "text": "#b1b8d9116629"
-              },
-              {
-                "file": "website/docs/docs/build/analyses.md",
-                "line": 21,
-                "text": "#951ed7ab5a5d"
-              },
-              {
-                "file": "website/docs/docs/build/conversion-metrics.md",
-                "line": 87,
-                "text": "#b14c76d07bdc"
-              },
-              {
-                "file": "website/docs/docs/build/cumulative-metrics.md",
-                "line": 75,
-                "text": "#129b18985ace"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "phrasing.purpose-clause",
@@ -19495,8 +19442,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 258,
-              "missing": 50
+              "present": 255,
+              "missing": 40
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -19524,9 +19471,9 @@
                 "text": "#fb257cd8cc1b"
               },
               {
-                "file": "website/docs/docs/dbt-apis/schema-discovery-environment-applied-exposures.mdx",
+                "file": "website/docs/docs/dbt-apis/schema-discovery-environment-applied-lineage.mdx",
                 "line": 27,
-                "text": "#2de6b7339fcf"
+                "text": "#a5e2c893a979"
               }
             ]
           },
@@ -19547,8 +19494,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 258,
-              "missing": 50
+              "present": 255,
+              "missing": 40
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -19576,9 +19523,9 @@
                 "text": "#fb257cd8cc1b"
               },
               {
-                "file": "website/docs/docs/dbt-apis/schema-discovery-environment-applied-exposures.mdx",
+                "file": "website/docs/docs/dbt-apis/schema-discovery-environment-applied-lineage.mdx",
                 "line": 27,
-                "text": "#2de6b7339fcf"
+                "text": "#a5e2c893a979"
               }
             ]
           },
@@ -25546,58 +25493,6 @@
                 "text": "#0e384014133b"
               }
             ]
-          },
-          {
-            "file": "website/docs/docs/deploy/ci-jobs.md",
-            "range": {
-              "start": {
-                "line": 275,
-                "col": 1
-              },
-              "end": {
-                "line": 283,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 258,
-              "missing": 50
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "docs"
-            },
-            "evidence": [
-              {
-                "file": "website/docs/docs/deploy/dbt-state-cicd.md",
-                "line": 45,
-                "text": "#5af43c6bec96"
-              },
-              {
-                "file": "website/docs/docs/deploy/dbt-state-deferral.md",
-                "line": 18,
-                "text": "#541df6cfa0d7"
-              },
-              {
-                "file": "website/docs/docs/deploy/dbt-state-examples.md",
-                "line": 38,
-                "text": "#de3f60d40452"
-              },
-              {
-                "file": "website/docs/docs/deploy/dbt-state-migration.md",
-                "line": 48,
-                "text": "#1999aa9bb0f8"
-              },
-              {
-                "file": "website/docs/docs/deploy/dbt-state-oauth.md",
-                "line": 62,
-                "text": "#d503d7afedfb"
-              }
-            ]
           }
         ],
         "noClearConvention": [
@@ -26385,8 +26280,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 258,
-              "missing": 50
+              "present": 255,
+              "missing": 40
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -29919,8 +29814,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 51,
-              "missing": 3
+              "present": 46,
+              "missing": 2
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -29966,18 +29861,6 @@
             "counts": {
               "shell": 18,
               "bash": 5
-            }
-          },
-          {
-            "checkId": "code.shell-prompt",
-            "name": "Shell prompt",
-            "lines": [
-              19,
-              44
-            ],
-            "counts": {
-              "none": 15,
-              "dollar": 9
             }
           },
           {
@@ -30513,8 +30396,8 @@
               15
             ],
             "counts": {
-              "none": 14,
-              "dollar": 10
+              "none": 12,
+              "dollar": 7
             }
           },
           {
@@ -32992,112 +32875,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "website/docs/reference/commands/run-operation.md",
-            "range": {
-              "start": {
-                "line": 34,
-                "col": 1
-              },
-              "end": {
-                "line": 51,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 303,
-              "missing": 52
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "reference"
-            },
-            "evidence": [
-              {
-                "file": "website/docs/reference/commands/build.md",
-                "line": 28,
-                "text": "#14bb3efaaa7e"
-              },
-              {
-                "file": "website/docs/reference/commands/check.md",
-                "line": 13,
-                "text": "#d6645eff7c0f"
-              },
-              {
-                "file": "website/docs/reference/commands/clean.md",
-                "line": 23,
-                "text": "#42b1dc41fa48"
-              },
-              {
-                "file": "website/docs/reference/commands/clone.md",
-                "line": 21,
-                "text": "#e101b70c2a07"
-              },
-              {
-                "file": "website/docs/reference/commands/cmd-docs.md",
-                "line": 26,
-                "text": "#d9e8b4a6aad9"
-              }
-            ]
-          },
-          {
-            "file": "website/docs/reference/commands/run-operation.md",
-            "range": {
-              "start": {
-                "line": 69,
-                "col": 1
-              },
-              "end": {
-                "line": 72,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 303,
-              "missing": 52
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "reference"
-            },
-            "evidence": [
-              {
-                "file": "website/docs/reference/commands/build.md",
-                "line": 28,
-                "text": "#14bb3efaaa7e"
-              },
-              {
-                "file": "website/docs/reference/commands/check.md",
-                "line": 13,
-                "text": "#d6645eff7c0f"
-              },
-              {
-                "file": "website/docs/reference/commands/clean.md",
-                "line": 23,
-                "text": "#42b1dc41fa48"
-              },
-              {
-                "file": "website/docs/reference/commands/clone.md",
-                "line": 21,
-                "text": "#e101b70c2a07"
-              },
-              {
-                "file": "website/docs/reference/commands/cmd-docs.md",
-                "line": 26,
-                "text": "#d9e8b4a6aad9"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "code.lang-name.shell",
@@ -33214,58 +32992,6 @@
                 "text": "#ced18d8847ff"
               }
             ]
-          },
-          {
-            "file": "website/docs/reference/dbt-jinja-functions/flags.md",
-            "range": {
-              "start": {
-                "line": 53,
-                "col": 1
-              },
-              "end": {
-                "line": 70,
-                "col": 4
-              }
-            },
-            "checkId": "code.shell-prompt",
-            "name": "Shell prompt",
-            "found": "dollar",
-            "expected": "none",
-            "counts": {
-              "none": 72,
-              "dollar": 9
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "reference"
-            },
-            "evidence": [
-              {
-                "file": "website/docs/reference/dbt-jinja-functions/doc.md",
-                "line": 92,
-                "text": "#45a54aee5665"
-              },
-              {
-                "file": "website/docs/reference/dbt-jinja-functions/env_var.md",
-                "line": 26,
-                "text": "#02c6a9948193"
-              },
-              {
-                "file": "website/docs/reference/dbt-jinja-functions/target.md",
-                "line": 58,
-                "text": "#5b2b58b73abe"
-              },
-              {
-                "file": "website/docs/reference/commands/build.md",
-                "line": 28,
-                "text": "#14bb3efaaa7e"
-              },
-              {
-                "file": "website/docs/reference/global-configs/about-global-configs.md",
-                "line": 166,
-                "text": "#7807e4a1ef9b"
-              }
-            ]
           }
         ],
         "noClearConvention": [
@@ -33340,60 +33066,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "website/docs/reference/dbt-jinja-functions/on-run-end-context.md",
-            "range": {
-              "start": {
-                "line": 141,
-                "col": 1
-              },
-              "end": {
-                "line": 161,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 303,
-              "missing": 52
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "reference"
-            },
-            "evidence": [
-              {
-                "file": "website/docs/reference/dbt-jinja-functions/adapter.md",
-                "line": 52,
-                "text": "#3cc91c0282bd"
-              },
-              {
-                "file": "website/docs/reference/dbt-jinja-functions/as_bool.md",
-                "line": 19,
-                "text": "#462b72e2fb33"
-              },
-              {
-                "file": "website/docs/reference/dbt-jinja-functions/as_number.md",
-                "line": 19,
-                "text": "#67a4df47ea42"
-              },
-              {
-                "file": "website/docs/reference/dbt-jinja-functions/config.md",
-                "line": 52,
-                "text": "#b294ddb287d8"
-              },
-              {
-                "file": "website/docs/reference/dbt-jinja-functions/cross-database-macros.md",
-                "line": 132,
-                "text": "#7fafc12880ef"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "code.lang-name.yaml",
@@ -33542,8 +33215,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 303,
-              "missing": 52
+              "present": 301,
+              "missing": 38
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -34399,8 +34072,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 303,
-              "missing": 52
+              "present": 301,
+              "missing": 38
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -34503,8 +34176,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 303,
-              "missing": 52
+              "present": 301,
+              "missing": 38
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -34607,8 +34280,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 303,
-              "missing": 52
+              "present": 301,
+              "missing": 38
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -35066,8 +34739,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 303,
-              "missing": 52
+              "present": 301,
+              "missing": 38
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -35118,8 +34791,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 303,
-              "missing": 52
+              "present": 301,
+              "missing": 38
             },
             "countsFrom": {
               "kind": "doc-type",

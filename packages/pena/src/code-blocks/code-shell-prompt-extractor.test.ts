@@ -26,4 +26,32 @@ describe("createCodeShellPromptExtractor", () => {
       ["code.shell-prompt=dollar", "code.shell-prompt=none"],
     );
   });
+
+  it("records nothing for a shell block that mixes commands and output", () => {
+    const doc = prepareDoc(
+      "```shell\n$ dbt run\nRunning with dbt=1.7\n```\n\n```shell\n$ ls\n```\n",
+      "markdown",
+    );
+    if (doc.kind !== "prepared") throw new Error("not prepared");
+    const result = runExtractors(
+      createExtractorRegistry([createCodeShellPromptExtractor()]),
+      doc,
+    );
+    expect(result.problems).toEqual([]);
+    expect(result.observations.map((o) => o.value)).toEqual(["dollar"]);
+    expect(result.observations.map((o) => o.line)).toEqual([6]);
+  });
+
+  it("records nothing for a shell-tagged block that is a table of output", () => {
+    const doc = prepareDoc(
+      "```text\nx\n```\n\n```bash\nNAME   AGE\nweb   1m\n```\n",
+      "markdown",
+    );
+    if (doc.kind !== "prepared") throw new Error("not prepared");
+    const result = runExtractors(
+      createExtractorRegistry([createCodeShellPromptExtractor()]),
+      doc,
+    );
+    expect(result.observations).toEqual([]);
+  });
 });

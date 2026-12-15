@@ -526,14 +526,14 @@
           "dimension": "code.lang-tag",
           "status": "convention",
           "winner": "present",
-          "totalObservations": 2932,
-          "docs": 419,
+          "totalObservations": 2588,
+          "docs": 415,
           "values": [
             {
               "value": "present",
-              "observations": 2549,
-              "docs": 372,
-              "share": 0.8694,
+              "observations": 2225,
+              "docs": 369,
+              "share": 0.8597,
               "evidence": [
                 {
                   "file": "docs/sources/administration/announcement-banner/_index.md",
@@ -559,9 +559,9 @@
             },
             {
               "value": "missing",
-              "observations": 383,
-              "docs": 122,
-              "share": 0.1306,
+              "observations": 363,
+              "docs": 116,
+              "share": 0.1403,
               "evidence": []
             }
           ],
@@ -572,14 +572,14 @@
           "dimension": "code.shell-prompt",
           "status": "convention",
           "winner": "none",
-          "totalObservations": 607,
+          "totalObservations": 586,
           "docs": 132,
           "values": [
             {
               "value": "none",
-              "observations": 596,
+              "observations": 577,
               "docs": 129,
-              "share": 0.9819,
+              "share": 0.9846,
               "evidence": [
                 {
                   "file": "docs/sources/administration/cli.md",
@@ -605,9 +605,9 @@
             },
             {
               "value": "dollar",
-              "observations": 11,
+              "observations": 9,
               "docs": 7,
-              "share": 0.0181,
+              "share": 0.0154,
               "evidence": []
             }
           ],
@@ -14207,14 +14207,14 @@
             "dimension": "code.lang-tag",
             "status": "no-clear-convention",
             "winner": null,
-            "totalObservations": 327,
+            "totalObservations": 302,
             "docs": 41,
             "values": [
               {
                 "value": "present",
-                "observations": 227,
-                "docs": 34,
-                "share": 0.6942,
+                "observations": 211,
+                "docs": 33,
+                "share": 0.6987,
                 "evidence": [
                   {
                     "file": "docs/sources/alerting/alerting-rules/alerting-migration.md",
@@ -14240,9 +14240,9 @@
               },
               {
                 "value": "missing",
-                "observations": 100,
-                "docs": 20,
-                "share": 0.3058,
+                "observations": 91,
+                "docs": 18,
+                "share": 0.3013,
                 "evidence": [
                   {
                     "file": "docs/sources/alerting/alerting-rules/alerting-migration.md",
@@ -14459,14 +14459,14 @@
             "dimension": "code.lang-tag",
             "status": "no-clear-convention",
             "winner": null,
-            "totalObservations": 109,
+            "totalObservations": 107,
             "docs": 13,
             "values": [
               {
                 "value": "present",
-                "observations": 56,
+                "observations": 55,
                 "docs": 10,
-                "share": 0.5138,
+                "share": 0.514,
                 "evidence": [
                   {
                     "file": "docs/sources/shared/alerts/alerting_provisioning.md",
@@ -14478,7 +14478,7 @@
                   },
                   {
                     "file": "docs/sources/shared/datasources/tempo-search-traceql.md",
-                    "line": 84
+                    "line": 90
                   },
                   {
                     "file": "docs/sources/shared/developers/authentication.md",
@@ -14492,9 +14492,9 @@
               },
               {
                 "value": "missing",
-                "observations": 53,
+                "observations": 52,
                 "docs": 7,
-                "share": 0.4862,
+                "share": 0.486,
                 "evidence": [
                   {
                     "file": "docs/sources/shared/alerts/alerting_provisioning.md",
@@ -14514,7 +14514,7 @@
                   },
                   {
                     "file": "docs/sources/shared/alerts/template-language.md",
-                    "line": 107
+                    "line": 216
                   }
                 ]
               }
@@ -14673,14 +14673,14 @@
             "dimension": "code.lang-tag",
             "status": "no-clear-convention",
             "winner": null,
-            "totalObservations": 99,
-            "docs": 24,
+            "totalObservations": 92,
+            "docs": 23,
             "values": [
               {
                 "value": "present",
-                "observations": 68,
-                "docs": 19,
-                "share": 0.6869,
+                "observations": 62,
+                "docs": 18,
+                "share": 0.6739,
                 "evidence": [
                   {
                     "file": "docs/sources/visualizations/dashboards/assess-dashboard-usage/index.md",
@@ -14706,9 +14706,9 @@
               },
               {
                 "value": "missing",
-                "observations": 31,
+                "observations": 30,
                 "docs": 8,
-                "share": 0.3131,
+                "share": 0.3261,
                 "evidence": [
                   {
                     "file": "docs/sources/visualizations/dashboards/build-dashboards/create-dashboard-url-variables/index.md",
@@ -16461,14 +16461,14 @@
             "dimension": "code.lang-tag",
             "status": "no-clear-convention",
             "winner": null,
-            "totalObservations": 108,
-            "docs": 15,
+            "totalObservations": 102,
+            "docs": 14,
             "values": [
               {
                 "value": "present",
-                "observations": 70,
+                "observations": 68,
                 "docs": 14,
-                "share": 0.6481,
+                "share": 0.6667,
                 "evidence": [
                   {
                     "file": "docs/sources/tutorials/alerting-get-started-pt2/index.md",
@@ -16494,9 +16494,9 @@
               },
               {
                 "value": "missing",
-                "observations": 38,
-                "docs": 12,
-                "share": 0.3519,
+                "observations": 34,
+                "docs": 11,
+                "share": 0.3333,
                 "evidence": [
                   {
                     "file": "docs/sources/tutorials/alerting-get-started-pt2/index.md",
@@ -17134,7 +17134,7 @@
             ],
             "counts": {
               "present": 28,
-              "missing": 14
+              "missing": 13
             }
           },
           {
@@ -17195,20 +17195,6 @@
         "warnings": [],
         "flags": [],
         "noClearConvention": [
-          {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              101,
-              109,
-              118,
-              126
-            ],
-            "counts": {
-              "present": 28,
-              "missing": 15
-            }
-          },
           {
             "checkId": "phrasing.purpose-clause",
             "name": "Purpose clause position",
@@ -17283,7 +17269,7 @@
             "expected": "present",
             "counts": {
               "present": 29,
-              "missing": 14
+              "missing": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -17375,7 +17361,7 @@
             "expected": "present",
             "counts": {
               "present": 29,
-              "missing": 14
+              "missing": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -17427,7 +17413,7 @@
             "expected": "present",
             "counts": {
               "present": 29,
-              "missing": 14
+              "missing": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -18198,7 +18184,7 @@
             "expected": "present",
             "counts": {
               "present": 28,
-              "missing": 14
+              "missing": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -18250,7 +18236,7 @@
             "expected": "present",
             "counts": {
               "present": 28,
-              "missing": 14
+              "missing": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -19049,8 +19035,8 @@
               310
             ],
             "counts": {
-              "present": 33,
-              "missing": 19
+              "present": 32,
+              "missing": 17
             }
           },
           {
@@ -19177,7 +19163,6 @@
               68,
               72,
               80,
-              86,
               94,
               100,
               104,
@@ -19194,8 +19179,8 @@
               244
             ],
             "counts": {
-              "present": 33,
-              "missing": 19
+              "present": 32,
+              "missing": 17
             }
           },
           {
@@ -19239,8 +19224,8 @@
               48
             ],
             "counts": {
-              "present": 33,
-              "missing": 20
+              "present": 32,
+              "missing": 18
             }
           },
           {
@@ -20124,8 +20109,8 @@
               95
             ],
             "counts": {
-              "present": 33,
-              "missing": 20
+              "present": 32,
+              "missing": 18
             }
           },
           {
@@ -20471,8 +20456,8 @@
               64
             ],
             "counts": {
-              "present": 33,
-              "missing": 20
+              "present": 32,
+              "missing": 18
             }
           },
           {
@@ -21253,9 +21238,7 @@
             "checkId": "code.lang-tag",
             "name": "Language tag on code blocks",
             "lines": [
-              51,
               67,
-              98,
               121,
               131,
               150,
@@ -21263,19 +21246,14 @@
               204,
               220,
               230,
-              239,
               264,
-              291,
               310,
-              345,
               364,
-              382,
-              400,
-              414
+              400
             ],
             "counts": {
-              "present": 33,
-              "missing": 19
+              "present": 32,
+              "missing": 18
             }
           },
           {
@@ -22223,8 +22201,8 @@
               816
             ],
             "counts": {
-              "present": 33,
-              "missing": 20
+              "present": 32,
+              "missing": 18
             }
           },
           {
@@ -22299,26 +22277,20 @@
               87,
               93,
               99,
-              109,
               115,
               121,
               136,
               148,
               165,
-              169,
               177,
-              181,
               187,
-              191,
               211,
-              215,
-              232,
               238,
               247
             ],
             "counts": {
-              "present": 33,
-              "missing": 19
+              "present": 32,
+              "missing": 17
             }
           },
           {
@@ -22480,7 +22452,7 @@
             "expected": "present",
             "counts": {
               "present": 46,
-              "missing": 4
+              "missing": 3
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -24006,7 +23978,7 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 104,
+              "present": 103,
               "missing": 19
             },
             "countsFrom": {
@@ -24058,7 +24030,7 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 104,
+              "present": 103,
               "missing": 19
             },
             "countsFrom": {
@@ -24110,7 +24082,7 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 104,
+              "present": 103,
               "missing": 19
             },
             "countsFrom": {
@@ -24162,7 +24134,7 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 104,
+              "present": 103,
               "missing": 19
             },
             "countsFrom": {
@@ -24214,7 +24186,7 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 104,
+              "present": 103,
               "missing": 19
             },
             "countsFrom": {
@@ -24266,7 +24238,7 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 104,
+              "present": 103,
               "missing": 19
             },
             "countsFrom": {
@@ -24318,7 +24290,7 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 104,
+              "present": 103,
               "missing": 19
             },
             "countsFrom": {
@@ -24370,7 +24342,7 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 104,
+              "present": 103,
               "missing": 19
             },
             "countsFrom": {
@@ -25142,7 +25114,7 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 103,
+              "present": 102,
               "missing": 19
             },
             "countsFrom": {
@@ -25491,7 +25463,7 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 103,
+              "present": 102,
               "missing": 19
             },
             "countsFrom": {
@@ -26305,7 +26277,7 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 104,
+              "present": 103,
               "missing": 19
             },
             "countsFrom": {
@@ -28542,7 +28514,7 @@
             "expected": "present",
             "counts": {
               "present": 48,
-              "missing": 23
+              "missing": 22
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -29212,7 +29184,7 @@
             "expected": "present",
             "counts": {
               "present": 48,
-              "missing": 23
+              "missing": 22
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -29722,7 +29694,7 @@
             "expected": "present",
             "counts": {
               "present": 49,
-              "missing": 23
+              "missing": 22
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -29774,7 +29746,7 @@
             "expected": "present",
             "counts": {
               "present": 49,
-              "missing": 23
+              "missing": 22
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -29878,7 +29850,7 @@
             "expected": "present",
             "counts": {
               "present": 49,
-              "missing": 23
+              "missing": 22
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -29930,7 +29902,7 @@
             "expected": "present",
             "counts": {
               "present": 49,
-              "missing": 23
+              "missing": 22
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -29982,7 +29954,7 @@
             "expected": "present",
             "counts": {
               "present": 49,
-              "missing": 23
+              "missing": 22
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -30034,7 +30006,7 @@
             "expected": "present",
             "counts": {
               "present": 49,
-              "missing": 23
+              "missing": 22
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -30086,7 +30058,7 @@
             "expected": "present",
             "counts": {
               "present": 49,
-              "missing": 23
+              "missing": 22
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -30190,7 +30162,7 @@
             "expected": "present",
             "counts": {
               "present": 49,
-              "missing": 23
+              "missing": 22
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -30295,7 +30267,7 @@
             "expected": "present",
             "counts": {
               "present": 49,
-              "missing": 23
+              "missing": 22
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -32313,7 +32285,7 @@
               101
             ],
             "counts": {
-              "present": 19,
+              "present": 18,
               "missing": 7
             }
           },
@@ -32913,7 +32885,7 @@
               342
             ],
             "counts": {
-              "present": 18,
+              "present": 17,
               "missing": 8
             }
           },
@@ -33301,7 +33273,7 @@
               160
             ],
             "counts": {
-              "present": 19,
+              "present": 18,
               "missing": 7
             }
           },
@@ -33528,7 +33500,7 @@
               173
             ],
             "counts": {
-              "present": 18,
+              "present": 17,
               "missing": 8
             }
           },

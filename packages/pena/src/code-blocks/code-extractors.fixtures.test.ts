@@ -147,7 +147,7 @@ const CASES: readonly (readonly [
     "```bash\nls\n```\n\n~~~\nx\n~~~",
     {
       fence: ["backticks", "tildes"],
-      tag: ["present", "missing"],
+      tag: ["present"],
       name: ["code.lang-name.shell=bash"],
       prompt: ["none"],
     },
@@ -158,6 +158,100 @@ describe("code extractor fixtures", () => {
   for (const [number, text, expected, syntax] of CASES) {
     it(`case ${String(number)}`, () => {
       expect(run(text, syntax)).toEqual(expected);
+    });
+  }
+});
+
+const SHELL_KUBECTL = "```shell\nkubectl get pods\n```";
+const TABLE = "NAME   READY   STATUS\nweb-1   1/1   Running";
+
+function fenced(value: string, lang = ""): string {
+  return "```" + lang + "\n" + value + "\n```";
+}
+
+const OUTPUT_CASES: readonly (readonly [number, string, string[], string[]])[] =
+  [
+    [
+      22,
+      `Run:\n\n${SHELL_KUBECTL}\n\nThe output is similar to:\n\n${fenced(TABLE)}`,
+      ["present"],
+      ["none"],
+    ],
+    [23, `${fenced("ls", "bash")}\n\n${fenced("x")}`, ["present"], ["none"]],
+    [
+      24,
+      `${fenced("a: 1", "yaml")}\n\n${fenced("x")}`,
+      ["present", "missing"],
+      [],
+    ],
+    [
+      25,
+      `${fenced("ls", "shell")}\n\n${fenced("ls", "bash")}`,
+      ["present", "present"],
+      ["none", "none"],
+    ],
+    [26, fenced("$ dbt run\nRunning with dbt=1.7", "shell"), [], []],
+    [
+      27,
+      fenced("$ kubectl logs a\n$ kubectl logs b", "shell"),
+      ["present"],
+      ["dollar"],
+    ],
+    [
+      28,
+      fenced("$ helm install x \\\n  --set y=1", "shell"),
+      ["present"],
+      ["dollar"],
+    ],
+    [29, fenced("# Example\n$ cat -- -l\n\nhello", "shell"), [], []],
+    [
+      30,
+      'The `toUpper` function returns all text in uppercase:\n\n```\n{{ toUpper "Hello" }}\n```',
+      ["missing"],
+      [],
+    ],
+    [
+      31,
+      `You can check the logs on the pods:\n\n${fenced("$ kubectl logs x", "bash")}`,
+      ["present"],
+      ["dollar"],
+    ],
+    [
+      32,
+      `If all goes well, you should see the following message in the console.\n\n${fenced("MSH|^~\\&|CL")}`,
+      [],
+      [],
+    ],
+    [
+      33,
+      `Fails with this error:\n\n${fenced("An error occurred (InvalidRequestException)")}`,
+      [],
+      [],
+    ],
+    [
+      34,
+      fenced("Add TOTP:   POST /auth/mfa/enroll\n{ method: 'totp' }"),
+      ["missing"],
+      [],
+    ],
+    [35, fenced("Name:         example\nNamespace:    default"), [], []],
+    [36, fenced("12:48:17 | Concurrency: 1 threads"), [], []],
+    [37, fenced("Error from server (BadRequest): x"), [], []],
+    [38, fenced("Errors are listed below"), ["missing"], []],
+    [
+      39,
+      "1. Run the following, and the output is:\n\n   ```\n   NAME   AGE\n   x   1m\n   ```",
+      [],
+      [],
+    ],
+  ];
+
+describe("code extractor fixtures for command output", () => {
+  for (const [number, text, tag, prompt] of OUTPUT_CASES) {
+    it(`case ${String(number)}`, () => {
+      const answer = run(text);
+      expect(answer.tag).toEqual(tag);
+      expect(answer.prompt).toEqual(prompt);
     });
   }
 });

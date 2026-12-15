@@ -1,5 +1,6 @@
 import type { DocumentExtractor } from "../extract/extractor.js";
 import type { Finding } from "../extract/observation.js";
+import { isOutputBlock } from "./command-output.js";
 import { findCodeBlocks } from "./find-code-blocks.js";
 import { languageGroup } from "./language-groups.js";
 import { shellPrompt } from "./shell-prompt.js";
@@ -14,6 +15,7 @@ export function createCodeShellPromptExtractor(): DocumentExtractor {
       for (const block of findCodeBlocks(doc)) {
         if (block.lang === undefined) continue;
         if (languageGroup(block.lang) !== "shell") continue;
+        if (isOutputBlock(block)) continue;
         const value = shellPrompt(block.value);
         if (value === undefined) continue;
         findings.push({
