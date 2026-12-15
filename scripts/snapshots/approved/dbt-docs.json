@@ -833,14 +833,14 @@
           "dimension": "procedure.intro",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 554,
-          "docs": 254,
+          "totalObservations": 568,
+          "docs": 262,
           "values": [
             {
               "value": "colon",
-              "observations": 388,
-              "docs": 201,
-              "share": 0.7004,
+              "observations": 396,
+              "docs": 208,
+              "share": 0.6972,
               "evidence": [
                 {
                   "file": "website/docs/best-practices/clone-incremental-models.md",
@@ -866,13 +866,13 @@
             },
             {
               "value": "heading",
-              "observations": 166,
-              "docs": 91,
-              "share": 0.2996,
+              "observations": 172,
+              "docs": 92,
+              "share": 0.3028,
               "evidence": [
                 {
-                  "file": "website/docs/best-practices/how-we-mesh/mesh-6-coordinate-versions.md",
-                  "line": 63
+                  "file": "website/docs/best-practices/how-we-mesh/mesh-4-implementation.md",
+                  "line": 85
                 },
                 {
                   "file": "website/docs/community/resources/maintaining-a-channel.md",
@@ -900,18 +900,18 @@
           "dimension": "procedure.numbering",
           "status": "convention",
           "winner": "sequential",
-          "totalObservations": 831,
-          "docs": 277,
+          "totalObservations": 853,
+          "docs": 285,
           "values": [
             {
               "value": "sequential",
-              "observations": 811,
-              "docs": 275,
-              "share": 0.9759,
+              "observations": 833,
+              "docs": 283,
+              "share": 0.9766,
               "evidence": [
                 {
-                  "file": "website/docs/best-practices/how-to-use-wizard/wizard-7-semantic-layer.md",
-                  "line": 47
+                  "file": "website/docs/best-practices/how-to-use-wizard/wizard-2-understand-project.md",
+                  "line": 50
                 },
                 {
                   "file": "website/docs/community/resources/maintaining-a-channel.md",
@@ -935,7 +935,7 @@
               "value": "all-ones",
               "observations": 20,
               "docs": 10,
-              "share": 0.0241,
+              "share": 0.0234,
               "evidence": []
             }
           ],
@@ -946,18 +946,18 @@
           "dimension": "procedure.step-end-punct",
           "status": "convention",
           "winner": "period",
-          "totalObservations": 3141,
-          "docs": 285,
+          "totalObservations": 3214,
+          "docs": 293,
           "values": [
             {
               "value": "period",
-              "observations": 2929,
-              "docs": 269,
-              "share": 0.9325,
+              "observations": 2996,
+              "docs": 275,
+              "share": 0.9322,
               "evidence": [
                 {
-                  "file": "website/docs/best-practices/how-to-use-wizard/wizard-7-semantic-layer.md",
-                  "line": 47
+                  "file": "website/docs/best-practices/how-to-use-wizard/wizard-2-understand-project.md",
+                  "line": 50
                 },
                 {
                   "file": "website/docs/community/resources/maintaining-a-channel.md",
@@ -979,9 +979,9 @@
             },
             {
               "value": "none",
-              "observations": 212,
-              "docs": 73,
-              "share": 0.0675,
+              "observations": 218,
+              "docs": 75,
+              "share": 0.0678,
               "evidence": []
             }
           ],
@@ -992,14 +992,14 @@
           "dimension": "procedure.step-start",
           "status": "convention",
           "winner": "imperative",
-          "totalObservations": 3653,
-          "docs": 296,
+          "totalObservations": 3635,
+          "docs": 304,
           "values": [
             {
               "value": "imperative",
-              "observations": 3353,
-              "docs": 296,
-              "share": 0.9179,
+              "observations": 3435,
+              "docs": 304,
+              "share": 0.945,
               "evidence": [
                 {
                   "file": "website/docs/best-practices/clone-incremental-models.md",
@@ -1025,9 +1025,9 @@
             },
             {
               "value": "other",
-              "observations": 300,
-              "docs": 143,
-              "share": 0.0821,
+              "observations": 200,
+              "docs": 119,
+              "share": 0.055,
               "evidence": []
             }
           ],
@@ -16580,14 +16580,14 @@
             "dimension": "procedure.intro",
             "status": "convention",
             "winner": "colon",
-            "totalObservations": 13,
-            "docs": 11,
+            "totalObservations": 14,
+            "docs": 12,
             "values": [
               {
                 "value": "colon",
-                "observations": 11,
-                "docs": 10,
-                "share": 0.8462,
+                "observations": 12,
+                "docs": 11,
+                "share": 0.8571,
                 "evidence": [
                   {
                     "file": "website/docs/reference/commands/compile.md",
@@ -16598,16 +16598,16 @@
                     "line": 820
                   },
                   {
-                    "file": "website/docs/reference/resource-configs/databricks-configs.md",
-                    "line": 708
+                    "file": "website/docs/reference/resource-configs/bigquery-configs.md",
+                    "line": 756
                   },
                   {
                     "file": "website/docs/reference/resource-properties/description.md",
                     "line": 382
                   },
                   {
-                    "file": "website/docs/reference/resource-configs/deltastream-configs.md",
-                    "line": 731
+                    "file": "website/docs/reference/resource-configs/databricks-configs.md",
+                    "line": 708
                   }
                 ]
               },
@@ -16615,7 +16615,7 @@
                 "value": "heading",
                 "observations": 2,
                 "docs": 2,
-                "share": 0.1538,
+                "share": 0.1429,
                 "evidence": []
               }
             ],
@@ -16626,18 +16626,18 @@
             "dimension": "procedure.step-end-punct",
             "status": "no-clear-convention",
             "winner": null,
-            "totalObservations": 59,
-            "docs": 15,
+            "totalObservations": 63,
+            "docs": 17,
             "values": [
               {
                 "value": "period",
-                "observations": 35,
-                "docs": 12,
-                "share": 0.5932,
+                "observations": 36,
+                "docs": 13,
+                "share": 0.5714,
                 "evidence": [
                   {
-                    "file": "website/docs/reference/commands/login.md",
-                    "line": 47
+                    "file": "website/docs/reference/commands/compile.md",
+                    "line": 149
                   },
                   {
                     "file": "website/docs/reference/dbt_cloud.yml.md",
@@ -16652,36 +16652,36 @@
                     "line": 384
                   },
                   {
-                    "file": "website/docs/reference/deprecations.md",
-                    "line": 821
+                    "file": "website/docs/reference/commands/login.md",
+                    "line": 47
                   }
                 ]
               },
               {
                 "value": "none",
-                "observations": 24,
-                "docs": 5,
-                "share": 0.4068,
+                "observations": 27,
+                "docs": 6,
+                "share": 0.4286,
                 "evidence": [
                   {
                     "file": "website/docs/reference/database-permissions/snowflake-permissions.md",
                     "line": 11
                   },
                   {
-                    "file": "website/docs/reference/resource-configs/deltastream-configs.md",
-                    "line": 545
+                    "file": "website/docs/reference/resource-configs/bigquery-configs.md",
+                    "line": 758
                   },
                   {
                     "file": "website/docs/reference/resource-properties/description.md",
                     "line": 385
                   },
                   {
-                    "file": "website/docs/reference/resource-configs/greenplum-configs.md",
-                    "line": 104
+                    "file": "website/docs/reference/resource-configs/deltastream-configs.md",
+                    "line": 545
                   },
                   {
-                    "file": "website/docs/reference/resource-configs/snapshots-jinja-legacy.md",
-                    "line": 224
+                    "file": "website/docs/reference/resource-configs/greenplum-configs.md",
+                    "line": 104
                   }
                 ]
               }
@@ -17494,22 +17494,22 @@
             "dimension": "procedure.intro",
             "status": "convention",
             "winner": "colon",
-            "totalObservations": 12,
-            "docs": 8,
+            "totalObservations": 15,
+            "docs": 11,
             "values": [
               {
                 "value": "colon",
-                "observations": 11,
-                "docs": 8,
-                "share": 0.9167,
+                "observations": 13,
+                "docs": 10,
+                "share": 0.8667,
                 "evidence": [
                   {
                     "file": "website/docs/best-practices/clone-incremental-models.md",
                     "line": 40
                   },
                   {
-                    "file": "website/docs/best-practices/how-to-use-wizard/wizard-7-semantic-layer.md",
-                    "line": 45
+                    "file": "website/docs/best-practices/how-to-use-wizard/wizard-2-understand-project.md",
+                    "line": 48
                   },
                   {
                     "file": "website/docs/best-practices/how-we-handle-real-time-data/5-views-only-pattern.md",
@@ -17527,69 +17527,10 @@
               },
               {
                 "value": "heading",
-                "observations": 1,
-                "docs": 1,
-                "share": 0.0833,
+                "observations": 2,
+                "docs": 2,
+                "share": 0.1333,
                 "evidence": []
-              }
-            ],
-            "otherValues": 0,
-            "otherObservations": 0
-          },
-          {
-            "dimension": "procedure.step-end-punct",
-            "status": "no-clear-convention",
-            "winner": null,
-            "totalObservations": 57,
-            "docs": 9,
-            "values": [
-              {
-                "value": "period",
-                "observations": 43,
-                "docs": 8,
-                "share": 0.7544,
-                "evidence": [
-                  {
-                    "file": "website/docs/best-practices/how-to-use-wizard/wizard-7-semantic-layer.md",
-                    "line": 47
-                  },
-                  {
-                    "file": "website/docs/best-practices/how-we-build-our-metrics/semantic-layer-8-refactor-a-rollup.md",
-                    "line": 209
-                  },
-                  {
-                    "file": "website/docs/best-practices/how-we-handle-real-time-data/5-views-only-pattern.md",
-                    "line": 165
-                  },
-                  {
-                    "file": "website/docs/best-practices/how-we-mesh/mesh-3-structures.md",
-                    "line": 81
-                  },
-                  {
-                    "file": "website/docs/best-practices/materializations/materializations-guide-4-incremental-models.md",
-                    "line": 63
-                  }
-                ]
-              },
-              {
-                "value": "none",
-                "observations": 14,
-                "docs": 3,
-                "share": 0.2456,
-                "evidence": [
-                  {
-                    "file": "website/docs/best-practices/how-we-mesh/mesh-4-implementation.md",
-                    "line": 93
-                  },
-                  {
-                    "file": "website/docs/best-practices/how-we-structure/1-guide-overview.md",
-                    "line": 46
-                  },
-                  {
-                    "file": "website/docs/best-practices/materializations/materializations-guide-4-incremental-models.md",
-                    "line": 58
-                  }
-                ]
               }
             ],
             "otherValues": 0,
@@ -18276,7 +18217,7 @@
               309
             ],
             "counts": {
-              "colon": 132,
+              "colon": 136,
               "heading": 61
             }
           },
@@ -19191,60 +19132,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "website/docs/docs/dbt-apis/service-tokens.md",
-            "range": {
-              "start": {
-                "line": 36,
-                "col": 4
-              },
-              "end": {
-                "line": 36,
-                "col": 115
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 194,
-              "other": 87
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "docs"
-            },
-            "evidence": [
-              {
-                "file": "website/docs/docs/dbt-apis/discovery-querying.md",
-                "line": 32,
-                "text": "#084e79e41891"
-              },
-              {
-                "file": "website/docs/docs/dbt-apis/discovery-use-cases-and-examples.md",
-                "line": 39,
-                "text": "#28b05bb30664"
-              },
-              {
-                "file": "website/docs/docs/dbt-apis/sl-graphql.md",
-                "line": 421,
-                "text": "#47748d051980"
-              },
-              {
-                "file": "website/docs/docs/dbt-apis/user-tokens.md",
-                "line": 32,
-                "text": "#b87b8defd6ee"
-              },
-              {
-                "file": "website/docs/docs/about-dbt-extension.md",
-                "line": 87,
-                "text": "#2a8622848ffa"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "phrasing.purpose-clause",
@@ -19266,7 +19154,7 @@
               90
             ],
             "counts": {
-              "colon": 132,
+              "colon": 136,
               "heading": 61
             }
           },
@@ -19546,8 +19434,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 185,
-              "none": 39
+              "period": 188,
+              "none": 40
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -19598,8 +19486,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 185,
-              "none": 39
+              "period": 188,
+              "none": 40
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -19650,8 +19538,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 185,
-              "none": 39
+              "period": 188,
+              "none": 40
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -19721,7 +19609,7 @@
               419
             ],
             "counts": {
-              "colon": 132,
+              "colon": 136,
               "heading": 61
             }
           },
@@ -25550,7 +25438,7 @@
               141
             ],
             "counts": {
-              "colon": 132,
+              "colon": 136,
               "heading": 61
             }
           },
@@ -25644,8 +25532,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 194,
-              "other": 87
+              "imperative": 199,
+              "other": 69
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -26054,7 +25942,7 @@
               33
             ],
             "counts": {
-              "colon": 132,
+              "colon": 136,
               "heading": 61
             }
           },
@@ -27317,110 +27205,6 @@
             "file": "website/docs/docs/platform/manage-access/auth0-migration.md",
             "range": {
               "start": {
-                "line": 61,
-                "col": 4
-              },
-              "end": {
-                "line": 61,
-                "col": 96
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 194,
-              "other": 87
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "docs"
-            },
-            "evidence": [
-              {
-                "file": "website/docs/docs/platform/manage-access/about-access.md",
-                "line": 138,
-                "text": "#0e2dae884b13"
-              },
-              {
-                "file": "website/docs/docs/platform/manage-access/audit-log.md",
-                "line": 305,
-                "text": "#f10401ebf966"
-              },
-              {
-                "file": "website/docs/docs/platform/manage-access/connect-apps-oauth.md",
-                "line": 55,
-                "text": "#790945213d49"
-              },
-              {
-                "file": "website/docs/docs/platform/manage-access/environment-permissions-setup.md",
-                "line": 21,
-                "text": "#f561bcc169b3"
-              },
-              {
-                "file": "website/docs/docs/platform/manage-access/invite-users.md",
-                "line": 24,
-                "text": "#4b307932fe1b"
-              }
-            ]
-          },
-          {
-            "file": "website/docs/docs/platform/manage-access/auth0-migration.md",
-            "range": {
-              "start": {
-                "line": 87,
-                "col": 4
-              },
-              "end": {
-                "line": 87,
-                "col": 96
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 194,
-              "other": 87
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "docs"
-            },
-            "evidence": [
-              {
-                "file": "website/docs/docs/platform/manage-access/about-access.md",
-                "line": 138,
-                "text": "#0e2dae884b13"
-              },
-              {
-                "file": "website/docs/docs/platform/manage-access/audit-log.md",
-                "line": 305,
-                "text": "#f10401ebf966"
-              },
-              {
-                "file": "website/docs/docs/platform/manage-access/connect-apps-oauth.md",
-                "line": 55,
-                "text": "#790945213d49"
-              },
-              {
-                "file": "website/docs/docs/platform/manage-access/environment-permissions-setup.md",
-                "line": 21,
-                "text": "#f561bcc169b3"
-              },
-              {
-                "file": "website/docs/docs/platform/manage-access/invite-users.md",
-                "line": 24,
-                "text": "#4b307932fe1b"
-              }
-            ]
-          },
-          {
-            "file": "website/docs/docs/platform/manage-access/auth0-migration.md",
-            "range": {
-              "start": {
                 "line": 101,
                 "col": 85
               },
@@ -27434,8 +27218,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 184,
-              "none": 39
+              "period": 187,
+              "none": 40
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -27591,8 +27375,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 184,
-              "none": 39
+              "period": 187,
+              "none": 40
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -27643,8 +27427,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 184,
-              "none": 39
+              "period": 187,
+              "none": 40
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -27792,8 +27576,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 194,
-              "other": 87
+              "imperative": 199,
+              "other": 69
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -27848,7 +27632,7 @@
               61
             ],
             "counts": {
-              "colon": 132,
+              "colon": 136,
               "heading": 61
             }
           },
@@ -28047,8 +27831,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 184,
-              "none": 39
+              "period": 187,
+              "none": 40
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -28099,8 +27883,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 184,
-              "none": 39
+              "period": 187,
+              "none": 40
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -28151,8 +27935,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 184,
-              "none": 39
+              "period": 187,
+              "none": 40
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -28203,8 +27987,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 194,
-              "other": 87
+              "imperative": 199,
+              "other": 69
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -28422,7 +28206,7 @@
               80
             ],
             "counts": {
-              "colon": 133,
+              "colon": 137,
               "heading": 60
             }
           },
@@ -28651,8 +28435,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 194,
-              "other": 87
+              "imperative": 199,
+              "other": 69
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -28708,7 +28492,7 @@
               82
             ],
             "counts": {
-              "colon": 132,
+              "colon": 136,
               "heading": 61
             }
           },
@@ -28882,8 +28666,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 194,
-              "other": 87
+              "imperative": 199,
+              "other": 69
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -28926,7 +28710,7 @@
               32
             ],
             "counts": {
-              "colon": 133,
+              "colon": 137,
               "heading": 60
             }
           },
@@ -29097,7 +28881,7 @@
               66
             ],
             "counts": {
-              "colon": 132,
+              "colon": 136,
               "heading": 61
             }
           },
@@ -29169,7 +28953,7 @@
               41
             ],
             "counts": {
-              "colon": 133,
+              "colon": 137,
               "heading": 60
             }
           },
@@ -30120,7 +29904,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 25,
-              "other": 14
+              "other": 11
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -30342,7 +30126,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 25,
-              "other": 14
+              "other": 11
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -30602,58 +30386,6 @@
             "file": "website/docs/guides/dbt-python-bigframes.md",
             "range": {
               "start": {
-                "line": 54,
-                "col": 4
-              },
-              "end": {
-                "line": 54,
-                "col": 41
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 42,
-              "other": 29
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "guides"
-            },
-            "evidence": [
-              {
-                "file": "website/docs/guides/adapter-creation-v2.md",
-                "line": 231,
-                "text": "#0c90a3057783"
-              },
-              {
-                "file": "website/docs/guides/adapter-creation.md",
-                "line": 690,
-                "text": "#5bf58f9aa163"
-              },
-              {
-                "file": "website/docs/guides/airflow-and-dbt-cloud.md",
-                "line": 23,
-                "text": "#8dd07427ca8d"
-              },
-              {
-                "file": "website/docs/guides/athena-qs.md",
-                "line": 56,
-                "text": "#e76a9a2ba017"
-              },
-              {
-                "file": "website/docs/guides/azure-synapse-analytics-qs.md",
-                "line": 38,
-                "text": "#b7932bd8e706"
-              }
-            ]
-          },
-          {
-            "file": "website/docs/guides/dbt-python-bigframes.md",
-            "range": {
-              "start": {
                 "line": 71,
                 "col": 6
               },
@@ -30772,7 +30504,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 42,
-              "other": 29
+              "other": 25
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -30876,7 +30608,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 42,
-              "other": 29
+              "other": 25
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -31019,58 +30751,6 @@
             "file": "website/docs/guides/dbt-python-bigframes.md",
             "range": {
               "start": {
-                "line": 179,
-                "col": 4
-              },
-              "end": {
-                "line": 179,
-                "col": 67
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 42,
-              "other": 29
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "guides"
-            },
-            "evidence": [
-              {
-                "file": "website/docs/guides/adapter-creation-v2.md",
-                "line": 231,
-                "text": "#0c90a3057783"
-              },
-              {
-                "file": "website/docs/guides/adapter-creation.md",
-                "line": 690,
-                "text": "#5bf58f9aa163"
-              },
-              {
-                "file": "website/docs/guides/airflow-and-dbt-cloud.md",
-                "line": 23,
-                "text": "#8dd07427ca8d"
-              },
-              {
-                "file": "website/docs/guides/athena-qs.md",
-                "line": 56,
-                "text": "#e76a9a2ba017"
-              },
-              {
-                "file": "website/docs/guides/azure-synapse-analytics-qs.md",
-                "line": 38,
-                "text": "#b7932bd8e706"
-              }
-            ]
-          },
-          {
-            "file": "website/docs/guides/dbt-python-bigframes.md",
-            "range": {
-              "start": {
                 "line": 181,
                 "col": 4
               },
@@ -31085,7 +30765,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 42,
-              "other": 29
+              "other": 25
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -31254,7 +30934,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 42,
-              "other": 29
+              "other": 25
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -31306,59 +30986,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 42,
-              "other": 29
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "guides"
-            },
-            "evidence": [
-              {
-                "file": "website/docs/guides/adapter-creation-v2.md",
-                "line": 231,
-                "text": "#0c90a3057783"
-              },
-              {
-                "file": "website/docs/guides/adapter-creation.md",
-                "line": 690,
-                "text": "#5bf58f9aa163"
-              },
-              {
-                "file": "website/docs/guides/airflow-and-dbt-cloud.md",
-                "line": 23,
-                "text": "#8dd07427ca8d"
-              },
-              {
-                "file": "website/docs/guides/athena-qs.md",
-                "line": 56,
-                "text": "#e76a9a2ba017"
-              },
-              {
-                "file": "website/docs/guides/azure-synapse-analytics-qs.md",
-                "line": 38,
-                "text": "#b7932bd8e706"
-              }
-            ]
-          },
-          {
-            "file": "website/docs/guides/dbt-upgrade-prepare.md",
-            "range": {
-              "start": {
-                "line": 485,
-                "col": 4
-              },
-              "end": {
-                "line": 485,
-                "col": 86
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 42,
-              "other": 29
+              "other": 25
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -31410,7 +31038,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 42,
-              "other": 29
+              "other": 25
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -31638,7 +31266,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 42,
-              "other": 29
+              "other": 25
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -32105,58 +31733,6 @@
             "file": "website/docs/guides/refactoring-legacy-sql.md",
             "range": {
               "start": {
-                "line": 29,
-                "col": 4
-              },
-              "end": {
-                "line": 29,
-                "col": 122
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 42,
-              "other": 29
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "guides"
-            },
-            "evidence": [
-              {
-                "file": "website/docs/guides/adapter-creation-v2.md",
-                "line": 231,
-                "text": "#0c90a3057783"
-              },
-              {
-                "file": "website/docs/guides/adapter-creation.md",
-                "line": 690,
-                "text": "#5bf58f9aa163"
-              },
-              {
-                "file": "website/docs/guides/airflow-and-dbt-cloud.md",
-                "line": 23,
-                "text": "#8dd07427ca8d"
-              },
-              {
-                "file": "website/docs/guides/athena-qs.md",
-                "line": 56,
-                "text": "#e76a9a2ba017"
-              },
-              {
-                "file": "website/docs/guides/azure-synapse-analytics-qs.md",
-                "line": 38,
-                "text": "#b7932bd8e706"
-              }
-            ]
-          },
-          {
-            "file": "website/docs/guides/refactoring-legacy-sql.md",
-            "range": {
-              "start": {
                 "line": 30,
                 "col": 4
               },
@@ -32223,7 +31799,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 42,
-              "other": 29
+              "other": 25
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -33557,8 +33133,8 @@
               822
             ],
             "counts": {
-              "period": 11,
-              "none": 5
+              "period": 12,
+              "none": 6
             }
           },
           {
@@ -34386,6 +33962,19 @@
             }
           },
           {
+            "checkId": "procedure.step-end-punct",
+            "name": "Step end punctuation",
+            "lines": [
+              758,
+              759,
+              760
+            ],
+            "counts": {
+              "period": 13,
+              "none": 5
+            }
+          },
+          {
             "checkId": "shape.heading-skip",
             "name": "Heading level jumps",
             "lines": [
@@ -34543,7 +34132,7 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 17,
+              "imperative": 18,
               "other": 3
             },
             "countsFrom": {
@@ -34555,6 +34144,11 @@
                 "file": "website/docs/reference/resource-configs/athena-configs.md",
                 "line": 375,
                 "text": "#d8a29015c45a"
+              },
+              {
+                "file": "website/docs/reference/resource-configs/bigquery-configs.md",
+                "line": 758,
+                "text": "#930b4099acb9"
               },
               {
                 "file": "website/docs/reference/resource-configs/databricks-configs.md",
@@ -34570,11 +34164,6 @@
                 "file": "website/docs/reference/resource-configs/duckdb-configs.md",
                 "line": 112,
                 "text": "#1fdbac13b69e"
-              },
-              {
-                "file": "website/docs/reference/resource-configs/enabled.md",
-                "line": 492,
-                "text": "#8a99579894d8"
               }
             ]
           }
@@ -34588,8 +34177,8 @@
               105
             ],
             "counts": {
-              "period": 12,
-              "none": 4
+              "period": 13,
+              "none": 5
             }
           },
           {
@@ -35486,7 +35075,7 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 17,
+              "imperative": 18,
               "other": 3
             },
             "countsFrom": {
@@ -35538,7 +35127,7 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 17,
+              "imperative": 18,
               "other": 3
             },
             "countsFrom": {
@@ -35617,8 +35206,8 @@
               240
             ],
             "counts": {
-              "period": 11,
-              "none": 5
+              "period": 12,
+              "none": 6
             }
           },
           {

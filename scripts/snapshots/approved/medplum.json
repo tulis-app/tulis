@@ -812,14 +812,14 @@
           "dimension": "procedure.intro",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 128,
-          "docs": 94,
+          "totalObservations": 156,
+          "docs": 114,
           "values": [
             {
               "value": "colon",
-              "observations": 97,
-              "docs": 77,
-              "share": 0.7578,
+              "observations": 111,
+              "docs": 89,
+              "share": 0.7115,
               "evidence": [
                 {
                   "file": "packages/docs/content/docs/access/access-policies.md",
@@ -845,9 +845,9 @@
             },
             {
               "value": "heading",
-              "observations": 31,
-              "docs": 25,
-              "share": 0.2422,
+              "observations": 45,
+              "docs": 33,
+              "share": 0.2885,
               "evidence": [
                 {
                   "file": "packages/docs/content/docs/_index.md",
@@ -879,14 +879,14 @@
           "dimension": "procedure.numbering",
           "status": "convention",
           "winner": "sequential",
-          "totalObservations": 153,
-          "docs": 106,
+          "totalObservations": 188,
+          "docs": 128,
           "values": [
             {
               "value": "sequential",
-              "observations": 152,
-              "docs": 106,
-              "share": 0.9935,
+              "observations": 187,
+              "docs": 128,
+              "share": 0.9947,
               "evidence": [
                 {
                   "file": "packages/docs/content/docs/_index.md",
@@ -914,7 +914,7 @@
               "value": "all-ones",
               "observations": 1,
               "docs": 1,
-              "share": 0.0065,
+              "share": 0.0053,
               "evidence": []
             }
           ],
@@ -925,14 +925,14 @@
           "dimension": "procedure.step-end-punct",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 517,
-          "docs": 105,
+          "totalObservations": 644,
+          "docs": 128,
           "values": [
             {
               "value": "period",
-              "observations": 303,
-              "docs": 67,
-              "share": 0.5861,
+              "observations": 381,
+              "docs": 85,
+              "share": 0.5916,
               "evidence": [
                 {
                   "file": "packages/docs/content/docs/_index.md",
@@ -958,9 +958,9 @@
             },
             {
               "value": "none",
-              "observations": 214,
-              "docs": 52,
-              "share": 0.4139,
+              "observations": 263,
+              "docs": 57,
+              "share": 0.4084,
               "evidence": [
                 {
                   "file": "packages/docs/content/docs/access/ip-access-rules.md",
@@ -992,14 +992,14 @@
           "dimension": "procedure.step-start",
           "status": "convention",
           "winner": "imperative",
-          "totalObservations": 556,
-          "docs": 108,
+          "totalObservations": 676,
+          "docs": 130,
           "values": [
             {
               "value": "imperative",
-              "observations": 492,
-              "docs": 108,
-              "share": 0.8849,
+              "observations": 625,
+              "docs": 130,
+              "share": 0.9246,
               "evidence": [
                 {
                   "file": "packages/docs/content/docs/_index.md",
@@ -1025,9 +1025,9 @@
             },
             {
               "value": "other",
-              "observations": 64,
-              "docs": 43,
-              "share": 0.1151,
+              "observations": 51,
+              "docs": 35,
+              "share": 0.0754,
               "evidence": []
             }
           ],
@@ -11838,65 +11838,6 @@
             ],
             "otherValues": 0,
             "otherObservations": 0
-          },
-          {
-            "dimension": "procedure.step-start",
-            "status": "no-clear-convention",
-            "winner": null,
-            "totalObservations": 30,
-            "docs": 5,
-            "values": [
-              {
-                "value": "imperative",
-                "observations": 23,
-                "docs": 5,
-                "share": 0.7667,
-                "evidence": [
-                  {
-                    "file": "packages/docs/content/docs/agent/_index.md",
-                    "line": 115
-                  },
-                  {
-                    "file": "packages/docs/content/docs/agent/push/index.md",
-                    "line": 13
-                  },
-                  {
-                    "file": "packages/docs/content/docs/agent/access-policy.md",
-                    "line": 207
-                  },
-                  {
-                    "file": "packages/docs/content/docs/agent/acknowledgement-modes.md",
-                    "line": 19
-                  },
-                  {
-                    "file": "packages/docs/content/docs/agent/configuration.md",
-                    "line": 292
-                  }
-                ]
-              },
-              {
-                "value": "other",
-                "observations": 7,
-                "docs": 3,
-                "share": 0.2333,
-                "evidence": [
-                  {
-                    "file": "packages/docs/content/docs/agent/access-policy.md",
-                    "line": 208
-                  },
-                  {
-                    "file": "packages/docs/content/docs/agent/push/index.md",
-                    "line": 14
-                  },
-                  {
-                    "file": "packages/docs/content/docs/agent/configuration.md",
-                    "line": 293
-                  }
-                ]
-              }
-            ],
-            "otherValues": 0,
-            "otherObservations": 0
           }
         ],
         "commonSections": [
@@ -12033,14 +11974,14 @@
             "dimension": "procedure.intro",
             "status": "convention",
             "winner": "colon",
-            "totalObservations": 9,
-            "docs": 7,
+            "totalObservations": 10,
+            "docs": 8,
             "values": [
               {
                 "value": "colon",
                 "observations": 9,
                 "docs": 7,
-                "share": 1,
+                "share": 0.9,
                 "evidence": [
                   {
                     "file": "packages/docs/content/docs/bots/bot-lambda-layer.md",
@@ -12063,6 +12004,13 @@
                     "line": 8
                   }
                 ]
+              },
+              {
+                "value": "heading",
+                "observations": 1,
+                "docs": 1,
+                "share": 0.1,
+                "evidence": []
               }
             ],
             "otherValues": 0,
@@ -12159,6 +12107,84 @@
                   {
                     "file": "packages/docs/content/docs/decision-guides/charting.md",
                     "line": 10
+                  }
+                ]
+              }
+            ],
+            "otherValues": 0,
+            "otherObservations": 0
+          },
+          {
+            "dimension": "procedure.intro",
+            "status": "convention",
+            "winner": "colon",
+            "totalObservations": 12,
+            "docs": 12,
+            "values": [
+              {
+                "value": "colon",
+                "observations": 12,
+                "docs": 12,
+                "share": 1,
+                "evidence": [
+                  {
+                    "file": "packages/docs/content/docs/decision-guides/access-control.md",
+                    "line": 14
+                  },
+                  {
+                    "file": "packages/docs/content/docs/decision-guides/authentication.md",
+                    "line": 13
+                  },
+                  {
+                    "file": "packages/docs/content/docs/decision-guides/care-coordination.md",
+                    "line": 14
+                  },
+                  {
+                    "file": "packages/docs/content/docs/decision-guides/charting.md",
+                    "line": 14
+                  },
+                  {
+                    "file": "packages/docs/content/docs/decision-guides/data-migration.md",
+                    "line": 14
+                  }
+                ]
+              }
+            ],
+            "otherValues": 0,
+            "otherObservations": 0
+          },
+          {
+            "dimension": "procedure.step-end-punct",
+            "status": "convention",
+            "winner": "period",
+            "totalObservations": 57,
+            "docs": 13,
+            "values": [
+              {
+                "value": "period",
+                "observations": 57,
+                "docs": 13,
+                "share": 1,
+                "evidence": [
+                  {
+                    "file": "packages/docs/content/docs/decision-guides/access-control.md",
+                    "line": 16
+                  },
+                  {
+                    "file": "packages/docs/content/docs/decision-guides/authentication.md",
+                    "line": 15
+                  },
+                  {
+                    "file": "packages/docs/content/docs/decision-guides/care-coordination.md",
+                    "line": 16
+                  },
+                  {
+                    "file": "packages/docs/content/docs/decision-guides/charting.md",
+                    "line": 16
+                  },
+                  {
+                    "file": "packages/docs/content/docs/decision-guides/data-migration.md",
+                    "line": 16
                   }
                 ]
               }
@@ -12547,6 +12573,52 @@
                 "observations": 2,
                 "docs": 1,
                 "share": 0.0526,
+                "evidence": []
+              }
+            ],
+            "otherValues": 0,
+            "otherObservations": 0
+          },
+          {
+            "dimension": "procedure.intro",
+            "status": "convention",
+            "winner": "heading",
+            "totalObservations": 16,
+            "docs": 8,
+            "values": [
+              {
+                "value": "heading",
+                "observations": 13,
+                "docs": 7,
+                "share": 0.8125,
+                "evidence": [
+                  {
+                    "file": "packages/docs/content/docs/provider/getting-started.md",
+                    "line": 19
+                  },
+                  {
+                    "file": "packages/docs/content/docs/provider/tasks/index.md",
+                    "line": 12
+                  },
+                  {
+                    "file": "packages/docs/content/docs/provider/labs.md",
+                    "line": 72
+                  },
+                  {
+                    "file": "packages/docs/content/docs/provider/messages.md",
+                    "line": 15
+                  },
+                  {
+                    "file": "packages/docs/content/docs/provider/schedule.md",
+                    "line": 13
+                  }
+                ]
+              },
+              {
+                "value": "colon",
+                "observations": 3,
+                "docs": 2,
+                "share": 0.1875,
                 "evidence": []
               }
             ],
@@ -13406,8 +13478,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 107,
-              "other": 42
+              "imperative": 129,
+              "other": 34
             },
             "countsFrom": {
               "kind": "repo",
@@ -13479,8 +13551,8 @@
               54
             ],
             "counts": {
-              "colon": 77,
-              "heading": 24
+              "colon": 89,
+              "heading": 32
             }
           },
           {
@@ -13500,8 +13572,8 @@
               59
             ],
             "counts": {
-              "period": 66,
-              "none": 52
+              "period": 84,
+              "none": 57
             }
           },
           {
@@ -13542,60 +13614,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "packages/docs/content/docs/access/ip-access-rules.md",
-            "range": {
-              "start": {
-                "line": 24,
-                "col": 4
-              },
-              "end": {
-                "line": 24,
-                "col": 97
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 107,
-              "other": 42
-            },
-            "countsFrom": {
-              "kind": "repo",
-              "reason": "too-few-docs-in-doc-type"
-            },
-            "evidence": [
-              {
-                "file": "packages/docs/content/docs/access/access-policies.md",
-                "line": 492,
-                "text": "#fa61fd16f6af"
-              },
-              {
-                "file": "packages/docs/content/docs/access/multi-tenant-access-policy.md",
-                "line": 23,
-                "text": "#a32837f14381"
-              },
-              {
-                "file": "packages/docs/content/docs/access/tenant-selector.md",
-                "line": 58,
-                "text": "#32bcd5932458"
-              },
-              {
-                "file": "packages/docs/content/docs/_index.md",
-                "line": 32,
-                "text": "#560feef03433"
-              },
-              {
-                "file": "packages/docs/content/docs/agent/_index.md",
-                "line": 115,
-                "text": "#046f620c93d6"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "heading.case.h2plus",
@@ -13630,8 +13649,8 @@
               18
             ],
             "counts": {
-              "colon": 76,
-              "heading": 25
+              "colon": 88,
+              "heading": 33
             }
           },
           {
@@ -13645,8 +13664,8 @@
               24
             ],
             "counts": {
-              "period": 67,
-              "none": 51
+              "period": 85,
+              "none": 56
             }
           },
           {
@@ -13695,8 +13714,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 107,
-              "other": 42
+              "imperative": 129,
+              "other": 34
             },
             "countsFrom": {
               "kind": "repo",
@@ -13782,8 +13801,8 @@
               21
             ],
             "counts": {
-              "colon": 76,
-              "heading": 25
+              "colon": 88,
+              "heading": 33
             }
           },
           {
@@ -13795,8 +13814,8 @@
               25
             ],
             "counts": {
-              "period": 66,
-              "none": 52
+              "period": 84,
+              "none": 57
             }
           },
           {
@@ -13881,8 +13900,8 @@
               56
             ],
             "counts": {
-              "colon": 76,
-              "heading": 25
+              "colon": 88,
+              "heading": 33
             }
           },
           {
@@ -13894,8 +13913,8 @@
               60
             ],
             "counts": {
-              "period": 66,
-              "none": 52
+              "period": 84,
+              "none": 57
             }
           },
           {
@@ -14176,8 +14195,8 @@
               137
             ],
             "counts": {
-              "colon": 76,
-              "heading": 25
+              "colon": 88,
+              "heading": 33
             }
           },
           {
@@ -14191,8 +14210,8 @@
               146
             ],
             "counts": {
-              "period": 66,
-              "none": 51
+              "period": 3,
+              "none": 2
             }
           },
           {
@@ -14391,8 +14410,8 @@
               8
             ],
             "counts": {
-              "colon": 76,
-              "heading": 25
+              "colon": 88,
+              "heading": 33
             }
           },
           {
@@ -14404,8 +14423,8 @@
               12
             ],
             "counts": {
-              "period": 66,
-              "none": 52
+              "period": 84,
+              "none": 57
             }
           },
           {
@@ -14494,8 +14513,8 @@
               225
             ],
             "counts": {
-              "colon": 76,
-              "heading": 25
+              "colon": 88,
+              "heading": 33
             }
           },
           {
@@ -14505,8 +14524,8 @@
               236
             ],
             "counts": {
-              "period": 67,
-              "none": 51
+              "period": 85,
+              "none": 56
             }
           },
           {
@@ -14641,8 +14660,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 107,
-              "other": 42
+              "imperative": 129,
+              "other": 34
             },
             "countsFrom": {
               "kind": "repo",
@@ -14712,8 +14731,8 @@
               34
             ],
             "counts": {
-              "colon": 76,
-              "heading": 25
+              "colon": 88,
+              "heading": 33
             }
           },
           {
@@ -14724,8 +14743,8 @@
               37
             ],
             "counts": {
-              "period": 67,
-              "none": 51
+              "period": 85,
+              "none": 56
             }
           }
         ]
@@ -15349,214 +15368,6 @@
                 "text": "#1faf32a2eb2d"
               }
             ]
-          },
-          {
-            "file": "packages/docs/content/docs/app/invite/index.md",
-            "range": {
-              "start": {
-                "line": 23,
-                "col": 4
-              },
-              "end": {
-                "line": 23,
-                "col": 102
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 107,
-              "other": 42
-            },
-            "countsFrom": {
-              "kind": "repo",
-              "reason": "too-few-docs-in-doc-type"
-            },
-            "evidence": [
-              {
-                "file": "packages/docs/content/docs/_index.md",
-                "line": 32,
-                "text": "#560feef03433"
-              },
-              {
-                "file": "packages/docs/content/docs/agent/_index.md",
-                "line": 115,
-                "text": "#046f620c93d6"
-              },
-              {
-                "file": "packages/docs/content/docs/agent/push/index.md",
-                "line": 13,
-                "text": "#389da1478421"
-              },
-              {
-                "file": "packages/docs/content/docs/analytics/_index.md",
-                "line": 10,
-                "text": "#e1509e1faa1a"
-              },
-              {
-                "file": "packages/docs/content/docs/app/_index.md",
-                "line": 13,
-                "text": "#01648b62cfeb"
-              }
-            ]
-          },
-          {
-            "file": "packages/docs/content/docs/app/invite/index.md",
-            "range": {
-              "start": {
-                "line": 24,
-                "col": 4
-              },
-              "end": {
-                "line": 24,
-                "col": 66
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 107,
-              "other": 42
-            },
-            "countsFrom": {
-              "kind": "repo",
-              "reason": "too-few-docs-in-doc-type"
-            },
-            "evidence": [
-              {
-                "file": "packages/docs/content/docs/_index.md",
-                "line": 32,
-                "text": "#560feef03433"
-              },
-              {
-                "file": "packages/docs/content/docs/agent/_index.md",
-                "line": 115,
-                "text": "#046f620c93d6"
-              },
-              {
-                "file": "packages/docs/content/docs/agent/push/index.md",
-                "line": 13,
-                "text": "#389da1478421"
-              },
-              {
-                "file": "packages/docs/content/docs/analytics/_index.md",
-                "line": 10,
-                "text": "#e1509e1faa1a"
-              },
-              {
-                "file": "packages/docs/content/docs/app/_index.md",
-                "line": 13,
-                "text": "#01648b62cfeb"
-              }
-            ]
-          },
-          {
-            "file": "packages/docs/content/docs/app/invite/index.md",
-            "range": {
-              "start": {
-                "line": 25,
-                "col": 4
-              },
-              "end": {
-                "line": 25,
-                "col": 100
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 107,
-              "other": 42
-            },
-            "countsFrom": {
-              "kind": "repo",
-              "reason": "too-few-docs-in-doc-type"
-            },
-            "evidence": [
-              {
-                "file": "packages/docs/content/docs/_index.md",
-                "line": 32,
-                "text": "#560feef03433"
-              },
-              {
-                "file": "packages/docs/content/docs/agent/_index.md",
-                "line": 115,
-                "text": "#046f620c93d6"
-              },
-              {
-                "file": "packages/docs/content/docs/agent/push/index.md",
-                "line": 13,
-                "text": "#389da1478421"
-              },
-              {
-                "file": "packages/docs/content/docs/analytics/_index.md",
-                "line": 10,
-                "text": "#e1509e1faa1a"
-              },
-              {
-                "file": "packages/docs/content/docs/app/_index.md",
-                "line": 13,
-                "text": "#01648b62cfeb"
-              }
-            ]
-          },
-          {
-            "file": "packages/docs/content/docs/app/invite/index.md",
-            "range": {
-              "start": {
-                "line": 26,
-                "col": 5
-              },
-              "end": {
-                "line": 26,
-                "col": 217
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 107,
-              "other": 42
-            },
-            "countsFrom": {
-              "kind": "repo",
-              "reason": "too-few-docs-in-doc-type"
-            },
-            "evidence": [
-              {
-                "file": "packages/docs/content/docs/_index.md",
-                "line": 32,
-                "text": "#560feef03433"
-              },
-              {
-                "file": "packages/docs/content/docs/agent/_index.md",
-                "line": 115,
-                "text": "#046f620c93d6"
-              },
-              {
-                "file": "packages/docs/content/docs/agent/push/index.md",
-                "line": 13,
-                "text": "#389da1478421"
-              },
-              {
-                "file": "packages/docs/content/docs/analytics/_index.md",
-                "line": 10,
-                "text": "#e1509e1faa1a"
-              },
-              {
-                "file": "packages/docs/content/docs/app/_index.md",
-                "line": 13,
-                "text": "#01648b62cfeb"
-              }
-            ]
           }
         ],
         "noClearConvention": [
@@ -15588,8 +15399,8 @@
               28
             ],
             "counts": {
-              "period": 66,
-              "none": 52
+              "period": 84,
+              "none": 57
             }
           },
           {
@@ -15818,8 +15629,8 @@
               75
             ],
             "counts": {
-              "colon": 76,
-              "heading": 24
+              "colon": 88,
+              "heading": 32
             }
           },
           {
@@ -16224,8 +16035,8 @@
               23
             ],
             "counts": {
-              "colon": 76,
-              "heading": 25
+              "colon": 88,
+              "heading": 33
             }
           },
           {
@@ -16359,8 +16170,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 9,
-              "other": 3
+              "imperative": 10,
+              "other": 2
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -16411,8 +16222,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 9,
-              "other": 3
+              "imperative": 10,
+              "other": 2
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -16507,7 +16318,7 @@
               176
             ],
             "counts": {
-              "period": 7,
+              "period": 8,
               "none": 5
             }
           },
@@ -16684,7 +16495,7 @@
               153
             ],
             "counts": {
-              "period": 7,
+              "period": 8,
               "none": 6
             }
           },
@@ -16762,7 +16573,7 @@
               12
             ],
             "counts": {
-              "period": 8,
+              "period": 9,
               "none": 5
             }
           }
@@ -16944,8 +16755,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 9,
-              "other": 3
+              "imperative": 10,
+              "other": 2
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -17031,7 +16842,7 @@
               141
             ],
             "counts": {
-              "period": 7,
+              "period": 8,
               "none": 5
             }
           },
@@ -17393,58 +17204,6 @@
             "file": "packages/docs/content/docs/careplans/diagnostic-catalog/index.md",
             "range": {
               "start": {
-                "line": 260,
-                "col": 4
-              },
-              "end": {
-                "line": 260,
-                "col": 137
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 107,
-              "other": 42
-            },
-            "countsFrom": {
-              "kind": "repo",
-              "reason": "too-few-docs-in-doc-type"
-            },
-            "evidence": [
-              {
-                "file": "packages/docs/content/docs/_index.md",
-                "line": 32,
-                "text": "#560feef03433"
-              },
-              {
-                "file": "packages/docs/content/docs/agent/_index.md",
-                "line": 115,
-                "text": "#046f620c93d6"
-              },
-              {
-                "file": "packages/docs/content/docs/agent/push/index.md",
-                "line": 13,
-                "text": "#389da1478421"
-              },
-              {
-                "file": "packages/docs/content/docs/analytics/_index.md",
-                "line": 10,
-                "text": "#e1509e1faa1a"
-              },
-              {
-                "file": "packages/docs/content/docs/app/_index.md",
-                "line": 13,
-                "text": "#01648b62cfeb"
-              }
-            ]
-          },
-          {
-            "file": "packages/docs/content/docs/careplans/diagnostic-catalog/index.md",
-            "range": {
-              "start": {
                 "line": 285,
                 "col": 4
               },
@@ -17503,8 +17262,8 @@
               258
             ],
             "counts": {
-              "colon": 76,
-              "heading": 25
+              "colon": 88,
+              "heading": 33
             }
           },
           {
@@ -17519,8 +17278,8 @@
               274
             ],
             "counts": {
-              "period": 67,
-              "none": 51
+              "period": 85,
+              "none": 56
             }
           }
         ]
@@ -20047,8 +19806,8 @@
               97
             ],
             "counts": {
-              "colon": 76,
-              "heading": 25
+              "colon": 88,
+              "heading": 33
             }
           },
           {
@@ -20061,8 +19820,8 @@
               100
             ],
             "counts": {
-              "period": 66,
-              "none": 52
+              "period": 84,
+              "none": 57
             }
           },
           {
@@ -20096,11 +19855,11 @@
             "file": "packages/docs/content/docs/fhir-datastore/profiles.md",
             "range": {
               "start": {
-                "line": 107,
+                "line": 359,
                 "col": 4
               },
               "end": {
-                "line": 107,
+                "line": 359,
                 "col": 57
               }
             },
@@ -20109,8 +19868,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 107,
-              "other": 42
+              "imperative": 129,
+              "other": 34
             },
             "countsFrom": {
               "kind": "repo",
@@ -20210,11 +19969,27 @@
             "checkId": "procedure.intro",
             "name": "Procedure introduction",
             "lines": [
-              98
+              98,
+              356
             ],
             "counts": {
-              "colon": 76,
-              "heading": 25
+              "colon": 88,
+              "heading": 33
+            }
+          },
+          {
+            "checkId": "procedure.step-end-punct",
+            "name": "Step end punctuation",
+            "lines": [
+              358,
+              359,
+              360,
+              361,
+              362
+            ],
+            "counts": {
+              "period": 85,
+              "none": 56
             }
           }
         ]
@@ -22331,8 +22106,8 @@
               33
             ],
             "counts": {
-              "period": 66,
-              "none": 52
+              "none": 5,
+              "period": 4
             }
           },
           {
@@ -22627,17 +22402,6 @@
         ],
         "noClearConvention": [
           {
-            "checkId": "procedure.intro",
-            "name": "Procedure introduction",
-            "lines": [
-              15
-            ],
-            "counts": {
-              "colon": 77,
-              "heading": 24
-            }
-          },
-          {
             "checkId": "procedure.step-end-punct",
             "name": "Step end punctuation",
             "lines": [
@@ -22648,8 +22412,8 @@
               21
             ],
             "counts": {
-              "period": 66,
-              "none": 52
+              "none": 5,
+              "period": 4
             }
           },
           {
@@ -22681,6 +22445,110 @@
         "linesChecked": "whole-page",
         "warnings": [],
         "flags": [
+          {
+            "file": "packages/docs/content/docs/provider/spaces.md",
+            "range": {
+              "start": {
+                "line": 81,
+                "col": 53
+              },
+              "end": {
+                "line": 81,
+                "col": 99
+              }
+            },
+            "checkId": "procedure.intro",
+            "name": "Procedure introduction",
+            "found": "colon",
+            "expected": "heading",
+            "counts": {
+              "heading": 7,
+              "colon": 1
+            },
+            "countsFrom": {
+              "kind": "doc-type",
+              "docType": "provider"
+            },
+            "evidence": [
+              {
+                "file": "packages/docs/content/docs/provider/getting-started.md",
+                "line": 19,
+                "text": "#533396ac5293"
+              },
+              {
+                "file": "packages/docs/content/docs/provider/labs.md",
+                "line": 72,
+                "text": "#0bf454f67353"
+              },
+              {
+                "file": "packages/docs/content/docs/provider/messages.md",
+                "line": 15,
+                "text": "#258150cb3ee4"
+              },
+              {
+                "file": "packages/docs/content/docs/provider/schedule.md",
+                "line": 13,
+                "text": "#14e74002c8c1"
+              },
+              {
+                "file": "packages/docs/content/docs/provider/submitting-claims.md",
+                "line": 48,
+                "text": "#a9aa20ba480a"
+              }
+            ]
+          },
+          {
+            "file": "packages/docs/content/docs/provider/spaces.md",
+            "range": {
+              "start": {
+                "line": 212,
+                "col": 1
+              },
+              "end": {
+                "line": 212,
+                "col": 150
+              }
+            },
+            "checkId": "procedure.intro",
+            "name": "Procedure introduction",
+            "found": "colon",
+            "expected": "heading",
+            "counts": {
+              "heading": 7,
+              "colon": 1
+            },
+            "countsFrom": {
+              "kind": "doc-type",
+              "docType": "provider"
+            },
+            "evidence": [
+              {
+                "file": "packages/docs/content/docs/provider/getting-started.md",
+                "line": 19,
+                "text": "#533396ac5293"
+              },
+              {
+                "file": "packages/docs/content/docs/provider/labs.md",
+                "line": 72,
+                "text": "#0bf454f67353"
+              },
+              {
+                "file": "packages/docs/content/docs/provider/messages.md",
+                "line": 15,
+                "text": "#258150cb3ee4"
+              },
+              {
+                "file": "packages/docs/content/docs/provider/schedule.md",
+                "line": 13,
+                "text": "#14e74002c8c1"
+              },
+              {
+                "file": "packages/docs/content/docs/provider/submitting-claims.md",
+                "line": 48,
+                "text": "#a9aa20ba480a"
+              }
+            ]
+          },
           {
             "file": "packages/docs/content/docs/provider/spaces.md",
             "range": {
@@ -22818,18 +22686,6 @@
             }
           },
           {
-            "checkId": "procedure.intro",
-            "name": "Procedure introduction",
-            "lines": [
-              81,
-              212
-            ],
-            "counts": {
-              "colon": 76,
-              "heading": 25
-            }
-          },
-          {
             "checkId": "procedure.step-end-punct",
             "name": "Step end punctuation",
             "lines": [
@@ -22841,8 +22697,8 @@
               216
             ],
             "counts": {
-              "period": 66,
-              "none": 52
+              "none": 5,
+              "period": 4
             }
           },
           {
@@ -22933,8 +22789,8 @@
               88
             ],
             "counts": {
-              "colon": 76,
-              "heading": 25
+              "colon": 88,
+              "heading": 33
             }
           },
           {
@@ -22947,8 +22803,8 @@
               93
             ],
             "counts": {
-              "period": 66,
-              "none": 51
+              "period": 84,
+              "none": 56
             }
           },
           {
@@ -23037,8 +22893,8 @@
               616
             ],
             "counts": {
-              "period": 67,
-              "none": 51
+              "period": 85,
+              "none": 56
             }
           },
           {
@@ -23386,8 +23242,8 @@
               335
             ],
             "counts": {
-              "colon": 76,
-              "heading": 25
+              "colon": 88,
+              "heading": 33
             }
           },
           {
@@ -23399,8 +23255,8 @@
               339
             ],
             "counts": {
-              "period": 67,
-              "none": 51
+              "period": 85,
+              "none": 56
             }
           },
           {
@@ -24353,7 +24209,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 13,
-              "other": 3
+              "other": 2
             },
             "countsFrom": {
               "kind": "doc-type",

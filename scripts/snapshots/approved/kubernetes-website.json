@@ -835,14 +835,14 @@
           "dimension": "procedure.intro",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 165,
-          "docs": 106,
+          "totalObservations": 167,
+          "docs": 108,
           "values": [
             {
               "value": "colon",
-              "observations": 118,
-              "docs": 78,
-              "share": 0.7152,
+              "observations": 120,
+              "docs": 80,
+              "share": 0.7186,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/architecture/cloud-controller.md",
@@ -861,8 +861,8 @@
                   "line": 26
                 },
                 {
-                  "file": "content/en/docs/tasks/administer-cluster/configure-feature-gates.md",
-                  "line": 100
+                  "file": "content/en/docs/tasks/administer-cluster/access-cluster-api.md",
+                  "line": 39
                 }
               ]
             },
@@ -870,7 +870,7 @@
               "value": "heading",
               "observations": 47,
               "docs": 32,
-              "share": 0.2848,
+              "share": 0.2814,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/containers/runtime-class.md",
@@ -902,14 +902,14 @@
           "dimension": "procedure.numbering",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 291,
-          "docs": 146,
+          "totalObservations": 295,
+          "docs": 148,
           "values": [
             {
               "value": "all-ones",
-              "observations": 217,
-              "docs": 109,
-              "share": 0.7457,
+              "observations": 220,
+              "docs": 111,
+              "share": 0.7458,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/architecture/cloud-controller.md",
@@ -935,9 +935,9 @@
             },
             {
               "value": "sequential",
-              "observations": 74,
-              "docs": 51,
-              "share": 0.2543,
+              "observations": 75,
+              "docs": 52,
+              "share": 0.2542,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/containers/runtime-class.md",
@@ -969,14 +969,14 @@
           "dimension": "procedure.step-end-punct",
           "status": "convention",
           "winner": "period",
-          "totalObservations": 564,
-          "docs": 121,
+          "totalObservations": 567,
+          "docs": 122,
           "values": [
             {
               "value": "period",
-              "observations": 482,
-              "docs": 113,
-              "share": 0.8546,
+              "observations": 485,
+              "docs": 114,
+              "share": 0.8554,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/architecture/cloud-controller.md",
@@ -1004,7 +1004,7 @@
               "value": "none",
               "observations": 82,
               "docs": 29,
-              "share": 0.1454,
+              "share": 0.1446,
               "evidence": []
             }
           ],
@@ -1015,14 +1015,14 @@
           "dimension": "procedure.step-start",
           "status": "convention",
           "winner": "imperative",
-          "totalObservations": 1000,
-          "docs": 147,
+          "totalObservations": 1003,
+          "docs": 149,
           "values": [
             {
               "value": "imperative",
-              "observations": 912,
-              "docs": 147,
-              "share": 0.912,
+              "observations": 941,
+              "docs": 149,
+              "share": 0.9382,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/architecture/cloud-controller.md",
@@ -1048,9 +1048,9 @@
             },
             {
               "value": "other",
-              "observations": 88,
-              "docs": 59,
-              "share": 0.088,
+              "observations": 62,
+              "docs": 48,
+              "share": 0.0618,
               "evidence": []
             }
           ],
@@ -19114,7 +19114,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 52,
-              "other": 20
+              "other": 17
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -22557,8 +22557,8 @@
               292
             ],
             "counts": {
-              "all-ones": 60,
-              "sequential": 20
+              "all-ones": 62,
+              "sequential": 21
             }
           },
           {
@@ -22946,14 +22946,19 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 75,
-              "other": 27
+              "imperative": 77,
+              "other": 23
             },
             "countsFrom": {
               "kind": "doc-type",
               "docType": "task"
             },
             "evidence": [
+              {
+                "file": "content/en/docs/tasks/administer-cluster/access-cluster-api.md",
+                "line": 42,
+                "text": "#e6fa98dd2dc3"
+              },
               {
                 "file": "content/en/docs/tasks/administer-cluster/change-default-storage-class.md",
                 "line": 37,
@@ -22973,11 +22978,6 @@
                 "file": "content/en/docs/tasks/administer-cluster/configure-upgrade-etcd.md",
                 "line": 83,
                 "text": "#faa0d6a2ecac"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/cpu-management-policies.md",
-                "line": 98,
-                "text": "#7dc830cfcd5d"
               }
             ]
           },
@@ -23067,8 +23067,8 @@
               170
             ],
             "counts": {
-              "all-ones": 60,
-              "sequential": 20
+              "all-ones": 62,
+              "sequential": 21
             }
           }
         ]
@@ -23222,7 +23222,7 @@
               95
             ],
             "counts": {
-              "colon": 31,
+              "colon": 33,
               "heading": 20
             }
           },
@@ -23233,8 +23233,8 @@
               98
             ],
             "counts": {
-              "all-ones": 61,
-              "sequential": 19
+              "all-ones": 63,
+              "sequential": 20
             }
           },
           {
@@ -23451,14 +23451,19 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 75,
-              "other": 27
+              "imperative": 77,
+              "other": 23
             },
             "countsFrom": {
               "kind": "doc-type",
               "docType": "task"
             },
             "evidence": [
+              {
+                "file": "content/en/docs/tasks/administer-cluster/access-cluster-api.md",
+                "line": 42,
+                "text": "#e6fa98dd2dc3"
+              },
               {
                 "file": "content/en/docs/tasks/administer-cluster/certificates.md",
                 "line": 18,
@@ -23478,11 +23483,6 @@
                 "file": "content/en/docs/tasks/administer-cluster/configure-feature-gates.md",
                 "line": 102,
                 "text": "#8e4c3d227f63"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/configure-upgrade-etcd.md",
-                "line": 83,
-                "text": "#faa0d6a2ecac"
               }
             ]
           },
@@ -24054,7 +24054,7 @@
               385
             ],
             "counts": {
-              "colon": 31,
+              "colon": 33,
               "heading": 20
             }
           },
@@ -24067,8 +24067,8 @@
               387
             ],
             "counts": {
-              "all-ones": 60,
-              "sequential": 20
+              "all-ones": 62,
+              "sequential": 21
             }
           },
           {
@@ -24299,8 +24299,8 @@
               167
             ],
             "counts": {
-              "all-ones": 60,
-              "sequential": 20
+              "all-ones": 62,
+              "sequential": 21
             }
           }
         ]
@@ -25898,7 +25898,7 @@
               345
             ],
             "counts": {
-              "colon": 31,
+              "colon": 33,
               "heading": 20
             }
           },
@@ -25909,8 +25909,8 @@
               348
             ],
             "counts": {
-              "all-ones": 61,
-              "sequential": 19
+              "all-ones": 63,
+              "sequential": 20
             }
           },
           {
@@ -25982,7 +25982,7 @@
               42
             ],
             "counts": {
-              "colon": 31,
+              "colon": 33,
               "heading": 20
             }
           },
@@ -25993,8 +25993,8 @@
               44
             ],
             "counts": {
-              "all-ones": 60,
-              "sequential": 20
+              "all-ones": 62,
+              "sequential": 21
             }
           }
         ]
@@ -26183,8 +26183,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 75,
-              "other": 27
+              "imperative": 77,
+              "other": 23
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -26193,8 +26193,8 @@
             "evidence": [
               {
                 "file": "content/en/docs/tasks/job/coarse-parallel-processing-work-queue.md",
-                "line": 20,
-                "text": "#ba82e82692d7"
+                "line": 18,
+                "text": "#c75f856c98b3"
               },
               {
                 "file": "content/en/docs/tasks/job/fine-parallel-processing-work-queue.md",
@@ -26212,9 +26212,9 @@
                 "text": "#2b2ec21318bc"
               },
               {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/adding-linux-nodes.md",
-                "line": 26,
-                "text": "#392f5fdf512b"
+                "file": "content/en/docs/tasks/administer-cluster/access-cluster-api.md",
+                "line": 42,
+                "text": "#e6fa98dd2dc3"
               }
             ]
           },
@@ -26545,58 +26545,6 @@
                 "file": "content/en/docs/tasks/job/job-with-pod-to-pod-communication.md",
                 "line": 117,
                 "text": "#0c0df3052c44"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/job/pod-failure-policy.md",
-            "range": {
-              "start": {
-                "line": 127,
-                "col": 4
-              },
-              "end": {
-                "line": 127,
-                "col": 22
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 75,
-              "other": 27
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/job/coarse-parallel-processing-work-queue.md",
-                "line": 20,
-                "text": "#ba82e82692d7"
-              },
-              {
-                "file": "content/en/docs/tasks/job/fine-parallel-processing-work-queue.md",
-                "line": 17,
-                "text": "#d3ff0b626b26"
-              },
-              {
-                "file": "content/en/docs/tasks/job/indexed-parallel-processing-static.md",
-                "line": 29,
-                "text": "#cbcf4b879b85"
-              },
-              {
-                "file": "content/en/docs/tasks/job/job-with-pod-to-pod-communication.md",
-                "line": 44,
-                "text": "#2b2ec21318bc"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/adding-linux-nodes.md",
-                "line": 26,
-                "text": "#392f5fdf512b"
               }
             ]
           },
@@ -27405,8 +27353,8 @@
               262
             ],
             "counts": {
-              "all-ones": 60,
-              "sequential": 20
+              "all-ones": 62,
+              "sequential": 21
             }
           }
         ]
@@ -27447,6 +27395,17 @@
             "counts": {
               "end": 107,
               "start": 103
+            }
+          },
+          {
+            "checkId": "procedure.numbering",
+            "name": "Step numbering",
+            "lines": [
+              28
+            ],
+            "counts": {
+              "all-ones": 62,
+              "sequential": 21
             }
           }
         ]

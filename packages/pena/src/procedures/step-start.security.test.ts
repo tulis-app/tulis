@@ -41,13 +41,28 @@ function manyCommas(size: number): Token[] {
   return tokensOf(pieces);
 }
 
+/** "If a , a , a , ..." with `size` commas: a scene-setting start. */
+function ifManyCommas(size: number): Token[] {
+  return tokensOf(["If", ...manyCommas(size).map((token) => token.text)]);
+}
+
+/** "If" and `size` plain words with no comma, then a comma and a verb. */
+function ifLongClause(size: number): Token[] {
+  const pieces = ["If"];
+  for (let i = 0; i < size; i += 1) {
+    pieces.push("item");
+  }
+  pieces.push(",", "you", "must");
+  return tokensOf(pieces);
+}
+
 function prepare(
   build: (size: number) => Token[],
 ): (size: number) => () => unknown {
   return (size: number) => {
     const tokens = build(size);
     const tags = tagSentence(tokens);
-    return () => stepStart(tokens, tags);
+    return () => stepStart(tokens, tags, "");
   };
 }
 
@@ -55,7 +70,7 @@ function prepare(
 // limits (30 and 50 ms) are at least 20 times that, for a busy machine or a
 // slow CI runner.
 describe("stepStart is bounded on hostile input", () => {
-  it("one long sentence after a short lead-in", () => {
+  it("one long sentence after a short lead-in", { timeout: 30_000 }, () => {
     expectLinearTime({
       prepare: prepare(longAfterLeadIn),
       probe: { size: 10000, limitMs: 50 },
@@ -67,7 +82,7 @@ describe("stepStart is bounded on hostile input", () => {
     });
   });
 
-  it("thousands of commas between single words", () => {
+  it("thousands of commas between single words", { timeout: 30_000 }, () => {
     expectLinearTime({
       prepare: prepare(manyCommas),
       probe: { size: 10000, limitMs: 50 },
@@ -78,4 +93,96 @@ describe("stepStart is bounded on hostile input", () => {
       floorMs: 10,
     });
   });
+});
+
+/** One placeholder token that covers all of `source`, as a bold span does. */
+function boldStep(source: string): () => unknown {
+  const tokens: Token[] = [
+    {
+      text: "{UI}",
+      kind: "placeholder",
+      placeholder: "UI",
+      maskedStart: 0,
+      maskedEnd: 4,
+      source: { start: 0, end: source.length },
+    },
+  ];
+  const tags = tagSentence(tokens);
+  return () => stepStart(tokens, tags, source);
+}
+
+describe("stepStart leaves out scene-setting steps in bounded time", () => {
+  it(
+    "a scene-setting start with thousands of commas",
+    { timeout: 30_000 },
+    () => {
+      expectLinearTime({
+        prepare: prepare(ifManyCommas),
+        probe: { size: 10000, limitMs: 50 },
+        sizes: [1000, 4000, 16000],
+        smallLimitMs: 30,
+        largeLimitMs: 50,
+        slack: 4,
+        floorMs: 10,
+      });
+    },
+  );
+
+  it(
+    "a very long first clause with no comma in reach",
+    { timeout: 30_000 },
+    () => {
+      expectLinearTime({
+        prepare: prepare(ifLongClause),
+        probe: { size: 10000, limitMs: 50 },
+        sizes: [1000, 4000, 16000],
+        smallLimitMs: 30,
+        largeLimitMs: 50,
+        slack: 4,
+        floorMs: 10,
+      });
+    },
+  );
+});
+
+describe("stepStart reads a hostile bold span in bounded time", () => {
+  it("a bold span of many open link brackets", { timeout: 30_000 }, () => {
+    expectLinearTime({
+      prepare: (size: number) => boldStep("**" + "[".repeat(size) + "**"),
+      probe: { size: 100_000, limitMs: 50 },
+      sizes: [10_000, 40_000, 100_000],
+      smallLimitMs: 30,
+      largeLimitMs: 50,
+      slack: 4,
+      floorMs: 10,
+    });
+  });
+
+  it("a bold span of unclosed bold and link runs", { timeout: 30_000 }, () => {
+    expectLinearTime({
+      prepare: (size: number) => boldStep("**[".repeat(size) + "x"),
+      probe: { size: 40_000, limitMs: 50 },
+      sizes: [4000, 16_000, 40_000],
+      smallLimitMs: 30,
+      largeLimitMs: 50,
+      slack: 4,
+      floorMs: 10,
+    });
+  });
+
+  it(
+    "a bold span of links with no closing parenthesis",
+    { timeout: 30_000 },
+    () => {
+      expectLinearTime({
+        prepare: (size: number) => boldStep("**" + "[a](".repeat(size) + "**"),
+        probe: { size: 20_000, limitMs: 50 },
+        sizes: [2000, 8000, 20_000],
+        smallLimitMs: 30,
+        largeLimitMs: 50,
+        slack: 4,
+        floorMs: 10,
+      });
+    },
+  );
 });

@@ -70,7 +70,11 @@ function buildStep(
     start:
       firstSentence === undefined
         ? undefined
-        : stepStart(firstSentence.tokens, sentenceTags(firstSentence)),
+        : stepStart(
+            firstSentence.tokens,
+            sentenceTags(firstSentence),
+            doc.parsed.source,
+          ),
   };
 }
 

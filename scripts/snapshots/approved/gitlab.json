@@ -1114,14 +1114,14 @@
           "dimension": "procedure.intro",
           "status": "convention",
           "winner": "colon",
-          "totalObservations": 5412,
-          "docs": 1423,
+          "totalObservations": 5461,
+          "docs": 1427,
           "values": [
             {
               "value": "colon",
-              "observations": 4945,
-              "docs": 1348,
-              "share": 0.9137,
+              "observations": 4980,
+              "docs": 1353,
+              "share": 0.9119,
               "evidence": [
                 {
                   "file": "doc/administration/admin_area.md",
@@ -1147,9 +1147,9 @@
             },
             {
               "value": "heading",
-              "observations": 467,
-              "docs": 257,
-              "share": 0.0863,
+              "observations": 481,
+              "docs": 264,
+              "share": 0.0881,
               "evidence": []
             }
           ],
@@ -1160,13 +1160,13 @@
           "dimension": "procedure.numbering",
           "status": "convention",
           "winner": "all-ones",
-          "totalObservations": 7154,
-          "docs": 1523,
+          "totalObservations": 7214,
+          "docs": 1529,
           "values": [
             {
               "value": "all-ones",
-              "observations": 7154,
-              "docs": 1523,
+              "observations": 7214,
+              "docs": 1529,
               "share": 1,
               "evidence": [
                 {
@@ -1199,14 +1199,14 @@
           "dimension": "procedure.step-end-punct",
           "status": "convention",
           "winner": "period",
-          "totalObservations": 23936,
-          "docs": 1487,
+          "totalObservations": 24099,
+          "docs": 1493,
           "values": [
             {
               "value": "period",
-              "observations": 23185,
-              "docs": 1464,
-              "share": 0.9686,
+              "observations": 23305,
+              "docs": 1467,
+              "share": 0.9671,
               "evidence": [
                 {
                   "file": "doc/administration/admin_area.md",
@@ -1232,9 +1232,9 @@
             },
             {
               "value": "none",
-              "observations": 751,
-              "docs": 224,
-              "share": 0.0314,
+              "observations": 794,
+              "docs": 233,
+              "share": 0.0329,
               "evidence": []
             }
           ],
@@ -1245,14 +1245,14 @@
           "dimension": "procedure.step-start",
           "status": "convention",
           "winner": "imperative",
-          "totalObservations": 29302,
-          "docs": 1526,
+          "totalObservations": 29149,
+          "docs": 1531,
           "values": [
             {
               "value": "imperative",
-              "observations": 27262,
-              "docs": 1526,
-              "share": 0.9304,
+              "observations": 27699,
+              "docs": 1531,
+              "share": 0.9503,
               "evidence": [
                 {
                   "file": "doc/administration/admin_area.md",
@@ -1278,9 +1278,9 @@
             },
             {
               "value": "other",
-              "observations": 2040,
-              "docs": 808,
-              "share": 0.0696,
+              "observations": 1450,
+              "docs": 681,
+              "share": 0.0497,
               "evidence": []
             }
           ],
@@ -24799,14 +24799,14 @@
             "dimension": "procedure.intro",
             "status": "no-clear-convention",
             "winner": null,
-            "totalObservations": 640,
-            "docs": 279,
+            "totalObservations": 655,
+            "docs": 283,
             "values": [
               {
                 "value": "colon",
-                "observations": 470,
-                "docs": 241,
-                "share": 0.7344,
+                "observations": 478,
+                "docs": 245,
+                "share": 0.7298,
                 "evidence": [
                   {
                     "file": "doc/development/advanced_search.md",
@@ -24832,9 +24832,9 @@
               },
               {
                 "value": "heading",
-                "observations": 170,
-                "docs": 97,
-                "share": 0.2656,
+                "observations": 177,
+                "docs": 101,
+                "share": 0.2702,
                 "evidence": [
                   {
                     "file": "doc/development/activation_engine/quick_start.md",
@@ -27532,14 +27532,14 @@
             "dimension": "procedure.intro",
             "status": "no-clear-convention",
             "winner": null,
-            "totalObservations": 47,
+            "totalObservations": 51,
             "docs": 14,
             "values": [
               {
                 "value": "colon",
-                "observations": 26,
+                "observations": 29,
                 "docs": 9,
-                "share": 0.5532,
+                "share": 0.5686,
                 "evidence": [
                   {
                     "file": "doc/solutions/components/duo_adoption_metrics.md",
@@ -27565,9 +27565,9 @@
               },
               {
                 "value": "heading",
-                "observations": 21,
+                "observations": 22,
                 "docs": 12,
-                "share": 0.4468,
+                "share": 0.4314,
                 "evidence": [
                   {
                     "file": "doc/solutions/components/duo_workflow/duo_workflow_codestyle.md",
@@ -27599,14 +27599,14 @@
             "dimension": "procedure.step-end-punct",
             "status": "no-clear-convention",
             "winner": null,
-            "totalObservations": 229,
+            "totalObservations": 253,
             "docs": 16,
             "values": [
               {
                 "value": "period",
-                "observations": 181,
+                "observations": 194,
                 "docs": 15,
-                "share": 0.7904,
+                "share": 0.7668,
                 "evidence": [
                   {
                     "file": "doc/solutions/cloud/aws/gitlab_single_box_on_aws.md",
@@ -27632,9 +27632,9 @@
               },
               {
                 "value": "none",
-                "observations": 48,
+                "observations": 59,
                 "docs": 7,
-                "share": 0.2096,
+                "share": 0.2332,
                 "evidence": [
                   {
                     "file": "doc/solutions/components/duo_workflow/duo_workflow_codestyle.md",
@@ -27646,7 +27646,7 @@
                   },
                   {
                     "file": "doc/solutions/components/integrated_servicenow.md",
-                    "line": 118
+                    "line": 95
                   },
                   {
                     "file": "doc/solutions/components/jira_vsa.md",
@@ -28867,7 +28867,7 @@
             "expected": "period",
             "counts": {
               "period": 277,
-              "none": 41
+              "none": 43
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -29669,7 +29669,7 @@
             "expected": "period",
             "counts": {
               "period": 277,
-              "none": 41
+              "none": 43
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -29721,7 +29721,7 @@
             "expected": "period",
             "counts": {
               "period": 277,
-              "none": 41
+              "none": 43
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -29747,58 +29747,6 @@
                 "file": "doc/administration/application_settings_cache.md",
                 "line": 57,
                 "text": "#dd87a7f96dea"
-              },
-              {
-                "file": "doc/administration/auditor_users.md",
-                "line": 48,
-                "text": "#ebaeb0a708ab"
-              }
-            ]
-          },
-          {
-            "file": "doc/administration/object_storage.md",
-            "range": {
-              "start": {
-                "line": 1700,
-                "col": 4
-              },
-              "end": {
-                "line": 1700,
-                "col": 133
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 288,
-              "other": 139
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "administration"
-            },
-            "evidence": [
-              {
-                "file": "doc/administration/admin_area.md",
-                "line": 85,
-                "text": "#ebaeb0a708ab"
-              },
-              {
-                "file": "doc/administration/analytics.md",
-                "line": 33,
-                "text": "#ebaeb0a708ab"
-              },
-              {
-                "file": "doc/administration/appearance.md",
-                "line": 27,
-                "text": "#ebaeb0a708ab"
-              },
-              {
-                "file": "doc/administration/application_settings_cache.md",
-                "line": 32,
-                "text": "#f9881279b809"
               },
               {
                 "file": "doc/administration/auditor_users.md",
@@ -30036,8 +29984,8 @@
             "found": "heading",
             "expected": "colon",
             "counts": {
-              "colon": 257,
-              "heading": 47
+              "colon": 258,
+              "heading": 50
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -30068,58 +30016,6 @@
                 "file": "doc/administration/reference_architectures/5k_users.md",
                 "line": 184,
                 "text": "#88ec68df6c4d"
-              }
-            ]
-          },
-          {
-            "file": "doc/administration/reference_architectures/2k_users.md",
-            "range": {
-              "start": {
-                "line": 300,
-                "col": 4
-              },
-              "end": {
-                "line": 300,
-                "col": 36
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 288,
-              "other": 139
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "administration"
-            },
-            "evidence": [
-              {
-                "file": "doc/administration/reference_architectures/10k_users.md",
-                "line": 194,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/25k_users.md",
-                "line": 194,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/3k_users.md",
-                "line": 186,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/50k_users.md",
-                "line": 193,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/5k_users.md",
-                "line": 186,
-                "text": "#1850c0cd0ed3"
               }
             ]
           },
@@ -30178,110 +30074,6 @@
             "file": "doc/administration/reference_architectures/2k_users.md",
             "range": {
               "start": {
-                "line": 386,
-                "col": 4
-              },
-              "end": {
-                "line": 386,
-                "col": 31
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 288,
-              "other": 139
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "administration"
-            },
-            "evidence": [
-              {
-                "file": "doc/administration/reference_architectures/10k_users.md",
-                "line": 194,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/25k_users.md",
-                "line": 194,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/3k_users.md",
-                "line": 186,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/50k_users.md",
-                "line": 193,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/5k_users.md",
-                "line": 186,
-                "text": "#1850c0cd0ed3"
-              }
-            ]
-          },
-          {
-            "file": "doc/administration/reference_architectures/2k_users.md",
-            "range": {
-              "start": {
-                "line": 622,
-                "col": 4
-              },
-              "end": {
-                "line": 622,
-                "col": 33
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 288,
-              "other": 139
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "administration"
-            },
-            "evidence": [
-              {
-                "file": "doc/administration/reference_architectures/10k_users.md",
-                "line": 194,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/25k_users.md",
-                "line": 194,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/3k_users.md",
-                "line": 186,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/50k_users.md",
-                "line": 193,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/5k_users.md",
-                "line": 186,
-                "text": "#1850c0cd0ed3"
-              }
-            ]
-          },
-          {
-            "file": "doc/administration/reference_architectures/2k_users.md",
-            "range": {
-              "start": {
                 "line": 713,
                 "col": 4
               },
@@ -30296,7 +30088,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 288,
-              "other": 139
+              "other": 118
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -30401,59 +30193,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 288,
-              "other": 139
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "administration"
-            },
-            "evidence": [
-              {
-                "file": "doc/administration/reference_architectures/10k_users.md",
-                "line": 194,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/25k_users.md",
-                "line": 194,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/3k_users.md",
-                "line": 186,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/50k_users.md",
-                "line": 193,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/5k_users.md",
-                "line": 186,
-                "text": "#1850c0cd0ed3"
-              }
-            ]
-          },
-          {
-            "file": "doc/administration/reference_architectures/2k_users.md",
-            "range": {
-              "start": {
-                "line": 888,
-                "col": 4
-              },
-              "end": {
-                "line": 888,
-                "col": 38
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 288,
-              "other": 139
+              "other": 118
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -30504,8 +30244,8 @@
             "found": "heading",
             "expected": "colon",
             "counts": {
-              "colon": 257,
-              "heading": 47
+              "colon": 258,
+              "heading": 50
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -30543,58 +30283,6 @@
             "file": "doc/administration/reference_architectures/2k_users.md",
             "range": {
               "start": {
-                "line": 925,
-                "col": 4
-              },
-              "end": {
-                "line": 925,
-                "col": 34
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 288,
-              "other": 139
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "administration"
-            },
-            "evidence": [
-              {
-                "file": "doc/administration/reference_architectures/10k_users.md",
-                "line": 194,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/25k_users.md",
-                "line": 194,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/3k_users.md",
-                "line": 186,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/50k_users.md",
-                "line": 193,
-                "text": "#1850c0cd0ed3"
-              },
-              {
-                "file": "doc/administration/reference_architectures/5k_users.md",
-                "line": 186,
-                "text": "#1850c0cd0ed3"
-              }
-            ]
-          },
-          {
-            "file": "doc/administration/reference_architectures/2k_users.md",
-            "range": {
-              "start": {
                 "line": 942,
                 "col": 4
               },
@@ -30609,7 +30297,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 288,
-              "other": 139
+              "other": 118
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -31442,110 +31130,6 @@
                 "file": "doc/ci/cloud_services/azure/_index.md",
                 "line": 5,
                 "text": "#dac39004337b"
-              }
-            ]
-          },
-          {
-            "file": "doc/ci/cloud_services/google_cloud/_index.md",
-            "range": {
-              "start": {
-                "line": 39,
-                "col": 5
-              },
-              "end": {
-                "line": 39,
-                "col": 112
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 108,
-              "other": 49
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "ci"
-            },
-            "evidence": [
-              {
-                "file": "doc/ci/caching/_index.md",
-                "line": 284,
-                "text": "#fee0e1c895c5"
-              },
-              {
-                "file": "doc/ci/ci_cd_for_external_repos/_index.md",
-                "line": 31,
-                "text": "#afafd8927b69"
-              },
-              {
-                "file": "doc/ci/cloud_deployment/_index.md",
-                "line": 33,
-                "text": "#cbaa0cbeeab8"
-              },
-              {
-                "file": "doc/ci/cloud_deployment/ecs/deploy_to_aws_ecs.md",
-                "line": 49,
-                "text": "#afafd8927b69"
-              },
-              {
-                "file": "doc/ci/cloud_services/_index.md",
-                "line": 77,
-                "text": "#b3b0e86adf2d"
-              }
-            ]
-          },
-          {
-            "file": "doc/ci/cloud_services/google_cloud/_index.md",
-            "range": {
-              "start": {
-                "line": 100,
-                "col": 5
-              },
-              "end": {
-                "line": 101,
-                "col": 46
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 108,
-              "other": 49
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "ci"
-            },
-            "evidence": [
-              {
-                "file": "doc/ci/caching/_index.md",
-                "line": 284,
-                "text": "#fee0e1c895c5"
-              },
-              {
-                "file": "doc/ci/ci_cd_for_external_repos/_index.md",
-                "line": 31,
-                "text": "#afafd8927b69"
-              },
-              {
-                "file": "doc/ci/cloud_deployment/_index.md",
-                "line": 33,
-                "text": "#cbaa0cbeeab8"
-              },
-              {
-                "file": "doc/ci/cloud_deployment/ecs/deploy_to_aws_ecs.md",
-                "line": 49,
-                "text": "#afafd8927b69"
-              },
-              {
-                "file": "doc/ci/cloud_services/_index.md",
-                "line": 77,
-                "text": "#b3b0e86adf2d"
               }
             ]
           }
@@ -32620,7 +32204,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 108,
-              "other": 49
+              "other": 42
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -32725,7 +32309,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 108,
-              "other": 49
+              "other": 42
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -32936,7 +32520,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 108,
-              "other": 49
+              "other": 42
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -33252,7 +32836,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 108,
-              "other": 49
+              "other": 42
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -33856,8 +33440,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 280,
-              "none": 92
+              "period": 283,
+              "none": 99
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -33908,8 +33492,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 280,
-              "none": 92
+              "period": 283,
+              "none": 99
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -33960,8 +33544,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 280,
-              "none": 92
+              "period": 283,
+              "none": 99
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -34012,8 +33596,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 280,
-              "none": 92
+              "period": 283,
+              "none": 99
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -34064,8 +33648,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 280,
-              "none": 92
+              "period": 283,
+              "none": 99
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -34126,8 +33710,8 @@
               84
             ],
             "counts": {
-              "colon": 240,
-              "heading": 97
+              "colon": 244,
+              "heading": 101
             }
           },
           {
@@ -34387,8 +33971,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 305,
-              "other": 153
+              "imperative": 310,
+              "other": 135
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -34770,8 +34354,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 305,
-              "other": 153
+              "imperative": 310,
+              "other": 135
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -34932,8 +34516,8 @@
               602
             ],
             "counts": {
-              "colon": 240,
-              "heading": 97
+              "colon": 244,
+              "heading": 101
             }
           },
           {
@@ -35014,58 +34598,6 @@
                 "text": "#235b3df17108"
               }
             ]
-          },
-          {
-            "file": "doc/development/documentation/site_architecture/_index.md",
-            "range": {
-              "start": {
-                "line": 115,
-                "col": 4
-              },
-              "end": {
-                "line": 115,
-                "col": 104
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 305,
-              "other": 153
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "development"
-            },
-            "evidence": [
-              {
-                "file": "doc/development/documentation/site_architecture/deployment_process.md",
-                "line": 140,
-                "text": "#25b28d4cb060"
-              },
-              {
-                "file": "doc/development/documentation/site_architecture/global_nav.md",
-                "line": 51,
-                "text": "#6b938dbb0a87"
-              },
-              {
-                "file": "doc/development/advanced_search/tips.md",
-                "line": 125,
-                "text": "#39fe9a36c199"
-              },
-              {
-                "file": "doc/development/agent_principles/_index.md",
-                "line": 72,
-                "text": "#65e1c122318b"
-              },
-              {
-                "file": "doc/development/ai_features/_index.md",
-                "line": 109,
-                "text": "#5f7a52dd72cf"
-              }
-            ]
           }
         ],
         "noClearConvention": [
@@ -35088,8 +34620,8 @@
               109
             ],
             "counts": {
-              "colon": 240,
-              "heading": 97
+              "colon": 244,
+              "heading": 101
             }
           }
         ]
@@ -35177,8 +34709,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 281,
-              "none": 92
+              "period": 284,
+              "none": 99
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -35229,8 +34761,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 281,
-              "none": 92
+              "period": 284,
+              "none": 99
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -35281,8 +34813,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 281,
-              "none": 92
+              "period": 284,
+              "none": 99
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -35333,8 +34865,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 305,
-              "other": 153
+              "imperative": 310,
+              "other": 135
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -35385,8 +34917,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 281,
-              "none": 92
+              "period": 284,
+              "none": 99
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -35437,8 +34969,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 305,
-              "other": 153
+              "imperative": 310,
+              "other": 135
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -35489,8 +35021,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 281,
-              "none": 92
+              "period": 284,
+              "none": 99
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -35541,8 +35073,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 281,
-              "none": 92
+              "period": 284,
+              "none": 99
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -35593,8 +35125,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 281,
-              "none": 92
+              "period": 284,
+              "none": 99
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -36797,8 +36329,8 @@
               38
             ],
             "counts": {
-              "colon": 241,
-              "heading": 96
+              "colon": 245,
+              "heading": 100
             }
           },
           {
@@ -36953,8 +36485,8 @@
               152
             ],
             "counts": {
-              "colon": 240,
-              "heading": 96
+              "colon": 244,
+              "heading": 100
             }
           },
           {
@@ -36993,8 +36525,8 @@
               46
             ],
             "counts": {
-              "colon": 240,
-              "heading": 97
+              "colon": 244,
+              "heading": 101
             }
           },
           {
@@ -37370,8 +36902,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 305,
-              "other": 153
+              "imperative": 310,
+              "other": 135
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -37429,8 +36961,8 @@
               192
             ],
             "counts": {
-              "colon": 240,
-              "heading": 97
+              "colon": 244,
+              "heading": 101
             }
           }
         ]
@@ -37706,8 +37238,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 305,
-              "other": 153
+              "imperative": 310,
+              "other": 135
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -37758,8 +37290,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 305,
-              "other": 153
+              "imperative": 310,
+              "other": 135
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -37810,60 +37342,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 305,
-              "other": 153
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "development"
-            },
-            "evidence": [
-              {
-                "file": "doc/development/advanced_search.md",
-                "line": 366,
-                "text": "#76b07ab031f9"
-              },
-              {
-                "file": "doc/development/api_graphql_styleguide.md",
-                "line": 885,
-                "text": "#69d9e7d20652"
-              },
-              {
-                "file": "doc/development/api_styleguide.md",
-                "line": 197,
-                "text": "#b5ce1b5bd775"
-              },
-              {
-                "file": "doc/development/application_limits.md",
-                "line": 44,
-                "text": "#257b9efcff82"
-              },
-              {
-                "file": "doc/development/application_secrets.md",
-                "line": 100,
-                "text": "#d5f0a27cbbd2"
-              }
-            ]
-          },
-          {
-            "file": "doc/development/gems.md",
-            "range": {
-              "start": {
-                "line": 304,
-                "col": 7
-              },
-              "end": {
-                "line": 306,
-                "col": 71
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 305,
-              "other": 153
+              "imperative": 310,
+              "other": 135
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -37914,60 +37394,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 305,
-              "other": 153
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "development"
-            },
-            "evidence": [
-              {
-                "file": "doc/development/advanced_search.md",
-                "line": 366,
-                "text": "#76b07ab031f9"
-              },
-              {
-                "file": "doc/development/api_graphql_styleguide.md",
-                "line": 885,
-                "text": "#69d9e7d20652"
-              },
-              {
-                "file": "doc/development/api_styleguide.md",
-                "line": 197,
-                "text": "#b5ce1b5bd775"
-              },
-              {
-                "file": "doc/development/application_limits.md",
-                "line": 44,
-                "text": "#257b9efcff82"
-              },
-              {
-                "file": "doc/development/application_secrets.md",
-                "line": 100,
-                "text": "#d5f0a27cbbd2"
-              }
-            ]
-          },
-          {
-            "file": "doc/development/gems.md",
-            "range": {
-              "start": {
-                "line": 364,
-                "col": 4
-              },
-              "end": {
-                "line": 366,
-                "col": 16
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 305,
-              "other": 153
+              "imperative": 310,
+              "other": 135
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -38018,8 +37446,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 305,
-              "other": 153
+              "imperative": 310,
+              "other": 135
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -38132,8 +37560,8 @@
               357
             ],
             "counts": {
-              "colon": 240,
-              "heading": 97
+              "colon": 244,
+              "heading": 101
             }
           },
           {
@@ -38291,8 +37719,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 305,
-              "other": 153
+              "imperative": 310,
+              "other": 135
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -38435,58 +37863,6 @@
             "file": "doc/development/gitaly.md",
             "range": {
               "start": {
-                "line": 368,
-                "col": 4
-              },
-              "end": {
-                "line": 368,
-                "col": 25
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 305,
-              "other": 153
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "development"
-            },
-            "evidence": [
-              {
-                "file": "doc/development/advanced_search.md",
-                "line": 366,
-                "text": "#76b07ab031f9"
-              },
-              {
-                "file": "doc/development/api_graphql_styleguide.md",
-                "line": 885,
-                "text": "#69d9e7d20652"
-              },
-              {
-                "file": "doc/development/api_styleguide.md",
-                "line": 197,
-                "text": "#b5ce1b5bd775"
-              },
-              {
-                "file": "doc/development/application_limits.md",
-                "line": 44,
-                "text": "#257b9efcff82"
-              },
-              {
-                "file": "doc/development/application_secrets.md",
-                "line": 100,
-                "text": "#d5f0a27cbbd2"
-              }
-            ]
-          },
-          {
-            "file": "doc/development/gitaly.md",
-            "range": {
-              "start": {
                 "line": 413,
                 "col": 7
               },
@@ -38500,8 +37876,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 280,
-              "none": 92
+              "period": 283,
+              "none": 99
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -38603,8 +37979,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 280,
-              "none": 92
+              "period": 283,
+              "none": 99
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -38655,8 +38031,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 280,
-              "none": 92
+              "period": 283,
+              "none": 99
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -38707,8 +38083,8 @@
             "found": "none",
             "expected": "period",
             "counts": {
-              "period": 280,
-              "none": 92
+              "period": 283,
+              "none": 99
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -38827,8 +38203,8 @@
               523
             ],
             "counts": {
-              "colon": 240,
-              "heading": 96
+              "colon": 244,
+              "heading": 100
             }
           },
           {
@@ -38990,8 +38366,8 @@
             "found": "other",
             "expected": "imperative",
             "counts": {
-              "imperative": 305,
-              "other": 153
+              "imperative": 310,
+              "other": 135
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -39048,8 +38424,8 @@
               44
             ],
             "counts": {
-              "colon": 240,
-              "heading": 97
+              "colon": 244,
+              "heading": 101
             }
           }
         ]
@@ -39462,8 +38838,8 @@
               45
             ],
             "counts": {
-              "colon": 240,
-              "heading": 97
+              "colon": 244,
+              "heading": 101
             }
           },
           {
@@ -39810,8 +39186,8 @@
               123
             ],
             "counts": {
-              "colon": 240,
-              "heading": 97
+              "colon": 244,
+              "heading": 101
             }
           },
           {
@@ -40202,8 +39578,8 @@
               146
             ],
             "counts": {
-              "colon": 240,
-              "heading": 97
+              "colon": 244,
+              "heading": 101
             }
           },
           {
@@ -40311,7 +39687,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 40,
-              "other": 25
+              "other": 18
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -40363,7 +39739,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 40,
-              "other": 25
+              "other": 18
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -40484,7 +39860,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 21,
-              "other": 8
+              "other": 6
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -40588,7 +39964,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 21,
-              "other": 8
+              "other": 6
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -40733,7 +40109,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 21,
-              "other": 8
+              "other": 6
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -41207,7 +40583,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 12,
-              "other": 8
+              "other": 4
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -41259,7 +40635,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 12,
-              "other": 8
+              "other": 4
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -41311,7 +40687,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 12,
-              "other": 8
+              "other": 4
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -41363,59 +40739,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 12,
-              "other": 8
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "subscriptions"
-            },
-            "evidence": [
-              {
-                "file": "doc/subscriptions/billing_account.md",
-                "line": 27,
-                "text": "#d04ef5ed6391"
-              },
-              {
-                "file": "doc/subscriptions/community_programs.md",
-                "line": 37,
-                "text": "#49b4e1e6f3f1"
-              },
-              {
-                "file": "doc/subscriptions/free_trials.md",
-                "line": 72,
-                "text": "#ac35538b6e0c"
-              },
-              {
-                "file": "doc/subscriptions/gitlab_credits.md",
-                "line": 213,
-                "text": "#3402b49b1795"
-              },
-              {
-                "file": "doc/subscriptions/gitlab_flex.md",
-                "line": 106,
-                "text": "#20231cb0e098"
-              }
-            ]
-          },
-          {
-            "file": "doc/subscriptions/gitlab_credits_dashboard.md",
-            "range": {
-              "start": {
-                "line": 247,
-                "col": 4
-              },
-              "end": {
-                "line": 247,
-                "col": 103
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 12,
-              "other": 8
+              "other": 4
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -41467,7 +40791,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 12,
-              "other": 8
+              "other": 4
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -41519,7 +40843,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 12,
-              "other": 8
+              "other": 4
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -41571,7 +40895,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 12,
-              "other": 8
+              "other": 4
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -41862,7 +41186,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 42,
-              "other": 36
+              "other": 30
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -42272,112 +41596,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "doc/user/analytics/repository_analytics.md",
-            "range": {
-              "start": {
-                "line": 42,
-                "col": 4
-              },
-              "end": {
-                "line": 42,
-                "col": 68
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 530,
-              "other": 300
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "user"
-            },
-            "evidence": [
-              {
-                "file": "doc/user/analytics/analytics_dashboards.md",
-                "line": 62,
-                "text": "#49b4e1e6f3f1"
-              },
-              {
-                "file": "doc/user/analytics/ci_cd_analytics.md",
-                "line": 30,
-                "text": "#49b4e1e6f3f1"
-              },
-              {
-                "file": "doc/user/analytics/code_review_analytics.md",
-                "line": 41,
-                "text": "#49b4e1e6f3f1"
-              },
-              {
-                "file": "doc/user/analytics/contributor_analytics.md",
-                "line": 24,
-                "text": "#49b4e1e6f3f1"
-              },
-              {
-                "file": "doc/user/analytics/dap_impact_dashboard.md",
-                "line": 160,
-                "text": "#54915b86d266"
-              }
-            ]
-          },
-          {
-            "file": "doc/user/analytics/repository_analytics.md",
-            "range": {
-              "start": {
-                "line": 43,
-                "col": 4
-              },
-              "end": {
-                "line": 43,
-                "col": 144
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 530,
-              "other": 300
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "user"
-            },
-            "evidence": [
-              {
-                "file": "doc/user/analytics/analytics_dashboards.md",
-                "line": 62,
-                "text": "#49b4e1e6f3f1"
-              },
-              {
-                "file": "doc/user/analytics/ci_cd_analytics.md",
-                "line": 30,
-                "text": "#49b4e1e6f3f1"
-              },
-              {
-                "file": "doc/user/analytics/code_review_analytics.md",
-                "line": 41,
-                "text": "#49b4e1e6f3f1"
-              },
-              {
-                "file": "doc/user/analytics/contributor_analytics.md",
-                "line": 24,
-                "text": "#49b4e1e6f3f1"
-              },
-              {
-                "file": "doc/user/analytics/dap_impact_dashboard.md",
-                "line": 160,
-                "text": "#54915b86d266"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "phrasing.purpose-clause",
@@ -43645,58 +42864,6 @@
             "file": "doc/user/gitlab_duo/use_cases.md",
             "range": {
               "start": {
-                "line": 671,
-                "col": 4
-              },
-              "end": {
-                "line": 671,
-                "col": 93
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 530,
-              "other": 300
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "user"
-            },
-            "evidence": [
-              {
-                "file": "doc/user/gitlab_duo/code_review.md",
-                "line": 53,
-                "text": "#49b4e1e6f3f1"
-              },
-              {
-                "file": "doc/user/gitlab_duo/data_usage.md",
-                "line": 171,
-                "text": "#9a6fd07378f5"
-              },
-              {
-                "file": "doc/user/gitlab_duo/model_selection.md",
-                "line": 140,
-                "text": "#9a6fd07378f5"
-              },
-              {
-                "file": "doc/user/gitlab_duo/troubleshooting.md",
-                "line": 26,
-                "text": "#dd3422e49f15"
-              },
-              {
-                "file": "doc/user/gitlab_duo/turn_on_off.md",
-                "line": 52,
-                "text": "#c6b9afca7a3b"
-              }
-            ]
-          },
-          {
-            "file": "doc/user/gitlab_duo/use_cases.md",
-            "range": {
-              "start": {
                 "line": 681,
                 "col": 4
               },
@@ -43763,7 +42930,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 530,
-              "other": 300
+              "other": 248
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -44327,58 +43494,6 @@
                 "text": "#831d0f72d242"
               }
             ]
-          },
-          {
-            "file": "doc/user/import/gitlab_instances/offline-transfer-migrations.md",
-            "range": {
-              "start": {
-                "line": 186,
-                "col": 4
-              },
-              "end": {
-                "line": 186,
-                "col": 79
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 530,
-              "other": 300
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "user"
-            },
-            "evidence": [
-              {
-                "file": "doc/user/application_security/_index.md",
-                "line": 43,
-                "text": "#5682fed11d45"
-              },
-              {
-                "file": "doc/user/application_security/analyze/_index.md",
-                "line": 111,
-                "text": "#3a9e2c9f3f0d"
-              },
-              {
-                "file": "doc/user/application_security/api_fuzzing/_index.md",
-                "line": 66,
-                "text": "#49b4e1e6f3f1"
-              },
-              {
-                "file": "doc/user/application_security/api_security/api_discovery/_index.md",
-                "line": 63,
-                "text": "#56ade30dfe93"
-              },
-              {
-                "file": "doc/user/application_security/api_security_testing/_index.md",
-                "line": 73,
-                "text": "#49b4e1e6f3f1"
-              }
-            ]
           }
         ],
         "noClearConvention": [
@@ -44486,7 +43601,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 530,
-              "other": 300
+              "other": 248
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -45180,7 +44295,7 @@
             "expected": "imperative",
             "counts": {
               "imperative": 530,
-              "other": 300
+              "other": 248
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -47026,58 +46141,6 @@
                 "file": "doc/user/application_security/api_fuzzing/_index.md",
                 "line": 66,
                 "text": "#49b4e1e6f3f1"
-              }
-            ]
-          },
-          {
-            "file": "doc/user/work_items/configurable_work_item_types.md",
-            "range": {
-              "start": {
-                "line": 285,
-                "col": 4
-              },
-              "end": {
-                "line": 285,
-                "col": 30
-              }
-            },
-            "checkId": "procedure.step-start",
-            "name": "Step opening",
-            "found": "other",
-            "expected": "imperative",
-            "counts": {
-              "imperative": 530,
-              "other": 300
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "user"
-            },
-            "evidence": [
-              {
-                "file": "doc/user/work_items/_index.md",
-                "line": 65,
-                "text": "#46e175effa53"
-              },
-              {
-                "file": "doc/user/work_items/board_view.md",
-                "line": 38,
-                "text": "#46e175effa53"
-              },
-              {
-                "file": "doc/user/work_items/child_items.md",
-                "line": 124,
-                "text": "#a563aed82e72"
-              },
-              {
-                "file": "doc/user/work_items/custom_fields.md",
-                "line": 68,
-                "text": "#a74d5e91edfc"
-              },
-              {
-                "file": "doc/user/work_items/linked_items.md",
-                "line": 148,
-                "text": "#044c67911ed5"
               }
             ]
           }
