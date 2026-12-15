@@ -1,11 +1,11 @@
 /**
- * The Gate 2 self-check for the demo: does one `tulis check --format json`
- * result still have what the gate needs? A pure function over parsed JSON.
+ * The demo's self-check: does one `tulis check --format json`
+ * result still have what the demo needs? A pure function over parsed JSON.
  * The input is untrusted, so a wrong shape is reported as a problem and never
  * throws.
  */
 
-export interface Gate2Result {
+export interface DemoCheckResult {
   readonly passed: boolean;
   /** Number of flags found (0 when the shape is wrong). */
   readonly flags: number;
@@ -43,7 +43,7 @@ function isGoodRewrite(flag: Record<string, unknown>): boolean {
   );
 }
 
-export function checkGate2(json: unknown): Gate2Result {
+export function checkDemo(json: unknown): DemoCheckResult {
   if (!isRecord(json) || !Array.isArray(json["flags"])) {
     return {
       passed: false,

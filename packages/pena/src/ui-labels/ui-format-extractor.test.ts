@@ -56,7 +56,7 @@ const CASES: readonly (readonly [
   ["You can select Settings.", []],
   ["Select the VPC endpoint.", []],
   [
-    "Select Claude Haiku or GPT Mini for this project, which is the default.",
+    "Select Basic Plan or Team Plan for this project, which is the default.",
     [],
   ],
   ["Clear Gitaly and Gitaly Cluster (Praefect) data.", []],

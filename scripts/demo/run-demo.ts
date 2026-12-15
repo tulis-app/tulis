@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runCli } from "@tulis/cli";
-import { checkGate2 } from "./gate-check.ts";
+import { checkDemo } from "./demo-check.ts";
 import { prepareDemoRepo } from "./demo-repo.ts";
 import type { GitRunner } from "../corpora/fetch-corpus.ts";
 
@@ -108,7 +108,7 @@ function countOf(count: number, singular: string, plural: string): string {
   return `${String(count)} ${count === 1 ? singular : plural}`;
 }
 
-export function summaryLines(result: ReturnType<typeof checkGate2>): string[] {
+export function summaryLines(result: ReturnType<typeof checkDemo>): string[] {
   if (result.passed) {
     const places = countOf(result.flags, "place", "places");
     const rewrites = countOf(
@@ -117,10 +117,10 @@ export function summaryLines(result: ReturnType<typeof checkGate2>): string[] {
       "rewrite suggestions",
     );
     return [
-      `Gate 2 demo check passed: ${places} flagged, ${rewrites}, each with counts and examples from the docs.`,
+      `Demo check passed: ${places} flagged, ${rewrites}, each with counts and examples from the docs.`,
     ];
   }
-  return ["Gate 2 demo check failed:", ...result.problems.map((p) => `- ${p}`)];
+  return ["Demo check failed:", ...result.problems.map((p) => `- ${p}`)];
 }
 
 /** Returns the exit code: 0 passed, 1 the self-check failed, 2 an error. */
@@ -182,7 +182,7 @@ export async function runDemo(options: RunDemoOptions): Promise<number> {
       jsonText = run.stdout;
     }
 
-    const result = checkGate2(parseJson(jsonText));
+    const result = checkDemo(parseJson(jsonText));
     const summary = `${summaryLines(result).join("\n")}\n`;
     if (format === "text") {
       io.stdout.write(`\n${summary}`);

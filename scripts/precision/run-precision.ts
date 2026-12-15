@@ -3,6 +3,13 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { mergeLabels, readLabelFile, writeLabelFile } from "./label-file.ts";
 import type { MakeSampleOptions } from "./make-sample.ts";
 import { FLAGS_PER_CORPUS } from "./precision-types.ts";
+import {
+  fillLabels,
+  readPublicLabels,
+  toPublicLabels,
+  writePublicLabels,
+} from "./public-labels.ts";
+import type { FillResult } from "./public-labels.ts";
 import type {
   CorpusSample,
   LabelFile,
@@ -23,6 +30,8 @@ export type ParsedArgs =
       readonly pages?: number;
     }
   | { readonly ok: true; readonly command: "score"; readonly file: string }
+  | { readonly ok: true; readonly command: "export"; readonly file: string }
+  | { readonly ok: true; readonly command: "import"; readonly file: string }
   | { readonly ok: false; readonly message: string };
 
 export interface RunPrecisionOptions {
@@ -44,6 +53,8 @@ export interface RunPrecisionOptions {
 export const USAGE = [
   "Usage: pnpm precision:sample <label file> [--corpus <name>]... [--flags <n>] [--pages <n>]",
   "       pnpm precision:score <label file>",
+  "       pnpm precision:export <label file>",
+  "       pnpm precision:import <label file>",
 ].join("\n");
 
 const MAX_COUNT = 10_000;
@@ -63,7 +74,10 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
   const command = argv[0];
   const file = argv[1];
   if (
-    (command !== "sample" && command !== "score") ||
+    (command !== "sample" &&
+      command !== "score" &&
+      command !== "export" &&
+      command !== "import") ||
     file === undefined ||
     file === "" ||
     file.startsWith("--")
@@ -71,7 +85,7 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
     return usage;
   }
   const rest = argv.slice(2);
-  if (command === "score") {
+  if (command !== "sample") {
     return rest.length === 0 ? { ok: true, command, file } : usage;
   }
   const names = new Set<string>();
@@ -177,6 +191,12 @@ export async function assertOutsideRepo(
   }
 }
 
+const PUBLIC_LABELS_PATH = "scripts/precision/labels.json";
+
+function noLabelFile(typed: string): string {
+  return `No label file at ${typed}. Make one with pnpm precision:sample first.`;
+}
+
 function plural(count: number, one: string, many: string): string {
   return `${String(count)} ${count === 1 ? one : many}`;
 }
@@ -268,15 +288,100 @@ async function runScore(
 ): Promise<number> {
   const labels = await readLabelFile(file);
   if (labels === undefined) {
-    options.print(
-      `No label file at ${args.file}. Make one with pnpm precision:sample first.`,
-    );
+    options.print(noLabelFile(args.file));
     return 2;
   }
   const text = renderScore(scoreLabels(labels));
   for (const line of text.replace(/\n$/, "").split("\n")) {
     options.print(line);
   }
+  return 0;
+}
+
+async function runExport(
+  options: RunPrecisionOptions,
+  args: Extract<ParsedArgs, { command: "export" }>,
+  file: string,
+): Promise<number> {
+  const labels = await readLabelFile(file);
+  if (labels === undefined) {
+    options.print(noLabelFile(args.file));
+    return 2;
+  }
+  const published = toPublicLabels(labels);
+  const target = join(options.repoRoot, ...PUBLIC_LABELS_PATH.split("/"));
+  await writePublicLabels(target, published);
+  const answers = [...published.labels.values()];
+  const count = (answer: string): number =>
+    answers.filter((item) => item === answer).length;
+  options.print(
+    `Wrote ${plural(answers.length, "answer", "answers")} to ${PUBLIC_LABELS_PATH} (${String(count("right"))} right, ${String(count("wrong"))} wrong, ${String(count("unsure"))} not sure).`,
+  );
+  options.print(
+    "The file holds flag keys and answers only, no text from the docs.",
+  );
+  return 0;
+}
+
+/** The lines that follow "Filled in ...", only those that apply. */
+export function importSummary(result: FillResult): string[] {
+  const { same, kept, unanswered, unused } = result;
+  const lines: string[] = [];
+  if (same > 0) {
+    lines.push(`${plural(same, "flag", "flags")} already had the same answer.`);
+  }
+  if (kept > 0) {
+    lines.push(
+      kept === 1
+        ? "1 flag already had a different answer; yours is kept."
+        : `${String(kept)} flags already had a different answer; yours are kept.`,
+    );
+  }
+  if (unanswered === 0) {
+    lines.push("Every flag in the sample has a published answer.");
+  } else {
+    lines.push(
+      unanswered === 1
+        ? "1 flag in the sample has no published answer."
+        : `${String(unanswered)} flags in the sample have no published answer.`,
+    );
+  }
+  if (unused > 0) {
+    lines.push(
+      unused === 1
+        ? "1 published answer matches no flag in the sample."
+        : `${String(unused)} published answers match no flag in the sample.`,
+    );
+  }
+  return lines;
+}
+
+async function runImport(
+  options: RunPrecisionOptions,
+  args: Extract<ParsedArgs, { command: "import" }>,
+  file: string,
+): Promise<number> {
+  const labels = await readLabelFile(file);
+  if (labels === undefined) {
+    options.print(noLabelFile(args.file));
+    return 2;
+  }
+  const published = await readPublicLabels(
+    join(options.repoRoot, ...PUBLIC_LABELS_PATH.split("/")),
+  );
+  if (published === undefined) {
+    options.print(`No published answers at ${PUBLIC_LABELS_PATH}.`);
+    return 2;
+  }
+  const result = fillLabels(labels, published);
+  await writeLabelFile(file, result.file);
+  options.print(
+    `Filled in ${plural(result.filled, "answer", "answers")} from ${PUBLIC_LABELS_PATH}.`,
+  );
+  for (const line of importSummary(result)) {
+    options.print(line);
+  }
+  options.print(`Next: pnpm precision:score ${args.file}`);
   return 0;
 }
 
@@ -295,7 +400,13 @@ export async function runPrecision(
     if (args.command === "score") {
       return await runScore(options, args, file);
     }
+    if (args.command === "export") {
+      return await runExport(options, args, file);
+    }
     await assertOutsideRepo(file, options.repoRoot);
+    if (args.command === "import") {
+      return await runImport(options, args, file);
+    }
     await runSample(options, args, file);
     return 0;
   } catch (error) {

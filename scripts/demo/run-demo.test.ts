@@ -74,7 +74,7 @@ describe("runDemo, text format", () => {
     );
     expect(out.stdout).toContain("Check name: template.rewrite");
     expect(out.stdout).toContain(
-      "Gate 2 demo check passed: 2 places flagged, 1 rewrite suggestion, each with counts and examples from the docs.\n",
+      "Demo check passed: 2 places flagged, 1 rewrite suggestion, each with counts and examples from the docs.\n",
     );
     const lines = out.stdout.trimEnd().split(/\r?\n/);
     expect(lines.at(-1)).toContain(dir);
@@ -84,7 +84,7 @@ describe("runDemo, text format", () => {
   it("reports a failed self-check with exit code 1", async () => {
     const { code, out } = await demo("text", PLAIN_PAGE_TEXT);
     expect(code).toBe(1);
-    expect(out.stdout).toContain("Gate 2 demo check failed:\n");
+    expect(out.stdout).toContain("Demo check failed:\n");
     expect(out.stdout).toContain("- No place was flagged on the demo page.");
   }, 30_000);
 });
@@ -97,15 +97,15 @@ describe("runDemo, json format", () => {
     expect(parsed.flags.map((flag) => flag.checkId)).toContain(
       "template.rewrite",
     );
-    expect(out.stdout).not.toContain("Gate 2");
+    expect(out.stdout).not.toContain("Demo check");
     expect(out.stdout).not.toContain("$ tulis");
-    expect(out.stderr).toContain("Gate 2 demo check passed:");
+    expect(out.stderr).toContain("Demo check passed:");
   }, 30_000);
 
   it("returns 1 when the self-check fails", async () => {
     const { code, out } = await demo("json", PLAIN_PAGE_TEXT);
     expect(code).toBe(1);
-    expect(out.stderr).toContain("Gate 2 demo check failed:");
+    expect(out.stderr).toContain("Demo check failed:");
   }, 30_000);
 });
 
@@ -162,7 +162,7 @@ describe("summaryLines", () => {
   it("uses the singular for one place and one rewrite suggestion", () => {
     const result = { passed: true, flags: 1, rewrites: 1, problems: [] };
     expect(summaryLines(result)).toEqual([
-      "Gate 2 demo check passed: 1 place flagged, 1 rewrite suggestion, each with counts and examples from the docs.",
+      "Demo check passed: 1 place flagged, 1 rewrite suggestion, each with counts and examples from the docs.",
     ]);
   });
 

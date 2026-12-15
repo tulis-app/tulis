@@ -204,7 +204,7 @@ const STAY_OTHER: readonly string[] = [
   "Pod A, Pod B and Pod C run on the same node.",
   "Your plan, if you have one, will change.",
   "**Secure Credentials**: Never commit `agent.properties` containing real credentials to version control",
-  "**Patient Communication**: Build AI-powered chatbots for patient engagement",
+  "**Patient Communication**: Build automated reminders for patient engagement",
   "**Simplified Infrastructure**: Eliminate the need for site-to-site VPNs",
   "**Frame sequence numbers.** The `1` ahead of `H` is the frame number.",
   "**Model level** (`config`) - overrides project and target settings for a single model.",

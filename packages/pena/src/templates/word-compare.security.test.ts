@@ -86,7 +86,7 @@ describe("word comparison timing", () => {
       smallLimitMs: 80,
       largeLimitMs: 160,
       // A nested-loop containment check would be 16x slower here.
-      // The floor keeps a small time from setting a limit that CI noise breaks (macOS CI, 2-10);
+      // The floor keeps a small time from setting a limit that CI noise breaks (seen on macOS CI);
       // a per-word scan of the sentence takes about 900 ms at the large size and fails both checks.
       slack: 2,
       floorMs: 160,
