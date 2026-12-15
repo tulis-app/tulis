@@ -1,2 +1,3 @@
 packages/pena/src/report/__snapshots__/* text eol=lf
 scripts/precision/labels.json text eol=lf
+scripts/precision/expected-score.txt text eol=lf
