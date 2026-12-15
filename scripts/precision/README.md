@@ -54,6 +54,14 @@ Right 478, wrong 122, not sure 0, not labelled yet 0.
 
 The score also breaks the number down by doc set and by check.
 
+## Watch it run on GitHub
+
+The same steps run on GitHub's own machines in the "Precision rerun" job, started by hand. The runs and their logs are public: [see them here](https://github.com/tulis-app/tulis/actions/workflows/precision.yml). Each run fails if its score differs from the one above. To run it yourself without downloading anything:
+
+1. Fork the repo on GitHub.
+2. Open the Actions tab of your fork and turn on workflows.
+3. Choose "Precision rerun", then "Run workflow". It takes about an hour.
+
 ## What the answers mean
 
 - **Right:** a writer on that team would want to be shown this.
