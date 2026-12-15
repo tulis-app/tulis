@@ -33,12 +33,16 @@ Run `tulis report` in your docs repo to get a house style report:
 - No server, no account, no network calls. Your docs never leave your computer.
 - No AI: Tulis counts and compares, so the same docs always give the same answer.
 
+## How often it's right
+
+We checked 600 Tulis flags across six public doc sets by hand, and 80% were right (likely between 76% and 83%). [Rerun the check yourself](scripts/precision/README.md).
+
 ## Status
 
 Tulis is in early development and free to use.
 
-- **Works now:** `tulis index` and `tulis report`, tested on the Kubernetes and GitLab docs.
-- **Coming next:** checking a single page against your house style, with suggestions you can accept or dismiss.
+- **Works now:** `tulis index`, `tulis report`, and `tulis check`, which checks a page against your house style and suggests a fix where it can. Tested on six public doc sets.
+- **Coming next:** learning from how your docs changed over time.
 - **Later:** a VS Code extension, so writers see drift as they write.
 
 Tulis isn't published to npm yet. Watch this repo for the first release.

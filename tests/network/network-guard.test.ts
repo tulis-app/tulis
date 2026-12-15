@@ -6,7 +6,7 @@ import { findNetworkUse } from "./find-network-use.js";
 import { listCodeFiles } from "./list-code-files.js";
 
 // Repo-relative paths of developer scripts that may use the network, such as
-// the corpus fetch script. Every entry needs Code Lead review.
+// the corpus fetch script. Every entry needs a careful review.
 const ALLOWED_NETWORK_FILES: readonly string[] = [];
 
 const repoRoot = fileURLToPath(new URL("../..", import.meta.url));

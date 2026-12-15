@@ -1,4 +1,5 @@
 import {
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -69,7 +70,7 @@ let err: string[] = [];
 
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "tulis-run-precision-"));
-  mkdirSync(join(dir, "repo"));
+  mkdirSync(join(dir, "repo", "scripts", "precision"), { recursive: true });
   out = [];
   err = [];
 });
@@ -171,7 +172,7 @@ describe("parseArgs", () => {
   it("gives the usage for anything else", () => {
     const usage = { ok: false, message: USAGE };
     expect(USAGE).toBe(
-      "Usage: pnpm precision:sample <label file> [--corpus <name>]... [--flags <n>] [--pages <n>]\n       pnpm precision:score <label file>",
+      "Usage: pnpm precision:sample <label file> [--corpus <name>]... [--flags <n>] [--pages <n>]\n       pnpm precision:score <label file>\n       pnpm precision:export <label file>\n       pnpm precision:import <label file>",
     );
     for (const argv of [
       [],
@@ -412,5 +413,231 @@ describe("runPrecision score", () => {
     );
     expect(code).toBe(2);
     expect(err).toHaveLength(1);
+  });
+});
+
+const PUBLIC_PATH = "scripts/precision/labels.json";
+
+/** Makes a sample file for gitlab flags and gives each flag the answer listed. */
+async function sampleWith(
+  file: string,
+  keys: readonly string[],
+  answers: readonly string[],
+): Promise<void> {
+  out = [];
+  await runPrecision(
+    options(["sample", file], stub({ gitlab: keys }).makeSample),
+  );
+  let text = readFileSync(file, "utf8");
+  for (const answer of answers) {
+    text = text.replace("    label:\n", `    label: ${answer}\n`);
+  }
+  writeFileSync(file, text);
+  out = [];
+}
+
+describe("parseArgs for export and import", () => {
+  it("reads both commands with one file", () => {
+    expect(parseArgs(["export", "a.yaml"])).toEqual({
+      ok: true,
+      command: "export",
+      file: "a.yaml",
+    });
+    expect(parseArgs(["import", "a.yaml"])).toEqual({
+      ok: true,
+      command: "import",
+      file: "a.yaml",
+    });
+  });
+
+  it("gives the usage for extra arguments or no file", () => {
+    for (const argv of [
+      ["export"],
+      ["import"],
+      ["export", "a.yaml", "--flags", "3"],
+      ["import", "a.yaml", "extra"],
+      ["export", "--corpus"],
+    ]) {
+      expect(parseArgs(argv)).toEqual({ ok: false, message: USAGE });
+    }
+  });
+
+  it("lists both commands in the usage", () => {
+    expect(USAGE).toContain("pnpm precision:export <label file>");
+    expect(USAGE).toContain("pnpm precision:import <label file>");
+  });
+});
+
+describe("runPrecision export", () => {
+  it("writes the answers file and prints the exact lines", async () => {
+    const file = join(dir, "labels.yaml");
+    await sampleWith(file, [K1, K2, K3], ["right", "right", "wrong"]);
+    expect(
+      await runPrecision(options(["export", file], stub({}).makeSample)),
+    ).toBe(0);
+    expect(out).toEqual([
+      "Wrote 3 answers to scripts/precision/labels.json (2 right, 1 wrong, 0 not sure).",
+      "The file holds flag keys and answers only, no text from the docs.",
+    ]);
+    const published = readFileSync(join(dir, "repo", PUBLIC_PATH), "utf8");
+    expect(published).toContain(K1);
+    expect(published).not.toContain("Getting Started");
+  });
+
+  it("uses the singular for one answer", async () => {
+    const file = join(dir, "labels.yaml");
+    await sampleWith(file, [K1, K2], ["unsure"]);
+    await runPrecision(options(["export", file], stub({}).makeSample));
+    expect(out[0]).toBe(
+      "Wrote 1 answer to scripts/precision/labels.json (0 right, 0 wrong, 1 not sure).",
+    );
+  });
+
+  it("does not create the folder when it is missing", async () => {
+    const file = join(dir, "labels.yaml");
+    await sampleWith(file, [K1], ["right"]);
+    rmSync(join(dir, "repo", "scripts"), { recursive: true });
+    expect(
+      await runPrecision(options(["export", file], stub({}).makeSample)),
+    ).toBe(2);
+    expect(err).toEqual([
+      "Precision failed: The published answers can't be written.",
+    ]);
+    expect(existsSync(join(dir, "repo", "scripts"))).toBe(false);
+  });
+
+  it("returns 2 with the message when there is no label file", async () => {
+    const file = join(dir, "none.yaml");
+    expect(
+      await runPrecision(options(["export", file], stub({}).makeSample)),
+    ).toBe(2);
+    expect(out).toEqual([
+      `No label file at ${file}. Make one with pnpm precision:sample first.`,
+    ]);
+  });
+});
+
+describe("runPrecision import", () => {
+  async function published(keys: readonly string[], answers: string[]) {
+    const source = join(dir, "source.yaml");
+    await sampleWith(source, keys, answers);
+    await runPrecision(options(["export", source], stub({}).makeSample));
+    out = [];
+  }
+
+  it("fills the answers and prints the exact lines", async () => {
+    await published([K1, K2, K3], ["right", "wrong", "unsure"]);
+    const file = join(dir, "mine.yaml");
+    await sampleWith(file, [K1, K2, K3], []);
+    expect(
+      await runPrecision(options(["import", file], stub({}).makeSample)),
+    ).toBe(0);
+    expect(out).toEqual([
+      "Filled in 3 answers from scripts/precision/labels.json.",
+      "Every flag in the sample has a published answer.",
+      `Next: pnpm precision:score ${file}`,
+    ]);
+    const after = parseLabelFile(readFileSync(file, "utf8"));
+    expect(after.flags.map((flag) => flag.label)).toEqual([
+      "right",
+      "wrong",
+      "unsure",
+    ]);
+  });
+
+  it("prints the plural lines for same, kept, unanswered and unused", async () => {
+    await published(
+      [K1, K2, K3, "0000000000000004", "0000000000000005"],
+      ["right", "right", "right", "right", "right"],
+    );
+    const file = join(dir, "mine.yaml");
+    // K1 and K2 same, K3 and 04 different, K5 left out of the sample.
+    await sampleWith(
+      file,
+      [K1, K2, K3, "0000000000000004", "0000000000000006", "0000000000000007"],
+      ["right", "right", "wrong", "wrong"],
+    );
+    await runPrecision(options(["import", file], stub({}).makeSample));
+    expect(out).toEqual([
+      "Filled in 0 answers from scripts/precision/labels.json.",
+      "2 flags already had the same answer.",
+      "2 flags already had a different answer; yours are kept.",
+      "2 flags in the sample have no published answer.",
+      "1 published answer matches no flag in the sample.",
+      `Next: pnpm precision:score ${file}`,
+    ]);
+  });
+
+  it("prints the singular lines", async () => {
+    await published([K1, K2, K3], ["right", "right", "right"]);
+    const file = join(dir, "mine.yaml");
+    await sampleWith(file, [K1, K2], ["right", "wrong"]);
+    await runPrecision(options(["import", file], stub({}).makeSample));
+    expect(out).toEqual([
+      "Filled in 0 answers from scripts/precision/labels.json.",
+      "1 flag already had the same answer.",
+      "1 flag already had a different answer; yours is kept.",
+      "Every flag in the sample has a published answer.",
+      "1 published answer matches no flag in the sample.",
+      `Next: pnpm precision:score ${file}`,
+    ]);
+    out = [];
+    await sampleWith(join(dir, "other.yaml"), [K1, "0000000000000009"], []);
+    await runPrecision(
+      options(["import", join(dir, "other.yaml")], stub({}).makeSample),
+    );
+    expect(out[0]).toBe(
+      "Filled in 1 answer from scripts/precision/labels.json.",
+    );
+    expect(out).toContain("1 flag in the sample has no published answer.");
+  });
+
+  it("returns 2 when there is no label file", async () => {
+    const file = join(dir, "none.yaml");
+    expect(
+      await runPrecision(options(["import", file], stub({}).makeSample)),
+    ).toBe(2);
+    expect(out).toEqual([
+      `No label file at ${file}. Make one with pnpm precision:sample first.`,
+    ]);
+  });
+
+  it("returns 2 when there are no published answers", async () => {
+    const file = join(dir, "mine.yaml");
+    await sampleWith(file, [K1], []);
+    expect(
+      await runPrecision(options(["import", file], stub({}).makeSample)),
+    ).toBe(2);
+    expect(out).toEqual([
+      "No published answers at scripts/precision/labels.json.",
+    ]);
+  });
+
+  it("returns 2 with one plain line when a commit differs", async () => {
+    await published([K1], ["right"]);
+    const file = join(dir, "mine.yaml");
+    await sampleWith(file, [K1], []);
+    writeFileSync(
+      file,
+      readFileSync(file, "utf8").replaceAll("a".repeat(40), "d".repeat(40)),
+    );
+    expect(
+      await runPrecision(options(["import", file], stub({}).makeSample)),
+    ).toBe(2);
+    expect(err).toHaveLength(1);
+    expect(err[0]).toContain("Run pnpm corpora and make the sample again.");
+  });
+
+  it("refuses a label file inside the repo and leaves it alone", async () => {
+    await published([K1], ["right"]);
+    const inside = join(dir, "repo", "mine.yaml");
+    await sampleWith(join(dir, "mine.yaml"), [K1], []);
+    const text = readFileSync(join(dir, "mine.yaml"), "utf8");
+    writeFileSync(inside, text);
+    expect(
+      await runPrecision(options(["import", inside], stub({}).makeSample)),
+    ).toBe(2);
+    expect(err[0]).toContain("must be outside the Tulis repo");
+    expect(readFileSync(inside, "utf8")).toBe(text);
   });
 });

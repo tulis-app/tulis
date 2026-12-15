@@ -9,8 +9,8 @@ export interface ProdCopy {
   readonly counts: ObservationCounts;
   /**
    * The copy's sentence templates, settled with `index.properNounForms`, in
-   * document order (spec 6.9: the page's own sentences, left out of the
-   * common-pattern counts).
+   * document order: the page's own sentences, left out of the
+   * common-pattern counts.
    */
   readonly templates: readonly string[];
 }
@@ -63,5 +63,5 @@ export type ChangedLines =
       /** 1-based line numbers of the page text that are new or edited. */
       readonly lines: ReadonlySet<number>;
     }
-  /** Check the whole page and show a warning (spec 10.12). */
+  /** Check the whole page and show a warning. */
   | { readonly kind: "whole-file"; readonly reason: WholeFileReason };

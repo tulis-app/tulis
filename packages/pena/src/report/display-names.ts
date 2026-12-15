@@ -1,6 +1,6 @@
 /**
  * Display names for the Markdown report: categories, convention names,
- * values and common sections. These are a first draft the CEO reviews.
+ * values and common sections.
  * Lookups use Map and switch, never a plain object indexed by report text.
  */
 import {

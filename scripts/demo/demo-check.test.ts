@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkGate2 } from "./gate-check.ts";
+import { checkDemo } from "./demo-check.ts";
 
 const evidence = [{ file: "doc/a.md", line: 3, text: "Log in." }];
 
@@ -22,9 +22,9 @@ function rewriteFlag(overrides: Record<string, unknown> = {}): unknown {
   });
 }
 
-describe("checkGate2", () => {
+describe("checkDemo", () => {
   it("passes with flags that have counts and examples, and one good rewrite", () => {
-    expect(checkGate2({ flags: [wordFlag(), rewriteFlag()] })).toEqual({
+    expect(checkDemo({ flags: [wordFlag(), rewriteFlag()] })).toEqual({
       passed: true,
       flags: 2,
       rewrites: 1,
@@ -33,14 +33,14 @@ describe("checkGate2", () => {
   });
 
   it("fails when there are no flags", () => {
-    const result = checkGate2({ flags: [] });
+    const result = checkDemo({ flags: [] });
     expect(result.passed).toBe(false);
     expect(result.flags).toBe(0);
     expect(result.problems).toContain("No place was flagged on the demo page.");
   });
 
   it("fails when a flag has empty counts", () => {
-    const result = checkGate2({
+    const result = checkDemo({
       flags: [wordFlag({ counts: {} }), rewriteFlag()],
     });
     expect(result.passed).toBe(false);
@@ -48,14 +48,14 @@ describe("checkGate2", () => {
   });
 
   it("fails when a flag has no counts at all", () => {
-    const result = checkGate2({
+    const result = checkDemo({
       flags: [wordFlag({ counts: undefined }), rewriteFlag()],
     });
     expect(result.problems).toEqual(["A flag has no counts from the docs."]);
   });
 
   it("fails when a flag has no evidence", () => {
-    const result = checkGate2({
+    const result = checkDemo({
       flags: [wordFlag({ evidence: [] }), rewriteFlag()],
     });
     expect(result.passed).toBe(false);
@@ -65,7 +65,7 @@ describe("checkGate2", () => {
   });
 
   it("fails when there is no rewrite flag", () => {
-    const result = checkGate2({ flags: [wordFlag()] });
+    const result = checkDemo({ flags: [wordFlag()] });
     expect(result.passed).toBe(false);
     expect(result.rewrites).toBe(0);
     expect(result.problems).toHaveLength(1);
@@ -74,7 +74,7 @@ describe("checkGate2", () => {
 
   it("fails when the rewrite has an empty suggestion", () => {
     for (const suggestion of ["", "   ", undefined, 7]) {
-      const result = checkGate2({
+      const result = checkDemo({
         flags: [wordFlag(), rewriteFlag({ suggestion })],
       });
       expect(result.passed).toBe(false);
@@ -83,14 +83,14 @@ describe("checkGate2", () => {
   });
 
   it("fails when the rewrite has no evidence", () => {
-    const result = checkGate2({
+    const result = checkDemo({
       flags: [wordFlag(), rewriteFlag({ evidence: [] })],
     });
     expect(result.passed).toBe(false);
   });
 
   it("passes when one of two rewrites is good", () => {
-    const result = checkGate2({
+    const result = checkDemo({
       flags: [rewriteFlag({ suggestion: "" }), rewriteFlag()],
     });
     expect(result.passed).toBe(true);
@@ -98,7 +98,7 @@ describe("checkGate2", () => {
   });
 
   it("adds one problem line per failed rule", () => {
-    const result = checkGate2({
+    const result = checkDemo({
       flags: [{ checkId: "term.x", counts: {}, evidence: [] }],
     });
     expect(result.problems).toHaveLength(3);
@@ -114,14 +114,14 @@ describe("checkGate2", () => {
     ["flags a string", { flags: "many" }],
     ["flags an object", { flags: { a: 1 } }],
   ])("reports a problem for %s without throwing", (_name, input) => {
-    const result = checkGate2(input);
+    const result = checkDemo(input);
     expect(result.passed).toBe(false);
     expect(result.flags).toBe(0);
     expect(result.problems.length).toBeGreaterThan(0);
   });
 
   it("does not throw when counts or evidence have the wrong shape", () => {
-    const result = checkGate2({
+    const result = checkDemo({
       flags: [
         wordFlag({ counts: ["a"], evidence: "text" }),
         null,

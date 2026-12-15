@@ -17,6 +17,8 @@
     "snapshots": "node scripts/snapshots/main.ts",
     "precision:sample": "node scripts/precision/main.ts sample",
     "precision:score": "node scripts/precision/main.ts score",
+    "precision:export": "node scripts/precision/main.ts export",
+    "precision:import": "node scripts/precision/main.ts import",
     "seeds:apply": "node scripts/seeds/main.ts"
   },
   "devDependencies": {

@@ -404,7 +404,6 @@ async function rewriteRepo(): Promise<TestRepo> {
   return repo;
 }
 
-// Needs Pena to return rewrites (runs 2-10-1 to 2-10-4); until then this fails.
 describe("tulis check: sentence rewrites", () => {
   it("shows the rewrite and its examples in text", async () => {
     const repo = await rewriteRepo();

@@ -43,7 +43,7 @@ function changedRangeTest(
 }
 
 /**
- * The outcome limited to what the writer changed (spec 10.7). `text` is the
+ * The outcome limited to what the writer changed. `text` is the
  * page text given to checkPage. Only `changed` limits anything: a flag stays
  * when its dimension does not start with `shape.` and its range touches a
  * changed line. Offsets that do not fit the text throw RangeError (a bug).
