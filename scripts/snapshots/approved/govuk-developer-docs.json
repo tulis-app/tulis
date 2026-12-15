@@ -526,14 +526,14 @@
           "dimension": "code.lang-tag",
           "status": "no-clear-convention",
           "winner": null,
-          "totalObservations": 763,
-          "docs": 110,
+          "totalObservations": 717,
+          "docs": 105,
           "values": [
             {
               "value": "present",
-              "observations": 567,
-              "docs": 84,
-              "share": 0.7431,
+              "observations": 542,
+              "docs": 82,
+              "share": 0.7559,
               "evidence": [
                 {
                   "file": "source/kubernetes/cheatsheet.html.md",
@@ -559,9 +559,9 @@
             },
             {
               "value": "missing",
-              "observations": 196,
-              "docs": 53,
-              "share": 0.2569,
+              "observations": 175,
+              "docs": 48,
+              "share": 0.2441,
               "evidence": [
                 {
                   "file": "source/document-types.html.md",
@@ -572,8 +572,8 @@
                   "line": 86
                 },
                 {
-                  "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                  "line": 124
+                  "file": "source/manual/alerts/email-alerts-travel-medical.html.md",
+                  "line": 84
                 },
                 {
                   "file": "source/kubernetes/creating-a-new-database/create-readonly-credentials-for-your-rds-database.html.md",
@@ -593,14 +593,14 @@
           "dimension": "code.shell-prompt",
           "status": "convention",
           "winner": "none",
-          "totalObservations": 316,
-          "docs": 59,
+          "totalObservations": 297,
+          "docs": 58,
           "values": [
             {
               "value": "none",
-              "observations": 254,
+              "observations": 251,
               "docs": 47,
-              "share": 0.8038,
+              "share": 0.8451,
               "evidence": [
                 {
                   "file": "source/kubernetes/cheatsheet.html.md",
@@ -626,9 +626,9 @@
             },
             {
               "value": "dollar",
-              "observations": 62,
-              "docs": 17,
-              "share": 0.1962,
+              "observations": 46,
+              "docs": 14,
+              "share": 0.1549,
               "evidence": []
             }
           ],
@@ -8130,75 +8130,7 @@
           "rules": []
         },
         "ownCounts": true,
-        "differences": [
-          {
-            "dimension": "code.shell-prompt",
-            "status": "no-clear-convention",
-            "winner": null,
-            "totalObservations": 244,
-            "docs": 49,
-            "values": [
-              {
-                "value": "none",
-                "observations": 195,
-                "docs": 37,
-                "share": 0.7992,
-                "evidence": [
-                  {
-                    "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                    "line": 61
-                  },
-                  {
-                    "file": "source/manual/alerts/data-gov-uk-high-traffic-alert.html.md",
-                    "line": 58
-                  },
-                  {
-                    "file": "source/manual/alerts/signon-api-user-token-expires-soon.html.md",
-                    "line": 68
-                  },
-                  {
-                    "file": "source/manual/amazonmq.html.md",
-                    "line": 18
-                  },
-                  {
-                    "file": "source/manual/configure-linting.html.md",
-                    "line": 91
-                  }
-                ]
-              },
-              {
-                "value": "dollar",
-                "observations": 49,
-                "docs": 16,
-                "share": 0.2008,
-                "evidence": [
-                  {
-                    "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                    "line": 177
-                  },
-                  {
-                    "file": "source/manual/add-support-new-language.html.md",
-                    "line": 56
-                  },
-                  {
-                    "file": "source/manual/brakeman.html.md",
-                    "line": 59
-                  },
-                  {
-                    "file": "source/manual/cdn.html.md",
-                    "line": 66
-                  },
-                  {
-                    "file": "source/manual/convert-postgres-to-use-owner-roles.html.md",
-                    "line": 41
-                  }
-                ]
-              }
-            ],
-            "otherValues": 0,
-            "otherObservations": 0
-          }
-        ],
+        "differences": [],
         "commonSections": []
       },
       {
@@ -8211,6 +8143,52 @@
         },
         "ownCounts": true,
         "differences": [
+          {
+            "dimension": "code.lang-tag",
+            "status": "convention",
+            "winner": "present",
+            "totalObservations": 94,
+            "docs": 15,
+            "values": [
+              {
+                "value": "present",
+                "observations": 77,
+                "docs": 12,
+                "share": 0.8191,
+                "evidence": [
+                  {
+                    "file": "source/kubernetes/cheatsheet.html.md",
+                    "line": 22
+                  },
+                  {
+                    "file": "source/kubernetes/create-app/index.html.md",
+                    "line": 75
+                  },
+                  {
+                    "file": "source/kubernetes/creating-a-new-database/create-readonly-credentials-for-your-rds-database.html.md",
+                    "line": 91
+                  },
+                  {
+                    "file": "source/kubernetes/fix-app/index.html.md",
+                    "line": 33
+                  },
+                  {
+                    "file": "source/kubernetes/get-started/access-eks-cluster/index.html.md",
+                    "line": 28
+                  }
+                ]
+              },
+              {
+                "value": "missing",
+                "observations": 17,
+                "docs": 8,
+                "share": 0.1809,
+                "evidence": []
+              }
+            ],
+            "otherValues": 0,
+            "otherObservations": 0
+          },
           {
             "dimension": "procedure.numbering",
             "status": "convention",
@@ -8465,8 +8443,8 @@
               18
             ],
             "counts": {
-              "present": 84,
-              "missing": 52
+              "present": 82,
+              "missing": 47
             }
           },
           {
@@ -8671,6 +8649,58 @@
             "file": "source/kubernetes/create-app/index.html.md",
             "range": {
               "start": {
+                "line": 86,
+                "col": 1
+              },
+              "end": {
+                "line": 90,
+                "col": 4
+              }
+            },
+            "checkId": "code.lang-tag",
+            "name": "Language tag on code blocks",
+            "found": "missing",
+            "expected": "present",
+            "counts": {
+              "present": 11,
+              "missing": 7
+            },
+            "countsFrom": {
+              "kind": "doc-type",
+              "docType": "kubernetes"
+            },
+            "evidence": [
+              {
+                "file": "source/kubernetes/cheatsheet.html.md",
+                "line": 22,
+                "text": "#3b4e25c97e0e"
+              },
+              {
+                "file": "source/kubernetes/creating-a-new-database/create-readonly-credentials-for-your-rds-database.html.md",
+                "line": 91,
+                "text": "#adfd2cb0c096"
+              },
+              {
+                "file": "source/kubernetes/fix-app/index.html.md",
+                "line": 33,
+                "text": "#72ce20acbbda"
+              },
+              {
+                "file": "source/kubernetes/get-started/access-eks-cluster/index.html.md",
+                "line": 28,
+                "text": "#2e63738db701"
+              },
+              {
+                "file": "source/kubernetes/get-started/set-up-tools/index.html.md",
+                "line": 22,
+                "text": "#03f71fee3687"
+              }
+            ]
+          },
+          {
+            "file": "source/kubernetes/create-app/index.html.md",
+            "range": {
+              "start": {
                 "line": 105,
                 "col": 3
               },
@@ -8838,25 +8868,6 @@
             }
           },
           {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              75,
-              86,
-              114,
-              125,
-              153,
-              181,
-              192,
-              256,
-              306
-            ],
-            "counts": {
-              "present": 11,
-              "missing": 9
-            }
-          },
-          {
             "checkId": "phrasing.purpose-clause",
             "name": "Purpose clause position",
             "lines": [
@@ -8916,7 +8927,60 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [],
+        "flags": [
+          {
+            "file": "source/kubernetes/get-started/access-eks-cluster/index.html.md",
+            "range": {
+              "start": {
+                "line": 21,
+                "col": 1
+              },
+              "end": {
+                "line": 24,
+                "col": 4
+              }
+            },
+            "checkId": "code.lang-tag",
+            "name": "Language tag on code blocks",
+            "found": "missing",
+            "expected": "present",
+            "counts": {
+              "present": 11,
+              "missing": 7
+            },
+            "countsFrom": {
+              "kind": "doc-type",
+              "docType": "kubernetes"
+            },
+            "evidence": [
+              {
+                "file": "source/kubernetes/cheatsheet.html.md",
+                "line": 22,
+                "text": "#3b4e25c97e0e"
+              },
+              {
+                "file": "source/kubernetes/create-app/index.html.md",
+                "line": 75,
+                "text": "#d4449c45ee08"
+              },
+              {
+                "file": "source/kubernetes/creating-a-new-database/create-readonly-credentials-for-your-rds-database.html.md",
+                "line": 91,
+                "text": "#adfd2cb0c096"
+              },
+              {
+                "file": "source/kubernetes/fix-app/index.html.md",
+                "line": 33,
+                "text": "#72ce20acbbda"
+              },
+              {
+                "file": "source/kubernetes/get-started/set-up-tools/index.html.md",
+                "line": 22,
+                "text": "#03f71fee3687"
+              }
+            ]
+          }
+        ],
         "noClearConvention": [
           {
             "checkId": "code.lang-name.shell",
@@ -8935,44 +8999,6 @@
               "sh": 5,
               "shell": 2,
               "bash": 2
-            }
-          },
-          {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              21,
-              28,
-              34,
-              42,
-              48,
-              54,
-              67,
-              74,
-              80,
-              101
-            ],
-            "counts": {
-              "present": 11,
-              "missing": 9
-            }
-          },
-          {
-            "checkId": "code.shell-prompt",
-            "name": "Shell prompt",
-            "lines": [
-              28,
-              34,
-              42,
-              48,
-              67,
-              74,
-              80,
-              101
-            ],
-            "counts": {
-              "none": 9,
-              "dollar": 1
             }
           },
           {
@@ -9390,19 +9416,6 @@
         "flags": [],
         "noClearConvention": [
           {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              102,
-              133,
-              186
-            ],
-            "counts": {
-              "present": 11,
-              "missing": 10
-            }
-          },
-          {
             "checkId": "procedure.intro",
             "name": "Procedure introduction",
             "lines": [
@@ -9740,21 +9753,6 @@
             }
           },
           {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              29,
-              35,
-              41,
-              61,
-              67
-            ],
-            "counts": {
-              "present": 11,
-              "missing": 10
-            }
-          },
-          {
             "checkId": "phrasing.purpose-clause",
             "name": "Purpose clause position",
             "lines": [
@@ -9806,17 +9804,6 @@
         "warnings": [],
         "flags": [],
         "noClearConvention": [
-          {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              12
-            ],
-            "counts": {
-              "present": 12,
-              "missing": 9
-            }
-          },
           {
             "checkId": "shape.intro",
             "name": "Intro paragraph after the title",
@@ -10076,7 +10063,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -10340,8 +10327,8 @@
               64
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -10460,8 +10447,8 @@
               97
             ],
             "counts": {
-              "present": 71,
-              "missing": 41
+              "present": 69,
+              "missing": 38
             }
           },
           {
@@ -11001,7 +10988,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -11057,8 +11044,8 @@
               72
             ],
             "counts": {
-              "present": 70,
-              "missing": 41
+              "present": 68,
+              "missing": 38
             }
           },
           {
@@ -11143,7 +11130,6 @@
             "checkId": "code.lang-tag",
             "name": "Language tag on code blocks",
             "lines": [
-              13,
               26,
               41,
               47,
@@ -11151,8 +11137,8 @@
               61
             ],
             "counts": {
-              "present": 71,
-              "missing": 41
+              "present": 69,
+              "missing": 38
             }
           },
           {
@@ -11477,8 +11463,8 @@
               125
             ],
             "counts": {
-              "present": 71,
-              "missing": 41
+              "present": 69,
+              "missing": 38
             }
           },
           {
@@ -11619,13 +11605,12 @@
             "name": "Language tag on code blocks",
             "lines": [
               31,
-              39,
               45,
               71
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -11756,8 +11741,8 @@
               31
             ],
             "counts": {
-              "present": 71,
-              "missing": 41
+              "present": 69,
+              "missing": 38
             }
           },
           {
@@ -11816,7 +11801,7 @@
             "expected": "none",
             "counts": {
               "none": 36,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -11868,7 +11853,7 @@
             "expected": "none",
             "counts": {
               "none": 36,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -11920,7 +11905,7 @@
             "expected": "none",
             "counts": {
               "none": 36,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -11983,8 +11968,8 @@
               116
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -12772,7 +12757,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -12824,7 +12809,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -12876,59 +12861,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "manual"
-            },
-            "evidence": [
-              {
-                "file": "source/manual/access-to-licensing-for-third-parties.html.md",
-                "line": 61,
-                "text": "#bbc44a718e58"
-              },
-              {
-                "file": "source/manual/amazonmq.html.md",
-                "line": 18,
-                "text": "#a6f9268f47fb"
-              },
-              {
-                "file": "source/manual/configure-linting.html.md",
-                "line": 91,
-                "text": "#085c67ea5b64"
-              },
-              {
-                "file": "source/manual/convert-postgres-to-use-owner-roles.html.md",
-                "line": 63,
-                "text": "#3220cd6d108e"
-              },
-              {
-                "file": "source/manual/create-a-local-transaction.html.md",
-                "line": 72,
-                "text": "#0971ffc240d5"
-              }
-            ]
-          },
-          {
-            "file": "source/manual/data-gov-uk-2nd-line.html.md",
-            "range": {
-              "start": {
-                "line": 557,
-                "col": 1
-              },
-              "end": {
-                "line": 559,
-                "col": 4
-              }
-            },
-            "checkId": "code.shell-prompt",
-            "name": "Shell prompt",
-            "found": "dollar",
-            "expected": "none",
-            "counts": {
-              "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -12980,7 +12913,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -13032,7 +12965,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -13084,7 +13017,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -13136,7 +13069,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -13188,7 +13121,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -13240,7 +13173,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -13292,7 +13225,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -13344,7 +13277,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -13396,7 +13329,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -13631,7 +13564,6 @@
             "checkId": "code.lang-tag",
             "name": "Language tag on code blocks",
             "lines": [
-              228,
               234,
               242,
               300,
@@ -13662,7 +13594,6 @@
               538,
               544,
               551,
-              557,
               569,
               575,
               583,
@@ -13674,7 +13605,6 @@
               634,
               652,
               660,
-              666,
               672,
               678,
               684,
@@ -13683,8 +13613,8 @@
               723
             ],
             "counts": {
-              "present": 70,
-              "missing": 41
+              "present": 68,
+              "missing": 38
             }
           },
           {
@@ -14337,8 +14267,8 @@
               19
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -14776,8 +14706,8 @@
               34
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -15108,7 +15038,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -15160,7 +15090,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -15264,7 +15194,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -15316,7 +15246,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -15784,7 +15714,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -15888,7 +15818,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -15988,8 +15918,8 @@
               178
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -16061,7 +15991,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -16113,7 +16043,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -16217,7 +16147,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -16321,7 +16251,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -16373,7 +16303,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -16436,8 +16366,8 @@
               72
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -16845,26 +16775,12 @@
             "name": "Language tag on code blocks",
             "lines": [
               149,
-              155,
               171,
               186
             ],
             "counts": {
-              "present": 70,
-              "missing": 41
-            }
-          },
-          {
-            "checkId": "code.shell-prompt",
-            "name": "Shell prompt",
-            "lines": [
-              149,
-              155,
-              186
-            ],
-            "counts": {
-              "none": 36,
-              "dollar": 16
+              "present": 68,
+              "missing": 38
             }
           },
           {
@@ -17789,22 +17705,8 @@
               329
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
-            }
-          },
-          {
-            "checkId": "code.shell-prompt",
-            "name": "Shell prompt",
-            "lines": [
-              228,
-              241,
-              284,
-              329
-            ],
-            "counts": {
-              "none": 36,
-              "dollar": 16
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -18353,20 +18255,8 @@
               77
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
-            }
-          },
-          {
-            "checkId": "code.shell-prompt",
-            "name": "Shell prompt",
-            "lines": [
-              71,
-              77
-            ],
-            "counts": {
-              "none": 36,
-              "dollar": 16
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -18517,8 +18407,8 @@
               46
             ],
             "counts": {
-              "present": 71,
-              "missing": 41
+              "present": 69,
+              "missing": 38
             }
           },
           {
@@ -19241,8 +19131,8 @@
               90
             ],
             "counts": {
-              "present": 71,
-              "missing": 41
+              "present": 69,
+              "missing": 38
             }
           },
           {
@@ -19595,22 +19485,8 @@
               191
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
-            }
-          },
-          {
-            "checkId": "code.shell-prompt",
-            "name": "Shell prompt",
-            "lines": [
-              39,
-              80,
-              92,
-              191
-            ],
-            "counts": {
-              "none": 36,
-              "dollar": 16
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -19968,7 +19844,6 @@
               70,
               79,
               89,
-              104,
               114,
               128,
               140,
@@ -19977,8 +19852,8 @@
               195
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -19992,7 +19867,6 @@
               70,
               79,
               89,
-              104,
               114,
               128,
               140,
@@ -20001,7 +19875,7 @@
             ],
             "counts": {
               "none": 36,
-              "dollar": 16
+              "dollar": 14
             }
           },
           {
@@ -20168,8 +20042,8 @@
               114
             ],
             "counts": {
-              "present": 71,
-              "missing": 41
+              "present": 69,
+              "missing": 38
             }
           },
           {
@@ -20582,19 +20456,8 @@
               137
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
-            }
-          },
-          {
-            "checkId": "code.shell-prompt",
-            "name": "Shell prompt",
-            "lines": [
-              57
-            ],
-            "counts": {
-              "none": 36,
-              "dollar": 16
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -21484,8 +21347,8 @@
               168
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -21928,20 +21791,8 @@
               132
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
-            }
-          },
-          {
-            "checkId": "code.shell-prompt",
-            "name": "Shell prompt",
-            "lines": [
-              128,
-              132
-            ],
-            "counts": {
-              "none": 36,
-              "dollar": 16
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -22395,24 +22246,8 @@
               72
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
-            }
-          },
-          {
-            "checkId": "code.shell-prompt",
-            "name": "Shell prompt",
-            "lines": [
-              21,
-              29,
-              35,
-              60,
-              66,
-              72
-            ],
-            "counts": {
-              "none": 36,
-              "dollar": 16
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -22522,8 +22357,8 @@
               80
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -22789,8 +22624,8 @@
               233
             ],
             "counts": {
-              "present": 70,
-              "missing": 41
+              "present": 68,
+              "missing": 38
             }
           },
           {
@@ -23154,24 +22989,8 @@
               78
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
-            }
-          },
-          {
-            "checkId": "code.shell-prompt",
-            "name": "Shell prompt",
-            "lines": [
-              27,
-              37,
-              44,
-              52,
-              72,
-              78
-            ],
-            "counts": {
-              "none": 36,
-              "dollar": 16
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -23760,7 +23579,7 @@
             "expected": "none",
             "counts": {
               "none": 37,
-              "dollar": 15
+              "dollar": 13
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -23815,8 +23634,8 @@
               34
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -23976,8 +23795,8 @@
               55
             ],
             "counts": {
-              "present": 71,
-              "missing": 41
+              "present": 69,
+              "missing": 38
             }
           },
           {
@@ -24125,8 +23944,8 @@
               18
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -24347,8 +24166,8 @@
               35
             ],
             "counts": {
-              "present": 71,
-              "missing": 41
+              "present": 69,
+              "missing": 38
             }
           },
           {
@@ -24736,8 +24555,8 @@
               95
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -24812,19 +24631,8 @@
               30
             ],
             "counts": {
-              "present": 70,
-              "missing": 42
-            }
-          },
-          {
-            "checkId": "code.shell-prompt",
-            "name": "Shell prompt",
-            "lines": [
-              30
-            ],
-            "counts": {
-              "none": 36,
-              "dollar": 16
+              "present": 68,
+              "missing": 39
             }
           },
           {
@@ -25631,8 +25439,8 @@
               77
             ],
             "counts": {
-              "present": 70,
-              "missing": 41
+              "present": 68,
+              "missing": 38
             }
           },
           {

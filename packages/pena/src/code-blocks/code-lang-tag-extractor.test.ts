@@ -30,4 +30,22 @@ describe("createCodeLangTagExtractor", () => {
       ],
     );
   });
+
+  it("records nothing for a block that looks like command output", () => {
+    const doc = prepareDoc(
+      "```shell\nkubectl get pods\n```\n\nThe output is similar to:\n\n```\nNAME   READY\nweb   1/1\n```\n\n```\nplain\n```\n",
+      "markdown",
+    );
+    if (doc.kind !== "prepared") throw new Error("not prepared");
+    const result = runExtractors(
+      createExtractorRegistry([createCodeLangTagExtractor()]),
+      doc,
+    );
+    expect(result.problems).toEqual([]);
+    expect(result.observations.map((o) => o.value)).toEqual([
+      "present",
+      "missing",
+    ]);
+    expect(result.observations.map((o) => o.line)).toEqual([1, 12]);
+  });
 });

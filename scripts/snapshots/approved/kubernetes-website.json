@@ -25,7 +25,7 @@
       "untypedDocs": 2
     },
     "tooFewDocs": null,
-    "conventionCount": 156,
+    "conventionCount": 157,
     "evidenceUnavailableDocs": 0,
     "repo": {
       "docs": 1727,
@@ -494,16 +494,16 @@
         },
         {
           "dimension": "code.lang-tag",
-          "status": "no-clear-convention",
-          "winner": null,
-          "totalObservations": 5299,
-          "docs": 663,
+          "status": "convention",
+          "winner": "present",
+          "totalObservations": 4272,
+          "docs": 657,
           "values": [
             {
               "value": "present",
-              "observations": 4005,
-              "docs": 403,
-              "share": 0.7558,
+              "observations": 3651,
+              "docs": 401,
+              "share": 0.8546,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/architecture/cgroups.md",
@@ -529,31 +529,10 @@
             },
             {
               "value": "missing",
-              "observations": 1294,
-              "docs": 437,
-              "share": 0.2442,
-              "evidence": [
-                {
-                  "file": "content/en/docs/concepts/architecture/leases.md",
-                  "line": 66
-                },
-                {
-                  "file": "content/en/docs/contribute/generate-ref-docs/kubectl.md",
-                  "line": 209
-                },
-                {
-                  "file": "content/en/docs/reference/access-authn-authz/authentication.md",
-                  "line": 1193
-                },
-                {
-                  "file": "content/en/docs/setup/best-practices/certificates.md",
-                  "line": 97
-                },
-                {
-                  "file": "content/en/docs/tasks/access-application-cluster/access-cluster-services.md",
-                  "line": 64
-                }
-              ]
+              "observations": 621,
+              "docs": 356,
+              "share": 0.1454,
+              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -563,14 +542,14 @@
           "dimension": "code.shell-prompt",
           "status": "convention",
           "winner": "none",
-          "totalObservations": 2697,
-          "docs": 301,
+          "totalObservations": 2572,
+          "docs": 299,
           "values": [
             {
               "value": "none",
-              "observations": 2695,
-              "docs": 301,
-              "share": 0.9993,
+              "observations": 2572,
+              "docs": 299,
+              "share": 1,
               "evidence": [
                 {
                   "file": "content/en/docs/concepts/architecture/cgroups.md",
@@ -593,13 +572,6 @@
                   "line": 58
                 }
               ]
-            },
-            {
-              "value": "dollar",
-              "observations": 2,
-              "docs": 1,
-              "share": 0.0007,
-              "evidence": []
             }
           ],
           "otherValues": 0,
@@ -14442,6 +14414,73 @@
         "ownCounts": true,
         "differences": [
           {
+            "dimension": "code.lang-tag",
+            "status": "no-clear-convention",
+            "winner": null,
+            "totalObservations": 253,
+            "docs": 148,
+            "values": [
+              {
+                "value": "missing",
+                "observations": 159,
+                "docs": 136,
+                "share": 0.6285,
+                "evidence": [
+                  {
+                    "file": "content/en/docs/reference/instrumentation/slis.md",
+                    "line": 39
+                  },
+                  {
+                    "file": "content/en/docs/reference/networking/service-protocols.md",
+                    "line": 96
+                  },
+                  {
+                    "file": "content/en/docs/reference/node/systemd-watchdog.md",
+                    "line": 27
+                  },
+                  {
+                    "file": "content/en/docs/reference/setup-tools/kubeadm/generated/kubeadm_certs/_index.md",
+                    "line": 18
+                  },
+                  {
+                    "file": "content/en/docs/reference/instrumentation/understand-psi-metrics.md",
+                    "line": 46
+                  }
+                ]
+              },
+              {
+                "value": "present",
+                "observations": 94,
+                "docs": 14,
+                "share": 0.3715,
+                "evidence": [
+                  {
+                    "file": "content/en/docs/reference/access-authn-authz/user-impersonation.md",
+                    "line": 50
+                  },
+                  {
+                    "file": "content/en/docs/reference/debug-cluster/flow-control.md",
+                    "line": 25
+                  },
+                  {
+                    "file": "content/en/docs/reference/instrumentation/node-metrics.md",
+                    "line": 20
+                  },
+                  {
+                    "file": "content/en/docs/reference/issues-security/official-cve-feed.md",
+                    "line": 27
+                  },
+                  {
+                    "file": "content/en/docs/reference/kubectl/_index.md",
+                    "line": 38
+                  }
+                ]
+              }
+            ],
+            "otherValues": 0,
+            "otherObservations": 0
+          },
+          {
             "dimension": "heading.case.h2plus",
             "status": "convention",
             "winner": "sentence",
@@ -14770,52 +14809,6 @@
                 "observations": 13,
                 "docs": 3,
                 "share": 0.0278,
-                "evidence": []
-              }
-            ],
-            "otherValues": 0,
-            "otherObservations": 0
-          },
-          {
-            "dimension": "code.lang-tag",
-            "status": "convention",
-            "winner": "present",
-            "totalObservations": 1401,
-            "docs": 172,
-            "values": [
-              {
-                "value": "present",
-                "observations": 1154,
-                "docs": 167,
-                "share": 0.8237,
-                "evidence": [
-                  {
-                    "file": "content/en/docs/concepts/architecture/cgroups.md",
-                    "line": 126
-                  },
-                  {
-                    "file": "content/en/docs/contribute/blog/submission.md",
-                    "line": 178
-                  },
-                  {
-                    "file": "content/en/docs/reference/access-authn-authz/abac.md",
-                    "line": 105
-                  },
-                  {
-                    "file": "content/en/docs/setup/production-environment/container-runtimes.md",
-                    "line": 63
-                  },
-                  {
-                    "file": "content/en/docs/tasks/access-application-cluster/access-cluster.md",
-                    "line": 25
-                  }
-                ]
-              },
-              {
-                "value": "missing",
-                "observations": 247,
-                "docs": 61,
-                "share": 0.1763,
                 "evidence": []
               }
             ],
@@ -15568,52 +15561,6 @@
         },
         "ownCounts": true,
         "differences": [
-          {
-            "dimension": "code.lang-tag",
-            "status": "convention",
-            "winner": "present",
-            "totalObservations": 2409,
-            "docs": 185,
-            "values": [
-              {
-                "value": "present",
-                "observations": 2052,
-                "docs": 180,
-                "share": 0.8518,
-                "evidence": [
-                  {
-                    "file": "content/en/docs/contribute/generate-ref-docs/config-api.md",
-                    "line": 35
-                  },
-                  {
-                    "file": "content/en/docs/setup/production-environment/tools/kubeadm/create-cluster-kubeadm.md",
-                    "line": 92
-                  },
-                  {
-                    "file": "content/en/docs/tasks/access-application-cluster/access-cluster-services.md",
-                    "line": 58
-                  },
-                  {
-                    "file": "content/en/docs/tutorials/cluster-management/namespaces-walkthrough.md",
-                    "line": 49
-                  },
-                  {
-                    "file": "content/en/docs/contribute/generate-ref-docs/contribute-upstream.md",
-                    "line": 53
-                  }
-                ]
-              },
-              {
-                "value": "missing",
-                "observations": 357,
-                "docs": 93,
-                "share": 0.1482,
-                "evidence": []
-              }
-            ],
-            "otherValues": 0,
-            "otherObservations": 0
-          },
           {
             "dimension": "heading.case.h2plus",
             "status": "convention",
@@ -17156,8 +17103,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 166,
-              "missing": 60
+              "present": 165,
+              "missing": 37
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -17208,8 +17155,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 166,
-              "missing": 60
+              "present": 165,
+              "missing": 37
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -17260,8 +17207,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 166,
-              "missing": 60
+              "present": 165,
+              "missing": 37
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -17312,8 +17259,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 166,
-              "missing": 60
+              "present": 165,
+              "missing": 37
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -17364,8 +17311,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 166,
-              "missing": 60
+              "present": 165,
+              "missing": 37
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -17573,60 +17520,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 166,
-              "missing": 60
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "concept"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/concepts/services-networking/cluster-ip-allocation.md",
-                "line": 46,
-                "text": "#e88b6c762b0f"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/dual-stack.md",
-                "line": 170,
-                "text": "#063214f6d727"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/endpoint-slices.md",
-                "line": 40,
-                "text": "#ec72a37fd0b0"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/gateway.md",
-                "line": 75,
-                "text": "#b4d165507c22"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/ingress.md",
-                "line": 165,
-                "text": "#50a632a39d30"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/concepts/services-networking/dns-pod-service.md",
-            "range": {
-              "start": {
-                "line": 351,
-                "col": 1
-              },
-              "end": {
-                "line": 355,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 166,
-              "missing": 60
+              "present": 165,
+              "missing": 37
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -17898,162 +17793,6 @@
                 "file": "content/en/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale.md",
                 "line": 496,
                 "text": "#1ba32d5f90f4"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/concepts/workloads/controllers/replicationcontroller.md",
-            "range": {
-              "start": {
-                "line": 60,
-                "col": 1
-              },
-              "end": {
-                "line": 62,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 166,
-              "missing": 60
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "concept"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/concepts/workloads/controllers/daemonset.md",
-                "line": 140,
-                "text": "#5620b61ebd18"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/controllers/deployment.md",
-                "line": 81,
-                "text": "#8f3124df2689"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/controllers/job.md",
-                "line": 49,
-                "text": "#8047a06209a4"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/controllers/replicaset.md",
-                "line": 66,
-                "text": "#5bafecc9de2c"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/controllers/statefulset.md",
-                "line": 388,
-                "text": "#89b6b0520cc1"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/concepts/workloads/controllers/replicationcontroller.md",
-            "range": {
-              "start": {
-                "line": 72,
-                "col": 1
-              },
-              "end": {
-                "line": 95,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 166,
-              "missing": 60
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "concept"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/concepts/workloads/controllers/daemonset.md",
-                "line": 140,
-                "text": "#5620b61ebd18"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/controllers/deployment.md",
-                "line": 81,
-                "text": "#8f3124df2689"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/controllers/job.md",
-                "line": 49,
-                "text": "#8047a06209a4"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/controllers/replicaset.md",
-                "line": 66,
-                "text": "#5bafecc9de2c"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/controllers/statefulset.md",
-                "line": 388,
-                "text": "#89b6b0520cc1"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/concepts/workloads/controllers/replicationcontroller.md",
-            "range": {
-              "start": {
-                "line": 113,
-                "col": 1
-              },
-              "end": {
-                "line": 115,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 166,
-              "missing": 60
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "concept"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/concepts/workloads/controllers/daemonset.md",
-                "line": 140,
-                "text": "#5620b61ebd18"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/controllers/deployment.md",
-                "line": 81,
-                "text": "#8f3124df2689"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/controllers/job.md",
-                "line": 49,
-                "text": "#8047a06209a4"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/controllers/replicaset.md",
-                "line": 66,
-                "text": "#5bafecc9de2c"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/controllers/statefulset.md",
-                "line": 388,
-                "text": "#89b6b0520cc1"
               }
             ]
           },
@@ -18625,8 +18364,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 166,
-              "missing": 60
+              "present": 165,
+              "missing": 37
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -18958,8 +18697,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 166,
-              "missing": 60
+              "present": 165,
+              "missing": 37
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -19010,8 +18749,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 166,
-              "missing": 60
+              "present": 165,
+              "missing": 37
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -19062,8 +18801,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 166,
-              "missing": 60
+              "present": 165,
+              "missing": 37
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -19114,8 +18853,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 166,
-              "missing": 60
+              "present": 165,
+              "missing": 37
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -19478,8 +19217,8 @@
             "found": "missing",
             "expected": "present",
             "counts": {
-              "present": 166,
-              "missing": 60
+              "present": 165,
+              "missing": 37
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -20983,8 +20722,8 @@
               26
             ],
             "counts": {
-              "missing": 139,
-              "present": 14
+              "missing": 136,
+              "present": 13
             }
           },
           {
@@ -21881,8 +21620,8 @@
               41
             ],
             "counts": {
-              "missing": 138,
-              "present": 15
+              "missing": 135,
+              "present": 14
             }
           }
         ]
@@ -21909,8 +21648,8 @@
               20
             ],
             "counts": {
-              "missing": 138,
-              "present": 15
+              "missing": 135,
+              "present": 14
             }
           }
         ]
@@ -21937,8 +21676,8 @@
               18
             ],
             "counts": {
-              "missing": 138,
-              "present": 15
+              "missing": 135,
+              "present": 14
             }
           }
         ]
@@ -21965,8 +21704,8 @@
               18
             ],
             "counts": {
-              "missing": 138,
-              "present": 15
+              "missing": 135,
+              "present": 14
             }
           }
         ]
@@ -21994,8 +21733,8 @@
               24
             ],
             "counts": {
-              "missing": 138,
-              "present": 15
+              "missing": 135,
+              "present": 14
             }
           }
         ]
@@ -22022,8 +21761,8 @@
               18
             ],
             "counts": {
-              "missing": 138,
-              "present": 15
+              "missing": 135,
+              "present": 14
             }
           }
         ]
@@ -22050,8 +21789,8 @@
               18
             ],
             "counts": {
-              "missing": 138,
-              "present": 15
+              "missing": 135,
+              "present": 14
             }
           }
         ]
@@ -22697,59 +22436,7 @@
             "expected": "present",
             "counts": {
               "present": 180,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/access-application-cluster/access-cluster-services.md",
-                "line": 58,
-                "text": "#48e25227d2fa"
-              },
-              {
-                "file": "content/en/docs/tasks/access-application-cluster/configure-access-multiple-clusters.md",
-                "line": 55,
-                "text": "#7bee0bd5cd9e"
-              },
-              {
-                "file": "content/en/docs/tasks/access-application-cluster/configure-access-single-cluster.md",
-                "line": 65,
-                "text": "#fd1507dbfd65"
-              },
-              {
-                "file": "content/en/docs/tasks/access-application-cluster/create-external-load-balancer.md",
-                "line": 40,
-                "text": "#e99a0341ad6b"
-              },
-              {
-                "file": "content/en/docs/tasks/access-application-cluster/list-all-running-container-images.md",
-                "line": 35,
-                "text": "#9a41c5eaaaaa"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/access-application-cluster/communicate-containers-same-pod-shared-volume.md",
-            "range": {
-              "start": {
-                "line": 107,
-                "col": 1
-              },
-              "end": {
-                "line": 109,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 180,
-              "missing": 92
+              "missing": 52
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -23046,58 +22733,6 @@
                 "file": "content/en/docs/tasks/access-application-cluster/configure-access-multiple-clusters.md",
                 "line": 85,
                 "text": "#d8de77b54e2e"
-              },
-              {
-                "file": "content/en/docs/tasks/access-application-cluster/configure-access-single-cluster.md",
-                "line": 65,
-                "text": "#fd1507dbfd65"
-              },
-              {
-                "file": "content/en/docs/tasks/access-application-cluster/list-all-running-container-images.md",
-                "line": 35,
-                "text": "#9a41c5eaaaaa"
-              },
-              {
-                "file": "content/en/docs/tasks/access-application-cluster/port-forward-access-application-cluster.md",
-                "line": 25,
-                "text": "#c2b3cbbcdfbc"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/access-application-cluster/create-external-load-balancer.md",
-            "range": {
-              "start": {
-                "line": 88,
-                "col": 1
-              },
-              "end": {
-                "line": 106,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/access-application-cluster/access-cluster-services.md",
-                "line": 58,
-                "text": "#48e25227d2fa"
-              },
-              {
-                "file": "content/en/docs/tasks/access-application-cluster/configure-access-multiple-clusters.md",
-                "line": 55,
-                "text": "#7bee0bd5cd9e"
               },
               {
                 "file": "content/en/docs/tasks/access-application-cluster/configure-access-single-cluster.md",
@@ -23553,58 +23188,6 @@
                 "file": "content/en/docs/tasks/administer-cluster/cluster-shutdown-and-restart.md",
                 "line": 21,
                 "text": "#2964d4606d40"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/administer-cluster/cpu-management-policies.md",
-            "range": {
-              "start": {
-                "line": 109,
-                "col": 1
-              },
-              "end": {
-                "line": 111,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 180,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/administer-cluster/access-cluster-api.md",
-                "line": 30,
-                "text": "#82ffc3a4e29b"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/certificates.md",
-                "line": 20,
-                "text": "#5c9d61a456a4"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/change-default-storage-class.md",
-                "line": 39,
-                "text": "#f382f8d3b03e"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
-                "line": 66,
-                "text": "#9add82ed3e6f"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/change-pv-reclaim-policy.md",
-                "line": 33,
-                "text": "#e7440b88b8ca"
               }
             ]
           }
@@ -24557,163 +24140,7 @@
             "expected": "present",
             "counts": {
               "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/adding-linux-nodes.md",
-                "line": 29,
-                "text": "#2b2a93809a79"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/adding-windows-nodes.md",
-                "line": 42,
-                "text": "#d4478b4be11b"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-certs.md",
-                "line": 56,
-                "text": "#b6cd5bb6dad7"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-reconfigure.md",
-                "line": 68,
-                "text": "#3e089b7f6855"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade.md",
-                "line": 73,
-                "text": "#082be1a7e3ae"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/administer-cluster/kubeadm/change-package-repository.md",
-            "range": {
-              "start": {
-                "line": 78,
-                "col": 1
-              },
-              "end": {
-                "line": 86,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/adding-linux-nodes.md",
-                "line": 29,
-                "text": "#2b2a93809a79"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/adding-windows-nodes.md",
-                "line": 42,
-                "text": "#d4478b4be11b"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-certs.md",
-                "line": 56,
-                "text": "#b6cd5bb6dad7"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-reconfigure.md",
-                "line": 68,
-                "text": "#3e089b7f6855"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade.md",
-                "line": 73,
-                "text": "#082be1a7e3ae"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/administer-cluster/kubeadm/change-package-repository.md",
-            "range": {
-              "start": {
-                "line": 105,
-                "col": 1
-              },
-              "end": {
-                "line": 113,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/adding-linux-nodes.md",
-                "line": 29,
-                "text": "#2b2a93809a79"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/adding-windows-nodes.md",
-                "line": 42,
-                "text": "#d4478b4be11b"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-certs.md",
-                "line": 56,
-                "text": "#b6cd5bb6dad7"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-reconfigure.md",
-                "line": 68,
-                "text": "#3e089b7f6855"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade.md",
-                "line": 73,
-                "text": "#082be1a7e3ae"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/administer-cluster/kubeadm/change-package-repository.md",
-            "range": {
-              "start": {
-                "line": 152,
-                "col": 4
-              },
-              "end": {
-                "line": 154,
-                "col": 7
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
+              "missing": 52
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -24765,59 +24192,7 @@
             "expected": "present",
             "counts": {
               "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/adding-linux-nodes.md",
-                "line": 29,
-                "text": "#2b2a93809a79"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/adding-windows-nodes.md",
-                "line": 42,
-                "text": "#d4478b4be11b"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-certs.md",
-                "line": 56,
-                "text": "#b6cd5bb6dad7"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-reconfigure.md",
-                "line": 68,
-                "text": "#3e089b7f6855"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade.md",
-                "line": 73,
-                "text": "#082be1a7e3ae"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/administer-cluster/kubeadm/change-package-repository.md",
-            "range": {
-              "start": {
-                "line": 177,
-                "col": 4
-              },
-              "end": {
-                "line": 185,
-                "col": 7
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
+              "missing": 52
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -24869,7 +24244,7 @@
             "expected": "present",
             "counts": {
               "present": 179,
-              "missing": 92
+              "missing": 52
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -25604,7 +24979,7 @@
             "expected": "present",
             "counts": {
               "present": 179,
-              "missing": 92
+              "missing": 52
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -25656,7 +25031,7 @@
             "expected": "present",
             "counts": {
               "present": 179,
-              "missing": 92
+              "missing": 52
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -25708,7 +25083,7 @@
             "expected": "present",
             "counts": {
               "present": 179,
-              "missing": 92
+              "missing": 52
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -25760,7 +25135,7 @@
             "expected": "present",
             "counts": {
               "present": 179,
-              "missing": 92
+              "missing": 52
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -25895,7 +25270,7 @@
             "expected": "present",
             "counts": {
               "present": 180,
-              "missing": 92
+              "missing": 52
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -26001,59 +25376,7 @@
             "expected": "present",
             "counts": {
               "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-cpu-resource.md",
-                "line": 32,
-                "text": "#e971d8ad1284"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pod-level-resources.md",
-                "line": 71,
-                "text": "#b592fb8c77eb"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md",
-                "line": 26,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes.md",
-                "line": 25,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/configure-bind-mount-options.md",
-                "line": 38,
-                "text": "#b23d7f355a1d"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/configure-pod-container/assign-memory-resource.md",
-            "range": {
-              "start": {
-                "line": 193,
-                "col": 1
-              },
-              "end": {
-                "line": 197,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
+              "missing": 52
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -26105,7 +25428,7 @@
             "expected": "present",
             "counts": {
               "present": 179,
-              "missing": 92
+              "missing": 52
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -26157,59 +25480,7 @@
             "expected": "present",
             "counts": {
               "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-cpu-resource.md",
-                "line": 32,
-                "text": "#e971d8ad1284"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pod-level-resources.md",
-                "line": 71,
-                "text": "#b592fb8c77eb"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md",
-                "line": 26,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes.md",
-                "line": 25,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/configure-bind-mount-options.md",
-                "line": 38,
-                "text": "#b23d7f355a1d"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/configure-pod-container/assign-memory-resource.md",
-            "range": {
-              "start": {
-                "line": 213,
-                "col": 1
-              },
-              "end": {
-                "line": 216,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
+              "missing": 52
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -26261,163 +25532,7 @@
             "expected": "present",
             "counts": {
               "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-cpu-resource.md",
-                "line": 32,
-                "text": "#e971d8ad1284"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pod-level-resources.md",
-                "line": 71,
-                "text": "#b592fb8c77eb"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md",
-                "line": 26,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes.md",
-                "line": 25,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/configure-bind-mount-options.md",
-                "line": 38,
-                "text": "#b23d7f355a1d"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/configure-pod-container/assign-memory-resource.md",
-            "range": {
-              "start": {
-                "line": 226,
-                "col": 1
-              },
-              "end": {
-                "line": 228,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-cpu-resource.md",
-                "line": 32,
-                "text": "#e971d8ad1284"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pod-level-resources.md",
-                "line": 71,
-                "text": "#b592fb8c77eb"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md",
-                "line": 26,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes.md",
-                "line": 25,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/configure-bind-mount-options.md",
-                "line": 38,
-                "text": "#b23d7f355a1d"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/configure-pod-container/assign-memory-resource.md",
-            "range": {
-              "start": {
-                "line": 267,
-                "col": 1
-              },
-              "end": {
-                "line": 271,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-cpu-resource.md",
-                "line": 32,
-                "text": "#e971d8ad1284"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pod-level-resources.md",
-                "line": 71,
-                "text": "#b592fb8c77eb"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md",
-                "line": 26,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes.md",
-                "line": 25,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/configure-bind-mount-options.md",
-                "line": 38,
-                "text": "#b23d7f355a1d"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/configure-pod-container/assign-memory-resource.md",
-            "range": {
-              "start": {
-                "line": 281,
-                "col": 1
-              },
-              "end": {
-                "line": 286,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
+              "missing": 52
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -26469,7 +25584,7 @@
             "expected": "present",
             "counts": {
               "present": 179,
-              "missing": 92
+              "missing": 52
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -26565,7 +25680,7 @@
             "expected": "present",
             "counts": {
               "present": 179,
-              "missing": 92
+              "missing": 52
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -26651,162 +25766,6 @@
                 "file": "content/en/docs/tasks/access-application-cluster/access-cluster-services.md",
                 "line": 58,
                 "text": "#48e25227d2fa"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions.md",
-            "range": {
-              "start": {
-                "line": 841,
-                "col": 1
-              },
-              "end": {
-                "line": 844,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning.md",
-                "line": 105,
-                "text": "#3c697890e3b1"
-              },
-              {
-                "file": "content/en/docs/tasks/debug/debug-cluster/_index.md",
-                "line": 28,
-                "text": "#422d44e306cd"
-              },
-              {
-                "file": "content/en/docs/tasks/extend-kubectl/kubectl-plugins.md",
-                "line": 75,
-                "text": "#bb800d0d4836"
-              },
-              {
-                "file": "content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
-                "line": 73,
-                "text": "#35e785d94f46"
-              },
-              {
-                "file": "content/en/docs/contribute/generate-ref-docs/config-api.md",
-                "line": 35,
-                "text": "#40ba14a593f8"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions.md",
-            "range": {
-              "start": {
-                "line": 851,
-                "col": 1
-              },
-              "end": {
-                "line": 854,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning.md",
-                "line": 105,
-                "text": "#3c697890e3b1"
-              },
-              {
-                "file": "content/en/docs/tasks/debug/debug-cluster/_index.md",
-                "line": 28,
-                "text": "#422d44e306cd"
-              },
-              {
-                "file": "content/en/docs/tasks/extend-kubectl/kubectl-plugins.md",
-                "line": 75,
-                "text": "#bb800d0d4836"
-              },
-              {
-                "file": "content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
-                "line": 73,
-                "text": "#35e785d94f46"
-              },
-              {
-                "file": "content/en/docs/contribute/generate-ref-docs/config-api.md",
-                "line": 35,
-                "text": "#40ba14a593f8"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions.md",
-            "range": {
-              "start": {
-                "line": 1309,
-                "col": 1
-              },
-              "end": {
-                "line": 1313,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning.md",
-                "line": 105,
-                "text": "#3c697890e3b1"
-              },
-              {
-                "file": "content/en/docs/tasks/debug/debug-cluster/_index.md",
-                "line": 28,
-                "text": "#422d44e306cd"
-              },
-              {
-                "file": "content/en/docs/tasks/extend-kubectl/kubectl-plugins.md",
-                "line": 75,
-                "text": "#bb800d0d4836"
-              },
-              {
-                "file": "content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
-                "line": 73,
-                "text": "#35e785d94f46"
-              },
-              {
-                "file": "content/en/docs/contribute/generate-ref-docs/config-api.md",
-                "line": 35,
-                "text": "#40ba14a593f8"
               }
             ]
           },
@@ -26913,214 +25872,6 @@
                 "text": "#b2f4b0338f77"
               }
             ]
-          },
-          {
-            "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions.md",
-            "range": {
-              "start": {
-                "line": 1625,
-                "col": 1
-              },
-              "end": {
-                "line": 1628,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning.md",
-                "line": 105,
-                "text": "#3c697890e3b1"
-              },
-              {
-                "file": "content/en/docs/tasks/debug/debug-cluster/_index.md",
-                "line": 28,
-                "text": "#422d44e306cd"
-              },
-              {
-                "file": "content/en/docs/tasks/extend-kubectl/kubectl-plugins.md",
-                "line": 75,
-                "text": "#bb800d0d4836"
-              },
-              {
-                "file": "content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
-                "line": 73,
-                "text": "#35e785d94f46"
-              },
-              {
-                "file": "content/en/docs/contribute/generate-ref-docs/config-api.md",
-                "line": 35,
-                "text": "#40ba14a593f8"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions.md",
-            "range": {
-              "start": {
-                "line": 1725,
-                "col": 1
-              },
-              "end": {
-                "line": 1730,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning.md",
-                "line": 105,
-                "text": "#3c697890e3b1"
-              },
-              {
-                "file": "content/en/docs/tasks/debug/debug-cluster/_index.md",
-                "line": 28,
-                "text": "#422d44e306cd"
-              },
-              {
-                "file": "content/en/docs/tasks/extend-kubectl/kubectl-plugins.md",
-                "line": 75,
-                "text": "#bb800d0d4836"
-              },
-              {
-                "file": "content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
-                "line": 73,
-                "text": "#35e785d94f46"
-              },
-              {
-                "file": "content/en/docs/contribute/generate-ref-docs/config-api.md",
-                "line": 35,
-                "text": "#40ba14a593f8"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions.md",
-            "range": {
-              "start": {
-                "line": 1740,
-                "col": 1
-              },
-              "end": {
-                "line": 1744,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning.md",
-                "line": 105,
-                "text": "#3c697890e3b1"
-              },
-              {
-                "file": "content/en/docs/tasks/debug/debug-cluster/_index.md",
-                "line": 28,
-                "text": "#422d44e306cd"
-              },
-              {
-                "file": "content/en/docs/tasks/extend-kubectl/kubectl-plugins.md",
-                "line": 75,
-                "text": "#bb800d0d4836"
-              },
-              {
-                "file": "content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
-                "line": 73,
-                "text": "#35e785d94f46"
-              },
-              {
-                "file": "content/en/docs/contribute/generate-ref-docs/config-api.md",
-                "line": 35,
-                "text": "#40ba14a593f8"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions.md",
-            "range": {
-              "start": {
-                "line": 1754,
-                "col": 1
-              },
-              "end": {
-                "line": 1757,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning.md",
-                "line": 105,
-                "text": "#3c697890e3b1"
-              },
-              {
-                "file": "content/en/docs/tasks/debug/debug-cluster/_index.md",
-                "line": 28,
-                "text": "#422d44e306cd"
-              },
-              {
-                "file": "content/en/docs/tasks/extend-kubectl/kubectl-plugins.md",
-                "line": 75,
-                "text": "#bb800d0d4836"
-              },
-              {
-                "file": "content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
-                "line": 73,
-                "text": "#35e785d94f46"
-              },
-              {
-                "file": "content/en/docs/contribute/generate-ref-docs/config-api.md",
-                "line": 35,
-                "text": "#40ba14a593f8"
-              }
-            ]
           }
         ],
         "noClearConvention": [
@@ -27200,60 +25951,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "content/en/docs/tasks/job/job-with-pod-to-pod-communication.md",
-            "range": {
-              "start": {
-                "line": 121,
-                "col": 1
-              },
-              "end": {
-                "line": 126,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/job/automated-tasks-with-cron-jobs.md",
-                "line": 29,
-                "text": "#86a1eaadba8f"
-              },
-              {
-                "file": "content/en/docs/tasks/job/coarse-parallel-processing-work-queue.md",
-                "line": 49,
-                "text": "#73e3443a9d37"
-              },
-              {
-                "file": "content/en/docs/tasks/job/fine-parallel-processing-work-queue.md",
-                "line": 64,
-                "text": "#97e9757ec580"
-              },
-              {
-                "file": "content/en/docs/tasks/job/indexed-parallel-processing-static.md",
-                "line": 60,
-                "text": "#9d5b4afe9b08"
-              },
-              {
-                "file": "content/en/docs/tasks/job/parallel-processing-expansion.md",
-                "line": 35,
-                "text": "#0423c617b223"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "heading.case.h1",
@@ -27315,266 +26013,6 @@
         "linesChecked": "whole-page",
         "warnings": [],
         "flags": [
-          {
-            "file": "content/en/docs/tasks/job/parallel-processing-expansion.md",
-            "range": {
-              "start": {
-                "line": 81,
-                "col": 1
-              },
-              "end": {
-                "line": 85,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/job/automated-tasks-with-cron-jobs.md",
-                "line": 29,
-                "text": "#86a1eaadba8f"
-              },
-              {
-                "file": "content/en/docs/tasks/job/coarse-parallel-processing-work-queue.md",
-                "line": 49,
-                "text": "#73e3443a9d37"
-              },
-              {
-                "file": "content/en/docs/tasks/job/fine-parallel-processing-work-queue.md",
-                "line": 64,
-                "text": "#97e9757ec580"
-              },
-              {
-                "file": "content/en/docs/tasks/job/indexed-parallel-processing-static.md",
-                "line": 60,
-                "text": "#9d5b4afe9b08"
-              },
-              {
-                "file": "content/en/docs/tasks/job/job-with-pod-to-pod-communication.md",
-                "line": 54,
-                "text": "#a909dc3080b9"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/job/parallel-processing-expansion.md",
-            "range": {
-              "start": {
-                "line": 100,
-                "col": 1
-              },
-              "end": {
-                "line": 104,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/job/automated-tasks-with-cron-jobs.md",
-                "line": 29,
-                "text": "#86a1eaadba8f"
-              },
-              {
-                "file": "content/en/docs/tasks/job/coarse-parallel-processing-work-queue.md",
-                "line": 49,
-                "text": "#73e3443a9d37"
-              },
-              {
-                "file": "content/en/docs/tasks/job/fine-parallel-processing-work-queue.md",
-                "line": 64,
-                "text": "#97e9757ec580"
-              },
-              {
-                "file": "content/en/docs/tasks/job/indexed-parallel-processing-static.md",
-                "line": 60,
-                "text": "#9d5b4afe9b08"
-              },
-              {
-                "file": "content/en/docs/tasks/job/job-with-pod-to-pod-communication.md",
-                "line": 54,
-                "text": "#a909dc3080b9"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/job/parallel-processing-expansion.md",
-            "range": {
-              "start": {
-                "line": 114,
-                "col": 1
-              },
-              "end": {
-                "line": 119,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/job/automated-tasks-with-cron-jobs.md",
-                "line": 29,
-                "text": "#86a1eaadba8f"
-              },
-              {
-                "file": "content/en/docs/tasks/job/coarse-parallel-processing-work-queue.md",
-                "line": 49,
-                "text": "#73e3443a9d37"
-              },
-              {
-                "file": "content/en/docs/tasks/job/fine-parallel-processing-work-queue.md",
-                "line": 64,
-                "text": "#97e9757ec580"
-              },
-              {
-                "file": "content/en/docs/tasks/job/indexed-parallel-processing-static.md",
-                "line": 60,
-                "text": "#9d5b4afe9b08"
-              },
-              {
-                "file": "content/en/docs/tasks/job/job-with-pod-to-pod-communication.md",
-                "line": 54,
-                "text": "#a909dc3080b9"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/job/parallel-processing-expansion.md",
-            "range": {
-              "start": {
-                "line": 134,
-                "col": 1
-              },
-              "end": {
-                "line": 139,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/job/automated-tasks-with-cron-jobs.md",
-                "line": 29,
-                "text": "#86a1eaadba8f"
-              },
-              {
-                "file": "content/en/docs/tasks/job/coarse-parallel-processing-work-queue.md",
-                "line": 49,
-                "text": "#73e3443a9d37"
-              },
-              {
-                "file": "content/en/docs/tasks/job/fine-parallel-processing-work-queue.md",
-                "line": 64,
-                "text": "#97e9757ec580"
-              },
-              {
-                "file": "content/en/docs/tasks/job/indexed-parallel-processing-static.md",
-                "line": 60,
-                "text": "#9d5b4afe9b08"
-              },
-              {
-                "file": "content/en/docs/tasks/job/job-with-pod-to-pod-communication.md",
-                "line": 54,
-                "text": "#a909dc3080b9"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/job/parallel-processing-expansion.md",
-            "range": {
-              "start": {
-                "line": 149,
-                "col": 1
-              },
-              "end": {
-                "line": 153,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/job/automated-tasks-with-cron-jobs.md",
-                "line": 29,
-                "text": "#86a1eaadba8f"
-              },
-              {
-                "file": "content/en/docs/tasks/job/coarse-parallel-processing-work-queue.md",
-                "line": 49,
-                "text": "#73e3443a9d37"
-              },
-              {
-                "file": "content/en/docs/tasks/job/fine-parallel-processing-work-queue.md",
-                "line": 64,
-                "text": "#97e9757ec580"
-              },
-              {
-                "file": "content/en/docs/tasks/job/indexed-parallel-processing-static.md",
-                "line": 60,
-                "text": "#9d5b4afe9b08"
-              },
-              {
-                "file": "content/en/docs/tasks/job/job-with-pod-to-pod-communication.md",
-                "line": 54,
-                "text": "#a909dc3080b9"
-              }
-            ]
-          },
           {
             "file": "content/en/docs/tasks/job/parallel-processing-expansion.md",
             "range": {
@@ -28455,7 +26893,7 @@
             "expected": "present",
             "counts": {
               "present": 179,
-              "missing": 92
+              "missing": 52
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -28986,60 +27424,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "content/en/docs/tasks/manage-daemon/create-daemon-set.md",
-            "range": {
-              "start": {
-                "line": 42,
-                "col": 4
-              },
-              "end": {
-                "line": 46,
-                "col": 7
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "counts": {
-              "present": 179,
-              "missing": 92
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/manage-daemon/pods-some-nodes.md",
-                "line": 24,
-                "text": "#9e4e2b47253c"
-              },
-              {
-                "file": "content/en/docs/tasks/manage-daemon/rollback-daemon-set.md",
-                "line": 32,
-                "text": "#5d0449a38172"
-              },
-              {
-                "file": "content/en/docs/tasks/manage-daemon/update-daemon-set.md",
-                "line": 53,
-                "text": "#00df2ad29688"
-              },
-              {
-                "file": "content/en/docs/tasks/debug/debug-cluster/_index.md",
-                "line": 28,
-                "text": "#422d44e306cd"
-              },
-              {
-                "file": "content/en/docs/tasks/extend-kubectl/kubectl-plugins.md",
-                "line": 75,
-                "text": "#bb800d0d4836"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "heading.case.h1",
@@ -29307,36 +27692,6 @@
           }
         ],
         "noClearConvention": [
-          {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              101,
-              113,
-              119,
-              129,
-              136,
-              144,
-              154,
-              160,
-              167,
-              179,
-              186,
-              191,
-              197,
-              205,
-              212,
-              219,
-              229,
-              235,
-              242,
-              249
-            ],
-            "counts": {
-              "present": 35,
-              "missing": 26
-            }
-          },
           {
             "checkId": "phrasing.purpose-clause",
             "name": "Purpose clause position",

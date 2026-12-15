@@ -824,13 +824,13 @@
           "dimension": "code.lang-tag",
           "status": "convention",
           "winner": "present",
-          "totalObservations": 21286,
-          "docs": 1755,
+          "totalObservations": 19111,
+          "docs": 1729,
           "values": [
             {
               "value": "present",
-              "observations": 21286,
-              "docs": 1755,
+              "observations": 19111,
+              "docs": 1729,
               "share": 1,
               "evidence": [
                 {
@@ -863,14 +863,14 @@
           "dimension": "code.shell-prompt",
           "status": "convention",
           "winner": "none",
-          "totalObservations": 6650,
-          "docs": 943,
+          "totalObservations": 6328,
+          "docs": 918,
           "values": [
             {
               "value": "none",
-              "observations": 6533,
-              "docs": 928,
-              "share": 0.9824,
+              "observations": 6321,
+              "docs": 917,
+              "share": 0.9989,
               "evidence": [
                 {
                   "file": "doc/administration/admin_area.md",
@@ -896,9 +896,9 @@
             },
             {
               "value": "dollar",
-              "observations": 117,
-              "docs": 72,
-              "share": 0.0176,
+              "observations": 7,
+              "docs": 5,
+              "share": 0.0011,
               "evidence": []
             }
           ],
@@ -31617,60 +31617,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "doc/ci/docker/using_kaniko.md",
-            "range": {
-              "start": {
-                "line": 164,
-                "col": 1
-              },
-              "end": {
-                "line": 168,
-                "col": 4
-              }
-            },
-            "checkId": "code.shell-prompt",
-            "name": "Shell prompt",
-            "found": "dollar",
-            "expected": "none",
-            "counts": {
-              "none": 49,
-              "dollar": 8
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "ci"
-            },
-            "evidence": [
-              {
-                "file": "doc/ci/docker/authenticate_registry.md",
-                "line": 92,
-                "text": "#dd55b12069fa"
-              },
-              {
-                "file": "doc/ci/docker/buildah_rootless_tutorial.md",
-                "line": 40,
-                "text": "#03c301332da6"
-              },
-              {
-                "file": "doc/ci/docker/docker_in_docker.md",
-                "line": 48,
-                "text": "#5907f7e2dfe7"
-              },
-              {
-                "file": "doc/ci/docker/using_docker_build.md",
-                "line": 42,
-                "text": "#6f9bd4546789"
-              },
-              {
-                "file": "doc/ci/docker/using_docker_images.md",
-                "line": 32,
-                "text": "#7bcbd20a0386"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "phrasing.purpose-clause",
@@ -32152,8 +32099,8 @@
             "found": "dollar",
             "expected": "none",
             "counts": {
-              "none": 48,
-              "dollar": 8
+              "none": 43,
+              "dollar": 2
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -32171,11 +32118,6 @@
                 "text": "#5d63bd62553c"
               },
               {
-                "file": "doc/ci/secrets/id_token_authentication.md",
-                "line": 246,
-                "text": "#ca73ac02ceaf"
-              },
-              {
                 "file": "doc/ci/cloud_services/aws/_index.md",
                 "line": 214,
                 "text": "#1313b86c2a74"
@@ -32184,6 +32126,11 @@
                 "file": "doc/ci/cloud_services/azure/_index.md",
                 "line": 50,
                 "text": "#91b30f02fd25"
+              },
+              {
+                "file": "doc/ci/cloud_services/google_cloud/_index.md",
+                "line": 142,
+                "text": "#cec2acf0f8aa"
               }
             ]
           },
@@ -32204,8 +32151,8 @@
             "found": "dollar",
             "expected": "none",
             "counts": {
-              "none": 48,
-              "dollar": 8
+              "none": 43,
+              "dollar": 2
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -32223,11 +32170,6 @@
                 "text": "#5d63bd62553c"
               },
               {
-                "file": "doc/ci/secrets/id_token_authentication.md",
-                "line": 246,
-                "text": "#ca73ac02ceaf"
-              },
-              {
                 "file": "doc/ci/cloud_services/aws/_index.md",
                 "line": 214,
                 "text": "#1313b86c2a74"
@@ -32236,162 +32178,11 @@
                 "file": "doc/ci/cloud_services/azure/_index.md",
                 "line": 50,
                 "text": "#91b30f02fd25"
-              }
-            ]
-          },
-          {
-            "file": "doc/ci/secrets/convert-to-id-tokens.md",
-            "range": {
-              "start": {
-                "line": 98,
-                "col": 4
-              },
-              "end": {
-                "line": 113,
-                "col": 7
-              }
-            },
-            "checkId": "code.shell-prompt",
-            "name": "Shell prompt",
-            "found": "dollar",
-            "expected": "none",
-            "counts": {
-              "none": 48,
-              "dollar": 8
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "ci"
-            },
-            "evidence": [
-              {
-                "file": "doc/ci/secrets/azure_key_vault.md",
-                "line": 113,
-                "text": "#bb71b139f76b"
               },
               {
-                "file": "doc/ci/secrets/hashicorp_vault.md",
-                "line": 47,
-                "text": "#5d63bd62553c"
-              },
-              {
-                "file": "doc/ci/secrets/id_token_authentication.md",
-                "line": 246,
-                "text": "#ca73ac02ceaf"
-              },
-              {
-                "file": "doc/ci/cloud_services/aws/_index.md",
-                "line": 214,
-                "text": "#1313b86c2a74"
-              },
-              {
-                "file": "doc/ci/cloud_services/azure/_index.md",
-                "line": 50,
-                "text": "#91b30f02fd25"
-              }
-            ]
-          },
-          {
-            "file": "doc/ci/secrets/convert-to-id-tokens.md",
-            "range": {
-              "start": {
-                "line": 117,
-                "col": 4
-              },
-              "end": {
-                "line": 134,
-                "col": 7
-              }
-            },
-            "checkId": "code.shell-prompt",
-            "name": "Shell prompt",
-            "found": "dollar",
-            "expected": "none",
-            "counts": {
-              "none": 48,
-              "dollar": 8
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "ci"
-            },
-            "evidence": [
-              {
-                "file": "doc/ci/secrets/azure_key_vault.md",
-                "line": 113,
-                "text": "#bb71b139f76b"
-              },
-              {
-                "file": "doc/ci/secrets/hashicorp_vault.md",
-                "line": 47,
-                "text": "#5d63bd62553c"
-              },
-              {
-                "file": "doc/ci/secrets/id_token_authentication.md",
-                "line": 246,
-                "text": "#ca73ac02ceaf"
-              },
-              {
-                "file": "doc/ci/cloud_services/aws/_index.md",
-                "line": 214,
-                "text": "#1313b86c2a74"
-              },
-              {
-                "file": "doc/ci/cloud_services/azure/_index.md",
-                "line": 50,
-                "text": "#91b30f02fd25"
-              }
-            ]
-          },
-          {
-            "file": "doc/ci/secrets/convert-to-id-tokens.md",
-            "range": {
-              "start": {
-                "line": 164,
-                "col": 1
-              },
-              "end": {
-                "line": 183,
-                "col": 4
-              }
-            },
-            "checkId": "code.shell-prompt",
-            "name": "Shell prompt",
-            "found": "dollar",
-            "expected": "none",
-            "counts": {
-              "none": 48,
-              "dollar": 8
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "ci"
-            },
-            "evidence": [
-              {
-                "file": "doc/ci/secrets/azure_key_vault.md",
-                "line": 113,
-                "text": "#bb71b139f76b"
-              },
-              {
-                "file": "doc/ci/secrets/hashicorp_vault.md",
-                "line": 47,
-                "text": "#5d63bd62553c"
-              },
-              {
-                "file": "doc/ci/secrets/id_token_authentication.md",
-                "line": 246,
-                "text": "#ca73ac02ceaf"
-              },
-              {
-                "file": "doc/ci/cloud_services/aws/_index.md",
-                "line": 214,
-                "text": "#1313b86c2a74"
-              },
-              {
-                "file": "doc/ci/cloud_services/azure/_index.md",
-                "line": 50,
-                "text": "#91b30f02fd25"
+                "file": "doc/ci/cloud_services/google_cloud/_index.md",
+                "line": 142,
+                "text": "#cec2acf0f8aa"
               }
             ]
           },
@@ -32412,8 +32203,8 @@
             "found": "dollar",
             "expected": "none",
             "counts": {
-              "none": 48,
-              "dollar": 8
+              "none": 43,
+              "dollar": 2
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -32431,11 +32222,6 @@
                 "text": "#5d63bd62553c"
               },
               {
-                "file": "doc/ci/secrets/id_token_authentication.md",
-                "line": 246,
-                "text": "#ca73ac02ceaf"
-              },
-              {
                 "file": "doc/ci/cloud_services/aws/_index.md",
                 "line": 214,
                 "text": "#1313b86c2a74"
@@ -32444,6 +32230,11 @@
                 "file": "doc/ci/cloud_services/azure/_index.md",
                 "line": 50,
                 "text": "#91b30f02fd25"
+              },
+              {
+                "file": "doc/ci/cloud_services/google_cloud/_index.md",
+                "line": 142,
+                "text": "#cec2acf0f8aa"
               }
             ]
           },

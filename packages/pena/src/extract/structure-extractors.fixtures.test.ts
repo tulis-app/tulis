@@ -58,7 +58,6 @@ describe("structure extractors end to end", () => {
       "code.lang-tag=present",
       "code.shell-prompt=dollar",
       "code.fence=tildes",
-      "code.lang-tag=missing",
       "admonition.syntax=hugo-shortcode",
     ]);
   });
