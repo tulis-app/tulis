@@ -25,7 +25,7 @@ Run `tulis report` in your docs repo to get a house style report:
 | Note syntax             | GitHub alert (`> [!note]`)                        | 99%   | 3,395 of 3,428   |
 | Page title case         | No clear style: Title case 63%, Sentence case 37% | 63%   | 463 of 737       |
 
-(Rows taken from Tulis's reports on the GitLab and Kubernetes docs.) The report also lists the sections most pages of each doc type share, such as "Prerequisites" or "What's next".
+(Rows taken from Tulis's reports on the [GitLab and Kubernetes docs](#tested-on).) The report also lists the sections most pages of each doc type share, such as "Prerequisites" or "What's next".
 
 ## Private by design
 
@@ -35,13 +35,26 @@ Run `tulis report` in your docs repo to get a house style report:
 
 ## How often it's right
 
-We checked 600 Tulis flags across six public doc sets by hand, and 80% were right (likely between 76% and 83%). [Rerun the check yourself](scripts/precision/README.md).
+We checked 600 Tulis flags across [six public doc sets](#tested-on) by hand, and 80% were right (likely between 76% and 83%). [Rerun the check yourself](scripts/precision/README.md).
+
+## Tested on
+
+Tulis is tested on the public docs of six projects, each at a fixed version. Thank you to the people who write them in the open. Tulis isn't affiliated with any of these projects.
+
+| Docs       | Repo                                                                              | Licence of the docs                               |
+| ---------- | --------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Kubernetes | [kubernetes/website](https://github.com/kubernetes/website)                       | CC BY 4.0                                         |
+| GitLab     | [gitlab-org/gitlab](https://gitlab.com/gitlab-org/gitlab), `doc` folder           | CC BY-SA 4.0                                      |
+| dbt        | [dbt-labs/docs.getdbt.com](https://github.com/dbt-labs/docs.getdbt.com)           | Apache 2.0                                        |
+| GOV.UK     | [alphagov/govuk-developer-docs](https://github.com/alphagov/govuk-developer-docs) | MIT, Crown Copyright (Government Digital Service) |
+| Grafana    | [grafana/grafana](https://github.com/grafana/grafana)                             | AGPL-3.0                                          |
+| Medplum    | [medplum/medplum](https://github.com/medplum/medplum)                             | Apache 2.0                                        |
 
 ## Status
 
 Tulis is in early development and free to use.
 
-- **Works now:** `tulis index`, `tulis report`, and `tulis check`, which checks a page against your house style and suggests a fix where it can. Tested on six public doc sets.
+- **Works now:** `tulis index`, `tulis report`, and `tulis check`, which checks a page against your house style and suggests a fix where it can. Tested on [six public doc sets](#tested-on).
 - **Coming next:** learning from how your docs changed over time.
 - **Later:** a VS Code extension, so writers see drift as they write.
 
