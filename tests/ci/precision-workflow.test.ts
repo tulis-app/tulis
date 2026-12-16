@@ -87,6 +87,116 @@ describe("triggerEvents", () => {
   });
 });
 
+const CACHE_PATH_LINE = "path: .cache/corpora";
+const CACHE_KEY_LINE =
+  "key: precision-corpora-${{ hashFiles('scripts/corpora/corpora.json') }}";
+const RESTORE_KEYS_LINE =
+  "restore-keys: corpora-${{ hashFiles('scripts/corpora/corpora.json') }}";
+const SAVE_GUARD_LINE = "if: steps.corpora-cache.outputs.cache-hit != 'true'";
+
+// The steps of the job, each as its trimmed lines, comments left out.
+function stepsOf(text: string): string[][] {
+  const steps: string[][] = [];
+  for (const line of linesOf(text)) {
+    if (line.trim().startsWith("#")) continue;
+    if (/^ {6}- /.test(line)) steps.push([]);
+    steps.at(-1)?.push(line.trim());
+  }
+  return steps;
+}
+
+function cacheStepProblems(
+  steps: string[][],
+  kind: "restore" | "save",
+): string[] {
+  const found = steps.filter((step) =>
+    step.some((line) => line.includes(`actions/cache/${kind}@`)),
+  );
+  if (found.length !== 1) {
+    return [`expected one cache ${kind} step, found ${String(found.length)}`];
+  }
+  const step = found[0] ?? [];
+  const problems: string[] = [];
+  const at = step.indexOf("with:");
+  if (at < 0) return [`the ${kind} step has no with block`];
+  const options = step.slice(at + 1);
+  const known = [CACHE_PATH_LINE, CACHE_KEY_LINE];
+  if (
+    options[0] !== CACHE_PATH_LINE ||
+    options.some(
+      (line) => !known.includes(line) && !line.startsWith("restore-keys:"),
+    )
+  ) {
+    problems.push(`the ${kind} step must have only the path .cache/corpora`);
+  }
+  if (options[1] !== CACHE_KEY_LINE) {
+    problems.push(`the ${kind} step has the wrong key`);
+  }
+  const restoreKeys = options.filter((line) => line.startsWith("restore-keys"));
+  if (kind === "restore") {
+    if (restoreKeys.length !== 1 || restoreKeys[0] !== RESTORE_KEYS_LINE) {
+      problems.push(
+        "the restore step must have exactly the one restore-keys line",
+      );
+    }
+  } else if (restoreKeys.length > 0) {
+    problems.push("the save step must not have restore-keys");
+  }
+  if (kind === "restore" && !step.includes("id: corpora-cache")) {
+    problems.push("the restore step must have id: corpora-cache");
+  }
+  const guards = step.filter((line) => line.startsWith("if:"));
+  if (
+    kind === "save" &&
+    (guards.length !== 1 || guards[0] !== SAVE_GUARD_LINE)
+  ) {
+    problems.push("the save step must be guarded by the cache-hit check");
+  }
+  return problems;
+}
+
+// Everything about the saved doc sets: which actions, which path and key, in
+// which order, and where an expression may appear. Empty when all is fine.
+function cacheProblems(text: string): string[] {
+  const code = linesOf(text).filter((line) => !line.trim().startsWith("#"));
+  const problems: string[] = [];
+  if (code.some((line) => /actions\/upload-artifact/.test(line))) {
+    problems.push("uploads an artifact");
+  }
+  if (code.some((line) => /actions\/cache@/.test(line))) {
+    problems.push("uses the plain cache action");
+  }
+  if (code.filter((line) => line.includes("restore-keys")).length > 1) {
+    problems.push("uses restore-keys more than once");
+  }
+  const steps = stepsOf(text);
+  problems.push(...cacheStepProblems(steps, "restore"));
+  problems.push(...cacheStepProblems(steps, "save"));
+
+  const indexOfStep = (needle: string): number =>
+    steps.findIndex((step) => step.some((line) => line.includes(needle)));
+  const restoreAt = indexOfStep("actions/cache/restore@");
+  const fetchAt = indexOfStep("run: pnpm corpora");
+  const saveAt = indexOfStep("actions/cache/save@");
+  const firstScoreAt = indexOfStep("precision:");
+  if (!(restoreAt >= 0 && restoreAt < fetchAt)) {
+    problems.push("the restore must come before the download");
+  }
+  if (!(fetchAt >= 0 && fetchAt < saveAt && saveAt < firstScoreAt)) {
+    problems.push(
+      "the save must come after the download and before the sample",
+    );
+  }
+
+  const allowed = new Set([CACHE_KEY_LINE, RESTORE_KEYS_LINE, SAVE_GUARD_LINE]);
+  for (const line of code) {
+    if (line.includes("${{") && !allowed.has(line.trim())) {
+      problems.push(`an expression outside the cache lines: ${line.trim()}`);
+    }
+  }
+  return problems;
+}
+
 describe("the precision workflow file", () => {
   const workflow = readText(".github", "workflows", "precision.yml");
   const lines = linesOf(workflow);
@@ -102,11 +212,18 @@ describe("the precision workflow file", () => {
     );
   });
 
-  it("never uploads or caches anything", () => {
-    const bad = code.filter((line) =>
-      /actions\/(?:upload-artifact|cache)/.test(line),
-    );
-    expect(bad).toEqual([]);
+  it("never uploads, and caches only the doc sets", () => {
+    expect(cacheProblems(workflow)).toEqual([]);
+    expect(
+      code.filter((line) => /actions\/upload-artifact/.test(line)),
+    ).toEqual([]);
+    expect(code.filter((line) => /actions\/cache@/.test(line))).toEqual([]);
+    expect(
+      code.filter((line) => /actions\/cache\/restore@/.test(line)),
+    ).toHaveLength(1);
+    expect(
+      code.filter((line) => /actions\/cache\/save@/.test(line)),
+    ).toHaveLength(1);
   });
 
   it("keeps the sample file in the runner's temp folder", () => {
@@ -152,8 +269,168 @@ describe("the precision workflow file", () => {
     );
   });
 
-  it("uses no expressions inside commands", () => {
-    expect(code.filter((line) => line.includes("${{"))).toEqual([]);
+  it("uses expressions only in the two cache keys and the restore-keys line", () => {
+    expect(
+      code.filter((line) => line.includes("${{")).map((line) => line.trim()),
+    ).toEqual([CACHE_KEY_LINE, RESTORE_KEYS_LINE, CACHE_KEY_LINE]);
+  });
+});
+
+describe("cacheProblems", () => {
+  // Windows checks the file out with CRLF; the samples below are built with LF.
+  const workflow = readText(".github", "workflows", "precision.yml").replace(
+    /\r\n/g,
+    "\n",
+  );
+
+  function changed(from: string, to: string): string {
+    expect(workflow).toContain(from);
+    return workflow.replace(from, to);
+  }
+
+  const saveBlock = workflow.slice(
+    workflow.indexOf("      # Saved right after"),
+    workflow.indexOf("      # The sample holds"),
+  );
+
+  it("finds nothing wrong with the real file", () => {
+    expect(cacheProblems(workflow)).toEqual([]);
+  });
+
+  it("finds nothing wrong with CRLF line endings", () => {
+    expect(cacheProblems(workflow.replace(/\n/g, "\r\n"))).toEqual([]);
+  });
+
+  it("catches the plain cache action", () => {
+    const text = changed("actions/cache/save@", "actions/cache@");
+    expect(cacheProblems(text)).toContain("uses the plain cache action");
+  });
+
+  it("catches an artifact upload", () => {
+    const text = changed(
+      "      - name: Make the sample",
+      "      - uses: actions/upload-artifact@abc\n      - name: Make the sample",
+    );
+    expect(cacheProblems(text)).toContain("uploads an artifact");
+  });
+
+  it("catches a second path", () => {
+    const text = changed(
+      "          path: .cache/corpora\n          key: precision-corpora-${{ hashFiles('scripts/corpora/corpora.json') }}\n          restore-keys",
+      "          path: |\n            .cache/corpora\n            $RUNNER_TEMP/precision-sample.yaml\n          key: precision-corpora-${{ hashFiles('scripts/corpora/corpora.json') }}\n          restore-keys",
+    );
+    expect(cacheProblems(text)).toContain(
+      "the restore step must have only the path .cache/corpora",
+    );
+  });
+
+  const restoreKeysLine = `          ${RESTORE_KEYS_LINE}\n`;
+
+  it("catches a wrong or extra restore-keys line", () => {
+    const text = changed(
+      "      - name: Fetch the docs corpora",
+      "      - name: Other\n        with:\n          restore-keys: corpora-\n      - name: Fetch the docs corpora",
+    );
+    expect(cacheProblems(text)).toContain("uses restore-keys more than once");
+  });
+
+  it("catches a bare corpora- restore-keys", () => {
+    const text = changed(restoreKeysLine, "          restore-keys: corpora-\n");
+    expect(cacheProblems(text)).toContain(
+      "the restore step must have exactly the one restore-keys line",
+    );
+  });
+
+  it("catches restore-keys with the precision prefix alone", () => {
+    const text = changed(
+      restoreKeysLine,
+      "          restore-keys: precision-corpora-\n",
+    );
+    expect(cacheProblems(text)).toContain(
+      "the restore step must have exactly the one restore-keys line",
+    );
+  });
+
+  it("catches restore-keys on the save step", () => {
+    const text = workflow.replace(
+      /(actions\/cache\/save@.*\n {8}with:\n {10}path: .*\n {10}key: .*\n)/,
+      `$1${restoreKeysLine}`,
+    );
+    expect(text).not.toBe(workflow);
+    expect(cacheProblems(text)).toContain(
+      "the save step must not have restore-keys",
+    );
+  });
+
+  it("catches a restore step without its restore-keys line", () => {
+    const text = changed(restoreKeysLine, "");
+    expect(cacheProblems(text)).toContain(
+      "the restore step must have exactly the one restore-keys line",
+    );
+  });
+
+  it("catches a second restore-keys line on the restore step", () => {
+    const text = changed(restoreKeysLine, restoreKeysLine + restoreKeysLine);
+    expect(cacheProblems(text)).toContain(
+      "the restore step must have exactly the one restore-keys line",
+    );
+    expect(cacheProblems(text)).toContain("uses restore-keys more than once");
+  });
+
+  it("catches a different key prefix", () => {
+    const text = workflow.replaceAll("precision-corpora-", "corpora-");
+    expect(cacheProblems(text)).toContain("the restore step has the wrong key");
+    expect(cacheProblems(text)).toContain("the save step has the wrong key");
+  });
+
+  it("catches a save without its guard", () => {
+    const text = changed(`        ${SAVE_GUARD_LINE}\n`, "");
+    expect(cacheProblems(text)).toContain(
+      "the save step must be guarded by the cache-hit check",
+    );
+  });
+
+  it("catches a restore without its id", () => {
+    const text = changed("        id: corpora-cache\n", "");
+    expect(cacheProblems(text)).toContain(
+      "the restore step must have id: corpora-cache",
+    );
+  });
+
+  it("catches the save before the download", () => {
+    const without = workflow.replace(saveBlock, "");
+    const text = without.replace(
+      "      - name: Fetch the docs corpora",
+      `${saveBlock}      - name: Fetch the docs corpora`,
+    );
+    expect(text).not.toBe(workflow);
+    expect(cacheProblems(text)).toContain(
+      "the save must come after the download and before the sample",
+    );
+  });
+
+  it("catches the restore after the download", () => {
+    const restoreBlock = workflow.slice(
+      workflow.indexOf("      - name: Restore the saved doc sets"),
+      workflow.indexOf("      - name: Fetch the docs corpora"),
+    );
+    const text = workflow
+      .replace(restoreBlock, "")
+      .replace(
+        "      # Saved right after",
+        `${restoreBlock}      # Saved right after`,
+      );
+    expect(text).not.toBe(workflow);
+    expect(cacheProblems(text)).toContain(
+      "the restore must come before the download",
+    );
+  });
+
+  it("catches an expression inside a command", () => {
+    const text = changed("run: pnpm corpora", "run: echo ${{ github.actor }}");
+    expect(cacheProblems(text)).toContain(
+      "an expression outside the cache lines: run: echo ${{ github.actor }}",
+    );
   });
 });
 
