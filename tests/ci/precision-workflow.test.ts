@@ -277,7 +277,11 @@ describe("the precision workflow file", () => {
 });
 
 describe("cacheProblems", () => {
-  const workflow = readText(".github", "workflows", "precision.yml");
+  // Windows checks the file out with CRLF; the samples below are built with LF.
+  const workflow = readText(".github", "workflows", "precision.yml").replace(
+    /\r\n/g,
+    "\n",
+  );
 
   function changed(from: string, to: string): string {
     expect(workflow).toContain(from);
