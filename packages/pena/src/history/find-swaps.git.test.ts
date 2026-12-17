@@ -103,6 +103,7 @@ describe("findSwaps on a real repo", () => {
       prodCommit: (await repo.git(["rev-parse", "HEAD"])).trim(),
       isDoc,
       maxCommits: 100,
+      bulkCommitMaxFiles: 50,
     });
   }
 

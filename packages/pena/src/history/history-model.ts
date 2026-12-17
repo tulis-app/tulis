@@ -121,10 +121,50 @@ export interface HistoryCommitEdits {
   }[];
 }
 
+/** Most reverted commit IDs kept for one revert commit. */
+export const MAX_REVERTED_IDS = 20;
+
+/** A commit whose message says it undoes earlier work. */
+export interface RevertCommit {
+  /** Full object ID. */
+  readonly id: string;
+  /**
+   * The full object IDs its message names in "This reverts commit <id>"
+   * lines, in message order, without repeats, at most MAX_REVERTED_IDS.
+   * Empty when the message only has a `Revert "..."` title.
+   */
+  readonly revertedIds: readonly string[];
+}
+
+/**
+ * Why a commit's edits are left out of what history counts, in the order the
+ * filter checks them: the first that applies is the one given.
+ */
+export type NoisyCommitReason =
+  /** It undoes an earlier commit. */
+  | "revert"
+  /** A later commit in the same read undoes it. */
+  | "reverted"
+  /** It changed more files (of any kind) than the bulk limit. */
+  | "bulk"
+  /** It added and deleted docs but edited none: docs moved or renamed. */
+  | "renames-only"
+  /** It edited docs, but no word change has a letter or a digit on either side. */
+  | "formatting-only";
+
+/** A listed commit the filter left out, and why. */
+export interface SkippedCommit {
+  /** Full object ID. */
+  readonly id: string;
+  readonly reason: NoisyCommitReason;
+}
+
 /** What one history read gives back. */
 export interface HistoryRead {
-  /** Newest first. */
+  /** Newest first. Commits the noisy commit filter left out are not here. */
   readonly commits: readonly HistoryCommitEdits[];
+  /** Listed commits left out as noisy, newest first. */
+  readonly skippedCommits: readonly SkippedCommit[];
   /**
    * The commit the read started after: the saved resume point, or undefined
    * when there was none or it was no longer in the repo.
