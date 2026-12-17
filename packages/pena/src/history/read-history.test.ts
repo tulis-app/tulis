@@ -68,6 +68,7 @@ describe("readHistory", () => {
       prodCommit: (await s.repo.git(["rev-parse", "HEAD"])).trim(),
       isDoc: isMarkdown,
       maxCommits: 100,
+      bulkCommitMaxFiles: 50,
       ...extra,
     });
   }

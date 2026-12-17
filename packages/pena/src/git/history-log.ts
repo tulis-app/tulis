@@ -33,7 +33,8 @@ export interface ListHistoryOptions {
 const HEADER_TIME = /^[0-9]{1,12}$/;
 const REPLACEMENT_CHARACTER = String.fromCodePoint(0xfffd);
 
-function checkLimit(name: string, value: number): void {
+/** Throws when `value` is not an integer of 1 or more. */
+export function checkLimit(name: string, value: number): void {
   if (!Number.isInteger(value) || value < 1) {
     throw new Error(`${name} must be an integer of 1 or more`);
   }
@@ -204,7 +205,8 @@ export class HistoryLogParser {
   }
 }
 
-function failure(message: string, exitCode?: number): GitCommandError {
+/** A `log` failure with a fixed message, never git's own text. */
+export function failure(message: string, exitCode?: number): GitCommandError {
   return new GitCommandError(
     "log",
     "exit",

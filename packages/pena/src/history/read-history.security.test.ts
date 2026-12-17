@@ -97,6 +97,7 @@ describe("the resume point file", () => {
               prodCommit: "cc".repeat(20),
               isDoc: isMarkdown,
               maxCommits: 5,
+              bulkCommitMaxFiles: 50,
             }),
           CacheError,
         ),
@@ -153,6 +154,7 @@ describe("the resume point file", () => {
       prodCommit: A,
       isDoc: isMarkdown,
       maxCommits: 5,
+      bulkCommitMaxFiles: 50,
     };
     const bad: [string, object, RegExp][] = [
       ["a short ID", { prodCommit: "abc1234" }, /Not a full object ID/],
@@ -160,6 +162,12 @@ describe("the resume point file", () => {
       ["no commits", { maxCommits: 0 }, /integer of 1 or more/],
       ["half a commit", { maxCommits: 1.5 }, /integer of 1 or more/],
       ["a negative size", { maxBlobBytes: -1 }, /integer of 0 or more/],
+      ["no bulk limit", { bulkCommitMaxFiles: 0 }, /integer of 1 or more/],
+      [
+        "half a bulk limit",
+        { bulkCommitMaxFiles: 2.5 },
+        /integer of 1 or more/,
+      ],
       ["no time", { listTimeoutMs: 0 }, /integer of 1 or more/],
     ];
     for (const [name, change, message] of bad) {
@@ -184,6 +192,7 @@ describe("readHistory checks its options first", () => {
       prodCommit: A,
       isDoc: isMarkdown,
       maxCommits: 5,
+      bulkCommitMaxFiles: 50,
     };
     expect(await problemOf(() => readHistory(options), CacheError)).toBe(
       "not-a-real-folder",
@@ -229,6 +238,7 @@ describe("readHistory with a doc named like a flag", () => {
         prodCommit: (await repo.git(["rev-parse", "HEAD"])).trim(),
         isDoc: isMarkdown,
         maxCommits: 10,
+        bulkCommitMaxFiles: 50,
       });
       expect(result.commits[0]?.edits).toEqual([
         {
@@ -257,6 +267,8 @@ interface Fake {
   readonly runner: GitRunner;
   /** The git commands started, in order. */
   readonly starts: string[];
+  /** The arguments of each `git log` started, in order. */
+  readonly logArgs: (readonly string[])[];
   /** True once the blob reader ended git's input, which is how it closes. */
   readonly blobInputEnded: () => boolean;
 }
@@ -270,25 +282,43 @@ function makeFake(
   git: GitExecutable,
   options: {
     logExit?: number;
+    /** Exit code of the revert search (the second `git log`). */
+    revertExit?: number;
+    /** The listing finds no commits. */
+    emptyListing?: boolean;
     docs?: number;
+    /** Committer times of the listed commits, in order. Default: one, at 5. */
+    times?: readonly number[];
     catFile: "exits-on-read" | "silent";
   },
 ): Fake {
   const starts: string[] = [];
+  const logArgs: (readonly string[])[] = [];
   let blobInput: PassThrough | undefined;
 
-  const logProcess = (): GitProcess => {
+  const logProcess = (revertSearch: boolean): GitProcess => {
     const stdout = new PassThrough();
-    const exitCode = options.logExit ?? 0;
+    const exitCode = revertSearch
+      ? (options.revertExit ?? 0)
+      : (options.logExit ?? 0);
     const names = Array.from(
       { length: options.docs ?? 2 },
       (_, i) => `doc-${String(i)}.md`,
     );
-    const output =
-      `${A} 5\0\n` +
-      names.map((name) => `:100644 100644 ${OLD} ${NEW} M\0${name}\0`).join("");
+    const records = names
+      .map((name) => `:100644 100644 ${OLD} ${NEW} M\0${name}\0`)
+      .join("");
+    const output = (options.times ?? [5])
+      .map((time, i) => {
+        const id =
+          options.times === undefined ? A : `${"1".repeat(39)}${String(i)}`;
+        return `${id} ${String(time)}\0${records === "" ? "" : "\n"}${records}`;
+      })
+      .join("");
     if (exitCode === 0) {
-      stdout.end(Buffer.from(output));
+      // The revert search finds no revert commits.
+      const silent = revertSearch || options.emptyListing === true;
+      stdout.end(Buffer.from(silent ? "" : output));
     } else {
       stdout.end();
     }
@@ -332,14 +362,19 @@ function makeFake(
     git,
     repoDir: process.cwd(),
     run: () => Promise.reject(new Error("unexpected run")),
-    start: (command) => {
+    start: (command, args) => {
       starts.push(command);
-      return command === "log" ? logProcess() : catFileProcess();
+      if (command === "log") {
+        logArgs.push(args);
+        return logProcess(args.includes("--extended-regexp"));
+      }
+      return catFileProcess();
     },
   };
   return {
     runner,
     starts,
+    logArgs,
     blobInputEnded: () => blobInput?.writableEnded === true,
   };
 }
@@ -360,10 +395,11 @@ describe("readHistory closes the blob reader", () => {
       prodCommit: A,
       isDoc: isMarkdown,
       maxCommits: 5,
+      bulkCommitMaxFiles: 50,
     }).catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(GitCommandError);
     // One reader for both docs, and git's input was ended.
-    expect(fake.starts).toEqual(["log", "cat-file"]);
+    expect(fake.starts).toEqual(["log", "log", "cat-file"]);
     expect(fake.blobInputEnded()).toBe(true);
   });
 
@@ -376,11 +412,128 @@ describe("readHistory closes the blob reader", () => {
       prodCommit: A,
       isDoc: isMarkdown,
       maxCommits: 5,
+      bulkCommitMaxFiles: 5000,
     });
-    expect(result.commits).toHaveLength(1);
-    expect(result.commits[0]).toMatchObject({ edits: [], skipped: [] });
-    expect(result.commits[0]?.commit.docsOverLimit).toBe(true);
+    expect(result.commits).toEqual([]);
+    expect(result.skippedCommits).toEqual([{ id: A, reason: "bulk" }]);
+    expect(fake.starts).toEqual(["log", "log"]);
+  });
+
+  it("reads none of the docs of a bulk commit", async () => {
+    const { cache } = await newCache();
+    const fake = makeFake(git, { docs: 3, catFile: "exits-on-read" });
+    const result = await readHistory({
+      runner: fake.runner,
+      cache,
+      prodCommit: A,
+      isDoc: isMarkdown,
+      maxCommits: 5,
+      bulkCommitMaxFiles: 2,
+    });
+    expect(result.commits).toEqual([]);
+    expect(result.skippedCommits).toEqual([{ id: A, reason: "bulk" }]);
+    // No blob reader was started, so no blob was asked for.
+    expect(fake.starts).toEqual(["log", "log"]);
+
+    // Control: at the limit the same commit is read.
+    const control = makeFake(git, { docs: 3, catFile: "exits-on-read" });
+    const error: unknown = await readHistory({
+      runner: control.runner,
+      cache,
+      prodCommit: A,
+      isDoc: isMarkdown,
+      maxCommits: 5,
+      bulkCommitMaxFiles: 3,
+    }).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(GitCommandError);
+    expect(control.starts).toEqual(["log", "log", "cat-file"]);
+  });
+
+  it("does not search for reverts when the listing is empty", async () => {
+    const { cache } = await newCache();
+    const fake = makeFake(git, { emptyListing: true, catFile: "silent" });
+    const result = await readHistory({
+      runner: fake.runner,
+      cache,
+      prodCommit: A,
+      isDoc: isMarkdown,
+      maxCommits: 5,
+      bulkCommitMaxFiles: 50,
+    });
+    expect(result.commits).toEqual([]);
+    expect(result.skippedCommits).toEqual([]);
     expect(fake.starts).toEqual(["log"]);
+  });
+
+  it("searches for reverts in the same range and depth as the listing", async () => {
+    const { cache } = await newCache();
+    const since = "d".repeat(40);
+    await saveHistoryProgress(cache, {
+      commits: [],
+      skippedCommits: [],
+      startedAfter: undefined,
+      restarted: false,
+      reachedLimit: false,
+      readUpTo: since,
+    });
+    const fake = makeFake(git, { catFile: "silent" });
+    // The saved commit exists: the check for it answers at once.
+    const runner = { ...fake.runner, run: () => Promise.resolve("") };
+    await readHistory({
+      runner,
+      cache,
+      prodCommit: A,
+      isDoc: isMarkdown,
+      maxCommits: 5,
+      bulkCommitMaxFiles: 1,
+    });
+    const [listing, search] = fake.logArgs;
+    expect(listing).toContain(`${since}..${A}`);
+    expect(search).toContain(`${since}..${A}`);
+    expect(search).toContain("--max-count=5");
+  });
+
+  it("limits the revert search to the listed times only when the listing reached its limit", async () => {
+    const { cache } = await newCache();
+    const run = async (maxCommits: number): Promise<readonly string[]> => {
+      // Times out of order: the smallest one is not the last.
+      const fake = makeFake(git, {
+        times: [900, 100, 500],
+        docs: 0,
+        catFile: "silent",
+      });
+      await readHistory({
+        runner: fake.runner,
+        cache,
+        prodCommit: A,
+        isDoc: isMarkdown,
+        maxCommits,
+        bulkCommitMaxFiles: 50,
+      });
+      return fake.logArgs[1] ?? [];
+    };
+    const reached = await run(3);
+    expect(reached.filter((arg) => arg.startsWith("--since"))).toEqual([
+      "--since=@100",
+    ]);
+    const notReached = await run(4);
+    expect(notReached.some((arg) => arg.startsWith("--since"))).toBe(false);
+  });
+
+  it("rejects when the revert search fails, and reads no doc", async () => {
+    const { cache } = await newCache();
+    const fake = makeFake(git, { revertExit: 128, catFile: "silent" });
+    const error: unknown = await readHistory({
+      runner: fake.runner,
+      cache,
+      prodCommit: A,
+      isDoc: isMarkdown,
+      maxCommits: 5,
+      bulkCommitMaxFiles: 50,
+    }).catch((caught: unknown) => caught);
+    expect(error).toBeInstanceOf(GitCommandError);
+    expect(fake.starts).toEqual(["log", "log"]);
+    expect(await readHistoryState(cache)).toEqual({ lastCommit: undefined });
   });
 
   it("starts no blob reader when the listing rejects", async () => {
@@ -392,6 +545,7 @@ describe("readHistory closes the blob reader", () => {
       prodCommit: A,
       isDoc: isMarkdown,
       maxCommits: 5,
+      bulkCommitMaxFiles: 50,
     }).catch((caught: unknown) => caught);
     expect(error).toBeInstanceOf(GitCommandError);
     expect(fake.starts).toEqual(["log"]);
@@ -406,6 +560,7 @@ describe("readHistory closes the blob reader", () => {
       prodCommit: A,
       isDoc: isMarkdown,
       maxCommits: 5,
+      bulkCommitMaxFiles: 50,
     }).catch(() => undefined);
     expect(await readHistoryState(cache)).toEqual({ lastCommit: undefined });
   });
@@ -414,6 +569,7 @@ describe("readHistory closes the blob reader", () => {
     const { cache } = await newCache();
     await saveHistoryProgress(cache, {
       commits: [],
+      skippedCommits: [],
       startedAfter: undefined,
       restarted: false,
       reachedLimit: false,
