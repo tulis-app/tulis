@@ -3,6 +3,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readdirSync,
+  readFileSync,
   realpathSync,
   rmSync,
   writeFileSync,
@@ -14,6 +15,7 @@ import { writeBlobEntry } from "./blob-entries.js";
 import { CacheError } from "./cache-error.js";
 import { createCacheKey } from "./cache-key.js";
 import { writeCacheState } from "./cache-state.js";
+import { writeHistoryState } from "./history-state.js";
 import { writeManifest } from "./manifests.js";
 import { openCache, type OpenCache } from "./open-cache.js";
 import { isPruneDue, PRUNE_INTERVAL_MS, pruneCache } from "./prune.js";
@@ -326,5 +328,22 @@ describe("pruneCache", () => {
     writeFileSync(cachePath(dir, "blobs"), "x");
     const error = await throws(() => pruneCache(cache, [c1]));
     expect(error).toBeInstanceOf(CacheError);
+  });
+});
+
+describe("pruneCache and the history resume point", () => {
+  it("keeps history.json", async () => {
+    const { cache, dir } = await newCache();
+    await writeHistoryState(cache, { lastCommit: id("aa") });
+    await manifest(cache, id("bb"), []);
+    await pruneCache(cache, [id("cc")]);
+    // Control: the unkept manifest is gone, so the prune did run.
+    expect(existsSync(cachePath(dir, "manifests", `${id("bb")}.json`))).toBe(
+      false,
+    );
+    expect(existsSync(cachePath(dir, "history.json"))).toBe(true);
+    expect(readFileSync(cachePath(dir, "history.json"), "utf8")).toBe(
+      `{"lastCommit":"${id("aa")}"}`,
+    );
   });
 });

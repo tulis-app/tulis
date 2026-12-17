@@ -27,24 +27,26 @@ export interface TreeDiff {
   readonly paths: readonly string[];
 }
 
-const ZERO_MODE = "000000";
+export const ZERO_MODE = "000000";
 
 // :<old mode> SP <new mode> SP <old id> SP <new id> SP <status>
-const HEADER =
+export const RAW_RECORD =
   /^:(\d{6}) (\d{6}) ([0-9a-f]{40}|[0-9a-f]{64}) ([0-9a-f]{40}|[0-9a-f]{64}) ([ADMT])$/;
 
 const BAD_RECORD = "Unexpected record in git diff-tree output";
 
-function isRegularFile(kind: TreeEntryKind | undefined): boolean {
+export function isRegularFile(kind: TreeEntryKind | undefined): boolean {
   return kind === "file" || kind === "executable";
 }
 
-function linkReason(kind: TreeEntryKind | undefined): SkipReason | undefined {
+export function linkReason(
+  kind: TreeEntryKind | undefined,
+): SkipReason | undefined {
   return kind === "symlink" || kind === "submodule" ? kind : undefined;
 }
 
 /** Checks a mode and its id agree: absent mode with all-zero id, anything else with a real id. Returns the kind. */
-function checkSide(mode: string, id: string): TreeEntryKind | undefined {
+export function checkSide(mode: string, id: string): TreeEntryKind | undefined {
   const absent = mode === ZERO_MODE;
   const kind = classifyTreeMode(mode);
   if (!absent && kind === undefined) {
@@ -55,6 +57,32 @@ function checkSide(mode: string, id: string): TreeEntryKind | undefined {
     throw new Error(BAD_RECORD);
   }
   return kind;
+}
+
+/**
+ * The change to a regular file that one raw record describes, or undefined
+ * when neither side is a regular file. A file that became a link counts as
+ * deleted; a link that became a file counts as added.
+ */
+export function regularFileChange(
+  path: string,
+  oldKind: TreeEntryKind | undefined,
+  newKind: TreeEntryKind | undefined,
+  oldId: string,
+  newId: string,
+): TreeChange | undefined {
+  const oldFile = isRegularFile(oldKind);
+  const newFile = isRegularFile(newKind);
+  if (oldFile && newFile) {
+    return { path, kind: "modified", oldBlobId: oldId, newBlobId: newId };
+  }
+  if (newFile) {
+    return { path, kind: "added", newBlobId: newId };
+  }
+  if (oldFile) {
+    return { path, kind: "deleted", oldBlobId: oldId };
+  }
+  return undefined;
 }
 
 /** Parses `git diff-tree -r -z --raw --no-renames --no-abbrev` output. Throws Error on a malformed record (message without raw output). */
@@ -71,7 +99,7 @@ export function parseDiffTree(output: string): TreeDiff {
     throw new Error(BAD_RECORD);
   }
   for (let i = 0; i < parts.length; i += 2) {
-    const match = HEADER.exec(parts[i] ?? "");
+    const match = RAW_RECORD.exec(parts[i] ?? "");
     const path = parts[i + 1] ?? "";
     if (match === null || path === "") {
       throw new Error(BAD_RECORD);
@@ -88,24 +116,12 @@ export function parseDiffTree(output: string): TreeDiff {
       }
       continue;
     }
-    const oldFile = isRegularFile(oldKind);
-    const newFile = isRegularFile(newKind);
+    const change = regularFileChange(path, oldKind, newKind, oldId, newId);
+    if (change !== undefined) {
+      changes.push(change);
+    }
     const newLink = linkReason(newKind);
-    if (oldFile && newFile) {
-      changes.push({
-        path,
-        kind: "modified",
-        oldBlobId: oldId,
-        newBlobId: newId,
-      });
-    } else if (newFile) {
-      changes.push({ path, kind: "added", newBlobId: newId });
-    } else if (oldFile) {
-      changes.push({ path, kind: "deleted", oldBlobId: oldId });
-      if (newLink !== undefined) {
-        skipped.push({ path, reason: newLink });
-      }
-    } else if (newLink !== undefined) {
+    if (newLink !== undefined) {
       skipped.push({ path, reason: newLink });
     }
   }
