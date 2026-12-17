@@ -1,5 +1,6 @@
 import { diffLines, diffWords } from "diff";
 import { normaliseNewlines } from "../text/normalise-newlines.js";
+import { findCodeRanges, isInCode } from "./code-spans.js";
 import {
   MAX_CHANGE_CHARS,
   type WordChange,
@@ -26,9 +27,15 @@ interface Part {
   readonly removed?: boolean;
 }
 
+/** A change kept, with where it starts in the new text (UTF-16 offset). */
+interface PlacedChange {
+  readonly change: WordChange;
+  readonly start: number;
+}
+
 /** The result of comparing one block: the changes kept and how many were not. */
 interface BlockResult {
-  readonly changes: WordChange[];
+  readonly changes: PlacedChange[];
   readonly dropped: number;
 }
 
@@ -64,6 +71,34 @@ function leadingNewlines(text: string): number {
   return count;
 }
 
+/** The length of the white space at the start of the text. */
+function leadingWhiteSpace(text: string): number {
+  let count = 0;
+  for (const char of text) {
+    if (!isWhiteSpace(char)) {
+      break;
+    }
+    count += char.length;
+  }
+  return count;
+}
+
+/**
+ * True when a change follows the previous one closely enough to be the other
+ * half of one swap: only white space lies between them, or this change is a
+ * pure addition or removal of words that could slide across the text between
+ * them without changing it (the diff kept a run of repeated words and took
+ * out its twin).
+ */
+function joinsPrevious(gap: string, before: string, after: string): boolean {
+  const between = collapseWhiteSpace(gap);
+  if (between === "") {
+    return true;
+  }
+  const moved = before === "" ? after : after === "" ? before : "";
+  return moved !== "" && between + " " + moved === moved + " " + between;
+}
+
 /** Turns each run of white space into one space and trims the ends. Linear. */
 function collapseWhiteSpace(text: string): string {
   return text
@@ -84,6 +119,7 @@ function compareBlock(
   removed: string,
   added: string,
   firstLine: number,
+  firstOffset: number,
 ): BlockResult | undefined {
   const parts: readonly Part[] | undefined = diffWords(removed, added, {
     maxEditLength: MAX_WORD_EDITS,
@@ -91,11 +127,17 @@ function compareBlock(
   if (parts === undefined) {
     return undefined;
   }
-  const changes: WordChange[] = [];
+  const changes: PlacedChange[] = [];
   let dropped = 0;
   let line = firstLine;
+  let offset = firstOffset;
   const run = new WordRun();
   let runLine = firstLine;
+  let runOffset = firstOffset;
+  // Whether a change was kept before in this block, and the unchanged text
+  // seen since then.
+  let hasPrevious = false;
+  let gap = "";
 
   const endRun = (): void => {
     if (!run.active) {
@@ -106,15 +148,25 @@ function compareBlock(
     if (before !== "" || after !== "") {
       if (before.length > MAX_CHANGE_CHARS || after.length > MAX_CHANGE_CHARS) {
         dropped += 1;
+        hasPrevious = false;
+        gap = "";
       } else {
         changes.push({
-          before,
-          after,
-          line: runLine + leadingNewlines(run.added),
+          change: {
+            before,
+            after,
+            line: runLine + leadingNewlines(run.added),
+            inCode: false,
+            nextToPrevious: hasPrevious && joinsPrevious(gap, before, after),
+          },
+          start: runOffset + leadingWhiteSpace(run.added),
         });
+        hasPrevious = true;
+        gap = "";
       }
     }
     line += countNewlines(run.added);
+    offset += run.added.length;
     run.removed = "";
     run.added = "";
     run.active = false;
@@ -124,11 +176,14 @@ function compareBlock(
     if (part.added !== true && part.removed !== true) {
       endRun();
       line += countNewlines(part.value);
+      offset += part.value.length;
+      gap += part.value;
       continue;
     }
     if (!run.active) {
       run.active = true;
       runLine = line;
+      runOffset = offset;
     }
     if (part.added === true) {
       run.added += part.value;
@@ -158,9 +213,10 @@ export function findWordChanges(
     return { kind: "too-different" };
   }
 
-  const changes: WordChange[] = [];
+  const changes: PlacedChange[] = [];
   let dropped = 0;
   let line = 1;
+  let offset = 0;
   let removedText: string[] = [];
   let addedText: string[] = [];
 
@@ -174,7 +230,9 @@ export function findWordChanges(
     addedText = [];
     const tooBig =
       removed.length > MAX_BLOCK_CHARS || added.length > MAX_BLOCK_CHARS;
-    const result = tooBig ? undefined : compareBlock(removed, added, line);
+    const result = tooBig
+      ? undefined
+      : compareBlock(removed, added, line, offset);
     if (result === undefined) {
       dropped += 1;
     } else {
@@ -182,6 +240,7 @@ export function findWordChanges(
       dropped += result.dropped;
     }
     line += countNewlines(added);
+    offset += added.length;
   };
 
   for (const part of parts) {
@@ -192,17 +251,20 @@ export function findWordChanges(
     } else {
       endBlock();
       line += countNewlines(part.value);
+      offset += part.value.length;
     }
   }
   endBlock();
   // A removal at the end of a doc is placed after the last line break, which
   // would point past the last line; keep every change on a line that exists.
   const lastLine = lastLineOf(newText);
+  const codeRanges = changes.length === 0 ? [] : findCodeRanges(newText);
   return {
     kind: "compared",
-    changes: changes.map((change) => ({
+    changes: changes.map(({ change, start }) => ({
       ...change,
       line: Math.min(change.line, lastLine),
+      inCode: isInCode(codeRanges, start),
     })),
     dropped,
   };
