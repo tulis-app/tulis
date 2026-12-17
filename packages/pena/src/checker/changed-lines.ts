@@ -3,9 +3,8 @@ import type { GitRunner } from "../git/git-runner.js";
 import { findMergeBase, resolveHead } from "../git/merge-base.js";
 import { readFileAtCommit } from "../git/read-at-commit.js";
 import { checkRelativePath } from "../paths/safe-path.js";
+import { normaliseNewlines } from "../text/normalise-newlines.js";
 import type { ChangedLines } from "./scope-model.js";
-
-const BOM = String.fromCodePoint(0xfeff);
 
 /**
  * The most edits (lines added plus lines removed) the comparison looks for.
@@ -15,21 +14,19 @@ const BOM = String.fromCodePoint(0xfeff);
  */
 export const MAX_EDIT_LENGTH = 800;
 
-/** Drops one leading BOM, as parseMarkdown does, and turns CRLF into LF. A lone CR is left alone, because the line numbers of Observation.line only count LF. */
-function normalise(text: string): string {
-  const withoutBom = text.startsWith(BOM) ? text.slice(BOM.length) : text;
-  return withoutBom.replaceAll("\r\n", "\n");
-}
-
 /** Lines of `pageText` that are new or edited compared with `baseText`, 1-based, after BOM and CRLF normalisation. Undefined when the texts differ in too many places to compare cheaply. */
 export function changedLineNumbers(
   baseText: string,
   pageText: string,
 ): ReadonlySet<number> | undefined {
-  const parts = diffLines(normalise(baseText), normalise(pageText), {
-    ignoreNewlineAtEof: true,
-    maxEditLength: MAX_EDIT_LENGTH,
-  });
+  const parts = diffLines(
+    normaliseNewlines(baseText),
+    normaliseNewlines(pageText),
+    {
+      ignoreNewlineAtEof: true,
+      maxEditLength: MAX_EDIT_LENGTH,
+    },
+  );
   if (parts === undefined) {
     return undefined;
   }

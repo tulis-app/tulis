@@ -1,5 +1,6 @@
 import type { LastChangedDates } from "../checker/evidence-model.js";
 import type { GitProcess, GitRunner } from "./git-runner.js";
+import { NulTokenizer } from "./nul-tokens.js";
 import { checkObjectId } from "./ref-name.js";
 
 export const DEFAULT_LAST_CHANGED_TIME_LIMIT_MS = 200;
@@ -11,9 +12,6 @@ export interface ReadLastChangedOptions {
   /** Integer, 1 or more. */
   readonly maxCommits?: number;
 }
-
-/** The longest token (header, raw meta or path) we accept, in bytes. */
-const MAX_TOKEN_BYTES = 64 * 1024;
 
 const META_TOKEN =
   /^:[0-7]{6} [0-7]{6} [0-9a-f]{40}(?:[0-9a-f]{24})? [0-9a-f]{40}(?:[0-9a-f]{24})? [A-Z][0-9]{0,3}$/;
@@ -39,8 +37,7 @@ class LogParser {
   headers = 0;
   private time: number | undefined;
   private expectPath = false;
-  private pending: Buffer[] = [];
-  private pendingBytes = 0;
+  private readonly tokens = new NulTokenizer();
   private readonly decoder = new TextDecoder("utf-8");
 
   constructor(private readonly wanted: ReadonlySet<string>) {}
@@ -52,41 +49,24 @@ class LogParser {
 
   /** True when the output stopped in the middle of a token or a file entry. */
   get endedMidRecord(): boolean {
-    return this.pendingBytes > 0 || this.expectPath;
+    return this.tokens.unfinished || this.expectPath;
   }
 
   /** Reads one chunk. Returns "broken" when the output can't be trusted, "done" when every wanted path is dated, or undefined to keep going. */
   feed(chunk: Buffer): "broken" | "done" | undefined {
-    let start = 0;
-    while (start <= chunk.length) {
-      const end = chunk.indexOf(0, start);
-      if (end === -1) {
-        const rest = chunk.subarray(start);
-        if (rest.length > 0) {
-          this.pending.push(rest);
-          this.pendingBytes += rest.length;
-          if (this.pendingBytes > MAX_TOKEN_BYTES) {
-            return "broken";
-          }
-        }
-        return undefined;
-      }
-      const piece = chunk.subarray(start, end);
-      const token =
-        this.pending.length === 0
-          ? piece
-          : Buffer.concat([...this.pending, piece]);
-      this.pending = [];
-      this.pendingBytes = 0;
-      if (token.length > MAX_TOKEN_BYTES || !this.readToken(token)) {
-        return "broken";
+    let result: "broken" | "done" | undefined;
+    const outcome = this.tokens.feed(chunk, (token) => {
+      if (!this.readToken(token)) {
+        result = "broken";
+        return false;
       }
       if (this.done) {
-        return "done";
+        result = "done";
+        return false;
       }
-      start = end + 1;
-    }
-    return undefined;
+      return true;
+    });
+    return outcome === "too-long" ? "broken" : result;
   }
 
   /** Returns false when the token breaks the format. */
