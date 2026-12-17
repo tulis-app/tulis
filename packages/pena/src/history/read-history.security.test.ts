@@ -233,7 +233,15 @@ describe("readHistory with a doc named like a flag", () => {
       expect(result.commits[0]?.edits).toEqual([
         {
           path: "--output=x.md",
-          changes: [{ before: "Login", after: "Log in", line: 1 }],
+          changes: [
+            {
+              before: "Login",
+              after: "Log in",
+              line: 1,
+              inCode: false,
+              nextToPrevious: false,
+            },
+          ],
           dropped: 0,
         },
       ]);

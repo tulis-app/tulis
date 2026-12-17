@@ -174,7 +174,15 @@ describe("findWordChanges white space", () => {
     }, 200);
     expect(findWordChanges(before, "a b")).toEqual({
       kind: "compared",
-      changes: [{ before: "x y", after: "", line: 1 }],
+      changes: [
+        {
+          before: "x y",
+          after: "",
+          line: 1,
+          inCode: false,
+          nextToPrevious: false,
+        },
+      ],
       dropped: 0,
     });
   });
@@ -203,5 +211,27 @@ describe("findWordChanges odd input", () => {
 
   it("keeps the line limit at the value the timing tests rely on", () => {
     expect(MAX_LINE_EDITS).toBe(800);
+  });
+});
+
+describe("findWordChanges code marks timing", () => {
+  it("grows linearly on a large edited doc with many inline spans", () => {
+    expectLinearTime({
+      prepare: (size) => {
+        const lines = Array.from(
+          { length: size },
+          (_, i) => `Use \`run ${String(i)}\` and \`go\` to click Login now.`,
+        );
+        const before = lines.join("\n");
+        const after = editEvery(lines, 5).join("\n");
+        return () => findWordChanges(before, after);
+      },
+      probe: { size: 4000, limitMs: 1000 },
+      sizes: [5000, 10_000, 20_000],
+      smallLimitMs: 2000,
+      largeLimitMs: 3000,
+      slack: 4,
+      floorMs: 1000,
+    });
   });
 });

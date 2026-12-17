@@ -109,14 +109,30 @@ describe("readHistory", () => {
         [
           {
             path: "b.md",
-            changes: [{ before: "Select", after: "Click", line: 1 }],
+            changes: [
+              {
+                before: "Select",
+                after: "Click",
+                line: 1,
+                inCode: false,
+                nextToPrevious: false,
+              },
+            ],
             dropped: 0,
           },
         ],
         [
           {
             path: "a.md",
-            changes: [{ before: "Login", after: "Log in", line: 1 }],
+            changes: [
+              {
+                before: "Login",
+                after: "Log in",
+                line: 1,
+                inCode: false,
+                nextToPrevious: false,
+              },
+            ],
             dropped: 0,
           },
         ],
@@ -173,7 +189,13 @@ describe("readHistory", () => {
         readUpTo: c5,
       });
       expect(second.commits[1]?.edits[0]?.changes).toEqual([
-        { before: "start", after: "begin", line: 1 },
+        {
+          before: "start",
+          after: "begin",
+          line: 1,
+          inCode: false,
+          nextToPrevious: false,
+        },
       ]);
 
       await saveHistoryProgress(s.cache, second);
