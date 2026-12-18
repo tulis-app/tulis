@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import type {
@@ -10,7 +10,11 @@ import { createTempFolders } from "../test-support/temp-folders.js";
 import { CacheError } from "./cache-error.js";
 import { createCacheKey } from "./cache-key.js";
 import { openCache, type OpenCache } from "./open-cache.js";
-import { readPendingGroups, writePendingGroups } from "./pending-state.js";
+import {
+  PENDING_PATH,
+  readPendingGroups,
+  writePendingGroups,
+} from "./pending-state.js";
 
 const temp = createTempFolders("tulis-pend-");
 const key = createCacheKey([]);
@@ -26,7 +30,7 @@ async function newCache(): Promise<{ cache: OpenCache; dir: string }> {
 }
 
 function pendingFile(dir: string): string {
-  return join(dir, "tulis", "cache", "pending.json");
+  return join(dir, ...PENDING_PATH);
 }
 
 const BOTH: PendingGroup = {
@@ -107,10 +111,19 @@ describe("pending groups round trip", () => {
     await writePendingGroups(cache, FULL);
     await writePendingGroups(cache, { groups: [TEMPLATES_ONLY], overLimit: 0 });
     expect((await readPendingGroups(cache))?.groups).toHaveLength(1);
-    expect(readdirSync(join(dir, "tulis", "cache")).sort()).toEqual([
-      "key.json",
+    expect(readdirSync(join(dir, "tulis")).sort()).toEqual([
+      "cache",
       "pending.json",
     ]);
+    expect(readdirSync(join(dir, "tulis", "cache"))).toEqual(["key.json"]);
+  });
+
+  it("makes the tulis folder when it is missing", async () => {
+    const { cache, dir } = await newCache();
+    rmSync(join(dir, "tulis"), { recursive: true });
+    await writePendingGroups(cache, FULL);
+    expect(readdirSync(join(dir, "tulis"))).toEqual(["pending.json"]);
+    expect((await readPendingGroups(cache))?.groups).toHaveLength(2);
   });
 
   it("refuses a group id that is not valid and writes nothing", async () => {
@@ -131,9 +144,7 @@ describe("pending groups round trip", () => {
         }),
       ).rejects.toThrow();
     }
-    expect(readdirSync(join(dir, "tulis", "cache"))).not.toContain(
-      "pending.json",
-    );
+    expect(readdirSync(join(dir, "tulis"))).not.toContain("pending.json");
   });
 });
 

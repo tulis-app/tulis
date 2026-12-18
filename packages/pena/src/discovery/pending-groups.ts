@@ -1,4 +1,3 @@
-import { rejectedKey } from "../config/check-variants.js";
 import type { RejectedGroup, VariantGroup } from "../config/variants-types.js";
 import type { CandidatePair, SwapEvidence } from "../history/history-model.js";
 import {
@@ -7,7 +6,6 @@ import {
   onlySmallWords,
   swapSpelling,
 } from "../history/swap-words.js";
-import { inflectedForms } from "../terms/word-forms.js";
 import { FIXED_WORD_SETS } from "./fixed-word-sets.js";
 import {
   MAX_PENDING_GROUPS,
@@ -20,6 +18,7 @@ import {
   type TemplateVariantExample,
   type TemplateVariantResult,
 } from "./pending-types.js";
+import { canWritePair, createSettledPairCheck } from "./pending-review.js";
 import { baseId, freeId } from "./review-ids.js";
 
 export interface PendingGroupInput {
@@ -132,13 +131,6 @@ function indexSets(
   return index;
 }
 
-/** The spellings a group in use takes: its variants and their forms. */
-function groupSpellings(group: VariantGroup): string[] {
-  const written =
-    group.kind === "synonym" ? group.variants : [group.noun, group.verb];
-  return written.flatMap((text) => [text, ...inflectedForms(text)]);
-}
-
 function shareASet(
   index: ReadonlyMap<string, readonly number[]>,
   a: string,
@@ -148,15 +140,6 @@ function shareASet(
   const second = index.get(b);
   if (first === undefined || second === undefined) return false;
   return first.some((number) => second.includes(number));
-}
-
-function rejectedKeys(rejected: readonly RejectedGroup[]): Set<string> {
-  const keys = new Set<string>();
-  for (const entry of rejected) {
-    keys.add(rejectedKey(entry.variants));
-    keys.add(rejectedKey(entry.variants.map(swapSpelling)));
-  }
-  return keys;
 }
 
 function isKept(evidence: Evidence): boolean {
@@ -196,8 +179,7 @@ export function findPendingGroups(input: PendingGroupInput): PendingGroups {
   addHistory(byPair, input.candidates ?? []);
 
   const fixedIndex = indexSets(FIXED_WORD_SETS);
-  const groupIndex = indexSets(input.groups.map(groupSpellings));
-  const turnedDown = rejectedKeys(input.rejected);
+  const isSettled = createSettledPairCheck(input.groups, input.rejected);
 
   const kept: Evidence[] = [];
   for (const evidence of byPair.values()) {
@@ -210,8 +192,8 @@ export function findPendingGroups(input: PendingGroupInput): PendingGroups {
       onlySmallWords(b) ||
       areWordForms(a, b) ||
       shareASet(fixedIndex, a, b) ||
-      shareASet(groupIndex, a, b) ||
-      turnedDown.has(rejectedKey([a, b]))
+      isSettled(evidence.words) ||
+      !canWritePair(evidence.words)
     ) {
       continue;
     }

@@ -47,7 +47,7 @@ export function toJsonText(data: unknown): string {
  * CacheError("not-a-real-folder"). Damage of any other kind is "bad".
  */
 export async function readCacheJson(
-  cache: OpenCache,
+  cache: Pick<OpenCache, "location">,
   path: RelativePath,
   maxBytes: number,
 ): Promise<CacheRead<unknown>> {

@@ -1,3 +1,5 @@
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import type { CliIo } from "./cli-io.js";
 
@@ -97,4 +99,15 @@ export async function repoForCheck(
   await repo.createBranch("work");
   await repo.checkout("work");
   return repo;
+}
+
+/** Where `tulis index` saves the suggested word pairs in a test repo. */
+export function pendingListPath(repo: TestRepo): string {
+  return join(repo.dir, ".git", "tulis", "pending.json");
+}
+
+/** Saves a suggested-pairs file straight into the test repo, as `tulis index` would. */
+export function savePendingList(repo: TestRepo, text: string): void {
+  mkdirSync(join(repo.dir, ".git", "tulis"), { recursive: true });
+  writeFileSync(pendingListPath(repo), text);
 }

@@ -10,13 +10,18 @@ import { isValidId } from "../discovery/review-ids.js";
 import type { SwapEvidence } from "../history/history-model.js";
 import { parseSwapEvidence } from "../history/parse-swaps.js";
 import { readCacheJson, toJsonText, writeCacheText } from "./cache-file.js";
-import { CACHE_PATH } from "./cache-location.js";
+import { type CacheLocation } from "./cache-location.js";
 import type { OpenCache } from "./open-cache.js";
 
 /** The largest pending file, 8 MiB. */
 const MAX_PENDING_BYTES = 8 * 1024 * 1024;
 
-const PENDING_PATH: readonly string[] = [...CACHE_PATH, "pending.json"];
+/**
+ * The saved list sits beside the cache folder, not inside it, so a cache
+ * rebuild (a changed word group, for example) does not delete it. It is
+ * filtered against the current word groups whenever it is read.
+ */
+export const PENDING_PATH: readonly string[] = ["tulis", "pending.json"];
 
 const MAX_WORD_LENGTH = 200;
 const MAX_TEMPLATE_TEXT_LENGTH = 500;
@@ -164,6 +169,22 @@ export async function readPendingGroups(
   cache: OpenCache,
 ): Promise<PendingGroups | undefined> {
   const read = await readCacheJson(cache, PENDING_PATH, MAX_PENDING_BYTES);
+  return read.kind === "found" ? toPendingGroups(read.value) : undefined;
+}
+
+/**
+ * Reads the saved list without opening the cache, so a changed cache key
+ * never deletes anything. Missing, damaged or old-format reads as undefined.
+ * A link on the way throws CacheError.
+ */
+export async function readSavedPendingGroups(
+  location: CacheLocation,
+): Promise<PendingGroups | undefined> {
+  const read = await readCacheJson(
+    { location },
+    PENDING_PATH,
+    MAX_PENDING_BYTES,
+  );
   return read.kind === "found" ? toPendingGroups(read.value) : undefined;
 }
 

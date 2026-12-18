@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import type { CliIo } from "./cli-io.js";
+import { createTerminalPrompt } from "./terminal-prompt.js";
 import { runCli } from "./run-cli.js";
 
 /** The working folder, or "" when it can't be read (for example, it was deleted). */
@@ -16,6 +17,7 @@ const io: CliIo = {
   env: process.env,
   stdout: process.stdout,
   stderr: process.stderr,
+  prompt: createTerminalPrompt(process.stdin, process.stdout),
 };
 
 // A closed pipe (for example `tulis report | head`) is not a failure; any

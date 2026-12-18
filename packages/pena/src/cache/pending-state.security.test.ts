@@ -1,4 +1,5 @@
 import {
+  existsSync,
   readFileSync,
   readdirSync,
   rmSync,
@@ -16,7 +17,11 @@ import { createTempFolders } from "../test-support/temp-folders.js";
 import { CacheError } from "./cache-error.js";
 import { createCacheKey } from "./cache-key.js";
 import { openCache, type OpenCache } from "./open-cache.js";
-import { readPendingGroups, writePendingGroups } from "./pending-state.js";
+import {
+  PENDING_PATH,
+  readPendingGroups,
+  writePendingGroups,
+} from "./pending-state.js";
 
 const isWindows = process.platform === "win32";
 const temp = createTempFolders("tulis-pends-");
@@ -42,8 +47,8 @@ async function newCache(): Promise<{ cache: OpenCache; dir: string }> {
   return { cache: await openCache({ gitCommonDir: dir }, key), dir };
 }
 
-function cacheFolder(dir: string): string {
-  return join(dir, "tulis", "cache");
+function pendingFile(dir: string): string {
+  return join(dir, ...PENDING_PATH);
 }
 
 describe("pending.json links", () => {
@@ -54,10 +59,10 @@ describe("pending.json links", () => {
       const outside = temp.make();
       const secret = join(outside, "secret.json");
       writeFileSync(secret, GOOD);
-      symlinkSync(secret, join(cacheFolder(dir), "pending.json"));
+      symlinkSync(secret, pendingFile(dir));
 
       // Control: a plain write through the link lands outside.
-      writeFileSync(join(cacheFolder(dir), "pending.json"), "CHANGED");
+      writeFileSync(pendingFile(dir), "CHANGED");
       expect(readFileSync(secret, "utf8")).toBe("CHANGED");
       writeFileSync(secret, GOOD);
 
@@ -74,15 +79,15 @@ describe("pending.json links", () => {
     },
   );
 
-  it("does not follow a tulis/cache folder that is a link", async () => {
+  it("does not follow a tulis folder that is a link", async () => {
     const { cache, dir } = await newCache();
     const outside = temp.make();
     writeFileSync(join(outside, "pending.json"), GOOD);
-    rmSync(cacheFolder(dir), { recursive: true });
-    symlinkSync(outside, cacheFolder(dir), "junction");
+    rmSync(join(dir, "tulis"), { recursive: true });
+    symlinkSync(outside, join(dir, "tulis"), "junction");
 
     // Control: a plain write through the link lands outside.
-    writeFileSync(join(cacheFolder(dir), "planted"), "x");
+    writeFileSync(join(dir, "tulis", "planted"), "x");
     expect(readdirSync(outside).sort()).toEqual(["pending.json", "planted"]);
     rmSync(join(outside, "planted"));
 
@@ -100,7 +105,7 @@ describe("pending.json links", () => {
 describe("pending.json content", () => {
   it("reads a valid hand-written file (control)", async () => {
     const { cache, dir } = await newCache();
-    writeFileSync(join(cacheFolder(dir), "pending.json"), GOOD);
+    writeFileSync(pendingFile(dir), GOOD);
     expect((await readPendingGroups(cache))?.groups.map((g) => g.id)).toEqual([
       "click-select",
     ]);
@@ -121,7 +126,7 @@ describe("pending.json content", () => {
     ],
   ])("reads %s as undefined", async (_name, text) => {
     const { cache, dir } = await newCache();
-    writeFileSync(join(cacheFolder(dir), "pending.json"), text);
+    writeFileSync(pendingFile(dir), text);
     expect(await readPendingGroups(cache)).toBeUndefined();
   });
 
@@ -129,10 +134,7 @@ describe("pending.json content", () => {
     const { cache, dir } = await newCache();
     const group =
       '{"__proto__":{"polluted":true},"id":"a-b","words":["a","b"],"templates":null,"history":null}';
-    writeFileSync(
-      join(cacheFolder(dir), "pending.json"),
-      `{"groups":[${group}],"overLimit":0}`,
-    );
+    writeFileSync(pendingFile(dir), `{"groups":[${group}],"overLimit":0}`);
     expect(await readPendingGroups(cache)).toBeUndefined();
     expect(({} as Record<string, unknown>)["polluted"]).toBeUndefined();
   });
@@ -150,7 +152,7 @@ describe("pending.json content", () => {
       history: null,
     };
     writeFileSync(
-      join(cacheFolder(dir), "pending.json"),
+      pendingFile(dir),
       JSON.stringify({ groups: [group], overLimit: 0 }),
     );
     expect(await readPendingGroups(cache)).toBeUndefined();
@@ -164,6 +166,6 @@ describe("pending.json content", () => {
         overLimit: 0,
       }),
     ).rejects.toThrow();
-    expect(readdirSync(cacheFolder(dir))).not.toContain("pending.json");
+    expect(existsSync(pendingFile(dir))).toBe(false);
   });
 });

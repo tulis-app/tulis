@@ -9,6 +9,12 @@ import { runCheckCommand } from "./commands/check-command.js";
 import type { CheckFormat, CheckScopeOption } from "./commands/check-result.js";
 import { runDiscoverCommand } from "./commands/discover-command.js";
 import { runIndexCommand } from "./commands/index-command.js";
+import { runVariantsReviewCommand } from "./commands/variants-review.js";
+import {
+  runVariantsAcceptCommand,
+  runVariantsCommand,
+  runVariantsRejectCommand,
+} from "./commands/variants-command.js";
 import type { CommandInput } from "./commands/command-input.js";
 import {
   runReportCommand,
@@ -178,6 +184,45 @@ function buildProgram(
       discover.opts<{ out?: string }>().out ?? "discovery-review.yaml";
     await guarded(() => runDiscoverCommand(input, { folders, out }));
   });
+
+  const variants = program
+    .command("variants")
+    .description("List word pairs Tulis suggests as new word groups")
+    .helpOption("-h, --help", "Show this help.")
+    .configureOutput(outputFor(io, "tulis variants", {}));
+  variants.action(async () => {
+    const input = start();
+    await guarded(() => runVariantsCommand(input));
+  });
+  variants
+    .command("review")
+    .description("Answer the suggested pairs one at a time")
+    .helpOption("-h, --help", "Show this help.")
+    .configureOutput(outputFor(io, "tulis variants review", {}))
+    .action(async () => {
+      const input = start();
+      await guarded(() => runVariantsReviewCommand(input));
+    });
+  variants
+    .command("accept")
+    .description("Add a suggested pair to your word groups")
+    .helpOption("-h, --help", "Show this help.")
+    .configureOutput(outputFor(io, "tulis variants accept", {}))
+    .argument("<id>", "The ID of the pair, as shown by tulis variants.")
+    .action(async (id: string) => {
+      const input = start();
+      await guarded(() => runVariantsAcceptCommand(input, id));
+    });
+  variants
+    .command("reject")
+    .description("Stop suggesting a pair, for your whole team")
+    .helpOption("-h, --help", "Show this help.")
+    .configureOutput(outputFor(io, "tulis variants reject", {}))
+    .argument("<id>", "The ID of the pair, as shown by tulis variants.")
+    .action(async (id: string) => {
+      const input = start();
+      await guarded(() => runVariantsRejectCommand(input, id));
+    });
 
   return program;
 }
