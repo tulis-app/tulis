@@ -22,6 +22,7 @@ import {
   buildIndex,
   type BuildIndexOptions,
   type BuiltIndex,
+  type IndexWarning,
 } from "./build-index.js";
 import { parseSavedIndex } from "./saved-index.js";
 
@@ -114,6 +115,17 @@ function results(index: BuiltIndex): unknown {
 
 function names(folder: string): string[] {
   return existsSync(folder) ? readdirSync(folder).sort() : [];
+}
+
+/** The paths of the docs that hit the time limit in this run. */
+function timedOutPaths(index: {
+  readonly warnings: readonly IndexWarning[];
+}): string[] {
+  return index.warnings.flatMap((warning) =>
+    warning.kind === "skipped-doc" && warning.reason === "time-limit"
+      ? [warning.path]
+      : [],
+  );
 }
 
 describe("buildIndex freshness", () => {
@@ -341,8 +353,11 @@ describe("buildIndex freshness", () => {
     "saves nothing after a time-limit skip, and retries next time",
     { timeout: T },
     async () => {
-      // One millisecond makes every doc time out (the same value the
-      // build-index tests use); two docs, as each time-out restarts the worker.
+      // One millisecond makes docs time out (the same value the build-index
+      // tests use); two docs, as each time-out restarts the worker. A fast
+      // machine can finish a doc inside that millisecond, and then its entry
+      // is saved and reused. So the next run must analyse exactly the docs that
+      // timed out, not always both.
       const { repo, runner } = await makeRepo({
         "docs/a.md": FILES["docs/a.md"] ?? "",
         "docs/b.md": FILES["docs/b.md"] ?? "",
@@ -350,11 +365,17 @@ describe("buildIndex freshness", () => {
       const slow = await run(runner, { timeLimitMs: 1 });
       expect(slow.freshness).toBe("full");
       expect(slow.warnings[0]).toMatchObject({ reason: "time-limit" });
+      const timedOut = timedOutPaths(slow);
+      expect(timedOut.length).toBeGreaterThanOrEqual(1);
       expect(names(cacheDir(repo, "indexes"))).toEqual([]);
       const next = await run(runner);
       expect(next.freshness).not.toBe("unchanged");
-      expect(next.stats.analysed).toBe(2);
-      expect(next.docs.every((d) => d.outcome === "analysed")).toBe(true);
+      expect(next.stats.analysed).toBe(timedOut.length);
+      for (const path of timedOut) {
+        expect(next.docs.find((d) => d.path === path)?.outcome).toBe(
+          "analysed",
+        );
+      }
       expect(names(cacheDir(repo, "indexes"))).toHaveLength(1);
     },
   );

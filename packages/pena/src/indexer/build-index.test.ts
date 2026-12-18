@@ -337,21 +337,28 @@ describe("the cache", () => {
     "does not store a time-limit skip, so the next run analyses again",
     { timeout: T },
     async () => {
-      // Two docs are enough: each time-out restarts the worker.
+      // Two docs are enough: each time-out restarts the worker. A fast
+      // machine can finish a doc inside one millisecond, and then its entry is
+      // saved and reused; so everything below follows the docs that timed out.
       const { runner } = await makeRepo({
         "docs/guides/install.md": FILES["docs/guides/install.md"] ?? "",
         "docs/ref/cli.md": CLI,
       });
       const slow = await buildIndex(options(runner, { timeLimitMs: 1 }));
-      expect(slow.docs.every((doc) => doc.outcome === "skipped")).toBe(true);
-      expect(slow.warnings.map((w) => w.kind)).toEqual(
-        Array<string>(2).fill("skipped-doc"),
-      );
       expect(slow.warnings[0]).toMatchObject({ reason: "time-limit" });
-      expect(slow.counts.repo.docs).toBe(0);
+      const timedOut = slow.warnings.flatMap((warning) =>
+        warning.kind === "skipped-doc" && warning.reason === "time-limit"
+          ? [warning.path]
+          : [],
+      );
+      expect(timedOut.length).toBeGreaterThanOrEqual(1);
+      const skipped = slow.docs.filter((doc) => doc.outcome === "skipped");
+      expect(skipped.map((doc) => doc.path).sort()).toEqual(
+        [...timedOut].sort(),
+      );
       // Not stored at all (a stored time-limit entry would also be refused on
       // read, which would hide the mistake).
-      const blobId = slow.docs[0]?.blobId ?? "";
+      const blobId = skipped[0]?.blobId ?? "";
       const cache = await openCache(
         await findCacheLocation(runner),
         createCacheKey([SIGN_IN]),
@@ -360,7 +367,10 @@ describe("the cache", () => {
         kind: "missing",
       });
       const next = await buildIndex(options(runner));
-      expect(next.stats).toMatchObject({ fromCache: 0, analysed: 2 });
+      expect(next.stats).toMatchObject({
+        fromCache: 2 - timedOut.length,
+        analysed: timedOut.length,
+      });
     },
   );
 
