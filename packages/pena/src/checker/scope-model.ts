@@ -7,6 +7,8 @@ export interface ProdCopy {
   readonly docType: DocType;
   /** The copy's counts with heading case settled on `index.properNouns`. */
   readonly counts: ObservationCounts;
+  /** The copy's recency weight, as the index counted it. */
+  readonly weight: number;
   /**
    * The copy's sentence templates, settled with `index.properNounForms`, in
    * document order: the page's own sentences, left out of the

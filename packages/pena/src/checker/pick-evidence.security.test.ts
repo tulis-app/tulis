@@ -22,6 +22,7 @@ function doc(path: string): IndexedDoc {
     syntax: "markdown",
     outcome: "analysed",
     docType: undefined,
+    weight: 1,
   };
 }
 

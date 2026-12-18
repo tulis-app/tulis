@@ -283,6 +283,29 @@ function notCounted(report: HouseStyleReport): string[] {
     : ["## Docs Tulis didn't count", lines.join("\n")];
 }
 
+/** "2 years" for a half-life that is whole years, otherwise "45 days". */
+function halfLifeSpan(days: number): string {
+  return days % 365 === 0 ? plural(days / 365, "year") : plural(days, "day");
+}
+
+/** The sentence that says how pages were weighted. */
+function recencyLine(recency: HouseStyleReport["recency"]): string {
+  if (recency.kind === "weighted") {
+    const line = `Newer pages count more: a page last changed ${halfLifeSpan(recency.halfLifeDays)} before this snapshot counts half as much.`;
+    return recency.complete
+      ? line
+      : `${line} Tulis ran out of time dating some pages, so they count as the oldest.`;
+  }
+  switch (recency.reason) {
+    case "shallow-clone":
+      return "Every page counts the same: this is a shallow clone, so Tulis can't tell which pages are newer.";
+    case "no-history":
+      return "Every page counts the same: this clone's history is too short to tell which pages are newer.";
+    case "unavailable":
+      return "Every page counts the same: Tulis couldn't read when each page last changed.";
+  }
+}
+
 export function renderReportMarkdown(
   report: HouseStyleReport,
   options: { readonly now?: Date } = {},
@@ -294,6 +317,7 @@ export function renderReportMarkdown(
   const age = escapeMarkdownText(describeCommitAge(committedAt, now));
   blocks.push(
     `Learned from your prod branch, ${escapeMarkdownText(branch)}, as it was on ${day} (${age}). Source: ${escapeMarkdownText(shortRef(ref))}, commit ${escapeMarkdownText(commit.slice(0, 7))}.`,
+    escapeMarkdownText(recencyLine(report.recency)),
   );
   let summary = `Tulis learned ${plural(report.conventionCount, "convention")} from ${plural(report.totals.analysedDocs, "doc")}.`;
   if (report.tooFewDocs !== undefined) {

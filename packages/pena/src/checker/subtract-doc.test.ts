@@ -25,12 +25,17 @@ function observed(spec: Spec): ObservationCounts {
 const GUIDE: DocType = { from: "folder", type: "guides" };
 const NONE: DocType = { from: "none" };
 
-function doc(docType: DocType, spec: Spec): CountedDoc {
-  return { docType, counts: observed(spec) };
+function doc(docType: DocType, spec: Spec, weight = 1): CountedDoc {
+  return { docType, counts: observed(spec), weight };
 }
 
 function copyOf(counted: CountedDoc): ProdCopy {
-  return { docType: counted.docType, counts: counted.counts, templates: [] };
+  return {
+    docType: counted.docType,
+    counts: counted.counts,
+    weight: counted.weight,
+    templates: [],
+  };
 }
 
 /** Maps as nested arrays, so key order is compared too. */
@@ -62,6 +67,31 @@ function shape(counts: IndexCounts): unknown {
       typeShape(type),
     ]),
     untypedDocs: counts.untypedDocs,
+  };
+}
+
+/** The counts with every value's weight set to 0, to compare the rest exactly. */
+function withoutWeights(counts: IndexCounts): IndexCounts {
+  const clear = (scope: ScopeCounts): ScopeCounts => ({
+    ...scope,
+    dimensions: new Map(
+      [...scope.dimensions].map(([dimension, values]) => [
+        dimension,
+        new Map(
+          [...values].map(([value, count]) => [value, { ...count, weight: 0 }]),
+        ),
+      ]),
+    ),
+  });
+  return {
+    ...counts,
+    repo: clear(counts.repo),
+    docTypes: new Map(
+      [...counts.docTypes].map(([name, type]) => [
+        name,
+        { ...type, ...clear(type) },
+      ]),
+    ),
   };
 }
 
@@ -98,10 +128,12 @@ describe("subtractDoc", () => {
     expect(result.repo.dimensions.get("case")?.get("sentence")).toEqual({
       observations: 2,
       docs: 1,
+      weight: 2,
     });
     expect(result.repo.dimensions.get("case")?.get("title")).toEqual({
       observations: 1,
       docs: 1,
+      weight: 1,
     });
     const guides = result.docTypes.get("guides");
     expect(guides?.docs).toBe(1);
@@ -109,6 +141,7 @@ describe("subtractDoc", () => {
     expect(guides?.dimensions.get("case")?.get("sentence")).toEqual({
       observations: 2,
       docs: 1,
+      weight: 2,
     });
     expect(guides?.dimensions.get("case")?.has("title")).toBe(false);
     expect(result.docTypes.get("ref")).toBe(counts.docTypes.get("ref"));
@@ -122,6 +155,40 @@ describe("subtractDoc", () => {
         shape(countDocs(rest)),
       );
     }
+  });
+
+  it("lowers weights by observations times the copy's weight", () => {
+    const old = doc(GUIDE, [["case", [["sentence", 2]]]], 0.5);
+    const fresh = doc(GUIDE, [["case", [["sentence", 3]]]], 1);
+    const other = doc(GUIDE, [["case", [["title", 1]]]], 0.25);
+    const docs = [old, fresh, other];
+    for (const copy of docs) {
+      const rest = docs.filter((candidate) => candidate !== copy);
+      const result = subtractDoc(countDocs(docs), copyOf(copy));
+      const expected = countDocs(rest);
+      expect(shape(withoutWeights(result))).toEqual(
+        shape(withoutWeights(expected)),
+      );
+      for (const [value, count] of expected.repo.dimensions.get("case") ?? []) {
+        expect(
+          result.repo.dimensions.get("case")?.get(value)?.weight,
+        ).toBeCloseTo(count.weight);
+        expect(
+          result.docTypes.get("guides")?.dimensions.get("case")?.get(value)
+            ?.weight,
+        ).toBeCloseTo(count.weight);
+      }
+    }
+  });
+
+  it("never lowers a weight below 0", () => {
+    const only = doc(GUIDE, [["case", [["sentence", 1]]]], 0.1);
+    const other = doc(GUIDE, [["case", [["sentence", 1]]]], 0.2);
+    const counts = countDocs([only, other]);
+    // A copy that weighs more than the sum leaves a negative remainder.
+    const heavy: ProdCopy = { ...copyOf(only), weight: 0.5 };
+    const result = subtractDoc(counts, heavy);
+    expect(result.repo.dimensions.get("case")?.get("sentence")?.weight).toBe(0);
   });
 
   it("removes a value only the copy used", () => {
@@ -307,6 +374,7 @@ describe("subtractDoc", () => {
     expect(result.repo.dimensions.get("__proto__")?.get("__proto__")).toEqual({
       observations: 4,
       docs: 2,
+      weight: 4,
     });
     expect(Object.getOwnPropertyNames(Object.prototype).sort()).toEqual(
       keysBefore,

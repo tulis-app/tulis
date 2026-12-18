@@ -15,6 +15,10 @@
       "docTypeMinDocs": 5,
       "frontmatterKey": null
     },
+    "recency": {
+      "kind": "equal",
+      "reason": "shallow-clone"
+    },
     "totals": {
       "listedDocs": 242,
       "analysedDocs": 242,

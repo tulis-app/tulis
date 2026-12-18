@@ -91,6 +91,14 @@ export function renderReportJson(
       docTypeMinDocs: report.settings.docTypeMinDocs,
       frontmatterKey: report.settings.frontmatterKey ?? null,
     },
+    recency:
+      report.recency.kind === "weighted"
+        ? {
+            kind: "weighted",
+            halfLifeDays: report.recency.halfLifeDays,
+            complete: report.recency.complete,
+          }
+        : { kind: "equal", reason: report.recency.reason },
     totals: {
       listedDocs: report.totals.listedDocs,
       analysedDocs: report.totals.analysedDocs,

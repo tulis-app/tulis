@@ -24,7 +24,11 @@ function scope(docs: number, specs: readonly DimensionSpec[]): ScopeCounts {
   for (const [dimension, docCount, values] of specs) {
     const byValue = new Map<string, ValueCount>();
     for (const [value, observations, valueDocs] of values) {
-      byValue.set(value, { observations, docs: valueDocs });
+      byValue.set(value, {
+        observations,
+        docs: valueDocs,
+        weight: observations,
+      });
     }
     dimensions.set(dimension, byValue);
     dimensionDocs.set(dimension, docCount);

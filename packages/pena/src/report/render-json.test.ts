@@ -16,6 +16,7 @@ function report(): HouseStyleReport {
       docTypeMinDocs: 5,
       frontmatterKey: undefined,
     },
+    recency: { kind: "weighted", halfLifeDays: 730, complete: true },
     totals: {
       listedDocs: 1500,
       analysedDocs: 1200,
@@ -103,6 +104,43 @@ function report(): HouseStyleReport {
 }
 
 describe("renderReportJson", () => {
+  it("writes the recency right after the settings, field by field", () => {
+    const recencyOf = (recency: HouseStyleReport["recency"]) => {
+      const text = renderReportJson(
+        { ...report(), recency },
+        { tulisVersion: "1" },
+      );
+      const parsed = JSON.parse(text) as Record<string, unknown>;
+      const keys = Object.keys(parsed);
+      expect(keys[keys.indexOf("settings") + 1]).toBe("recency");
+      const value = parsed["recency"] as object;
+      return { keys: Object.keys(value), value };
+    };
+    expect(
+      recencyOf({ kind: "weighted", halfLifeDays: 730, complete: false }),
+    ).toEqual({
+      keys: ["kind", "halfLifeDays", "complete"],
+      value: { kind: "weighted", halfLifeDays: 730, complete: false },
+    });
+    for (const reason of [
+      "shallow-clone",
+      "no-history",
+      "unavailable",
+    ] as const) {
+      expect(recencyOf({ kind: "equal", reason })).toEqual({
+        keys: ["kind", "reason"],
+        value: { kind: "equal", reason },
+      });
+    }
+  });
+
+  it("keeps schemaVersion 1", () => {
+    const parsed = JSON.parse(
+      renderReportJson(report(), { tulisVersion: "1" }),
+    ) as { schemaVersion: number };
+    expect(parsed.schemaVersion).toBe(1);
+  });
+
   it("writes the exact layout", () => {
     expect(renderReportJson(report(), { tulisVersion: "1.2.3" }))
       .toMatchInlineSnapshot(`
@@ -119,6 +157,11 @@ describe("renderReportJson", () => {
             "minDocs": 5,
             "docTypeMinDocs": 5,
             "frontmatterKey": null
+          },
+          "recency": {
+            "kind": "weighted",
+            "halfLifeDays": 730,
+            "complete": true
           },
           "totals": {
             "listedDocs": 1500,

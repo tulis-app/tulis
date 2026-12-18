@@ -152,6 +152,7 @@ function hostileReport(h: string): HouseStyleReport {
       docTypeMinDocs: 5,
       frontmatterKey: h,
     },
+    recency: { kind: "weighted", halfLifeDays: 730, complete: true },
     totals: {
       listedDocs: 9,
       analysedDocs: 9,

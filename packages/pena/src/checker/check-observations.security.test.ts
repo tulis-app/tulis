@@ -24,7 +24,12 @@ function repoCounts(
   for (const [dimension, docs, values] of entries) {
     dimensions.set(
       dimension,
-      new Map(values.map(([value, n]) => [value, { observations: n, docs }])),
+      new Map(
+        values.map(([value, n]) => [
+          value,
+          { observations: n, docs, weight: n },
+        ]),
+      ),
     );
     dimensionDocs.set(dimension, docs);
   }

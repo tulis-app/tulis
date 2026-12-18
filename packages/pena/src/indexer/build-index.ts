@@ -18,6 +18,7 @@ import {
   type BlobReader,
   type BlobResult,
 } from "../git/blob-reader.js";
+import { isShallowRepository } from "../git/clone-kind.js";
 import type { GitRunner } from "../git/git-runner.js";
 import { resolveProdRef, type ProdRef } from "../git/prod-ref.js";
 import {
@@ -56,6 +57,8 @@ import { chooseListing } from "./choose-listing.js";
 import { indexSettingsHash } from "./index-settings.js";
 import type { DocFile, DocListingWarning } from "./list-docs.js";
 import { parseSavedIndex } from "./saved-index.js";
+import { readDocWeights } from "./recency.js";
+import type { DocWeights, Recency } from "./recency-model.js";
 import { saveIndexAndState, type FinishedIndex } from "./save-index.js";
 
 export const MAX_INDEX_WARNINGS = 1000;
@@ -85,6 +88,8 @@ export interface BuildIndexOptions {
    * still reused, as an entry never goes stale).
    */
   readonly refresh?: "auto" | "full";
+  /** Milliseconds the date read may take. Integer, 1 or more. Default is the date reader's own. */
+  readonly recencyTimeLimitMs?: number;
   readonly onProgress?: (progress: IndexProgress) => void;
 }
 
@@ -103,6 +108,8 @@ export interface IndexedDoc {
   readonly outcome: IndexedDocOutcome;
   /** Only for analysed docs. */
   readonly docType: DocType | undefined;
+  /** The doc's recency weight, in [MIN_RECENCY_WEIGHT, 1]; 1 when it has none. Every doc has one, whatever its outcome. */
+  readonly weight: number;
 }
 
 export type IndexWarning =
@@ -156,6 +163,8 @@ export interface BuiltIndex {
   readonly cacheRebuilt: boolean;
   /** In path order. */
   readonly docs: readonly IndexedDoc[];
+  /** How the docs were weighted by when they last changed. */
+  readonly recency: Recency;
   readonly properNouns: ReadonlySet<string>;
   /** Key to how it is written: every learned proper noun that has a recorded form, and keys used in a marked form (GitLab, SSH) like a proper noun. */
   readonly properNounForms: ReadonlyMap<string, string>;
@@ -213,6 +222,62 @@ function checkRefresh(refresh: string | undefined): "auto" | "full" {
     throw new Error('The refresh option must be "auto" or "full".');
   }
   return refresh;
+}
+
+function checkRecencyTimeLimit(limit: number | undefined): void {
+  if (limit === undefined) return;
+  if (!Number.isInteger(limit) || limit < 1) {
+    throw new Error(
+      "The recencyTimeLimitMs option must be a whole number of 1 or more.",
+    );
+  }
+}
+
+/** True for a shallow clone, false for a full one, undefined when git could not say. */
+async function readShallow(runner: GitRunner): Promise<boolean | undefined> {
+  try {
+    return await isShallowRepository(runner);
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * A saved index may be reused only when it was weighted the way this clone
+ * needs: made in a shallow clone, it needs a clone that is still shallow; made
+ * in a full clone, it needs one that is not. When git could not say, nothing
+ * is reused.
+ */
+function recencyAgrees(saved: Recency, shallow: boolean | undefined): boolean {
+  if (shallow === undefined) return false;
+  const madeShallow =
+    saved.kind === "equal" && saved.reason === "shallow-clone";
+  return madeShallow === shallow;
+}
+
+/** Starts the date read. Never rejects for a git problem. */
+function startWeights(
+  runner: GitRunner,
+  options: {
+    readonly prodCommit: string;
+    readonly paths: ReadonlySet<string>;
+    readonly halfLifeDays: number;
+    readonly shallow: boolean | undefined;
+    readonly timeLimitMs: number | undefined;
+  },
+): Promise<DocWeights> {
+  const { shallow, timeLimitMs, ...rest } = options;
+  if (shallow === undefined) {
+    return Promise.resolve({
+      recency: { kind: "equal", reason: "unavailable" },
+      weights: new Map(),
+    });
+  }
+  return readDocWeights(runner, {
+    ...rest,
+    shallow,
+    ...(timeLimitMs === undefined ? {} : { timeLimitMs }),
+  });
 }
 
 function summarise(analysis: DocAnalysis): BlobSummary {
@@ -309,7 +374,9 @@ export async function buildIndex(
   const { runner, config, groups } = options;
   const workerCount = checkWorkers(options.workers);
   const refresh = checkRefresh(options.refresh);
+  checkRecencyTimeLimit(options.recencyTimeLimitMs);
   const prod = await resolveProdRef(runner, config.prodBranch);
+  const shallow = await readShallow(runner);
   const cache: OpenCache = await openCache(
     await findCacheLocation(runner),
     createCacheKey(groups),
@@ -318,7 +385,11 @@ export async function buildIndex(
 
   if (refresh !== "full") {
     const saved = await readSavedIndex(cache, prod.commit, parseSavedIndex);
-    if (saved.kind === "found" && saved.value.settingsHash === settingsHash) {
+    if (
+      saved.kind === "found" &&
+      saved.value.settingsHash === settingsHash &&
+      recencyAgrees(saved.value.recency, shallow)
+    ) {
       const { value } = saved;
       options.onProgress?.({
         done: value.docs.length,
@@ -328,6 +399,7 @@ export async function buildIndex(
         prod,
         cacheRebuilt: cache.rebuilt,
         docs: value.docs,
+        recency: value.recency,
         properNouns: new Set(value.properNouns),
         properNounForms: value.properNounForms,
         counts: value.counts,
@@ -354,6 +426,17 @@ export async function buildIndex(
     refresh,
   });
   const resolver = createDocTypeResolver(config);
+
+  // The dates are read while the blobs are analysed, and awaited before counting.
+  const pendingWeights = startWeights(runner, {
+    prodCommit: prod.commit,
+    paths: new Set(listing.docs.map((doc) => doc.path)),
+    halfLifeDays: config.tuning.recencyHalfLifeDays,
+    shallow,
+    timeLimitMs: options.recencyTimeLimitMs,
+  });
+  // If the analysis fails first, nobody awaits this: keep it from going unhandled.
+  pendingWeights.catch(() => undefined);
 
   const blobs = uniqueBlobs(listing.docs);
   const summaries = new Map<string, BlobSummary>();
@@ -456,6 +539,8 @@ export async function buildIndex(
     wordTotals,
   );
 
+  const docWeights = await pendingWeights;
+
   const warnings = createWarningList(MAX_INDEX_WARNINGS);
   for (const warning of listing.warnings) warnings.add(warning);
 
@@ -483,7 +568,13 @@ export async function buildIndex(
   function* countedDocs(): Generator<CountedDoc> {
     for (const doc of listing.docs) {
       const summary = summaries.get(summaryKey(doc.blobId, doc.syntax));
-      const base = { path: doc.path, blobId: doc.blobId, syntax: doc.syntax };
+      const weight = docWeights.weights.get(doc.path) ?? 1;
+      const base = {
+        path: doc.path,
+        blobId: doc.blobId,
+        syntax: doc.syntax,
+        weight,
+      };
       if (summary === undefined) {
         throw new Error("A listed blob has no result.");
       }
@@ -495,7 +586,11 @@ export async function buildIndex(
         else countedBlobs.add(doc.blobId);
         indexed.push({ ...base, outcome: "analysed", docType });
         templateDocs.push({ docType, templates: summary.templates });
-        yield { docType, counts: settleCounts(summary, properNouns) };
+        yield {
+          docType,
+          counts: settleCounts(summary, properNouns),
+          weight,
+        };
         for (const problem of summary.problems) {
           warnings.add({
             kind: "extractor-problem",
@@ -552,27 +647,35 @@ export async function buildIndex(
     missing,
     sameContent,
   };
-  // After a time-limit skip nothing is saved, so the next run retries it.
-  const finished: FinishedIndex | undefined = timeLimit.hit
-    ? undefined
-    : {
-        settingsHash,
-        docs: indexed,
-        properNouns: [...properNouns].sort(),
-        properNounForms,
-        counts,
-        templates,
-        stats,
-        warnings: warnings.warnings,
-        moreWarnings: warnings.more(),
-        listingWarnings: listing.warnings,
-      };
+  // After a time-limit skip nothing is saved, so the next run retries it. The
+  // same goes for dates git could not read: a saved index with equal weights
+  // would be reused later as if the clone were complete.
+  const datesUnreadable =
+    docWeights.recency.kind === "equal" &&
+    docWeights.recency.reason === "unavailable";
+  const finished: FinishedIndex | undefined =
+    timeLimit.hit || datesUnreadable
+      ? undefined
+      : {
+          settingsHash,
+          recency: docWeights.recency,
+          docs: indexed,
+          properNouns: [...properNouns].sort(),
+          properNounForms,
+          counts,
+          templates,
+          stats,
+          warnings: warnings.warnings,
+          moreWarnings: warnings.more(),
+          listingWarnings: listing.warnings,
+        };
   const pruned = await saveIndexAndState(cache, prod.commit, finished);
 
   return {
     prod,
     cacheRebuilt: cache.rebuilt,
     docs: indexed,
+    recency: docWeights.recency,
     properNouns,
     properNounForms,
     counts,

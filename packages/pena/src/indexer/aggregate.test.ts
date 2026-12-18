@@ -26,25 +26,48 @@ const NONE: DocType = { from: "none" };
 describe("countDocs", () => {
   it("counts observations per value and docs once per value", () => {
     const result = countDocs([
-      { docType: GUIDE, counts: counts({ "a.b": { x: 3, y: 1 } }) },
-      { docType: GUIDE, counts: counts({ "a.b": { x: 2 } }) },
+      { docType: GUIDE, counts: counts({ "a.b": { x: 3, y: 1 } }), weight: 1 },
+      { docType: GUIDE, counts: counts({ "a.b": { x: 2 } }), weight: 1 },
     ]);
     expect(result.repo.docs).toBe(2);
     expect(result.repo.dimensions.get("a.b")?.get("x")).toEqual({
       observations: 5,
       docs: 2,
+      weight: 5,
     });
     expect(result.repo.dimensions.get("a.b")?.get("y")).toEqual({
       observations: 1,
       docs: 1,
+      weight: 1,
     });
     expect(result.docTypes.get("guide")?.docs).toBe(2);
   });
 
+  it("sums observations times each doc's weight, in the repo and in doc types", () => {
+    const result = countDocs([
+      { docType: GUIDE, counts: counts({ "a.b": { x: 3 } }), weight: 1 },
+      { docType: GUIDE, counts: counts({ "a.b": { x: 2 } }), weight: 0.5 },
+      {
+        docType: { from: "frontmatter", type: "ref" },
+        counts: counts({ "a.b": { x: 4 } }),
+        weight: 0.25,
+      },
+    ]);
+    const repo = result.repo.dimensions.get("a.b")?.get("x");
+    expect(repo?.weight).toBeCloseTo(3 + 1 + 1);
+    expect(repo?.observations).toBe(9);
+    expect(repo?.docs).toBe(3);
+    const guide = result.docTypes.get("guide")?.dimensions.get("a.b")?.get("x");
+    expect(guide?.weight).toBeCloseTo(4);
+    expect(guide?.observations).toBe(5);
+    const ref = result.docTypes.get("ref")?.dimensions.get("a.b")?.get("x");
+    expect(ref?.weight).toBeCloseTo(1);
+  });
+
   it("counts a doc of type none in the repo only", () => {
     const result = countDocs([
-      { docType: NONE, counts: counts({ "a.b": { x: 1 } }) },
-      { docType: GUIDE, counts: counts({ "a.b": { x: 1 } }) },
+      { docType: NONE, counts: counts({ "a.b": { x: 1 } }), weight: 1 },
+      { docType: GUIDE, counts: counts({ "a.b": { x: 1 } }), weight: 1 },
     ]);
     expect(result.untypedDocs).toBe(1);
     expect(result.repo.docs).toBe(2);
@@ -69,7 +92,7 @@ describe("countDocs", () => {
         rule(2),
         rule(10),
         { from: "folder", type: "ref" } as DocType,
-      ].map((docType) => ({ docType, counts: counts({}) })),
+      ].map((docType) => ({ docType, counts: counts({}), weight: 1 })),
     );
     expect(result.docTypes.get("guide")?.assignedBy).toEqual({
       frontmatter: 1,
@@ -92,10 +115,12 @@ describe("countDocs", () => {
       {
         docType: { from: "folder", type: "zeta" },
         counts: counts({ "b.x": { y: 1, a: 1 }, "a.x": { b: 1 } }),
+        weight: 1,
       },
       {
         docType: { from: "folder", type: "alpha" },
         counts: counts({ "b.x": { m: 1 } }),
+        weight: 1,
       },
     ]);
     expect([...result.docTypes.keys()]).toEqual(["alpha", "zeta"]);
@@ -149,8 +174,16 @@ describe("dimensionDocs", () => {
 
   it("counts a doc once however many values it uses", () => {
     const result = countDocs([
-      { docType: GUIDE, counts: counts({ "a.b": { x: 3, y: 1, z: 2 } }) },
-      { docType: GUIDE, counts: counts({ "a.b": { x: 1 }, "c.d": { q: 4 } }) },
+      {
+        docType: GUIDE,
+        counts: counts({ "a.b": { x: 3, y: 1, z: 2 } }),
+        weight: 1,
+      },
+      {
+        docType: GUIDE,
+        counts: counts({ "a.b": { x: 1 }, "c.d": { q: 4 } }),
+        weight: 1,
+      },
     ]);
     expect(result.repo.dimensionDocs).toEqual(
       new Map([
@@ -166,10 +199,14 @@ describe("dimensionDocs", () => {
 
   it("counts per doc type, and docs of type none only in the repo", () => {
     const result = countDocs([
-      { docType: GUIDE, counts: counts({ "a.b": { x: 1, y: 1 } }) },
-      { docType: OTHER, counts: counts({ "a.b": { x: 1 }, "e.f": { w: 1 } }) },
-      { docType: OTHER, counts: counts({ "a.b": { y: 1 } }) },
-      { docType: NONE, counts: counts({ "e.f": { w: 1 } }) },
+      { docType: GUIDE, counts: counts({ "a.b": { x: 1, y: 1 } }), weight: 1 },
+      {
+        docType: OTHER,
+        counts: counts({ "a.b": { x: 1 }, "e.f": { w: 1 } }),
+        weight: 1,
+      },
+      { docType: OTHER, counts: counts({ "a.b": { y: 1 } }), weight: 1 },
+      { docType: NONE, counts: counts({ "e.f": { w: 1 } }), weight: 1 },
     ]);
     expect(result.repo.dimensionDocs).toEqual(
       new Map([
@@ -190,7 +227,11 @@ describe("dimensionDocs", () => {
 
   it("is sorted like dimensions", () => {
     const result = countDocs([
-      { docType: GUIDE, counts: counts({ "z.x": { a: 1 }, "a.x": { a: 1 } }) },
+      {
+        docType: GUIDE,
+        counts: counts({ "z.x": { a: 1 }, "a.x": { a: 1 } }),
+        weight: 1,
+      },
     ]);
     expect([...result.repo.dimensionDocs.keys()]).toEqual(["a.x", "z.x"]);
     expect([
@@ -204,8 +245,8 @@ describe("dimensionDocs", () => {
     const dropped = settleCounts(summary, new Set(["kubernetes"]));
     const kept = settleCounts(summary, new Set());
     const result = countDocs([
-      { docType: GUIDE, counts: dropped },
-      { docType: GUIDE, counts: kept },
+      { docType: GUIDE, counts: dropped, weight: 1 },
+      { docType: GUIDE, counts: kept, weight: 1 },
     ]);
     const repo = result.repo;
     expect(repo.dimensionDocs.get("heading.case.h1")).toBe(1);
@@ -231,7 +272,7 @@ describe("dimensionDocs", () => {
       summariseAnalysis(only),
       new Set(["kubernetes"]),
     );
-    const result = countDocs([{ docType: GUIDE, counts: settled }]);
+    const result = countDocs([{ docType: GUIDE, counts: settled, weight: 1 }]);
     expect(result.repo.dimensions.size).toBe(0);
     expect(result.repo.dimensionDocs.size).toBe(0);
   });

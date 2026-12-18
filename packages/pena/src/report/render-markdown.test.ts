@@ -78,6 +78,7 @@ function baseReport(
       docTypeMinDocs: 5,
       frontmatterKey: undefined,
     },
+    recency: { kind: "weighted", halfLifeDays: 730, complete: true },
     totals: {
       listedDocs: 0,
       analysedDocs: 0,
@@ -222,6 +223,59 @@ describe("renderReportMarkdown", () => {
     );
   });
 
+  describe("the recency line", () => {
+    function recencyLineOf(recency: HouseStyleReport["recency"]): string {
+      const lines = renderReportMarkdown(baseReport({ recency }), { now: NOW })
+        .split("\n")
+        .filter((l) => l !== "");
+      const at = lines.findIndex((l) => l.startsWith("Learned from"));
+      return lines[at + 1] ?? "";
+    }
+
+    const weighted = (halfLifeDays: number, complete = true) =>
+      ({ kind: "weighted", halfLifeDays, complete }) as const;
+    const equal = (reason: "shallow-clone" | "no-history" | "unavailable") =>
+      ({ kind: "equal", reason }) as const;
+
+    it("says newer pages count more, right after the snapshot line", () => {
+      expect(recencyLineOf(weighted(730))).toBe(
+        "Newer pages count more: a page last changed 2 years before this snapshot counts half as much.",
+      );
+    });
+
+    it("says Tulis ran out of time when the dates are not complete", () => {
+      expect(recencyLineOf(weighted(730, false))).toBe(
+        "Newer pages count more: a page last changed 2 years before this snapshot counts half as much. Tulis ran out of time dating some pages, so they count as the oldest.",
+      );
+    });
+
+    it("says why every page counts the same", () => {
+      expect(recencyLineOf(equal("shallow-clone"))).toBe(
+        "Every page counts the same: this is a shallow clone, so Tulis can't tell which pages are newer.",
+      );
+      expect(recencyLineOf(equal("no-history"))).toBe(
+        "Every page counts the same: this clone's history is too short to tell which pages are newer.",
+      );
+      expect(recencyLineOf(equal("unavailable"))).toBe(
+        "Every page counts the same: Tulis couldn't read when each page last changed.",
+      );
+    });
+
+    it("writes the half-life in whole years or in days", () => {
+      const span = (days: number): string =>
+        recencyLineOf(weighted(days)).replace(
+          /^Newer pages count more: a page last changed (.*) before this snapshot counts half as much\.$/,
+          "$1",
+        );
+      expect(span(365)).toBe("1 year");
+      expect(span(730)).toBe("2 years");
+      expect(span(1)).toBe("1 day");
+      expect(span(45)).toBe("45 days");
+      expect(span(1000)).toBe("1,000 days");
+      expect(span(36_500)).toBe("100 years");
+    });
+  });
+
   it("defaults now to the current time", () => {
     const text = renderReportMarkdown(baseReport());
     expect(text).toMatch(/as it was on 26 Nov 2026 \(\d+(,\d+)? days ago\)\./);
@@ -233,6 +287,8 @@ describe("renderReportMarkdown", () => {
         "# House style report
 
         Learned from your prod branch, main, as it was on 26 Nov 2026 (3 days ago). Source: origin/main, commit 0123456.
+
+        Newer pages count more: a page last changed 2 years before this snapshot counts half as much.
 
         Tulis learned 23 conventions from 1,200 docs.
 
@@ -347,6 +403,8 @@ describe("renderReportMarkdown", () => {
 
       Learned from your prod branch, main, as it was on 26 Nov 2026 (3 days ago). Source: origin/main, commit 0123456.
 
+      Newer pages count more: a page last changed 2 years before this snapshot counts half as much.
+
       Tulis learned 1 convention from 1 doc. Tulis needs at least 5 docs to learn conventions and found 1. The report still lists what it found.
 
       A convention is a style your docs use at least 80% of the time, in at least 1 doc.
@@ -364,6 +422,8 @@ describe("renderReportMarkdown", () => {
         "# House style report
 
         Learned from your prod branch, main, as it was on 26 Nov 2026 (3 days ago). Source: origin/main, commit 0123456.
+
+        Newer pages count more: a page last changed 2 years before this snapshot counts half as much.
 
         Tulis learned 0 conventions from 0 docs.
 
@@ -393,6 +453,8 @@ describe("renderReportMarkdown", () => {
       "# House style report
 
       Learned from your prod branch, main, as it was on 26 Nov 2026 (3 days ago). Source: origin/main, commit 0123456.
+
+      Newer pages count more: a page last changed 2 years before this snapshot counts half as much.
 
       Tulis learned 0 conventions from 1 doc.
 

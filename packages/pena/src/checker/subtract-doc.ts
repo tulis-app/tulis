@@ -23,6 +23,7 @@ function lower(count: number, by: number): number {
 function subtractValues(
   values: ReadonlyMap<string, ValueCount>,
   copyValues: ReadonlyMap<string, number>,
+  copyWeight: number,
 ): ReadonlyMap<string, ValueCount> | undefined {
   const result = new Map(values);
   for (const [value, observations] of copyValues) {
@@ -31,6 +32,8 @@ function subtractValues(
     const left = {
       observations: lower(before.observations, observations),
       docs: lower(before.docs, 1),
+      // Floating point sums can leave a tiny remainder below zero.
+      weight: Math.max(0, before.weight - observations * copyWeight),
     };
     if (left.observations === 0 && left.docs === 0) result.delete(value);
     else if (left.observations === 0 || left.docs === 0) throw notInCounts();
@@ -43,6 +46,7 @@ function subtractValues(
 function subtractScope(
   scope: ScopeCounts,
   counts: ObservationCounts,
+  copyWeight: number,
 ): ScopeCounts {
   const dimensions = new Map(scope.dimensions);
   const dimensionDocs = new Map(scope.dimensionDocs);
@@ -50,7 +54,7 @@ function subtractScope(
     const values = scope.dimensions.get(dimension);
     const docsWith = scope.dimensionDocs.get(dimension);
     if (values === undefined || docsWith === undefined) throw notInCounts();
-    const left = subtractValues(values, copyValues);
+    const left = subtractValues(values, copyValues, copyWeight);
     const docsLeft = lower(docsWith, 1);
     if (left === undefined) {
       if (docsLeft !== 0) throw notInCounts();
@@ -99,7 +103,7 @@ function subtractAssignment(
  * @throws Error when the doc is not part of these counts (a bug).
  */
 export function subtractDoc(counts: IndexCounts, copy: ProdCopy): IndexCounts {
-  const repo = subtractScope(counts.repo, copy.counts);
+  const repo = subtractScope(counts.repo, copy.counts, copy.weight);
   const { docType } = copy;
   if (docType.from === "none") {
     return {
@@ -111,7 +115,7 @@ export function subtractDoc(counts: IndexCounts, copy: ProdCopy): IndexCounts {
   const typeCounts = counts.docTypes.get(docType.type);
   if (typeCounts === undefined) throw notInCounts();
   const docTypes = new Map(counts.docTypes);
-  const scope = subtractScope(typeCounts, copy.counts);
+  const scope = subtractScope(typeCounts, copy.counts, copy.weight);
   const assignedBy = subtractAssignment(typeCounts.assignedBy, docType);
   if (scope.docs === 0) {
     docTypes.delete(docType.type);

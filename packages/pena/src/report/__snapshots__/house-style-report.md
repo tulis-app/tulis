@@ -2,6 +2,8 @@
 
 Learned from your prod branch, main, as it was on 1 Jan 2026 (3 days ago). Source: main, commit d339cac.
 
+Every page counts the same: this clone's history is too short to tell which pages are newer.
+
 Tulis learned 15 conventions from 12 docs.
 
 A convention is a style your docs use at least 80% of the time, in at least 5 docs.

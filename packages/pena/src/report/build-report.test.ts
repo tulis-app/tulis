@@ -34,7 +34,7 @@ function counts(entries: Record<string, number>): Map<string, ValueCount> {
   return new Map(
     Object.entries(entries).map(([value, n]) => [
       value,
-      { observations: n, docs: n },
+      { observations: n, docs: n, weight: n },
     ]),
   );
 }
@@ -107,6 +107,7 @@ function makeIndex(
     },
     cacheRebuilt: false,
     docs: [],
+    recency: { kind: "weighted", halfLifeDays: 730, complete: true },
     properNouns: new Set(properNounForms.keys()),
     properNounForms,
     counts: indexCounts,
@@ -136,8 +137,8 @@ function config(overrides: Partial<TulisConfig> = {}): TulisConfig {
 describe("decideDimension", () => {
   it("is a convention at exactly the threshold", () => {
     const values = new Map<string, ValueCount>([
-      ["a", { observations: 4, docs: 5 }],
-      ["b", { observations: 1, docs: 1 }],
+      ["a", { observations: 4, docs: 5, weight: 4 }],
+      ["b", { observations: 1, docs: 1, weight: 1 }],
     ]);
     const result = decide("d", values, SETTINGS);
     expect(result.status).toBe("convention");
@@ -160,8 +161,8 @@ describe("decideDimension", () => {
 
   it("absorbs a tiny float error in the threshold, and no more", () => {
     const values = new Map<string, ValueCount>([
-      ["a", { observations: 4, docs: 5 }],
-      ["b", { observations: 1, docs: 1 }],
+      ["a", { observations: 4, docs: 5, weight: 4 }],
+      ["b", { observations: 1, docs: 1, weight: 1 }],
     ]);
     const within = { threshold: 0.8 + 5e-10, minDocs: 5 };
     const beyond = { threshold: 0.8 + 2e-9, minDocs: 5 };
@@ -171,8 +172,8 @@ describe("decideDimension", () => {
 
   it("calls equal observations a tie even when the docs differ", () => {
     const values = new Map<string, ValueCount>([
-      ["a", { observations: 5, docs: 6 }],
-      ["b", { observations: 5, docs: 2 }],
+      ["a", { observations: 5, docs: 6, weight: 5 }],
+      ["b", { observations: 5, docs: 2, weight: 5 }],
     ]);
     const result = decide("d", values, {
       threshold: 0.5,
@@ -191,7 +192,7 @@ describe("decideDimension", () => {
     ];
     for (const order of orders) {
       const values = new Map<string, ValueCount>(
-        order.map((name) => [name, { observations: 2, docs: 2 }]),
+        order.map((name) => [name, { observations: 2, docs: 2, weight: 2 }]),
       );
       const result = decide("d", values, SETTINGS);
       expect(result.values.map((v) => v.value)).toEqual(["a", "b", "c", "d"]);
@@ -200,7 +201,7 @@ describe("decideDimension", () => {
 
   it("gives a share of 0, not NaN, when no value has observations", () => {
     const values = new Map<string, ValueCount>([
-      ["a", { observations: 0, docs: 6 }],
+      ["a", { observations: 0, docs: 6, weight: 0 }],
     ]);
     const result = decide("d", values, SETTINGS);
     expect(result.totalObservations).toBe(0);
@@ -219,8 +220,8 @@ describe("decideDimension", () => {
 
   it("calls a winner seen in too few docs too-few-docs", () => {
     const values = new Map<string, ValueCount>([
-      ["a", { observations: 20, docs: 2 }],
-      ["b", { observations: 1, docs: 4 }],
+      ["a", { observations: 20, docs: 2, weight: 20 }],
+      ["b", { observations: 1, docs: 4, weight: 1 }],
     ]);
     const result = decide("d", values, SETTINGS);
     expect(result.status).toBe("too-few-docs");
@@ -229,8 +230,8 @@ describe("decideDimension", () => {
 
   it("calls a split with a low top share no clear convention even with few top docs", () => {
     const values = new Map<string, ValueCount>([
-      ["a", { observations: 6, docs: 3 }],
-      ["b", { observations: 5, docs: 3 }],
+      ["a", { observations: 6, docs: 3, weight: 6 }],
+      ["b", { observations: 5, docs: 3, weight: 5 }],
     ]);
     expect(decide("d", values, SETTINGS).status).toBe("no-clear-convention");
   });
@@ -242,8 +243,8 @@ describe("decideDimension", () => {
 
   it("counts distinct docs, not docs summed over values (3 docs, 2 values each)", () => {
     const values = new Map<string, ValueCount>([
-      ["a", { observations: 3, docs: 3 }],
-      ["b", { observations: 3, docs: 3 }],
+      ["a", { observations: 3, docs: 3, weight: 3 }],
+      ["b", { observations: 3, docs: 3, weight: 3 }],
     ]);
     // Summed over values this is 6 docs and "no clear convention".
     const few = decideDimension("d", values, SETTINGS, 3);
@@ -256,25 +257,25 @@ describe("decideDimension", () => {
 
   it("still needs the winner in minDocs docs", () => {
     const values = new Map<string, ValueCount>([
-      ["a", { observations: 20, docs: 2 }],
-      ["b", { observations: 1, docs: 4 }],
+      ["a", { observations: 20, docs: 2, weight: 20 }],
+      ["b", { observations: 1, docs: 4, weight: 1 }],
     ]);
     expect(decideDimension("d", values, SETTINGS, 5).status).toBe(
       "too-few-docs",
     );
     const wins = new Map<string, ValueCount>([
-      ["a", { observations: 20, docs: 5 }],
-      ["b", { observations: 1, docs: 1 }],
+      ["a", { observations: 20, docs: 5, weight: 20 }],
+      ["b", { observations: 1, docs: 1, weight: 1 }],
     ]);
     expect(decideDimension("d", wins, SETTINGS, 5).winner).toBe("a");
   });
 
   it("sorts by observations, then docs, then name", () => {
     const values = new Map<string, ValueCount>([
-      ["z", { observations: 3, docs: 3 }],
-      ["b", { observations: 3, docs: 2 }],
-      ["a", { observations: 3, docs: 2 }],
-      ["top", { observations: 9, docs: 1 }],
+      ["z", { observations: 3, docs: 3, weight: 3 }],
+      ["b", { observations: 3, docs: 2, weight: 3 }],
+      ["a", { observations: 3, docs: 2, weight: 3 }],
+      ["top", { observations: 9, docs: 1, weight: 9 }],
     ]);
     const result = decide("d", values, SETTINGS);
     expect(result.values.map((v) => v.value)).toEqual(["top", "z", "a", "b"]);
@@ -307,6 +308,20 @@ describe("decideDimension", () => {
 });
 
 describe("buildHouseStyleReport", () => {
+  it("takes the recency from the index", () => {
+    const index = makeIndex(scope(10, { a: counts({ x: 5 }) }), {});
+    expect(
+      buildHouseStyleReport(index, config(), COMMITTED_AT).recency,
+    ).toEqual(index.recency);
+    const equal: BuiltIndex = {
+      ...index,
+      recency: { kind: "equal", reason: "shallow-clone" },
+    };
+    expect(
+      buildHouseStyleReport(equal, config(), COMMITTED_AT).recency,
+    ).toEqual({ kind: "equal", reason: "shallow-clone" });
+  });
+
   it("takes each dimension's distinct docs from the scope counts", () => {
     const index = makeIndex(
       scope(10, { a: counts({ x: 3, y: 3 }), b: counts({ x: 5 }) }, { a: 4 }),
@@ -800,5 +815,87 @@ describe("attachEvidence", () => {
     const output = attachEvidence(input, collector(2));
     expect(input).toEqual(before);
     expect(output).not.toBe(input);
+  });
+});
+
+describe("decideDimension with recency weights", () => {
+  function weighted(
+    entries: Record<
+      string,
+      readonly [observations: number, docs: number, weight: number]
+    >,
+  ): Map<string, ValueCount> {
+    return new Map(
+      Object.entries(entries).map(([value, [observations, docs, weight]]) => [
+        value,
+        { observations, docs, weight },
+      ]),
+    );
+  }
+
+  it("lets fewer, newer uses win over more, older ones", () => {
+    // 6 old uses at weight 0.25 against 4 new uses at weight 1.
+    const values = weighted({ old: [6, 6, 1.5], fresh: [4, 4, 4] });
+    const result = decide("d", values, { threshold: 0.7, minDocs: 4 });
+    expect(result.status).toBe("convention");
+    expect(result.winner).toBe("fresh");
+    expect(result.values.map((v) => v.value)).toEqual(["fresh", "old"]);
+    expect(result.values[0]?.share).toBeCloseTo(4 / 5.5);
+    expect(result.values[1]?.share).toBeCloseTo(1.5 / 5.5);
+  });
+
+  it("keeps observations, docs and totals as whole raw counts", () => {
+    const values = weighted({ old: [6, 6, 1.5], fresh: [4, 4, 4] });
+    const result = decide("d", values, { threshold: 0.7, minDocs: 4 });
+    expect(result.totalObservations).toBe(10);
+    expect(result.docs).toBe(10);
+    expect(result.values.map((v) => [v.observations, v.docs])).toEqual([
+      [4, 4],
+      [6, 6],
+    ]);
+    expect(result.otherObservations).toBe(0);
+  });
+
+  it("passes the threshold by weighted share when the raw share is under it", () => {
+    const values = weighted({ a: [6, 6, 6], b: [4, 4, 0.4] });
+    const result = decide("d", values, SETTINGS);
+    expect(result.status).toBe("convention");
+    expect(result.winner).toBe("a");
+  });
+
+  it("fails the threshold by weighted share when the raw share is over it", () => {
+    const values = weighted({ a: [9, 9, 3], b: [1, 1, 1] });
+    const result = decide("d", values, SETTINGS);
+    expect(result.status).toBe("no-clear-convention");
+    expect(result.winner).toBeUndefined();
+  });
+
+  it("calls weights within the allowance a tie, and a clear gap a win", () => {
+    const settings = { threshold: 0.4, minDocs: 5 };
+    const tie = weighted({ a: [6, 6, 3], b: [6, 6, 3 * (1 - 1e-10)] });
+    expect(decide("d", tie, settings).status).toBe("no-clear-convention");
+    const gap = weighted({ a: [6, 6, 3], b: [6, 6, 3 * (1 - 1e-6)] });
+    expect(decide("d", gap, settings).winner).toBe("a");
+  });
+
+  it("breaks equal weights by observations, then docs, then value", () => {
+    const values = weighted({ z: [3, 3, 2], b: [4, 2, 2], c: [4, 1, 2] });
+    const result = decide("d", values, SETTINGS);
+    expect(result.values.map((v) => v.value)).toEqual(["b", "c", "z"]);
+  });
+
+  it("gives a share of 0 when the total weight is 0", () => {
+    const values = weighted({ a: [3, 6, 0] });
+    const result = decide("d", values, SETTINGS);
+    expect(result.values[0]?.share).toBe(0);
+    expect(result.status).toBe("no-clear-convention");
+  });
+
+  it("counts whole docs for minDocs, not weight", () => {
+    // The top value has all the weight but only 2 docs.
+    const values = weighted({ a: [20, 2, 20], b: [1, 4, 0.1] });
+    const result = decideDimension("d", values, SETTINGS, 6);
+    expect(result.status).toBe("too-few-docs");
+    expect(result.winner).toBeUndefined();
   });
 });

@@ -53,7 +53,7 @@ function scope(
         new Map(
           values.map(([value, observations, valueDocs]) => [
             value,
-            { observations, docs: valueDocs },
+            { observations, docs: valueDocs, weight: observations },
           ]),
         ),
       ]),
@@ -105,6 +105,7 @@ describe("a real index", () => {
     );
     const saved: SavedIndex = {
       settingsHash: HASH,
+      recency: { kind: "weighted", halfLifeDays: 730, complete: true },
       docs: built.docs,
       properNouns: [...built.properNouns].sort(),
       properNounForms: built.properNounForms,
@@ -155,6 +156,7 @@ describe("a hand-made index", () => {
       syntax: "markdown",
       outcome: "analysed",
       docType: { from: "frontmatter", type: "guide" },
+      weight: 1,
     },
     {
       path: "b.mdx",
@@ -162,6 +164,7 @@ describe("a hand-made index", () => {
       syntax: "mdx",
       outcome: "analysed",
       docType: { from: "rule", type: "cli", rule: 3 },
+      weight: 1,
     },
     {
       path: "c.md",
@@ -169,6 +172,7 @@ describe("a hand-made index", () => {
       syntax: "markdown",
       outcome: "analysed",
       docType: { from: "folder", type: "ref" },
+      weight: 1,
     },
     {
       path: "d.md",
@@ -176,6 +180,7 @@ describe("a hand-made index", () => {
       syntax: "markdown",
       outcome: "analysed",
       docType: { from: "none" },
+      weight: 1,
     },
     {
       path: "e.md",
@@ -183,6 +188,7 @@ describe("a hand-made index", () => {
       syntax: "markdown",
       outcome: "skipped",
       docType: undefined,
+      weight: 1,
     },
     {
       path: "f.md",
@@ -190,6 +196,7 @@ describe("a hand-made index", () => {
       syntax: "markdown",
       outcome: "too-large",
       docType: undefined,
+      weight: 1,
     },
     {
       path: "g.md",
@@ -197,10 +204,12 @@ describe("a hand-made index", () => {
       syntax: "markdown",
       outcome: "missing",
       docType: undefined,
+      weight: 1,
     },
   ];
   const base: SavedIndex = {
     settingsHash: HASH,
+    recency: { kind: "weighted", halfLifeDays: 730, complete: true },
     docs,
     properNouns: ["a", "b", "z"],
     properNounForms: new Map([
@@ -326,9 +335,11 @@ describe("a large index", () => {
       syntax: "markdown",
       outcome: "analysed",
       docType: { from: "folder", type: "docs" },
+      weight: 1,
     }));
     const saved: SavedIndex = {
       settingsHash: HASH,
+      recency: { kind: "weighted", halfLifeDays: 730, complete: true },
       docs,
       properNouns: [],
       properNounForms: new Map(),

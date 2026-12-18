@@ -8,6 +8,7 @@ import type { TulisConfig } from "../config/config-types.js";
 import type { VariantGroup } from "../config/variants-types.js";
 import { findGit } from "../git/find-git.js";
 import { createGitRunner, type GitRunner } from "../git/git-runner.js";
+import { countDocs, type CountedDoc } from "../indexer/aggregate.js";
 import { buildIndex, type BuiltIndex } from "../indexer/build-index.js";
 import type { CheckFlag, UndecidedCheck } from "./check-model.js";
 import { checkPage, type PageCheck } from "./check-page.js";
@@ -213,5 +214,45 @@ describe("checkPage with the page's prod copy", () => {
     const before = structuredClone(index.counts);
     check("guides/g0.md", page("Install it"), await copyOf("guides/g0.md"));
     expect(index.counts).toEqual(before);
+  });
+
+  it("removes the page's own weight, not a whole use", () => {
+    const untyped = { from: "none" } as const;
+    const uses = (value: string, weight: number): CountedDoc => ({
+      docType: untyped,
+      counts: new Map([["term.sign-in", new Map([[value, 1]])]]),
+      weight,
+    });
+    const others = [
+      ...[1, 1, 0.5, 0.25, 0.25].map((weight) => uses("log in", weight)),
+      uses("login", 1),
+    ];
+    const mine = uses("login", 0.5);
+    const text = page("Some notes here", "login");
+    const prodCopy: ProdCopy = {
+      docType: mine.docType,
+      counts: mine.counts,
+      weight: mine.weight,
+      templates: [],
+    };
+
+    const withPage = { ...index, counts: countDocs([...others, mine]) };
+    const without = { ...index, counts: countDocs(others) };
+    const run = (using: BuiltIndex, copy?: ProdCopy): PageCheck =>
+      checkPage({
+        index: using,
+        config: CONFIG,
+        groups: GROUPS,
+        path: "mine.md",
+        text,
+        syntax: "markdown",
+        ...(copy === undefined ? {} : { prodCopy: copy }),
+      });
+
+    const expected = run(without);
+    expect(run(withPage, prodCopy)).toEqual(expected);
+    // Control: removing a whole use instead of half of one gives another result.
+    expect(run(withPage, { ...prodCopy, weight: 1 })).not.toEqual(expected);
+    expect(run(withPage)).not.toEqual(expected);
   });
 });

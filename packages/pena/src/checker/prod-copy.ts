@@ -78,6 +78,7 @@ export async function loadProdCopy(
     copy: {
       docType: doc.docType ?? { from: "none" },
       counts: settled(analysis, options),
+      weight: doc.weight,
       templates: analysis.templates.map((template) =>
         settleTemplate(template, options.index.properNounForms),
       ),

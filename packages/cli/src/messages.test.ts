@@ -194,6 +194,7 @@ function makeReport(
       docTypeMinDocs: 5,
       frontmatterKey: undefined,
     },
+    recency: { kind: "weighted", halfLifeDays: 730, complete: true },
     totals: {
       listedDocs: analysedDocs,
       analysedDocs,

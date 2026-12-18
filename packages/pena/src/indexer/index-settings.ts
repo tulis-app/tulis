@@ -1,9 +1,9 @@
 import { createHash } from "node:crypto";
 import type { TulisConfig } from "../config/config-types.js";
 
-const SETTINGS_HASH_VERSION = 1;
+const SETTINGS_HASH_VERSION = 2;
 
-/** SHA-256 hex of the settings that change a built index but are not in the cache key: include, exclude, defaultExcludes, docTypes (frontmatterKey, rules), maxFileSize and product names (undefined counts as none). Threshold, minDocs, tuning and prodBranch do not change a built index and are left out. */
+/** SHA-256 hex of the settings that change a built index but are not in the cache key: include, exclude, defaultExcludes, docTypes (frontmatterKey, rules), maxFileSize, product names (undefined counts as none) and tuning.recencyHalfLifeDays (it sets each doc's weight). Threshold, minDocs, the other tuning values and prodBranch do not change a built index and are left out. */
 export function indexSettingsHash(
   config: TulisConfig,
   productNames: readonly string[] | undefined,
@@ -21,6 +21,7 @@ export function indexSettingsHash(
     })),
     maxFileSize: config.maxFileSize,
     productNames: productNames ?? [],
+    recencyHalfLifeDays: config.tuning.recencyHalfLifeDays,
   };
   return createHash("sha256").update(JSON.stringify(settings)).digest("hex");
 }

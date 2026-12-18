@@ -190,6 +190,16 @@ describe("loadProdCopy", () => {
   });
 
   it(
+    "carries the weight of the page's index entry",
+    { timeout: T },
+    async () => {
+      expect(found(await load(TARGET)).weight).toBe(docOf(TARGET).weight);
+      const weighted = withDoc(TARGET, { weight: 0.5 });
+      expect(found(await load(TARGET, { index: weighted })).weight).toBe(0.5);
+    },
+  );
+
+  it(
     "finds the copy from the cache entry; its counts are what the index added",
     { timeout: T },
     async () => {

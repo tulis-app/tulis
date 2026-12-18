@@ -9,6 +9,11 @@ import {
 } from "../headings/proper-nouns.js";
 import { isObjectId } from "../git/ref-name.js";
 import type { MarkdownSyntax } from "../markdown/parse-markdown.js";
+import {
+  MIN_RECENCY_WEIGHT,
+  type Recency,
+  type RecencySkipReason,
+} from "./recency-model.js";
 import type { PrepareSkipReason } from "../prepare/prepare-doc.js";
 import { templateHash } from "../templates/count-templates.js";
 import {
@@ -34,7 +39,7 @@ import {
 } from "./build-index.js";
 import type { DocListingWarning } from "./list-docs.js";
 
-export const SAVED_INDEX_VERSION = 3;
+export const SAVED_INDEX_VERSION = 4;
 export const MAX_SAVED_LISTING_WARNINGS = 10_000;
 
 /** Longest string (UTF-16 code units) a saved index may hold. */
@@ -43,6 +48,8 @@ const MAX_STRING_LENGTH = 10_000;
 export interface SavedIndex {
   /** indexSettingsHash of the run. 64 lower-case hex characters. */
   readonly settingsHash: string;
+  /** How the docs were weighted in the run. */
+  readonly recency: Recency;
   readonly docs: readonly IndexedDoc[];
   /** Sorted, no duplicates. */
   readonly properNouns: readonly string[];
@@ -57,6 +64,13 @@ export interface SavedIndex {
   /** Every listing warning of the run, in listing order; null when there were more than MAX_SAVED_LISTING_WARNINGS. */
   readonly listingWarnings: readonly DocListingWarning[] | null;
 }
+
+const RECENCY_SKIP_REASONS: readonly string[] = [
+  "shallow-clone",
+  "no-history",
+  "unavailable",
+] satisfies readonly RecencySkipReason[];
+const MAX_HALF_LIFE_DAYS = 36_500;
 
 const OUTCOMES: readonly string[] = [
   "analysed",
@@ -140,6 +154,17 @@ function encodeWarning(warning: IndexWarning): unknown {
   }
 }
 
+function encodeRecency(recency: Recency): unknown {
+  if (recency.kind === "equal") {
+    return { kind: "equal", reason: recency.reason };
+  }
+  return {
+    kind: "weighted",
+    halfLifeDays: recency.halfLifeDays,
+    complete: recency.complete,
+  };
+}
+
 function encodeScope(scope: ScopeCounts): unknown {
   return {
     docs: scope.docs,
@@ -147,7 +172,11 @@ function encodeScope(scope: ScopeCounts): unknown {
       dimension,
       [...values].map(([value, count]) => [
         value,
-        { observations: count.observations, docs: count.docs },
+        {
+          observations: count.observations,
+          docs: count.docs,
+          weight: count.weight,
+        },
       ]),
     ]),
     dimensionDocs: [...scope.dimensionDocs],
@@ -195,12 +224,14 @@ export function savedIndexData(saved: SavedIndex): unknown {
   const data = {
     version: SAVED_INDEX_VERSION,
     settingsHash: saved.settingsHash,
+    recency: encodeRecency(saved.recency),
     docs: saved.docs.map((doc) => ({
       path: doc.path,
       blobId: doc.blobId,
       syntax: doc.syntax,
       outcome: doc.outcome,
       docType: encodeDocType(doc.docType),
+      weight: doc.weight,
     })),
     properNouns: [...saved.properNouns],
     properNounForms: [...saved.properNounForms],
@@ -301,6 +332,35 @@ function parseDocType(value: unknown): DocType | undefined {
   return undefined;
 }
 
+function parseRecency(value: unknown): Recency | undefined {
+  if (typeof value !== "object" || value === null) return undefined;
+  const kind = (value as Plain)["kind"];
+  if (kind === "equal") {
+    const plain = exact(value, ["kind", "reason"]);
+    if (plain === undefined) return undefined;
+    const reason = oneOf(plain["reason"], RECENCY_SKIP_REASONS);
+    if (reason === undefined) return undefined;
+    return { kind: "equal", reason: reason as RecencySkipReason };
+  }
+  if (kind === "weighted") {
+    const plain = exact(value, ["kind", "halfLifeDays", "complete"]);
+    if (plain === undefined) return undefined;
+    const halfLifeDays = plain["halfLifeDays"];
+    const complete = plain["complete"];
+    if (
+      typeof halfLifeDays !== "number" ||
+      !Number.isInteger(halfLifeDays) ||
+      halfLifeDays < 1 ||
+      halfLifeDays > MAX_HALF_LIFE_DAYS ||
+      typeof complete !== "boolean"
+    ) {
+      return undefined;
+    }
+    return { kind: "weighted", halfLifeDays, complete };
+  }
+  return undefined;
+}
+
 function parseDocs(value: unknown): readonly IndexedDoc[] | undefined {
   const items = list(value, MAX_MANIFEST_FILES);
   if (items === undefined) return undefined;
@@ -313,8 +373,18 @@ function parseDocs(value: unknown): readonly IndexedDoc[] | undefined {
       "syntax",
       "outcome",
       "docType",
+      "weight",
     ]);
     if (plain === undefined) return undefined;
+    const weight = plain["weight"];
+    if (
+      typeof weight !== "number" ||
+      !Number.isFinite(weight) ||
+      weight < MIN_RECENCY_WEIGHT ||
+      weight > 1
+    ) {
+      return undefined;
+    }
     const path = plain["path"];
     const blobId = plain["blobId"];
     if (typeof path !== "string" || typeof blobId !== "string") {
@@ -342,6 +412,7 @@ function parseDocs(value: unknown): readonly IndexedDoc[] | undefined {
       syntax: syntax as MarkdownSyntax,
       outcome: outcome as IndexedDocOutcome,
       docType,
+      weight,
     });
   }
   return docs;
@@ -399,12 +470,21 @@ function hasControlCharacter(value: string): boolean {
 }
 
 function parseValueCount(value: unknown): ValueCount | undefined {
-  const plain = exact(value, ["observations", "docs"]);
+  const plain = exact(value, ["observations", "docs", "weight"]);
   if (plain === undefined) return undefined;
   const observations = count(plain["observations"]);
   const docs = count(plain["docs"]);
+  const weight = plain["weight"];
   if (observations === undefined || docs === undefined) return undefined;
-  return { observations, docs };
+  if (
+    typeof weight !== "number" ||
+    !Number.isFinite(weight) ||
+    weight < 0 ||
+    weight > observations
+  ) {
+    return undefined;
+  }
+  return { observations, docs, weight };
 }
 
 function parseDimensions(value: unknown): DimensionCounts | undefined {
@@ -800,6 +880,7 @@ export function parseSavedIndex(data: unknown): SavedIndex | undefined {
   const plain = exact(data, [
     "version",
     "settingsHash",
+    "recency",
     "docs",
     "properNouns",
     "properNounForms",
@@ -820,6 +901,7 @@ export function parseSavedIndex(data: unknown): SavedIndex | undefined {
   ) {
     return undefined;
   }
+  const recency = parseRecency(plain["recency"]);
   const docs = parseDocs(plain["docs"]);
   const properNouns = parseProperNouns(plain["properNouns"]);
   const properNounForms = parseProperNounForms(plain["properNounForms"]);
@@ -841,6 +923,7 @@ export function parseSavedIndex(data: unknown): SavedIndex | undefined {
           parseListingWarning,
         );
   if (
+    recency === undefined ||
     docs === undefined ||
     properNouns === undefined ||
     properNounForms === undefined ||
@@ -855,6 +938,7 @@ export function parseSavedIndex(data: unknown): SavedIndex | undefined {
   }
   return {
     settingsHash,
+    recency,
     docs,
     properNouns,
     properNounForms,
