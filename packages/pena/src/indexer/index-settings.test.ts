@@ -80,7 +80,7 @@ describe("indexSettingsHash", () => {
     );
   });
 
-  it("ignores threshold, minDocs, tuning and prodBranch", () => {
+  it("ignores threshold, minDocs, the other tuning values and prodBranch", () => {
     expect(hash({ threshold: BASE.threshold + 0.1 })).toBe(hash());
     expect(hash({ minDocs: BASE.minDocs + 5 })).toBe(hash());
     expect(hash({ prodBranch: "release" })).toBe(hash());
@@ -89,9 +89,16 @@ describe("indexSettingsHash", () => {
         tuning: {
           ...BASE.tuning,
           historyMaxCommits: 1,
-          recencyHalfLifeDays: 1,
         },
       }),
     ).toBe(hash());
+  });
+
+  it("changes with the recency half-life", () => {
+    const withHalfLife = (days: number): string =>
+      hash({ tuning: { ...BASE.tuning, recencyHalfLifeDays: days } });
+    expect(withHalfLife(365)).not.toBe(hash());
+    expect(withHalfLife(365)).not.toBe(withHalfLife(366));
+    expect(withHalfLife(BASE.tuning.recencyHalfLifeDays)).toBe(hash());
   });
 });

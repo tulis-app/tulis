@@ -20,7 +20,11 @@ function scope(
 ): ScopeCounts {
   const byValue = new Map<string, ValueCount>();
   for (const [value, observations, valueDocs] of values) {
-    byValue.set(value, { observations, docs: valueDocs });
+    byValue.set(value, {
+      observations,
+      docs: valueDocs,
+      weight: observations,
+    });
   }
   return {
     docs,

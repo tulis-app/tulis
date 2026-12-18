@@ -12,6 +12,10 @@
     "docTypeMinDocs": 5,
     "frontmatterKey": null
   },
+  "recency": {
+    "kind": "equal",
+    "reason": "no-history"
+  },
   "totals": {
     "listedDocs": 12,
     "analysedDocs": 12,

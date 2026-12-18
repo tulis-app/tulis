@@ -8,6 +8,8 @@ import { isStillTitle } from "./settle-heading-case.js";
 export interface ValueCount {
   readonly observations: number;
   readonly docs: number;
+  /** Observations times each doc's recency weight, summed. */
+  readonly weight: number;
 }
 /** Dimension to value to count, both sorted. */
 export type DimensionCounts = ReadonlyMap<
@@ -129,6 +131,8 @@ export function settleCounts(
 export interface CountedDoc {
   readonly docType: DocType;
   readonly counts: ObservationCounts;
+  /** The doc's recency weight, in [MIN_RECENCY_WEIGHT, 1]. */
+  readonly weight: number;
 }
 
 class ScopeBuilder {
@@ -136,7 +140,7 @@ class ScopeBuilder {
   readonly dimensions = new Map<string, Map<string, ValueCount>>();
   readonly dimensionDocs = new Map<string, number>();
 
-  add(counts: ObservationCounts): void {
+  add(counts: ObservationCounts, weight: number): void {
     this.docs += 1;
     for (const [dimension, values] of counts) {
       let target = this.dimensions.get(dimension);
@@ -153,6 +157,7 @@ class ScopeBuilder {
         target.set(value, {
           observations: (before?.observations ?? 0) + observations,
           docs: (before?.docs ?? 0) + 1,
+          weight: (before?.weight ?? 0) + observations * weight,
         });
       }
     }
@@ -201,7 +206,7 @@ export function countDocs(docs: Iterable<CountedDoc>): IndexCounts {
   const types = new Map<string, TypeBuilder>();
   let untypedDocs = 0;
   for (const doc of docs) {
-    repo.add(doc.counts);
+    repo.add(doc.counts, doc.weight);
     if (doc.docType.from === "none") {
       untypedDocs += 1;
       continue;
@@ -211,7 +216,7 @@ export function countDocs(docs: Iterable<CountedDoc>): IndexCounts {
       builder = new TypeBuilder();
       types.set(doc.docType.type, builder);
     }
-    builder.add(doc.counts);
+    builder.add(doc.counts, doc.weight);
     if (doc.docType.from === "frontmatter") {
       builder.frontmatter += 1;
     } else if (doc.docType.from === "folder") {

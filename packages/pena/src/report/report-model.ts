@@ -1,3 +1,5 @@
+import type { Recency } from "../indexer/recency-model.js";
+
 /**
  * The house style report as plain data: what Pena learned from prod, with
  * counts and evidence pointers. The report model builds it from the index,
@@ -28,7 +30,8 @@ export interface EvidencePointer {
 }
 
 /**
- * convention: the top value has at least `threshold` of the observations and
+ * convention: the top value has at least `threshold` of the weighted
+ * observations (each doc's observations count by its recency weight) and
  * appears in at least `minDocs` docs, with no tie at the top.
  * too-few-docs: too little data to judge.
  * no-clear-convention: enough data, but no value wins.
@@ -40,7 +43,7 @@ export interface ReportValue {
   readonly value: string;
   readonly observations: number;
   readonly docs: number;
-  /** observations / the dimension's total observations, 0 to 1. */
+  /** This value's recency weight / the dimension's total weight, 0 to 1. */
   readonly share: number;
   /** In path order; empty until evidence is attached, and for values that get none. */
   readonly evidence: readonly EvidencePointer[];
@@ -61,7 +64,7 @@ export interface ReportDimension {
   readonly totalObservations: number;
   /** Distinct docs with any observation in this dimension. */
   readonly docs: number;
-  /** Most observations first, then most docs, then value name; at most MAX_VALUES_SHOWN. */
+  /** Most weight first, then most observations, then most docs, then value name; at most MAX_VALUES_SHOWN. */
   readonly values: readonly ReportValue[];
   /** Values left out past MAX_VALUES_SHOWN, and their observations. */
   readonly otherValues: number;
@@ -147,6 +150,8 @@ export interface HouseStyleReport {
     readonly docTypeMinDocs: number;
     readonly frontmatterKey: string | undefined;
   };
+  /** How the docs were weighted by when they last changed. */
+  readonly recency: Recency;
   readonly totals: ReportTotals;
   /** Set when analysedDocs < minDocs; the report still lists what it found. */
   readonly tooFewDocs:

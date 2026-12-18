@@ -36,9 +36,11 @@ interface SortedValue {
   readonly value: string;
   readonly observations: number;
   readonly docs: number;
+  readonly weight: number;
 }
 
 function compareValues(a: SortedValue, b: SortedValue): number {
+  if (a.weight !== b.weight) return b.weight - a.weight;
   if (a.observations !== b.observations) return b.observations - a.observations;
   if (a.docs !== b.docs) return b.docs - a.docs;
   if (a.value < b.value) return -1;
@@ -63,22 +65,27 @@ export function decideDimension(
 ): ReportDimension {
   const sorted: SortedValue[] = [];
   let totalObservations = 0;
+  let totalWeight = 0;
   for (const [value, count] of values) {
-    sorted.push({ value, observations: count.observations, docs: count.docs });
+    sorted.push({
+      value,
+      observations: count.observations,
+      docs: count.docs,
+      weight: count.weight,
+    });
     totalObservations += count.observations;
+    totalWeight += count.weight;
   }
   sorted.sort(compareValues);
 
   const top = sorted[0];
   const second = sorted[1];
   const topShare =
-    top === undefined || totalObservations === 0
-      ? 0
-      : top.observations / totalObservations;
+    top === undefined || totalWeight === 0 ? 0 : top.weight / totalWeight;
   const tie =
     top !== undefined &&
     second !== undefined &&
-    second.observations === top.observations;
+    second.weight >= top.weight * (1 - 1e-9);
   const topClear =
     top !== undefined && !tie && topShare >= settings.threshold - 1e-9;
 
@@ -101,8 +108,7 @@ export function decideDimension(
       value: entry.value,
       observations: entry.observations,
       docs: entry.docs,
-      share:
-        totalObservations === 0 ? 0 : entry.observations / totalObservations,
+      share: totalWeight === 0 ? 0 : entry.weight / totalWeight,
       evidence: [],
       spelling: undefined,
     }));
@@ -317,6 +323,7 @@ export function buildHouseStyleReport(
       docTypeMinDocs: config.tuning.docTypeMinDocs,
       frontmatterKey: config.docTypes.frontmatterKey,
     },
+    recency: index.recency,
     totals: {
       listedDocs: stats.docs,
       analysedDocs,

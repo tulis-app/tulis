@@ -224,32 +224,57 @@ describe("the end-to-end fixture", () => {
     expect(valueCount(repo, "term.sign-in", "sign in")).toEqual({
       observations: 1,
       docs: 1,
+      weight: 1,
     });
     expect(valueCount(repo, "term.sign-in", "log in")).toEqual({
       observations: 5,
       docs: 3,
+      weight: 5,
     });
     expect(valueCount(guide, "term.sign-in", "sign in")).toEqual({
       observations: 1,
       docs: 1,
+      weight: 1,
     });
     expect(valueCount(guide, "term.sign-in", "log in")).toEqual({
       observations: 1,
       docs: 1,
+      weight: 1,
     });
     expect(valueCount(ref, "term.sign-in", "log in")).toEqual({
       observations: 4,
       docs: 2,
+      weight: 4,
     });
     expect(valueCount(ref, "term.sign-in", "sign in")).toBeUndefined();
 
     const h1 = (scope: ScopeCounts | undefined, value: string) =>
       valueCount(scope, "heading.case.h1", value);
-    expect(h1(repo, "sentence")).toEqual({ observations: 3, docs: 3 });
-    expect(h1(repo, "title")).toEqual({ observations: 1, docs: 1 });
-    expect(h1(guide, "sentence")).toEqual({ observations: 1, docs: 1 });
-    expect(h1(guide, "title")).toEqual({ observations: 1, docs: 1 });
-    expect(h1(ref, "sentence")).toEqual({ observations: 2, docs: 2 });
+    expect(h1(repo, "sentence")).toEqual({
+      observations: 3,
+      docs: 3,
+      weight: 3,
+    });
+    expect(h1(repo, "title")).toEqual({
+      observations: 1,
+      docs: 1,
+      weight: 1,
+    });
+    expect(h1(guide, "sentence")).toEqual({
+      observations: 1,
+      docs: 1,
+      weight: 1,
+    });
+    expect(h1(guide, "title")).toEqual({
+      observations: 1,
+      docs: 1,
+      weight: 1,
+    });
+    expect(h1(ref, "sentence")).toEqual({
+      observations: 2,
+      docs: 2,
+      weight: 2,
+    });
     expect(h1(ref, "title")).toBeUndefined();
     for (const scope of [repo, guide, ref]) {
       expect(scope?.dimensions.has("heading.case.h2plus")).toBe(false);

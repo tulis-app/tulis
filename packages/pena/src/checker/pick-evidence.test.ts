@@ -62,6 +62,7 @@ function doc(
     syntax: "markdown",
     outcome: "analysed",
     docType: type === undefined ? undefined : { from: "frontmatter", type },
+    weight: 1,
     ...rest,
   };
 }

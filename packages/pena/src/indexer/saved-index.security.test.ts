@@ -30,6 +30,7 @@ const SECOND_HASH = sha(SECOND ?? "");
 
 const GOOD: SavedIndex = {
   settingsHash: HASH,
+  recency: { kind: "weighted", halfLifeDays: 730, complete: true },
   docs: [
     {
       path: "docs/a.md",
@@ -37,6 +38,7 @@ const GOOD: SavedIndex = {
       syntax: "markdown",
       outcome: "analysed",
       docType: { from: "rule", type: "cli", rule: 0 },
+      weight: 1,
     },
     {
       path: "docs/b.md",
@@ -44,6 +46,7 @@ const GOOD: SavedIndex = {
       syntax: "mdx",
       outcome: "skipped",
       docType: undefined,
+      weight: 1,
     },
   ],
   properNouns: ["alpha", "beta"],
@@ -52,7 +55,7 @@ const GOOD: SavedIndex = {
     repo: {
       docs: 1,
       dimensions: new Map([
-        ["d1", new Map([["v1", { observations: 2, docs: 1 }]])],
+        ["d1", new Map([["v1", { observations: 2, docs: 1, weight: 1.5 }]])],
         ["d2", new Map()],
       ]),
       dimensionDocs: new Map([
@@ -148,11 +151,163 @@ describe("parseSavedIndex control", () => {
   });
 });
 
+const WEIGHT = ["counts", "repo", "dimensions", 0, 1, 0, 1, "weight"];
+
+describe("value count weights", () => {
+  it("keeps a weight exactly", () => {
+    const parsed = parseSavedIndex(good());
+    expect(parsed?.counts.repo.dimensions.get("d1")?.get("v1")?.weight).toBe(
+      1.5,
+    );
+  });
+
+  it("accepts the ends of the range: 0 and the observation count", () => {
+    for (const weight of [0, 2]) {
+      const data = good();
+      set(data, WEIGHT, weight);
+      expect(
+        parseSavedIndex(data)?.counts.repo.dimensions.get("d1")?.get("v1")
+          ?.weight,
+      ).toBe(weight);
+    }
+  });
+
+  it("refuses a weight that is negative, above its observations or not finite", () => {
+    refused(WEIGHT, -0.5);
+    refused(WEIGHT, 2.0000001);
+    refused(WEIGHT, Number.NaN);
+    refused(WEIGHT, Infinity);
+    refused(WEIGHT, null);
+  });
+
+  it("refuses a weight that is a string or missing", () => {
+    refused(WEIGHT, "1");
+    refused(WEIGHT, undefined);
+    const data = good();
+    const count = (
+      (data["counts"] as Record<string, unknown>)["repo"] as {
+        dimensions: [string, [string, Record<string, unknown>][]][];
+      }
+    ).dimensions[0]?.[1][0]?.[1];
+    delete count?.["weight"];
+    expect(parseSavedIndex(data)).toBeUndefined();
+  });
+
+  it("refuses a version 3 file, which has no weights", () => {
+    const data = good();
+    set(data, ["version"], 3);
+    expect(parseSavedIndex(data)).toBeUndefined();
+  });
+
+  it("writes the keys in order: observations, docs, weight", () => {
+    const data = good();
+    const counts = (
+      (data["counts"] as Record<string, unknown>)["repo"] as {
+        dimensions: [string, [string, Record<string, unknown>][]][];
+      }
+    ).dimensions[0]?.[1][0]?.[1];
+    expect(Object.keys(counts ?? {})).toEqual([
+      "observations",
+      "docs",
+      "weight",
+    ]);
+  });
+});
+
+describe("recency", () => {
+  it("round trips each kind", () => {
+    for (const recency of [
+      { kind: "weighted", halfLifeDays: 1, complete: false },
+      { kind: "weighted", halfLifeDays: 36_500, complete: true },
+      { kind: "equal", reason: "shallow-clone" },
+      { kind: "equal", reason: "no-history" },
+      { kind: "equal", reason: "unavailable" },
+    ] as const) {
+      const saved: SavedIndex = { ...GOOD, recency };
+      const data = JSON.parse(JSON.stringify(savedIndexData(saved))) as unknown;
+      expect(parseSavedIndex(data)?.recency).toEqual(recency);
+    }
+  });
+
+  it("writes keys in order", () => {
+    const data = good();
+    expect(Object.keys(data["recency"] as object)).toEqual([
+      "kind",
+      "halfLifeDays",
+      "complete",
+    ]);
+  });
+
+  it("refuses an unknown kind, an unknown reason and extra or missing keys", () => {
+    refused(["recency", "kind"], "other");
+    refused(["recency", "kind"], undefined);
+    refused(["recency"], { kind: "equal", reason: "later" });
+    refused(["recency"], { kind: "equal", reason: 5 });
+    refused(["recency"], { kind: "equal" });
+    refused(["recency"], { kind: "equal", reason: "no-history", extra: 1 });
+    refused(["recency"], { kind: "weighted", halfLifeDays: 730 });
+    refused(["recency"], {
+      kind: "weighted",
+      halfLifeDays: 730,
+      complete: true,
+      reason: "no-history",
+    });
+    refused(["recency"], { kind: "weighted", reason: "no-history" });
+  });
+
+  it("refuses a bad half-life or complete flag", () => {
+    for (const halfLifeDays of [0, -1, 1.5, 36_501, Number.NaN, "730", null]) {
+      refused(["recency", "halfLifeDays"], halfLifeDays);
+    }
+    for (const complete of ["true", 1, null, undefined]) {
+      refused(["recency", "complete"], complete);
+    }
+  });
+
+  it("refuses recency that is not an object", () => {
+    for (const value of [null, undefined, "weighted", 1, [], ["equal"]]) {
+      refused(["recency"], value);
+    }
+  });
+});
+
+describe("doc weights", () => {
+  it("keeps the weights of the docs", () => {
+    const data = good();
+    set(data, ["docs", 0, "weight"], 0.25);
+    set(data, ["docs", 1, "weight"], 0.001);
+    expect(parseSavedIndex(data)?.docs.map((doc) => doc.weight)).toEqual([
+      0.25, 0.001,
+    ]);
+  });
+
+  it("refuses a weight of 0, above 1, below the least, not finite, a string or missing", () => {
+    for (const weight of [
+      0,
+      0.0009,
+      1.0000001,
+      -1,
+      Number.NaN,
+      Infinity,
+      "1",
+      null,
+      undefined,
+    ]) {
+      refused(["docs", 0, "weight"], weight);
+    }
+  });
+
+  it("refuses a bad weight on a doc that was not analysed", () => {
+    refused(["docs", 1, "weight"], 2);
+  });
+});
+
 describe("top level", () => {
   it("refuses a wrong version", () => {
     refused(["version"], 1);
     refused(["version"], 2);
-    refused(["version"], 4);
+    refused(["version"], 3);
+    refused(["version"], 5);
     refused(["version"], "2");
     refused(["version"], undefined);
   });
