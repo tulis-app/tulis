@@ -400,3 +400,64 @@ describe("findPendingGroups: ids", () => {
     }
   });
 });
+
+describe("findPendingGroups: spelling keys", () => {
+  it("leaves out add-on and addon, which are one word to the matcher", () => {
+    expect(
+      find({ templates: templates(templatePair("add-on", "addon", 4)) }).groups,
+    ).toEqual([]);
+  });
+
+  it("leaves out a pair that a verb-noun group covers by spelling key", () => {
+    const addon: VariantGroup = {
+      id: "addon",
+      kind: "verb-noun",
+      noun: "add-on",
+      verb: "add on",
+      source: "seed",
+    };
+    const pair = templates(templatePair("addon", "add on", 4));
+    expect(find({ templates: pair }).groups).toHaveLength(0);
+    expect(find({ templates: pair, groups: [addon] }).groups).toEqual([]);
+    const other = templates(templatePair("addon", "plugin", 4));
+    expect(find({ templates: other, groups: [addon] }).groups).toHaveLength(1);
+  });
+
+  it("leaves out words with the same key written with a hyphen and a space", () => {
+    expect(
+      find({ candidates: [candidate("log-in", "log in", 5)] }).groups,
+    ).toEqual([]);
+  });
+});
+
+describe("findPendingGroups: words variants.yaml can't hold", () => {
+  const bidi = String.fromCodePoint(0x202e);
+
+  it("keeps a 100-character word and drops a 101-character word", () => {
+    const kept = find({
+      candidates: [candidate("a".repeat(100), "bravo", 3)],
+    });
+    expect(kept.groups).toHaveLength(1);
+    const dropped = find({
+      candidates: [candidate("a".repeat(101), "bravo", 3)],
+    });
+    expect(dropped).toEqual({ groups: [], overLimit: 0 });
+  });
+
+  it("drops a word with a text-direction control", () => {
+    const result = find({
+      candidates: [candidate(`ab${bidi}cd`, "bravo", 3)],
+    });
+    expect(result).toEqual({ groups: [], overLimit: 0 });
+  });
+
+  it("does not count a dropped pair towards the limit", () => {
+    const long = candidate("a".repeat(101), "bravo", 9);
+    const others = Array.from({ length: MAX_PENDING_GROUPS }, (_, i) =>
+      candidate(`word${letters(i)}`, `zebra${letters(i)}`, 2),
+    );
+    const result = find({ candidates: [long, ...others] });
+    expect(result.groups).toHaveLength(MAX_PENDING_GROUPS);
+    expect(result.overLimit).toBe(0);
+  });
+});

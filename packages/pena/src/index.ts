@@ -701,9 +701,18 @@ export type {
 } from "./history/history-pass.js";
 export { updatePendingGroups } from "./discovery/pending-pass.js";
 export type { PendingPassOptions } from "./discovery/pending-pass.js";
-export { readPendingGroups } from "./cache/pending-state.js";
+export {
+  readPendingGroups,
+  readSavedPendingGroups,
+} from "./cache/pending-state.js";
 export { findTemplateVariants } from "./templates/template-variants.js";
 export { findPendingGroups } from "./discovery/pending-groups.js";
+export {
+  currentPendingGroups,
+  isSettledPair,
+  seedGroupsSwitchedOff,
+  toConfirmedGroup,
+} from "./discovery/pending-review.js";
 export type { PendingGroupInput } from "./discovery/pending-groups.js";
 export {
   MAX_PENDING_GROUPS,
