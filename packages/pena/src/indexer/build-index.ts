@@ -427,17 +427,6 @@ export async function buildIndex(
   });
   const resolver = createDocTypeResolver(config);
 
-  // The dates are read while the blobs are analysed, and awaited before counting.
-  const pendingWeights = startWeights(runner, {
-    prodCommit: prod.commit,
-    paths: new Set(listing.docs.map((doc) => doc.path)),
-    halfLifeDays: config.tuning.recencyHalfLifeDays,
-    shallow,
-    timeLimitMs: options.recencyTimeLimitMs,
-  });
-  // If the analysis fails first, nobody awaits this: keep it from going unhandled.
-  pendingWeights.catch(() => undefined);
-
   const blobs = uniqueBlobs(listing.docs);
   const summaries = new Map<string, BlobSummary>();
   let fromCache = 0;
@@ -457,6 +446,19 @@ export async function buildIndex(
         : { productNames: options.productNames }),
     }),
   );
+  // The dates are read while the blobs are analysed, and awaited before counting.
+  // Started last, with nothing that can throw before the try block, because buildIndex
+  // must never settle while this read's git process is still running.
+  const pendingWeights = startWeights(runner, {
+    prodCommit: prod.commit,
+    paths: new Set(listing.docs.map((doc) => doc.path)),
+    halfLifeDays: config.tuning.recencyHalfLifeDays,
+    shallow,
+    timeLimitMs: options.recencyTimeLimitMs,
+  });
+  // If the analysis fails first, nobody awaits this: keep it from going unhandled.
+  pendingWeights.catch(() => undefined);
+
   let reader: BlobReader | undefined;
   try {
     reader = openBlobReader(runner, { maxBlobBytes: config.maxFileSize });
@@ -508,13 +510,17 @@ export async function buildIndex(
 
     await runLimited(blobs, MAX_BLOBS_IN_FLIGHT, processBlob);
   } catch (error) {
-    // The real error wins over any failure to close.
-    await Promise.allSettled([pool.close(), reader?.close()]);
+    // The real error wins over any failure to close. The date read is waited for too.
+    await Promise.allSettled([pool.close(), reader?.close(), pendingWeights]);
     throw error;
   }
   // After success, a failure to close is reported.
-  const closing = await Promise.allSettled([pool.close(), reader.close()]);
-  for (const result of closing) {
+  const closing = await Promise.allSettled([
+    pool.close(),
+    reader.close(),
+    pendingWeights,
+  ]);
+  for (const result of closing.slice(0, 2)) {
     if (result.status === "rejected") throw result.reason as unknown;
   }
 

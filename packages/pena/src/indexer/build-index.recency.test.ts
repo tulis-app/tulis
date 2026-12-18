@@ -1,5 +1,5 @@
 import { cloneTestRepo, createTestRepo, type TestRepo } from "@tulis/testkit";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { createCacheKey } from "../cache/cache-key.js";
 import { findCacheLocation } from "../cache/cache-location.js";
 import { openCache } from "../cache/open-cache.js";
@@ -11,6 +11,47 @@ import { findGit, type GitExecutable } from "../git/find-git.js";
 import { createGitRunner, type GitRunner } from "../git/git-runner.js";
 import { buildIndex, type BuiltIndex } from "./build-index.js";
 import { parseSavedIndex } from "./saved-index.js";
+
+interface Hooks {
+  failAnalyse: boolean;
+  failClose: boolean;
+  /** Runs before each analysis, so a test can wait for something first. */
+  beforeAnalyse: (() => Promise<void>) | undefined;
+  /** Runs when the analyser is closed. */
+  onClose: (() => void) | undefined;
+}
+
+const hooks = vi.hoisted((): Hooks => ({
+  failAnalyse: false,
+  failClose: false,
+  beforeAnalyse: undefined,
+  onClose: undefined,
+}));
+
+// Wraps the real analyser so a test can make it fail; off by default.
+vi.mock("./doc-analyser.js", async (importOriginal) => {
+  const original = await importOriginal<typeof import("./doc-analyser.js")>();
+  return {
+    ...original,
+    createDocAnalyser: (
+      options: Parameters<typeof original.createDocAnalyser>[0],
+    ) => {
+      const real = original.createDocAnalyser(options);
+      return {
+        analyse: async (text: string, syntax: "markdown" | "mdx") => {
+          await hooks.beforeAnalyse?.();
+          if (hooks.failAnalyse) throw new Error("analyse failed");
+          return await real.analyse(text, syntax);
+        },
+        close: async () => {
+          hooks.onClose?.();
+          await real.close();
+          if (hooks.failClose) throw new Error("close failed");
+        },
+      };
+    },
+  };
+});
 
 // Each test indexes a real repo through worker threads: 60 seconds each.
 const T = 60_000;
@@ -37,6 +78,10 @@ beforeAll(async () => {
 });
 
 afterEach(() => {
+  hooks.failAnalyse = false;
+  hooks.failClose = false;
+  hooks.beforeAnalyse = undefined;
+  hooks.onClose = undefined;
   for (const repo of repos) repo.cleanup();
   repos = [];
 });
@@ -395,6 +440,81 @@ describe("buildIndex recency", () => {
         expect(again.prod.commit).toBe(first.prod.commit);
         expect(again.freshness).not.toBe("unchanged");
         expect(again.recency).toEqual({ kind: "equal", reason: "unavailable" });
+      },
+    );
+  });
+
+  describe("while the date read's git process is still running", () => {
+    /**
+     * A runner whose `git log` children exit only 300 ms after the analyser is
+     * closed, and a hook that holds the analysis until one has started. A build
+     * that settles without waiting for the date read then settles while a child
+     * is still running.
+     */
+    async function slowLogs(): Promise<{
+      runner: GitRunner;
+      logs: { exited: boolean }[];
+    }> {
+      const repo = await twoAges();
+      const real = createGitRunner(git, repo.dir);
+      const logs: { exited: boolean }[] = [];
+      let release = (): void => undefined;
+      const released = new Promise<void>((resolve) => {
+        release = resolve;
+      });
+      const runner: GitRunner = {
+        ...real,
+        start: (command, args, options) => {
+          const child = real.start(command, args, options);
+          if (command !== "log") return child;
+          const record = { exited: false };
+          logs.push(record);
+          return {
+            ...child,
+            exited: child.exited.then(async (exit) => {
+              await released;
+              record.exited = true;
+              return exit;
+            }),
+          };
+        },
+      };
+      hooks.onClose = () => {
+        setTimeout(release, 300);
+      };
+      hooks.beforeAnalyse = async () => {
+        for (let i = 0; i < 400 && logs.length === 0; i++) {
+          await new Promise((resolve) => setTimeout(resolve, 5));
+        }
+      };
+      return { runner, logs };
+    }
+
+    it(
+      "waits for it before rejecting with the real error",
+      { timeout: T },
+      async () => {
+        const { runner, logs } = await slowLogs();
+        hooks.failAnalyse = true;
+        await expect(
+          buildIndex({ runner, config: CONFIG, groups: [], workers: 1 }),
+        ).rejects.toThrow("analyse failed");
+        expect(logs.length).toBeGreaterThan(0);
+        expect(logs.every((log) => log.exited)).toBe(true);
+      },
+    );
+
+    it(
+      "waits for it before rejecting with a close failure",
+      { timeout: T },
+      async () => {
+        const { runner, logs } = await slowLogs();
+        hooks.failClose = true;
+        await expect(
+          buildIndex({ runner, config: CONFIG, groups: [], workers: 1 }),
+        ).rejects.toThrow("close failed");
+        expect(logs.length).toBeGreaterThan(0);
+        expect(logs.every((log) => log.exited)).toBe(true);
       },
     );
   });
