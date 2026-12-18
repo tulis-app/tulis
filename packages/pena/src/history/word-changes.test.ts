@@ -28,6 +28,7 @@ describe("findWordChanges: replacements", () => {
           after: "Log in",
           line: 1,
           inCode: false,
+          inMarkup: false,
           nextToPrevious: false,
         },
       ],
@@ -44,6 +45,7 @@ describe("findWordChanges: replacements", () => {
         after: "Click",
         line: 1,
         inCode: false,
+        inMarkup: false,
         nextToPrevious: false,
       },
     ]);
@@ -57,6 +59,7 @@ describe("findWordChanges: replacements", () => {
         after: "C",
         line: 3,
         inCode: false,
+        inMarkup: false,
         nextToPrevious: false,
       },
     ]);
@@ -70,6 +73,7 @@ describe("findWordChanges: replacements", () => {
         after: "new",
         line: 1,
         inCode: false,
+        inMarkup: false,
         nextToPrevious: false,
       },
       {
@@ -77,6 +81,7 @@ describe("findWordChanges: replacements", () => {
         after: "new",
         line: 3,
         inCode: false,
+        inMarkup: false,
         nextToPrevious: false,
       },
     ]);
@@ -92,6 +97,7 @@ describe("findWordChanges: replacements", () => {
         after: "added",
         line: 1,
         inCode: false,
+        inMarkup: false,
         nextToPrevious: false,
       },
       {
@@ -99,6 +105,7 @@ describe("findWordChanges: replacements", () => {
         after: "new",
         line: 3,
         inCode: false,
+        inMarkup: false,
         nextToPrevious: false,
       },
     ]);
@@ -111,6 +118,7 @@ describe("findWordChanges: replacements", () => {
         after: "login",
         line: 1,
         inCode: false,
+        inMarkup: false,
         nextToPrevious: false,
       },
     ]);
@@ -123,6 +131,7 @@ describe("findWordChanges: replacements", () => {
         after: "email",
         line: 1,
         inCode: false,
+        inMarkup: false,
         nextToPrevious: false,
       },
     ]);
@@ -135,6 +144,7 @@ describe("findWordChanges: replacements", () => {
         after: "setup",
         line: 1,
         inCode: false,
+        inMarkup: false,
         nextToPrevious: false,
       },
     ]);
@@ -149,6 +159,7 @@ describe("findWordChanges: additions and removals", () => {
         after: "new",
         line: 1,
         inCode: false,
+        inMarkup: false,
         nextToPrevious: false,
       },
     ]);
@@ -163,6 +174,7 @@ describe("findWordChanges: additions and removals", () => {
         after: "",
         line: 2,
         inCode: false,
+        inMarkup: false,
         nextToPrevious: false,
       },
     ]);
@@ -191,6 +203,7 @@ describe("findWordChanges: additions and removals", () => {
         after: "new para",
         line: 3,
         inCode: false,
+        inMarkup: false,
         nextToPrevious: false,
       },
     ]);
@@ -203,6 +216,7 @@ describe("findWordChanges: additions and removals", () => {
         after: "",
         line: 3,
         inCode: false,
+        inMarkup: false,
         nextToPrevious: false,
       },
     ]);
@@ -242,6 +256,7 @@ describe("findWordChanges: limits", () => {
           after: "",
           line: 1,
           inCode: false,
+          inMarkup: false,
           nextToPrevious: false,
         },
       ],
@@ -285,6 +300,7 @@ describe("findWordChanges: limits", () => {
         after: "Log in",
         line: 1,
         inCode: false,
+        inMarkup: false,
         nextToPrevious: false,
       },
     ]);
@@ -353,6 +369,7 @@ describe("findWordChanges: odd input", () => {
         after: "new",
         line: 4,
         inCode: false,
+        inMarkup: false,
         nextToPrevious: false,
       },
     ]);
@@ -365,6 +382,7 @@ function marks(before: string, after: string) {
     before: change.before,
     after: change.after,
     inCode: change.inCode,
+    inMarkup: change.inMarkup,
     nextToPrevious: change.nextToPrevious,
   }));
 }
@@ -374,7 +392,13 @@ describe("findWordChanges: code marks", () => {
     expect(
       marks("Run `npm install foo` first.", "Run `npm install bar` first."),
     ).toEqual([
-      { before: "foo", after: "bar", inCode: true, nextToPrevious: false },
+      {
+        before: "foo",
+        after: "bar",
+        inCode: true,
+        inMarkup: false,
+        nextToPrevious: false,
+      },
     ]);
   });
 
@@ -399,7 +423,13 @@ describe("findWordChanges: code marks", () => {
       "Press it.\n```\ncode\n```",
     );
     expect(result).toEqual([
-      { before: "Click", after: "Press", inCode: false, nextToPrevious: false },
+      {
+        before: "Click",
+        after: "Press",
+        inCode: false,
+        inMarkup: false,
+        nextToPrevious: false,
+      },
     ]);
   });
 
@@ -409,14 +439,26 @@ describe("findWordChanges: code marks", () => {
       "Run `npm install` now.",
     );
     expect(result).toEqual([
-      { before: "foo", after: "", inCode: true, nextToPrevious: false },
+      {
+        before: "foo",
+        after: "",
+        inCode: true,
+        inMarkup: false,
+        nextToPrevious: false,
+      },
     ]);
   });
 
   it("does not mark a pure removal just outside inline code", () => {
     const result = marks("Run `npm` very now.", "Run `npm` now.");
     expect(result).toEqual([
-      { before: "very", after: "", inCode: false, nextToPrevious: false },
+      {
+        before: "very",
+        after: "",
+        inCode: false,
+        inMarkup: false,
+        nextToPrevious: false,
+      },
     ]);
   });
 
@@ -437,6 +479,7 @@ describe("findWordChanges: joined pieces", () => {
         before: "Click the",
         after: "Select",
         inCode: false,
+        inMarkup: false,
         nextToPrevious: false,
       },
     ]);
@@ -466,8 +509,20 @@ describe("findWordChanges: joined pieces", () => {
     expect(
       marks("is this for of log in in the", "is this for of login in the"),
     ).toEqual([
-      { before: "log", after: "login", inCode: false, nextToPrevious: false },
-      { before: "in", after: "", inCode: false, nextToPrevious: true },
+      {
+        before: "log",
+        after: "login",
+        inCode: false,
+        inMarkup: false,
+        nextToPrevious: false,
+      },
+      {
+        before: "in",
+        after: "",
+        inCode: false,
+        inMarkup: false,
+        nextToPrevious: true,
+      },
     ]);
   });
 
@@ -475,8 +530,20 @@ describe("findWordChanges: joined pieces", () => {
     expect(
       marks("is this for of login in the", "is this for of log in in the"),
     ).toEqual([
-      { before: "login", after: "log", inCode: false, nextToPrevious: false },
-      { before: "", after: "in", inCode: false, nextToPrevious: true },
+      {
+        before: "login",
+        after: "log",
+        inCode: false,
+        inMarkup: false,
+        nextToPrevious: false,
+      },
+      {
+        before: "",
+        after: "in",
+        inCode: false,
+        inMarkup: false,
+        nextToPrevious: true,
+      },
     ]);
   });
 
@@ -484,22 +551,58 @@ describe("findWordChanges: joined pieces", () => {
     expect(
       marks("is this log in in in the", "is this login in in the"),
     ).toEqual([
-      { before: "log", after: "login", inCode: false, nextToPrevious: false },
-      { before: "in", after: "", inCode: false, nextToPrevious: true },
+      {
+        before: "log",
+        after: "login",
+        inCode: false,
+        inMarkup: false,
+        nextToPrevious: false,
+      },
+      {
+        before: "in",
+        after: "",
+        inCode: false,
+        inMarkup: false,
+        nextToPrevious: true,
+      },
     ]);
   });
 
   it("does not mark a removal when the text between is another repeat", () => {
     expect(marks("a log in on in x", "a login in on x")).toEqual([
-      { before: "log", after: "login", inCode: false, nextToPrevious: false },
-      { before: "in", after: "", inCode: false, nextToPrevious: false },
+      {
+        before: "log",
+        after: "login",
+        inCode: false,
+        inMarkup: false,
+        nextToPrevious: false,
+      },
+      {
+        before: "in",
+        after: "",
+        inCode: false,
+        inMarkup: false,
+        nextToPrevious: false,
+      },
     ]);
   });
 
   it("does not mark a removal when the word between differs", () => {
     expect(marks("of log on in the", "of login on the")).toEqual([
-      { before: "log", after: "login", inCode: false, nextToPrevious: false },
-      { before: "in", after: "", inCode: false, nextToPrevious: false },
+      {
+        before: "log",
+        after: "login",
+        inCode: false,
+        inMarkup: false,
+        nextToPrevious: false,
+      },
+      {
+        before: "in",
+        after: "",
+        inCode: false,
+        inMarkup: false,
+        nextToPrevious: false,
+      },
     ]);
   });
 
@@ -509,9 +612,159 @@ describe("findWordChanges: joined pieces", () => {
         before: "click",
         after: "select",
         inCode: false,
+        inMarkup: false,
         nextToPrevious: false,
       },
-      { before: "save", after: "now", inCode: false, nextToPrevious: false },
+      {
+        before: "save",
+        after: "now",
+        inCode: false,
+        inMarkup: false,
+        nextToPrevious: false,
+      },
+    ]);
+  });
+});
+
+/** The markup flags of each change, with the words, for a swap of one word. */
+function markupFlags(before: string, after: string) {
+  return changesOf(before, after).changes.map((change) => ({
+    before: change.before,
+    after: change.after,
+    inCode: change.inCode,
+    inMarkup: change.inMarkup,
+  }));
+}
+
+describe("findWordChanges: markup marks", () => {
+  it("counts a link text change when the target stays", () => {
+    expect(
+      markupFlags("See [Click here](a.md).", "See [Select here](a.md)."),
+    ).toEqual([
+      { before: "Click", after: "Select", inCode: false, inMarkup: false },
+    ]);
+  });
+
+  it("marks a change of a web address inside a link target", () => {
+    expect(
+      markupFlags(
+        "See [docs](https://x.example/blob/a).",
+        "See [docs](https://x.example/tree/a).",
+      ),
+    ).toEqual([
+      {
+        before: "blob",
+        after: "tree",
+        inCode: false,
+        inMarkup: true,
+      },
+    ]);
+  });
+
+  it("marks a change in an image target but not in its alt text", () => {
+    expect(
+      markupFlags("![Click icon](img/a.png)", "![Select icon](img/b.png)"),
+    ).toEqual([
+      { before: "Click", after: "Select", inCode: false, inMarkup: false },
+      {
+        before: "a",
+        after: "b",
+        inCode: false,
+        inMarkup: true,
+      },
+    ]);
+  });
+
+  it("marks a change in a reference definition", () => {
+    expect(
+      markupFlags("[guide]: concepts/intro\n", "[guide]: tasks/intro\n"),
+    ).toEqual([
+      {
+        before: "concepts",
+        after: "tasks",
+        inCode: false,
+        inMarkup: true,
+      },
+    ]);
+  });
+
+  it("marks a bare web address", () => {
+    expect(
+      markupFlags("Go to https://a.example now", "Go to https://b.example now"),
+    ).toEqual([
+      {
+        before: "a",
+        after: "b",
+        inCode: false,
+        inMarkup: true,
+      },
+    ]);
+  });
+
+  it("marks a shortcode change", () => {
+    expect(
+      markupFlags("{{< note >}}\nBody.\n", "{{< warning >}}\nBody.\n"),
+    ).toEqual([
+      { before: "note", after: "warning", inCode: false, inMarkup: true },
+    ]);
+  });
+
+  it("marks a change of an HTML attribute but not of the text between tags", () => {
+    expect(
+      markupFlags('<a href="old.md">Click</a>', '<a href="new.md">Select</a>'),
+    ).toEqual([
+      { before: "old", after: "new", inCode: false, inMarkup: true },
+      { before: "Click", after: "Select", inCode: false, inMarkup: false },
+    ]);
+  });
+
+  it("does not mark prose between two tags", () => {
+    expect(markupFlags("<b>Click</b> it", "<b>Select</b> it")).toEqual([
+      { before: "Click", after: "Select", inCode: false, inMarkup: false },
+    ]);
+  });
+
+  it("marks a change after an unclosed opener to the end of the line only", () => {
+    expect(
+      markupFlags("{{ click here\nClick on", "{{ select here\nSelect on"),
+    ).toEqual([
+      { before: "click", after: "select", inCode: false, inMarkup: true },
+      { before: "Click", after: "Select", inCode: false, inMarkup: false },
+    ]);
+  });
+
+  it("counts markup inside code as code, not as markup", () => {
+    expect(
+      markupFlags(
+        "Run `curl https://a.example` now",
+        "Run `curl https://b.example` now",
+      ),
+    ).toEqual([
+      {
+        before: "a",
+        after: "b",
+        inCode: true,
+        inMarkup: false,
+      },
+    ]);
+  });
+
+  it("marks the same changes in CRLF text as in LF text", () => {
+    const lf = markupFlags(
+      "[a](x/one.md)\nClick it\n",
+      "[a](x/two.md)\nSelect it\n",
+    );
+    const crlf = markupFlags(
+      "[a](x/one.md)\r\nClick it\r\n",
+      "[a](x/two.md)\r\nSelect it\r\n",
+    );
+    expect(crlf).toEqual(lf);
+    expect(lf.map((change) => change.inMarkup)).toEqual([true, false]);
+  });
+
+  it("does not mark a prose line that looks like a footnote definition", () => {
+    expect(markupFlags("[^1]: Click it", "[^1]: Select it")).toEqual([
+      { before: "Click", after: "Select", inCode: false, inMarkup: false },
     ]);
   });
 });

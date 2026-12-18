@@ -38,6 +38,7 @@ const EMPTY: SwapResult = {
   candidates: [],
   pairsOverLimit: 0,
   inCode: 0,
+  inMarkup: 0,
 };
 
 const FULL: SwapResult = {
@@ -66,6 +67,7 @@ const FULL: SwapResult = {
   ],
   pairsOverLimit: 7,
   inCode: 5,
+  inMarkup: 3,
 };
 
 function state(swaps: SwapResult = EMPTY, lastCommit = A): HistoryState {
@@ -84,6 +86,16 @@ function fileText(change: Record<string, unknown>): string {
 describe("readHistoryState", () => {
   it("reads a missing file as undefined", async () => {
     const { cache } = await newCache();
+    expect(await readHistoryState(cache)).toBeUndefined();
+  });
+
+  // This is how evidence stored before markup was left out is dropped: the
+  // stored result has no inMarkup count, so it reads as nothing stored and the
+  // next pass reads the history again from the start.
+  it("reads a file whose swaps have no inMarkup count as undefined", async () => {
+    const { cache, dir } = await newCache();
+    const oldSwaps = { ...EMPTY, inMarkup: undefined };
+    writeFileSync(historyFile(dir), fileText({ swaps: oldSwaps }));
     expect(await readHistoryState(cache)).toBeUndefined();
   });
 

@@ -64,6 +64,13 @@ export interface WordChange {
    */
   readonly inCode: boolean;
   /**
+   * True when the change starts inside markup of the new text (a link or
+   * image target, a reference definition, a web address, an HTML tag or a
+   * template shortcode), and not inside code. For a pure removal, where the
+   * words used to be. Link text and image alt text are prose, not markup.
+   */
+  readonly inMarkup: boolean;
+  /**
    * True when this change and the previous one in the list sit in the same
    * block of changed lines, and either nothing but white space lies between
    * them, or this change is a pure addition or removal that could slide to
@@ -251,4 +258,6 @@ export interface SwapResult {
   readonly pairsOverLimit: number;
   /** Changes left out because they were inside code. */
   readonly inCode: number;
+  /** Changes left out because they were inside markup (and not code). */
+  readonly inMarkup: number;
 }

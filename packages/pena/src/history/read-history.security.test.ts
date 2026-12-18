@@ -115,6 +115,7 @@ describe("readHistory with a doc named like a flag", () => {
               after: "Log in",
               line: 1,
               inCode: false,
+              inMarkup: false,
               nextToPrevious: false,
             },
           ],

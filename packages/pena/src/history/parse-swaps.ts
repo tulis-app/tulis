@@ -6,6 +6,7 @@ import {
   type CandidatePair,
   type GroupSwaps,
   type SwapDirection,
+  type SwapEvidence,
   type SwapPlace,
   type SwapResult,
 } from "./history-model.js";
@@ -143,6 +144,12 @@ function parseEvidence(fields: Fields): Evidence | undefined {
 
 const EVIDENCE_KEYS = ["directions", "commits", "examples"];
 
+/** The swap evidence a parsed JSON value holds (exactly the evidence keys), or undefined when any part is wrong. Pure. */
+export function parseSwapEvidence(value: unknown): SwapEvidence | undefined {
+  const fields = fieldsOf(value, EVIDENCE_KEYS);
+  return fields === undefined ? undefined : parseEvidence(fields);
+}
+
 function parseGroup(value: unknown): GroupSwaps | undefined {
   const fields = fieldsOf(value, ["groupId", ...EVIDENCE_KEYS]);
   if (fields === undefined) {
@@ -194,6 +201,7 @@ export function parseSwapResult(value: unknown): SwapResult | undefined {
     "candidates",
     "pairsOverLimit",
     "inCode",
+    "inMarkup",
   ]);
   if (fields === undefined) {
     return undefined;
@@ -205,17 +213,18 @@ export function parseSwapResult(value: unknown): SwapResult | undefined {
     MAX_CANDIDATE_PAIRS,
     parseCandidate,
   );
-  const { pairsOverLimit, inCode } = fields;
+  const { pairsOverLimit, inCode, inMarkup } = fields;
   if (
     groups === undefined ||
     candidates === undefined ||
     !isCount(pairsOverLimit, 0) ||
     !isCount(inCode, 0) ||
+    !isCount(inMarkup, 0) ||
     !allDifferent(groups, (group) => group.groupId) ||
     // Candidate words never hold a NUL (parseCandidate refuses it), so the NUL join is collision free.
     !allDifferent(candidates, (pair) => pair.words.join("\u0000"))
   ) {
     return undefined;
   }
-  return { groups, candidates, pairsOverLimit, inCode };
+  return { groups, candidates, pairsOverLimit, inCode, inMarkup };
 }

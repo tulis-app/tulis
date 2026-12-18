@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAX_CANDIDATE_PAIRS, MAX_SWAP_EXAMPLES } from "./history-model.js";
-import { parseSwapResult } from "./parse-swaps.js";
+import { parseSwapEvidence, parseSwapResult } from "./parse-swaps.js";
 
 const A = "aa".repeat(20);
 
@@ -30,6 +30,7 @@ function result(): Record<string, unknown> {
     candidates: [candidate()],
     pairsOverLimit: 4,
     inCode: 2,
+    inMarkup: 3,
   };
 }
 
@@ -45,7 +46,13 @@ describe("parseSwapResult", () => {
   });
 
   it("accepts an empty result and empty examples", () => {
-    const empty = { groups: [], candidates: [], pairsOverLimit: 0, inCode: 0 };
+    const empty = {
+      groups: [],
+      candidates: [],
+      pairsOverLimit: 0,
+      inCode: 0,
+      inMarkup: 0,
+    };
     expect(parseSwapResult(empty)).toEqual(empty);
     expect(
       parseSwapResult(withChange({ groups: [{ ...group(), examples: [] }] })),
@@ -75,6 +82,7 @@ describe("parseSwapResult", () => {
       ],
       pairsOverLimit: Number.MAX_SAFE_INTEGER,
       inCode: Number.MAX_SAFE_INTEGER,
+      inMarkup: Number.MAX_SAFE_INTEGER,
     };
     expect(parseSwapResult(edge)).toBeDefined();
   });
@@ -86,6 +94,15 @@ describe("parseSwapResult", () => {
     ["a number", 5],
     ["an extra top-level key", withChange({ extra: 1 })],
     ["a missing top-level key", { groups: [], candidates: [], inCode: 0 }],
+    [
+      "no inMarkup (a result stored before markup was left out)",
+      {
+        groups: [],
+        candidates: [],
+        pairsOverLimit: 0,
+        inCode: 0,
+      },
+    ],
     ["a duplicate group", withChange({ groups: [group(), group()] })],
     ["an empty group id", withChange({ groups: [group("")] })],
     [
@@ -127,6 +144,11 @@ describe("parseSwapResult", () => {
     ["pairsOverLimit unsafe", withChange({ pairsOverLimit: 2 ** 53 })],
     ["inCode a string", withChange({ inCode: "1" })],
     ["inCode NaN", withChange({ inCode: Number.NaN })],
+    ["inMarkup a string", withChange({ inMarkup: "1" })],
+    ["inMarkup NaN", withChange({ inMarkup: Number.NaN })],
+    ["inMarkup negative", withChange({ inMarkup: -1 })],
+    ["inMarkup fractional", withChange({ inMarkup: 1.5 })],
+    ["inMarkup unsafe", withChange({ inMarkup: 2 ** 53 })],
   ];
 
   it.each(bad)("gives undefined for %s", (_name, value) => {
@@ -228,5 +250,28 @@ describe("parseSwapResult", () => {
         withChange({ candidates: pairs(MAX_CANDIDATE_PAIRS + 1) }),
       ),
     ).toBeUndefined();
+  });
+});
+
+describe("parseSwapEvidence", () => {
+  it("reads exactly the evidence keys", () => {
+    const value = evidence();
+    expect(parseSwapEvidence(JSON.parse(JSON.stringify(value)))).toEqual(value);
+  });
+
+  it.each([
+    ["an extra key", { ...evidence(), words: ["a", "b"] }],
+    ["a missing key", { directions: [direction()], commits: 1 }],
+    ["no directions", { ...evidence(), directions: [] }],
+    ["commits zero", { ...evidence(), commits: 0 }],
+    [
+      "a bad place",
+      { ...evidence(), examples: [{ ...place(), commit: "--all" }] },
+    ],
+    ["an array", []],
+    ["null", null],
+    ["a string", "x"],
+  ])("gives undefined for %s", (_name, value) => {
+    expect(parseSwapEvidence(value)).toBeUndefined();
   });
 });

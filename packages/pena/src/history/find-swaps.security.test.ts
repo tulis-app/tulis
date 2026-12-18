@@ -18,6 +18,7 @@ function change(
     after,
     line: 1,
     inCode: false,
+    inMarkup: false,
     nextToPrevious: false,
     ...extra,
   };

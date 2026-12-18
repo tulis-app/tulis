@@ -19,7 +19,13 @@ const temp = createTempFolders("tulis-hss-");
 const key = createCacheKey([]);
 const A = "aa".repeat(20);
 const HASH = "ab".repeat(32);
-const EMPTY = { groups: [], candidates: [], pairsOverLimit: 0, inCode: 0 };
+const EMPTY = {
+  groups: [],
+  candidates: [],
+  pairsOverLimit: 0,
+  inCode: 0,
+  inMarkup: 0,
+};
 const GOOD = JSON.stringify({
   lastCommit: A,
   docSettingsHash: HASH,
@@ -101,7 +107,7 @@ describe("history.json content", () => {
       HASH +
       '","swaps":{"groups":[],"candidates":[{' +
       extra +
-      '"words":["a","b"],"directions":[{"from":"a","to":"b","swaps":1,"commits":1,"newestTime":0}],"commits":1,"examples":[]}],"pairsOverLimit":0,"inCode":0}}'
+      '"words":["a","b"],"directions":[{"from":"a","to":"b","swaps":1,"commits":1,"newestTime":0}],"commits":1,"examples":[]}],"pairsOverLimit":0,"inCode":0,"inMarkup":0}}'
     );
   }
 
@@ -127,7 +133,7 @@ describe("history.json content", () => {
       '{"__proto__":{"polluted":true},"groupId":"g","directions":[{"from":"a","to":"b","swaps":1,"commits":1,"newestTime":0}],"commits":1,"examples":[]}';
     writeFileSync(
       join(cacheFolder(dir), "history.json"),
-      `{"lastCommit":"${A}","docSettingsHash":"${HASH}","swaps":{"groups":[${group}],"candidates":[],"pairsOverLimit":0,"inCode":0}}`,
+      `{"lastCommit":"${A}","docSettingsHash":"${HASH}","swaps":{"groups":[${group}],"candidates":[],"pairsOverLimit":0,"inCode":0,"inMarkup":0}}`,
     );
     expect(await readHistoryState(cache)).toBeUndefined();
     expect(({} as Record<string, unknown>)["polluted"]).toBeUndefined();

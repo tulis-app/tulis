@@ -180,6 +180,7 @@ describe("findWordChanges white space", () => {
           after: "",
           line: 1,
           inCode: false,
+          inMarkup: false,
           nextToPrevious: false,
         },
       ],

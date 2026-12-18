@@ -115,6 +115,7 @@ describe("readHistory", () => {
                 after: "Click",
                 line: 1,
                 inCode: false,
+                inMarkup: false,
                 nextToPrevious: false,
               },
             ],
@@ -130,6 +131,7 @@ describe("readHistory", () => {
                 after: "Log in",
                 line: 1,
                 inCode: false,
+                inMarkup: false,
                 nextToPrevious: false,
               },
             ],
@@ -192,6 +194,7 @@ describe("readHistory", () => {
           after: "begin",
           line: 1,
           inCode: false,
+          inMarkup: false,
           nextToPrevious: false,
         },
       ]);

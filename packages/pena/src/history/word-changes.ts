@@ -1,6 +1,7 @@
 import { diffLines, diffWords } from "diff";
 import { normaliseNewlines } from "../text/normalise-newlines.js";
 import { findCodeRanges, isInCode } from "./code-spans.js";
+import { findMarkupRanges, isInMarkup } from "./markup-spans.js";
 import {
   MAX_CHANGE_CHARS,
   type WordChange,
@@ -157,6 +158,7 @@ function compareBlock(
             after,
             line: runLine + leadingNewlines(run.added),
             inCode: false,
+            inMarkup: false,
             nextToPrevious: hasPrevious && joinsPrevious(gap, before, after),
           },
           start: runOffset + leadingWhiteSpace(run.added),
@@ -259,13 +261,19 @@ export function findWordChanges(
   // would point past the last line; keep every change on a line that exists.
   const lastLine = lastLineOf(newText);
   const codeRanges = changes.length === 0 ? [] : findCodeRanges(newText);
+  const markupRanges = changes.length === 0 ? [] : findMarkupRanges(newText);
   return {
     kind: "compared",
-    changes: changes.map(({ change, start }) => ({
-      ...change,
-      line: Math.min(change.line, lastLine),
-      inCode: isInCode(codeRanges, start),
-    })),
+    changes: changes.map(({ change, start }) => {
+      const inCode = isInCode(codeRanges, start);
+      return {
+        ...change,
+        line: Math.min(change.line, lastLine),
+        inCode,
+        // Code wins: markup inside code is code.
+        inMarkup: !inCode && isInMarkup(markupRanges, start),
+      };
+    }),
     dropped,
   };
 }

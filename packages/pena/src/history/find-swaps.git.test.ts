@@ -239,6 +239,7 @@ describe("findSwaps on a real repo", () => {
         candidates: [],
         pairsOverLimit: 0,
         inCode: 0,
+        inMarkup: 0,
       });
     },
     T,
