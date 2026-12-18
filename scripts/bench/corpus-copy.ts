@@ -1,10 +1,20 @@
-import { mkdir, mkdtemp, rm, stat, writeFile } from "node:fs/promises";
+import {
+  copyFile,
+  mkdir,
+  mkdtemp,
+  rm,
+  stat,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createGitRunner, type GitRunner } from "../corpora/fetch-corpus.ts";
 
 export interface CorpusSettings {
-  /** The folder name under .cache/corpora/. */
+  /**
+   * The folder name under .cache/corpora/. The history corpora use the same
+   * name under .cache/corpora-history/.
+   */
   readonly folder: string;
   /** The text of `.tulis/config.yaml` for the throwaway copy. */
   readonly configYaml: string;
@@ -36,6 +46,16 @@ export const CORPUS_SETTINGS = {
       "",
     ].join("\n"),
   },
+  govuk: {
+    folder: "govuk-developer-docs",
+    configYaml: [
+      "version: 1",
+      "include:",
+      '  - "source/**/*.md"',
+      '  - "source/**/*.mdx"',
+      "",
+    ].join("\n"),
+  },
 } as const satisfies Record<string, CorpusSettings>;
 
 export interface CorpusCopy {
@@ -53,6 +73,15 @@ export interface CreateCorpusCopyOptions {
   readonly configYaml: string;
   /** Default: the hardened runner from the corpora scripts. */
   readonly runGit?: GitRunner;
+  /**
+   * Default false: the corpus's `.git/shallow` file is copied, so the copy is
+   * a shallow clone like the corpus and Tulis skips the history read there.
+   * True: the file is not copied, so Tulis reads the history the corpus has.
+   * A history copy depends on the corpus being deep enough that the
+   * 5,000-commit read never reaches the clone's cut-off (git would fail on a
+   * missing parent). That is why the history corpus is fetched at depth 8,000.
+   */
+  readonly withHistory?: boolean;
 }
 
 const GIT_TIMEOUT_MS = 60 * 1000;
@@ -60,6 +89,14 @@ const GIT_TIMEOUT_MS = 60 * 1000;
 async function isDirectory(path: string): Promise<boolean> {
   try {
     return (await stat(path)).isDirectory();
+  } catch {
+    return false;
+  }
+}
+
+async function isFile(path: string): Promise<boolean> {
+  try {
+    return (await stat(path)).isFile();
   } catch {
     return false;
   }
@@ -100,6 +137,10 @@ export async function createCorpusCopy(
       `${join(corpusDir, ".git", "objects")}\n`,
     );
     await git(["update-ref", "refs/heads/main", commit], dir, GIT_TIMEOUT_MS);
+    const shallow = join(corpusDir, ".git", "shallow");
+    if (options.withHistory !== true && (await isFile(shallow))) {
+      await copyFile(shallow, join(dir, ".git", "shallow"));
+    }
     await mkdir(join(dir, ".tulis"));
     await writeFile(join(dir, ".tulis", "config.yaml"), configYaml);
   } catch (error) {

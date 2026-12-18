@@ -1,0 +1,6 @@
+{
+  "corpora": [
+    { "name": "kubernetes-website", "depth": 8000, "maxDownloadMB": 1000 },
+    { "name": "govuk-developer-docs", "maxDownloadMB": 300 }
+  ]
+}

@@ -693,3 +693,9 @@ export { countOwnTemplates, findNearMatch } from "./templates/near-match.js";
 export { buildPageTemplates } from "./templates/page-templates.js";
 export { fillBackTemplate } from "./templates/fill-back.js";
 export type { SlotValue } from "./templates/fill-back.js";
+export { runHistoryPass } from "./history/history-pass.js";
+export type {
+  HistoryPassOptions,
+  HistoryPassResult,
+  HistorySkipReason,
+} from "./history/history-pass.js";

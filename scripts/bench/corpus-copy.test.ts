@@ -1,4 +1,10 @@
-import { existsSync, mkdirSync, readdirSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
@@ -103,6 +109,42 @@ describe("createCorpusCopy", () => {
   });
 });
 
+describe("the shallow marker", () => {
+  async function shallowSource(): Promise<TestRepo> {
+    const { repo } = await makeSource();
+    const commit = (await repo.git(["rev-parse", "HEAD"])).trim();
+    // Same content as a depth-1 clone's marker: the commit has parents git cannot find.
+    writeFileSync(join(repo.dir, ".git", "shallow"), `${commit}\n`);
+    return repo;
+  }
+
+  it("is copied by default", async () => {
+    const repo = await shallowSource();
+    const copy = await copyOf(repo);
+    const copied = join(copy.dir, ".git", "shallow");
+    expect(readFileSync(copied, "utf8")).toBe(
+      readFileSync(join(repo.dir, ".git", "shallow"), "utf8"),
+    );
+  });
+
+  it("is not copied with withHistory", async () => {
+    const repo = await shallowSource();
+    const copy = await createCorpusCopy({
+      corpusDir: repo.dir,
+      configYaml: CONFIG,
+      withHistory: true,
+    });
+    copies.push(copy);
+    expect(existsSync(join(copy.dir, ".git", "shallow"))).toBe(false);
+  });
+
+  it("is not invented when the corpus has none", async () => {
+    const { repo } = await makeSource();
+    const copy = await copyOf(repo);
+    expect(existsSync(join(copy.dir, ".git", "shallow"))).toBe(false);
+  });
+});
+
 describe("resetCache", () => {
   it("removes .git/tulis and nothing else", async () => {
     const { repo } = await makeSource();
@@ -142,5 +184,6 @@ describe("CORPUS_SETTINGS", () => {
   it("names the two corpus folders", () => {
     expect(CORPUS_SETTINGS.kubernetes.folder).toBe("kubernetes-website");
     expect(CORPUS_SETTINGS.gitlab.folder).toBe("gitlab");
+    expect(CORPUS_SETTINGS.govuk.folder).toBe("govuk-developer-docs");
   });
 });

@@ -1,11 +1,19 @@
-import { buildIndex, describeCommitAge, readCommitDate } from "@tulis/pena";
+import {
+  buildIndex,
+  describeCommitAge,
+  readCommitDate,
+  runHistoryPass,
+} from "@tulis/pena";
 import { openRepo } from "../repo-context.js";
 import {
   cacheRebuiltMessage,
+  historyFailedMessage,
+  historyReadMessage,
+  historySkippedMessage,
   indexSummaryMessage,
   prunedMessage,
 } from "../messages.js";
-import { createProgress } from "../progress.js";
+import { createProgress, showHistoryStatus } from "../progress.js";
 import { writeLines, type CommandInput } from "./command-input.js";
 import { warningLines } from "./index-notes.js";
 
@@ -45,5 +53,27 @@ export async function runIndexCommand(input: CommandInput): Promise<number> {
     index.pruned === undefined ? undefined : prunedMessage(index.pruned),
   ]);
   io.stdout.write(`${summary}\n`);
+
+  // The index is saved, so a history problem is a note, never a failure.
+  const clearStatus = showHistoryStatus(io.stderr);
+  const historyStartedAt = performance.now();
+  try {
+    const result = await runHistoryPass({
+      runner: repo.runner,
+      config: repo.config,
+      groups: repo.groups,
+      prodCommit: index.prod.commit,
+    });
+    clearStatus();
+    if (result.kind === "skipped") {
+      writeLines(io, [historySkippedMessage(result.reason)]);
+    } else {
+      const elapsedMs = performance.now() - historyStartedAt;
+      io.stdout.write(`${historyReadMessage(result, elapsedMs)}\n`);
+    }
+  } catch (error) {
+    clearStatus();
+    writeLines(io, [historyFailedMessage(error)]);
+  }
   return 0;
 }

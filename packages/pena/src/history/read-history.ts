@@ -1,5 +1,3 @@
-import { readHistoryState, writeHistoryState } from "../cache/history-state.js";
-import type { OpenCache } from "../cache/open-cache.js";
 import {
   DEFAULT_MAX_BLOB_BYTES,
   openBlobReader,
@@ -29,9 +27,10 @@ import { findWordChanges } from "./word-changes.js";
 
 export interface ReadHistoryOptions {
   readonly runner: GitRunner;
-  readonly cache: OpenCache;
   /** Full object ID. */
   readonly prodCommit: string;
+  /** Full object ID of the commit to start after; undefined reads the newest commits. */
+  readonly sinceCommit?: string;
   readonly isDoc: (path: string) => boolean;
   /** Integer, 1 or more. */
   readonly maxCommits: number;
@@ -224,7 +223,7 @@ async function readKept(
 }
 
 /**
- * Lists the prod branch commits since the saved resume point (all of the
+ * Lists the prod branch commits since `sinceCommit` (all of the
  * newest ones when there is none) and finds the word changes in every doc
  * each one edited. Commits that would only add noise are left out and given
  * in `skippedCommits` with the reason: reverts and the commits they undo,
@@ -232,34 +231,36 @@ async function readKept(
  * commits that only move docs, and commits whose edits are formatting only.
  * The docs of a commit left out before reading are never read. The history
  * depth `maxCommits` counts every listed commit, left-out ones included.
- * Never writes the resume point: save it with saveHistoryProgress once the
- * results are stored, so a stopped read is simply done again.
+ * It no longer reads or writes anything in the cache: the caller stores the
+ * results together with `readUpTo`, so a stopped read is simply done again.
  *
- * A saved point that is not in the repo (or has the wrong length) starts the
+ * A `sinceCommit` that is not in the repo (or has the wrong length) starts the
  * read over from the newest commits; `restarted` says so only for the first.
  * Added and deleted docs give no word changes. Rejects with Error, before git
- * starts, for a bad option; with GitCommandError for git problems and with
- * CacheError when a link is on the way to the cache.
+ * starts, for a bad option; with GitCommandError for git problems.
  */
 export async function readHistory(
   options: ReadHistoryOptions,
 ): Promise<HistoryRead> {
-  const { runner, cache, prodCommit, isDoc, maxCommits } = options;
+  const { runner, prodCommit, isDoc, maxCommits } = options;
   const maxBlobBytes = options.maxBlobBytes ?? DEFAULT_MAX_BLOB_BYTES;
   const timeoutMs = options.listTimeoutMs ?? DEFAULT_HISTORY_LIST_TIMEOUT_MS;
   checkObjectId(prodCommit);
+  if (options.sinceCommit !== undefined) {
+    checkObjectId(options.sinceCommit);
+  }
   checkLimit("maxCommits", maxCommits, 1);
   checkLimit("bulkCommitMaxFiles", options.bulkCommitMaxFiles, 1);
   checkLimit("maxBlobBytes", maxBlobBytes, 0);
   checkLimit("listTimeoutMs", timeoutMs, 1);
 
-  const { lastCommit } = await readHistoryState(cache);
+  const { sinceCommit } = options;
   const saved =
-    lastCommit?.length === prodCommit.length ? lastCommit : undefined;
-  const list = (sinceCommit: string | undefined): Promise<HistoryListing> =>
+    sinceCommit?.length === prodCommit.length ? sinceCommit : undefined;
+  const list = (after: string | undefined): Promise<HistoryListing> =>
     listHistoryCommits(runner, {
       prodCommit,
-      ...(sinceCommit === undefined ? {} : { sinceCommit }),
+      ...(after === undefined ? {} : { sinceCommit: after }),
       isDoc,
       maxCommits,
       timeoutMs,
@@ -304,12 +305,4 @@ export async function readHistory(
     reachedLimit: listing.reachedLimit,
     readUpTo: prodCommit,
   };
-}
-
-/** Saves where the read went up to. Call it once the results are stored. */
-export async function saveHistoryProgress(
-  cache: OpenCache,
-  read: HistoryRead,
-): Promise<void> {
-  await writeHistoryState(cache, { lastCommit: read.readUpTo });
 }

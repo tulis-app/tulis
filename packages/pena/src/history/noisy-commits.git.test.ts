@@ -1,8 +1,5 @@
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { createCacheKey } from "../cache/cache-key.js";
-import { findCacheLocation } from "../cache/cache-location.js";
-import { openCache } from "../cache/open-cache.js";
 import type { VariantGroup } from "../config/variants-types.js";
 import { findGit, type GitExecutable } from "../git/find-git.js";
 import { createGitRunner } from "../git/git-runner.js";
@@ -11,7 +8,6 @@ import type { HistoryRead } from "./history-model.js";
 import { readHistory } from "./read-history.js";
 
 const T = 30_000;
-const key = createCacheKey([]);
 const isDoc = (path: string): boolean =>
   path.startsWith("docs/") && path.endsWith(".md");
 
@@ -53,10 +49,8 @@ describe("readHistory leaves noisy commits out", () => {
     extra: { maxCommits?: number } = {},
   ): Promise<HistoryRead> {
     const runner = createGitRunner(git, repo.dir);
-    const cache = await openCache(await findCacheLocation(runner), key);
     return await readHistory({
       runner,
-      cache,
       prodCommit: await head(repo),
       isDoc,
       maxCommits: 100,

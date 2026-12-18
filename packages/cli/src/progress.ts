@@ -1,6 +1,6 @@
 import type { IndexProgress } from "@tulis/pena";
 import type { CliStream } from "./cli-io.js";
-import { progressMessage } from "./messages.js";
+import { historyStatusMessage, progressMessage } from "./messages.js";
 
 const MIN_WRITE_GAP_MS = 100;
 const CLEAR_LINE = "\u001b[K";
@@ -39,5 +39,19 @@ export function createProgress(
         written = false;
       }
     },
+  };
+}
+
+/**
+ * Shows the history line on a terminal and returns a function that clears it.
+ * Writes nothing when the stream is not a TTY.
+ */
+export function showHistoryStatus(stream: CliStream): () => void {
+  if (stream.isTTY !== true) {
+    return () => undefined;
+  }
+  stream.write(`\r${historyStatusMessage()}${CLEAR_LINE}`);
+  return () => {
+    stream.write(`\r${CLEAR_LINE}`);
   };
 }
