@@ -48,7 +48,7 @@ export type HistoryPassResult =
  * Hash of the settings that decide which paths are docs. Only those count:
  * a change to them changes which edits the evidence holds.
  */
-function docSettingsHash(config: TulisConfig): string {
+export function docSettingsHash(config: TulisConfig): string {
   const text = JSON.stringify({
     version: 1,
     include: config.include,
@@ -56,6 +56,17 @@ function docSettingsHash(config: TulisConfig): string {
     defaultExcludes: config.defaultExcludes,
   });
   return createHash("sha256").update(text).digest("hex");
+}
+
+/** The stored state when it was read with the current doc settings, else undefined. */
+export function usableHistoryState(
+  stored: HistoryState | undefined,
+  config: TulisConfig,
+): HistoryState | undefined {
+  return stored !== undefined &&
+    stored.docSettingsHash === docSettingsHash(config)
+    ? stored
+    : undefined;
 }
 
 function countSwaps(evidence: SwapEvidence): number {
@@ -85,11 +96,7 @@ export async function runHistoryPass(
     createCacheKey(groups),
   );
   const settingsHash = docSettingsHash(config);
-  const stored = await readHistoryState(cache);
-  const usable: HistoryState | undefined =
-    stored !== undefined && stored.docSettingsHash === settingsHash
-      ? stored
-      : undefined;
+  const usable = usableHistoryState(await readHistoryState(cache), config);
 
   const docSyntax = createDocSelector(config);
   const read = await readHistory({

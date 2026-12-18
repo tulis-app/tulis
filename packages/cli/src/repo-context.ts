@@ -9,6 +9,7 @@ import {
   loadVariants,
   resolveVariantGroups,
   type GitRunner,
+  type RejectedGroup,
   type TulisConfig,
   type VariantGroup,
 } from "@tulis/pena";
@@ -26,6 +27,8 @@ export interface RepoContext {
   readonly runner: GitRunner;
   readonly config: TulisConfig;
   readonly groups: readonly VariantGroup[];
+  /** Word groups the team turned down, so they are not suggested again. */
+  readonly rejected: readonly RejectedGroup[];
   /** Config and variants warnings, in the order to print them. */
   readonly notes: readonly string[];
 }
@@ -110,6 +113,7 @@ async function openRepoAt(
     runner: createGitRunner(git, root, io.env),
     config: loadedConfig.config,
     groups: resolved.groups,
+    rejected: loadedVariants.variants.rejected,
     notes: [
       ...loadedConfig.warnings,
       ...loadedVariants.warnings,

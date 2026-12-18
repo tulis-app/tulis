@@ -184,6 +184,7 @@ export function mergeSwapResultsWithLimit(
     candidates: candidates.slice(0, maxPairs),
     pairsOverLimit: older.pairsOverLimit + newer.pairsOverLimit + cutOff,
     inCode: older.inCode + newer.inCode,
+    inMarkup: older.inMarkup + newer.inMarkup,
   };
 }
 

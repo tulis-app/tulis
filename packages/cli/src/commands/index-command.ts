@@ -3,6 +3,7 @@ import {
   describeCommitAge,
   readCommitDate,
   runHistoryPass,
+  updatePendingGroups,
 } from "@tulis/pena";
 import { openRepo } from "../repo-context.js";
 import {
@@ -11,6 +12,7 @@ import {
   historyReadMessage,
   historySkippedMessage,
   indexSummaryMessage,
+  pendingFailedMessage,
   prunedMessage,
 } from "../messages.js";
 import { createProgress, showHistoryStatus } from "../progress.js";
@@ -74,6 +76,20 @@ export async function runIndexCommand(input: CommandInput): Promise<number> {
   } catch (error) {
     clearStatus();
     writeLines(io, [historyFailedMessage(error)]);
+  }
+
+  // Suggested word groups come last and never change the exit code. They are
+  // saved quietly: a writer only hears about a problem.
+  try {
+    await updatePendingGroups({
+      runner: repo.runner,
+      config: repo.config,
+      groups: repo.groups,
+      rejected: repo.rejected,
+      templates: index.templates,
+    });
+  } catch (error) {
+    writeLines(io, [pendingFailedMessage(error)]);
   }
   return 0;
 }

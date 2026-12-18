@@ -17,6 +17,7 @@ const EMPTY: SwapResult = {
   candidates: [],
   pairsOverLimit: 0,
   inCode: 0,
+  inMarkup: 0,
 };
 
 function dir(
@@ -224,6 +225,16 @@ describe("mergeSwapResults", () => {
     expect(merged.pairsOverLimit).toBe(10);
   });
 
+  it("adds inMarkup", () => {
+    const merged = mergeSwapResults(
+      result({ inMarkup: 2, inCode: 1 }),
+      result({ inMarkup: 5, inCode: 4 }),
+      [],
+    );
+    expect(merged.inMarkup).toBe(7);
+    expect(merged.inCode).toBe(5);
+  });
+
   it("does not change its inputs", () => {
     const older = deepFreeze(
       result({
@@ -262,7 +273,14 @@ describe("mergeSwapResults", () => {
 });
 
 function change(before: string, after: string, line = 1): WordChange {
-  return { before, after, line, inCode: false, nextToPrevious: false };
+  return {
+    before,
+    after,
+    line,
+    inCode: false,
+    inMarkup: false,
+    nextToPrevious: false,
+  };
 }
 
 function commitOf(

@@ -1,12 +1,14 @@
 import type { VariantGroup } from "../config/variants-types.js";
-import { FUNCTION_WORDS, PARTICLES } from "../discovery/split-filter.js";
 import { termKey } from "../terms/term-key.js";
-import { inflectedForms, wordFormOf } from "../terms/word-forms.js";
+import { inflectedForms } from "../terms/word-forms.js";
+import { MAX_CANDIDATE_PAIRS, MAX_SWAP_EXAMPLES } from "./history-model.js";
 import {
-  MAX_CANDIDATE_PAIRS,
-  MAX_SWAP_EXAMPLES,
-  MAX_SWAP_WORDS,
-} from "./history-model.js";
+  areWordForms,
+  isEdgeWord,
+  isSwapSide,
+  onlySmallWords,
+  swapSpelling,
+} from "./swap-words.js";
 import type {
   CandidatePair,
   GroupSwaps,
@@ -18,92 +20,9 @@ import type {
   WordChange,
 } from "./history-model.js";
 
-/** Small words that make a swap too thin to learn from, beyond the shared lists. */
-const EXTRA_SMALL_WORDS: ReadonlySet<string> = new Set([
-  "to",
-  "of",
-  "for",
-  "with",
-  "at",
-  "by",
-  "from",
-  "into",
-  "onto",
-  "as",
-  "is",
-  "are",
-  "was",
-  "were",
-  "be",
-  "been",
-  "it",
-  "its",
-  "it's",
-  "this",
-  "that",
-  "these",
-  "those",
-  "you",
-  "your",
-  "we",
-  "our",
-  "they",
-  "their",
-  "can",
-  "will",
-  "should",
-  "must",
-  "may",
-  "not",
-  "no",
-  "if",
-  "then",
-  "there",
-  "here",
-  "so",
-]);
-
-const WHITESPACE_RUN = /\s+/gu;
-const HYPHENS = new RegExp(
-  `[${String.fromCodePoint(0x2010)}${String.fromCodePoint(0x2011)}]`,
-  "gu",
-);
-const SOFT_HYPHEN = new RegExp(String.fromCodePoint(0xad), "gu");
-const RIGHT_QUOTE = new RegExp(String.fromCodePoint(0x2019), "gu");
-const SWAP_CHARACTERS = /^[\p{L}\p{M}\-' ]+$/u;
-const A_LETTER = /\p{L}/u;
-
-/**
- * A side of a change in swap spelling: NFC, lower case, U+2010 and U+2011 as
- * "-", soft hyphens removed, U+2019 as "'", runs of white space as one space,
- * ends trimmed.
- */
-function swapSpelling(text: string): string {
-  return text
-    .normalize("NFC")
-    .toLowerCase()
-    .replace(HYPHENS, "-")
-    .replace(SOFT_HYPHEN, "")
-    .replace(RIGHT_QUOTE, "'")
-    .replace(WHITESPACE_RUN, " ")
-    .trim();
-}
-
-/** Whether a side is short and made of letters, marks, hyphens and apostrophes. */
-function isSwapSide(side: string): boolean {
-  if (side === "" || !SWAP_CHARACTERS.test(side) || !A_LETTER.test(side)) {
-    return false;
-  }
-  return side.split(" ").length <= MAX_SWAP_WORDS;
-}
-
 /** Both sides are fit for a swap and they are not the same wording. */
 function isSwap(before: string, after: string): boolean {
   return before !== after && isSwapSide(before) && isSwapSide(after);
-}
-
-function isEdgeWord(word: string): boolean {
-  return FUNCTION_WORDS.has(word) || PARTICLES.has(word);
 }
 
 /**
@@ -121,14 +40,6 @@ function trimEdges(side: string): string {
     end -= 1;
   }
   return start === end ? side : words.slice(start, end).join(" ");
-}
-
-function isSmallWord(word: string): boolean {
-  return isEdgeWord(word) || EXTRA_SMALL_WORDS.has(word);
-}
-
-function onlySmallWords(side: string): boolean {
-  return side.split(" ").every(isSmallWord);
 }
 
 /** One variant of a group, as written, with its place in the group. */
@@ -325,14 +236,6 @@ function totalSwaps(evidence: SwapEvidence): number {
   return evidence.directions.reduce((sum, d) => sum + d.swaps, 0);
 }
 
-/** Both sides are forms of one word ("click" and "clicks"), not just respelled. */
-function areWordForms(a: string, b: string): boolean {
-  if (termKey(a) === termKey(b)) {
-    return false;
-  }
-  return wordFormOf(a, b) !== undefined || wordFormOf(b, a) !== undefined;
-}
-
 /**
  * Whether two changes side by side, joined, are one swap: they match a group
  * as they are, or differ only in spaces, hyphens and case.
@@ -359,6 +262,7 @@ class SwapCollector {
   readonly pairTallies = new Map<string, EvidenceTally>();
   pairsOverLimit = 0;
   inCode = 0;
+  inMarkup = 0;
 
   constructor(
     private readonly lookup: Lookup,
@@ -383,12 +287,17 @@ class SwapCollector {
         i += 1;
         continue;
       }
+      if (change.inMarkup) {
+        this.inMarkup += 1;
+        i += 1;
+        continue;
+      }
       const site: SwapSite = {
         place: { commit: commitId, path, line: change.line },
         time,
       };
       const next = changes[i + 1];
-      if (next?.nextToPrevious === true && !next.inCode) {
+      if (next?.nextToPrevious === true && !next.inCode && !next.inMarkup) {
         const before = swapSpelling(joinSides(change.before, next.before));
         const after = swapSpelling(joinSides(change.after, next.after));
         if (joinsAsOne(this.lookup, before, after)) {
@@ -525,6 +434,7 @@ export function findSwapsWithLimit(
     candidates,
     pairsOverLimit: collector.pairsOverLimit,
     inCode: collector.inCode,
+    inMarkup: collector.inMarkup,
   };
 }
 

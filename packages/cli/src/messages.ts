@@ -785,12 +785,21 @@ export function historySkippedMessage(reason: HistorySkipReason): string {
     : "Tulis skipped the history of edits: this is a partial clone, and reading old versions of docs would download them.";
 }
 
-/** The warning when the history pass fails, printed on stderr. */
-export function historyFailedMessage(error: unknown): string {
+/** The reason in a failure warning: the error's message as one safe line, without a final full stop. */
+function failureReason(error: unknown): string {
   const fallback = "something unexpected went wrong";
   const raw = error instanceof Error ? error.message : fallback;
   const safe = toSafeText(raw, REF_OPTIONS);
   const trimmed = safe.endsWith(".") ? safe.slice(0, -1) : safe;
-  const reason = trimmed.trim() === "" ? fallback : trimmed;
-  return `Tulis couldn't read the history of edits (${reason}). The index is saved and nothing else is affected.`;
+  return trimmed.trim() === "" ? fallback : trimmed;
+}
+
+/** The warning when the history pass fails, printed on stderr. */
+export function historyFailedMessage(error: unknown): string {
+  return `Tulis couldn't read the history of edits (${failureReason(error)}). The index is saved and nothing else is affected.`;
+}
+
+/** The warning when the suggested word groups can't be saved, printed on stderr. */
+export function pendingFailedMessage(error: unknown): string {
+  return `Tulis couldn't save the suggested word groups (${failureReason(error)}). The index is saved and nothing else is affected.`;
 }

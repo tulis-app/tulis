@@ -337,7 +337,13 @@ describe("pruneCache and the history resume point", () => {
     const state = {
       lastCommit: id("aa"),
       docSettingsHash: "ab".repeat(32),
-      swaps: { groups: [], candidates: [], pairsOverLimit: 0, inCode: 0 },
+      swaps: {
+        groups: [],
+        candidates: [],
+        pairsOverLimit: 0,
+        inCode: 0,
+        inMarkup: 0,
+      },
     };
     await writeHistoryState(cache, state);
     await manifest(cache, id("bb"), []);

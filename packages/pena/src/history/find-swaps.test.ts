@@ -17,6 +17,7 @@ function change(
     after,
     line: 1,
     inCode: false,
+    inMarkup: false,
     nextToPrevious: false,
     ...extra,
   };
@@ -260,6 +261,63 @@ describe("findSwaps split pieces", () => {
   });
 });
 
+describe("findSwaps markup", () => {
+  it("counts a change in markup and does not use it", () => {
+    const changes = [change("login", "log in", { inMarkup: true })];
+    const result = findSwaps(one(changes), [LOGIN]);
+    expect(result.inMarkup).toBe(1);
+    expect(result.inCode).toBe(0);
+    expect(result.groups).toEqual([]);
+    expect(result.candidates).toEqual([]);
+  });
+
+  it("gives no candidate for a pair seen only inside link targets", () => {
+    const commits = [
+      commitOf("c2", 200, [
+        edit("a.md", [change("blob", "tree", { inMarkup: true })]),
+      ]),
+      commitOf("c1", 100, [
+        edit("b.md", [change("blob", "tree", { inMarkup: true })]),
+      ]),
+    ];
+    const result = findSwaps(commits, []);
+    expect(result.candidates).toEqual([]);
+    expect(result.inMarkup).toBe(2);
+  });
+
+  it("still gives a candidate when the same pair is seen in prose", () => {
+    const commits = [
+      commitOf("c2", 200, [
+        edit("a.md", [change("blob", "tree", { inMarkup: true })]),
+      ]),
+      commitOf("c1", 100, [edit("b.md", [change("blob", "tree")])]),
+    ];
+    const result = findSwaps(commits, []);
+    expect(result.candidates.map((pair) => pair.commits)).toEqual([1]);
+    expect(result.inMarkup).toBe(1);
+  });
+
+  it("does not join a piece inside markup", () => {
+    const changes = [
+      change("log", "login"),
+      change("in", "", { nextToPrevious: true, inMarkup: true }),
+    ];
+    const result = findSwaps(one(changes), [LOGIN]);
+    expect(result.groups).toEqual([]);
+    expect(result.inMarkup).toBe(1);
+  });
+
+  it("joins a piece that is not in markup (control)", () => {
+    const changes = [
+      change("log", "login"),
+      change("in", "", { nextToPrevious: true }),
+    ];
+    const result = findSwaps(one(changes), [LOGIN]);
+    expect(result.groups.map((g) => g.groupId)).toEqual(["login"]);
+    expect(result.inMarkup).toBe(0);
+  });
+});
+
 describe("findSwaps what is not a swap", () => {
   it("ignores a change of case only", () => {
     const result = findSwaps(one([change("Login", "login")]), [LOGIN]);
@@ -477,6 +535,7 @@ describe("findSwaps edge input", () => {
       candidates: [],
       pairsOverLimit: 0,
       inCode: 0,
+      inMarkup: 0,
     };
     expect(findSwaps([], [])).toEqual(empty);
     expect(findSwaps([], [LOGIN])).toEqual(empty);

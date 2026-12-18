@@ -38,6 +38,7 @@ import {
   indexSummaryMessage,
   indexWarningMessage,
   missingFolderMessage,
+  pendingFailedMessage,
   missingNamedFolderMessage,
   moreWarningsMessage,
   notGitRepoMessage,
@@ -1162,6 +1163,40 @@ describe("history messages", () => {
 
   it("makes control characters safe", () => {
     const line = historyFailedMessage(new Error("a\u001b[31m\nb\u202ec"));
+    expect(line).not.toContain("\u001b");
+    expect(line).not.toContain("\n");
+    expect(line).not.toContain("\u202e");
+  });
+});
+
+describe("pendingFailedMessage", () => {
+  const tail = "The index is saved and nothing else is affected.";
+
+  it("explains a failure and drops one trailing full stop", () => {
+    expect(pendingFailedMessage(new Error("The cache is locked."))).toBe(
+      `Tulis couldn't save the suggested word groups (The cache is locked). ${tail}`,
+    );
+    expect(pendingFailedMessage(new Error("git broke..."))).toBe(
+      `Tulis couldn't save the suggested word groups (git broke..). ${tail}`,
+    );
+  });
+
+  it("uses the same fallback reason as the history line", () => {
+    for (const bad of ["nope", new Error(""), new Error("."), new Error(" ")]) {
+      expect(pendingFailedMessage(bad)).toBe(
+        `Tulis couldn't save the suggested word groups (something unexpected went wrong). ${tail}`,
+      );
+    }
+  });
+
+  it("cuts a long message to 300 characters", () => {
+    const line = pendingFailedMessage(new Error("x".repeat(1000)));
+    expect(line).not.toContain("x".repeat(301));
+    expect(line).toContain(`(${"x".repeat(300)}`);
+  });
+
+  it("makes control characters safe", () => {
+    const line = pendingFailedMessage(new Error("a\u001b[31m\nb\u202ec"));
     expect(line).not.toContain("\u001b");
     expect(line).not.toContain("\n");
     expect(line).not.toContain("\u202e");

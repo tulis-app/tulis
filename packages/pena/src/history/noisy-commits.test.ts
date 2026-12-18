@@ -183,7 +183,14 @@ describe("findNoisyCommits", () => {
 });
 
 function wordChange(before: string, after: string): WordChange {
-  return { before, after, line: 1, inCode: false, nextToPrevious: false };
+  return {
+    before,
+    after,
+    line: 1,
+    inCode: false,
+    inMarkup: false,
+    nextToPrevious: false,
+  };
 }
 
 function edit(changes: readonly WordChange[], dropped = 0): HistoryDocEdit {

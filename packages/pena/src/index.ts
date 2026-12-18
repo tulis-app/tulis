@@ -699,3 +699,26 @@ export type {
   HistoryPassResult,
   HistorySkipReason,
 } from "./history/history-pass.js";
+export { updatePendingGroups } from "./discovery/pending-pass.js";
+export type { PendingPassOptions } from "./discovery/pending-pass.js";
+export { readPendingGroups } from "./cache/pending-state.js";
+export { findTemplateVariants } from "./templates/template-variants.js";
+export { findPendingGroups } from "./discovery/pending-groups.js";
+export type { PendingGroupInput } from "./discovery/pending-groups.js";
+export {
+  MAX_PENDING_GROUPS,
+  MAX_TEMPLATES_PER_SLOT,
+  MAX_TEMPLATE_VARIANT_EXAMPLES,
+  MAX_TEMPLATE_VARIANT_PAIRS,
+  MAX_TEMPLATE_VARIANT_WORDS,
+  MIN_PENDING_SWAP_COMMITS,
+  MIN_PENDING_TEMPLATE_PAIRS,
+} from "./discovery/pending-types.js";
+export type {
+  PendingGroup,
+  PendingGroups,
+  PendingTemplateEvidence,
+  TemplateVariantExample,
+  TemplateVariantPair,
+  TemplateVariantResult,
+} from "./discovery/pending-types.js";
