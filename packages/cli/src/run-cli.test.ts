@@ -27,11 +27,13 @@ const REPORT_SUMMARY =
   /^Tulis found \d+ conventions? in 7 docs on main, as it was 3 days ago\. (For \d+ more, your docs are split, so there's no clear style\. )?Took \d+\.\d s \(commit [0-9a-f]{7}\)\.$/;
 
 describe("tulis index", () => {
-  it("prints one summary line on stdout and nothing else", async () => {
+  it("prints the summary then the history line on stdout", async () => {
     const repo = await makeRepo();
     const run = capture(repo.dir);
     expect(await runCli(["index"], run.io)).toBe(0);
-    expect(run.stdout()).toMatch(SUMMARY_LINE);
+    const [summary = "", history = ""] = run.stdout().split(/(?<=\n)/);
+    expect(summary).toMatch(SUMMARY_LINE);
+    expect(history).toMatch(/^Tulis read 1 commit of history\. /);
     // A fresh repo has no cache yet, so Pena reports a new cache.
     expect(run.stderr()).toBe(
       "Tulis had nothing saved from an earlier run that it could use, so it read every doc this time.\n",
@@ -50,14 +52,14 @@ describe("tulis index", () => {
     const clearAt = writes.lastIndexOf("\r\u001b[K");
     expect(clearAt).toBeGreaterThan(0);
     expect(writes.slice(clearAt + 1).join("")).not.toContain("\r");
-    expect(run.stdout()).toMatch(SUMMARY_LINE);
+    expect(run.stdout().split(/(?<=\n)/)[0]).toMatch(SUMMARY_LINE);
   });
 
   it("works from a folder inside the repo", async () => {
     const repo = await makeRepo();
     const run = capture(`${repo.dir}/docs`);
     expect(await runCli(["index"], run.io)).toBe(0);
-    expect(run.stdout()).toMatch(SUMMARY_LINE);
+    expect(run.stdout().split(/(?<=\n)/)[0]).toMatch(SUMMARY_LINE);
   });
 });
 

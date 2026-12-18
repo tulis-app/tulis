@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createProgress } from "./progress.js";
+import { createProgress, showHistoryStatus } from "./progress.js";
 
 function makeStream(isTTY: boolean): {
   writes: string[];
@@ -61,5 +61,21 @@ describe("createProgress", () => {
     const { stream, writes } = makeStream(true);
     createProgress(stream).done();
     expect(writes).toEqual([]);
+  });
+});
+
+describe("showHistoryStatus", () => {
+  it("writes nothing when the stream is not a TTY", () => {
+    const { stream, writes } = makeStream(false);
+    showHistoryStatus(stream)();
+    expect(writes).toEqual([]);
+  });
+
+  it("shows the line and clears it on a TTY", () => {
+    const { stream, writes } = makeStream(true);
+    const clear = showHistoryStatus(stream);
+    expect(writes).toEqual(["\rReading the history of edits\u001b[K"]);
+    clear();
+    expect(writes[1]).toBe("\r\u001b[K");
   });
 });

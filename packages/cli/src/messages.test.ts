@@ -31,6 +31,10 @@ import {
   observationLines,
   plainCheckName,
   gitMissingMessage,
+  historyFailedMessage,
+  historyReadMessage,
+  historySkippedMessage,
+  historyStatusMessage,
   indexSummaryMessage,
   indexWarningMessage,
   missingFolderMessage,
@@ -1040,5 +1044,126 @@ describe("tulis discover messages", () => {
       expect(hasUnsafeCharacter(message)).toBe(false);
       expect(message).toContain(HOSTILE_SAFE);
     }
+  });
+});
+
+describe("history messages", () => {
+  const READ = {
+    kind: "read",
+    continued: false,
+    commitsListed: 1200,
+    reachedLimit: false,
+    groupSwaps: 5,
+    otherPairs: 3,
+  } as const;
+
+  it("shows the status line", () => {
+    expect(historyStatusMessage()).toBe("Reading the history of edits");
+  });
+
+  it("reads a first pass with both kinds of swaps", () => {
+    expect(historyReadMessage(READ, 1250)).toBe(
+      "Tulis read 1,200 commits of history. Editors swapped one word for another 5 times in your word groups, and 3 other word swaps showed up. Took 1.3 s.",
+    );
+  });
+
+  it("adds the limit part", () => {
+    expect(historyReadMessage({ ...READ, reachedLimit: true }, 0)).toBe(
+      "Tulis read 1,200 commits of history (the newest; older ones aren't read). Editors swapped one word for another 5 times in your word groups, and 3 other word swaps showed up. Took 0.0 s.",
+    );
+  });
+
+  it("writes singulars", () => {
+    expect(
+      historyReadMessage(
+        { ...READ, commitsListed: 1, groupSwaps: 1, otherPairs: 1 },
+        0,
+      ),
+    ).toBe(
+      "Tulis read 1 commit of history. Editors swapped one word for another 1 time in your word groups, and 1 other word swap showed up. Took 0.0 s.",
+    );
+    expect(
+      historyReadMessage(
+        {
+          ...READ,
+          continued: true,
+          commitsListed: 1,
+          groupSwaps: 0,
+          otherPairs: 1,
+        },
+        0,
+      ),
+    ).toBe(
+      "Tulis read 1 new commit of history. 1 word swap showed up outside your word groups. Took 0.0 s.",
+    );
+  });
+
+  it("covers the other swap sentences", () => {
+    expect(historyReadMessage({ ...READ, otherPairs: 0 }, 0)).toContain(
+      "5 times in your word groups. Took",
+    );
+    expect(historyReadMessage({ ...READ, groupSwaps: 0 }, 0)).toContain(
+      "3 word swaps showed up outside your word groups. Took",
+    );
+    expect(
+      historyReadMessage({ ...READ, groupSwaps: 0, otherPairs: 0 }, 0),
+    ).toContain("of history. No word swaps showed up. Took");
+  });
+
+  it("reads new commits on a continued pass", () => {
+    expect(
+      historyReadMessage(
+        { ...READ, continued: true, commitsListed: 4, reachedLimit: true },
+        0,
+      ),
+    ).toMatch(
+      /^Tulis read 4 new commits of history \(the newest; older ones aren't read\)\. /,
+    );
+  });
+
+  it("says the history is up to date", () => {
+    expect(
+      historyReadMessage({ ...READ, continued: true, commitsListed: 0 }, 900),
+    ).toBe("The history is up to date.");
+  });
+
+  it("explains both skips", () => {
+    expect(historySkippedMessage("shallow-clone")).toBe(
+      "Tulis skipped the history of edits: this is a shallow clone, so past edits aren't in it. Run git fetch --unshallow to include them.",
+    );
+    expect(historySkippedMessage("partial-clone")).toBe(
+      "Tulis skipped the history of edits: this is a partial clone, and reading old versions of docs would download them.",
+    );
+  });
+
+  it("explains a failure and drops one trailing full stop", () => {
+    const tail = "The index is saved and nothing else is affected.";
+    expect(historyFailedMessage(new Error("git broke."))).toBe(
+      `Tulis couldn't read the history of edits (git broke). ${tail}`,
+    );
+    expect(historyFailedMessage(new Error("git broke..."))).toBe(
+      `Tulis couldn't read the history of edits (git broke..). ${tail}`,
+    );
+    expect(historyFailedMessage("nope")).toBe(
+      `Tulis couldn't read the history of edits (something unexpected went wrong). ${tail}`,
+    );
+    for (const empty of ["", ".", " "]) {
+      expect(historyFailedMessage(new Error(empty))).toBe(
+        `Tulis couldn't read the history of edits (something unexpected went wrong). ${tail}`,
+      );
+    }
+  });
+
+  it("cuts a long message to 300 characters", () => {
+    const line = historyFailedMessage(new Error("x".repeat(1000)));
+    expect(line).not.toContain("x".repeat(301));
+    expect(line).toContain(`(${"x".repeat(300)}`);
+  });
+
+  it("makes control characters safe", () => {
+    const line = historyFailedMessage(new Error("a\u001b[31m\nb\u202ec"));
+    expect(line).not.toContain("\u001b");
+    expect(line).not.toContain("\n");
+    expect(line).not.toContain("\u202e");
   });
 });

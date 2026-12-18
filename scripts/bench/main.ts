@@ -1,7 +1,7 @@
 import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createGitRunner } from "../corpora/fetch-corpus.ts";
-import { MEASUREMENTS } from "./measurements.ts";
+import { selectMeasurements } from "./measurements.ts";
 import { createChildRunner, runBench, saveReport } from "./run-bench.ts";
 import { describeMachine, formatTable } from "./report.ts";
 
@@ -19,9 +19,11 @@ async function readTulisCommit(): Promise<string | null> {
 }
 
 try {
+  // An unknown name fails here, before anything runs.
+  const measurements = selectMeasurements(process.argv.slice(2));
   const startedAt = new Date();
   const report = await runBench({
-    measurements: MEASUREMENTS,
+    measurements,
     runChild: createChildRunner(join(root, "scripts", "bench", "run-one.ts")),
     startedAt,
     tulisCommit: await readTulisCommit(),

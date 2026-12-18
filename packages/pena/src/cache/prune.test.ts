@@ -334,7 +334,12 @@ describe("pruneCache", () => {
 describe("pruneCache and the history resume point", () => {
   it("keeps history.json", async () => {
     const { cache, dir } = await newCache();
-    await writeHistoryState(cache, { lastCommit: id("aa") });
+    const state = {
+      lastCommit: id("aa"),
+      docSettingsHash: "ab".repeat(32),
+      swaps: { groups: [], candidates: [], pairsOverLimit: 0, inCode: 0 },
+    };
+    await writeHistoryState(cache, state);
     await manifest(cache, id("bb"), []);
     await pruneCache(cache, [id("cc")]);
     // Control: the unkept manifest is gone, so the prune did run.
@@ -343,7 +348,7 @@ describe("pruneCache and the history resume point", () => {
     );
     expect(existsSync(cachePath(dir, "history.json"))).toBe(true);
     expect(readFileSync(cachePath(dir, "history.json"), "utf8")).toBe(
-      `{"lastCommit":"${id("aa")}"}`,
+      JSON.stringify(state),
     );
   });
 });

@@ -1,19 +1,15 @@
 import { createTestRepo, cloneTestRepo, type TestRepo } from "@tulis/testkit";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
-import { createCacheKey } from "../cache/cache-key.js";
-import { findCacheLocation } from "../cache/cache-location.js";
-import { writeFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { readHistoryState, writeHistoryState } from "../cache/history-state.js";
-import { openCache, type OpenCache } from "../cache/open-cache.js";
+import { findCacheLocation } from "../cache/cache-location.js";
 import { findGit, type GitExecutable } from "../git/find-git.js";
 import { createGitRunner, type GitRunner } from "../git/git-runner.js";
 import type { HistoryRead } from "./history-model.js";
-import { readHistory, saveHistoryProgress } from "./read-history.js";
+import { readHistory } from "./read-history.js";
 
 const T = 30_000;
 const isMarkdown = (path: string): boolean => path.endsWith(".md");
-const key = createCacheKey([]);
 
 describe("readHistory", () => {
   let git: GitExecutable;
@@ -38,7 +34,7 @@ describe("readHistory", () => {
 
   interface Setup {
     readonly runner: GitRunner;
-    readonly cache: OpenCache;
+    readonly gitCommonDir: string;
     readonly repo: TestRepo;
     readonly starts: string[];
   }
@@ -55,16 +51,19 @@ describe("readHistory", () => {
       },
     };
     const location = await findCacheLocation(runner);
-    return { runner, cache: await openCache(location, key), repo, starts };
+    return { runner, gitCommonDir: location.gitCommonDir, repo, starts };
   }
 
   async function read(
     s: Setup,
-    extra: { maxCommits?: number; maxBlobBytes?: number } = {},
+    extra: {
+      maxCommits?: number;
+      maxBlobBytes?: number;
+      sinceCommit?: string;
+    } = {},
   ): Promise<HistoryRead> {
     return await readHistory({
       runner: s.runner,
-      cache: s.cache,
       prodCommit: (await s.repo.git(["rev-parse", "HEAD"])).trim(),
       isDoc: isMarkdown,
       maxCommits: 100,
@@ -153,15 +152,13 @@ describe("readHistory", () => {
   );
 
   it(
-    "never writes the resume point itself",
+    "reads and writes nothing in the cache folder",
     async () => {
       const repo = await newRepo();
       await threeCommits(repo);
       const s = await setup(repo);
       await read(s);
-      expect(await readHistoryState(s.cache)).toEqual({
-        lastCommit: undefined,
-      });
+      expect(existsSync(join(s.gitCommonDir, "tulis"))).toBe(false);
     },
     T,
   );
@@ -172,7 +169,7 @@ describe("readHistory", () => {
       const repo = await newRepo();
       const [, , c3] = await threeCommits(repo);
       const s = await setup(repo);
-      await saveHistoryProgress(s.cache, await read(s));
+      const first = await read(s);
 
       const c4 = await repo.commit({
         message: "four",
@@ -182,7 +179,7 @@ describe("readHistory", () => {
         message: "five",
         files: { "b.md": "Press the button.\n" },
       });
-      const second = await read(s);
+      const second = await read(s, { sinceCommit: first.readUpTo });
       expect(second.commits.map((c) => c.commit.id)).toEqual([c5, c4]);
       expect(second).toMatchObject({
         startedAfter: c3,
@@ -199,9 +196,8 @@ describe("readHistory", () => {
         },
       ]);
 
-      await saveHistoryProgress(s.cache, second);
       s.starts.length = 0;
-      const third = await read(s);
+      const third = await read(s, { sinceCommit: second.readUpTo });
       expect(third.commits).toEqual([]);
       expect(third.startedAfter).toBe(c5);
       expect(s.starts).toEqual([]);
@@ -215,8 +211,7 @@ describe("readHistory", () => {
       const repo = await newRepo();
       await threeCommits(repo);
       const s = await setup(repo);
-      await writeHistoryState(s.cache, { lastCommit: "b".repeat(40) });
-      const result = await read(s);
+      const result = await read(s, { sinceCommit: "b".repeat(40) });
       expect(result.restarted).toBe(true);
       expect(result.startedAfter).toBeUndefined();
       expect(result.commits).toHaveLength(3);
@@ -225,25 +220,16 @@ describe("readHistory", () => {
   );
 
   it(
-    "reads from the start, without a restart, when the file is missing or damaged",
+    "reads from the start, without a restart, when there is no sinceCommit",
     async () => {
       const repo = await newRepo();
       await threeCommits(repo);
-      const s = await setup(repo);
-      const missing = await read(s);
-      expect(missing).toMatchObject({ restarted: false });
-      expect(missing.commits).toHaveLength(3);
-
-      writeFileSync(
-        join(s.cache.location.gitCommonDir, "tulis", "cache", "history.json"),
-        "{broken",
-      );
-      const damaged = await read(s);
-      expect(damaged).toMatchObject({
+      const missing = await read(await setup(repo));
+      expect(missing).toMatchObject({
         restarted: false,
         startedAfter: undefined,
       });
-      expect(damaged.commits).toHaveLength(3);
+      expect(missing.commits).toHaveLength(3);
     },
     T,
   );
@@ -254,8 +240,7 @@ describe("readHistory", () => {
       const repo = await newRepo();
       await threeCommits(repo);
       const s = await setup(repo);
-      await writeHistoryState(s.cache, { lastCommit: "a".repeat(64) });
-      const result = await read(s);
+      const result = await read(s, { sinceCommit: "a".repeat(64) });
       expect(result).toMatchObject({
         restarted: false,
         startedAfter: undefined,
@@ -266,22 +251,21 @@ describe("readHistory", () => {
   );
 
   it(
-    "loses the resume point when the cache is rebuilt with a new key",
+    "rejects a malformed sinceCommit before git starts",
     async () => {
       const repo = await newRepo();
       await threeCommits(repo);
       const s = await setup(repo);
-      await saveHistoryProgress(s.cache, await read(s));
-      expect((await readHistoryState(s.cache)).lastCommit).toBeDefined();
-
-      const newKey = { ...key, analysisVersion: key.analysisVersion + 1 };
-      const rebuilt = await openCache(s.cache.location, newKey);
-      expect(rebuilt.rebuilt).toBe(true);
-      expect(await readHistoryState(rebuilt)).toEqual({
-        lastCommit: undefined,
-      });
-      const again = await read({ ...s, cache: rebuilt });
-      expect(again.commits).toHaveLength(3);
+      for (const bad of [
+        "",
+        "nope",
+        "--all",
+        "AA".repeat(20),
+        `${"a".repeat(40)}\n`,
+      ]) {
+        await expect(read(s, { sinceCommit: bad })).rejects.toThrow(Error);
+      }
+      expect(s.starts).toEqual([]);
     },
     T,
   );

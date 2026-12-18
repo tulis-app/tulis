@@ -8,7 +8,7 @@ import { findGit, type GitExecutable } from "../git/find-git.js";
 import { createGitRunner, type GitRunner } from "../git/git-runner.js";
 import type { HistoryRead } from "./history-model.js";
 import { findSwaps } from "./find-swaps.js";
-import { readHistory, saveHistoryProgress } from "./read-history.js";
+import { readHistory } from "./read-history.js";
 
 // Windows and Ubuntu CI are slower than a laptop, so tests that build a repo
 // get a long timeout.
@@ -96,10 +96,11 @@ describe("findSwaps on a real repo", () => {
   async function read(
     repo: TestRepo,
     opened: { runner: GitRunner; cache: OpenCache },
+    sinceCommit?: string,
   ): Promise<HistoryRead> {
     return await readHistory({
       runner: opened.runner,
-      cache: opened.cache,
+      ...(sinceCommit === undefined ? {} : { sinceCommit }),
       prodCommit: (await repo.git(["rev-parse", "HEAD"])).trim(),
       isDoc,
       maxCommits: 100,
@@ -230,9 +231,8 @@ describe("findSwaps on a real repo", () => {
       await buildHistory(repo);
       const opened = await openFor(repo);
       const first = await read(repo, opened);
-      await saveHistoryProgress(opened.cache, first);
 
-      const second = await read(repo, opened);
+      const second = await read(repo, opened, first.readUpTo);
       expect(second.commits).toEqual([]);
       expect(findSwaps(second.commits, GROUPS)).toEqual({
         groups: [],

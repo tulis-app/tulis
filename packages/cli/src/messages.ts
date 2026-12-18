@@ -7,6 +7,8 @@ import {
   type CheckVerdict,
   type EvidenceLine,
   type GitSetupError,
+  type HistoryPassResult,
+  type HistorySkipReason,
   type HouseStyleReport,
   type IndexFreshness,
   type IndexProgress,
@@ -735,4 +737,60 @@ export function discoverNextMessage(): string {
 
 export function discoverTookMessage(elapsedMs: number): string {
   return `Took ${formatSeconds(elapsedMs)}.`;
+}
+
+/** The line shown on a terminal while the history pass runs. */
+export function historyStatusMessage(): string {
+  return "Reading the history of edits";
+}
+
+/** One sentence on the word swaps found in the history. */
+function swapsSentence(groupSwaps: number, otherPairs: number): string {
+  const times = formatPlural(groupSwaps, "time");
+  const others = formatPlural(otherPairs, "other word swap");
+  if (groupSwaps > 0 && otherPairs > 0) {
+    return `Editors swapped one word for another ${times} in your word groups, and ${others} showed up.`;
+  }
+  if (groupSwaps > 0) {
+    return `Editors swapped one word for another ${times} in your word groups.`;
+  }
+  if (otherPairs > 0) {
+    return `${formatPlural(otherPairs, "word swap")} showed up outside your word groups.`;
+  }
+  return "No word swaps showed up.";
+}
+
+/** The line after a finished history pass, printed on stdout. */
+export function historyReadMessage(
+  result: Extract<HistoryPassResult, { kind: "read" }>,
+  elapsedMs: number,
+): string {
+  if (result.continued && result.commitsListed === 0) {
+    return "The history is up to date.";
+  }
+  const commits = result.continued
+    ? formatPlural(result.commitsListed, "new commit")
+    : formatPlural(result.commitsListed, "commit");
+  const limit = result.reachedLimit
+    ? " (the newest; older ones aren't read)"
+    : "";
+  const swaps = swapsSentence(result.groupSwaps, result.otherPairs);
+  return `Tulis read ${commits} of history${limit}. ${swaps} Took ${formatSeconds(elapsedMs)}.`;
+}
+
+/** The note when the history pass is skipped, printed on stderr. */
+export function historySkippedMessage(reason: HistorySkipReason): string {
+  return reason === "shallow-clone"
+    ? "Tulis skipped the history of edits: this is a shallow clone, so past edits aren't in it. Run git fetch --unshallow to include them."
+    : "Tulis skipped the history of edits: this is a partial clone, and reading old versions of docs would download them.";
+}
+
+/** The warning when the history pass fails, printed on stderr. */
+export function historyFailedMessage(error: unknown): string {
+  const fallback = "something unexpected went wrong";
+  const raw = error instanceof Error ? error.message : fallback;
+  const safe = toSafeText(raw, REF_OPTIONS);
+  const trimmed = safe.endsWith(".") ? safe.slice(0, -1) : safe;
+  const reason = trimmed.trim() === "" ? fallback : trimmed;
+  return `Tulis couldn't read the history of edits (${reason}). The index is saved and nothing else is affected.`;
 }
