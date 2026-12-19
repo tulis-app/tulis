@@ -21,6 +21,7 @@ function flagAt(
   return {
     observation,
     winner,
+    confidence: { score: 0.5, level: "hint", inputs: [] },
     verdict: {
       dimension,
       scope: { kind: "repo", reason: "no-doc-type" },
@@ -92,6 +93,7 @@ function rewriteAt(start: number, end: number, line: number): TemplateRewrite {
       reordered: false,
       wordEdits: 1,
     },
+    confidence: { score: 0.5, level: "hint", inputs: [] },
   };
 }
 

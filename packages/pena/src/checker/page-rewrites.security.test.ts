@@ -32,6 +32,13 @@ function find(doc: PreparedDoc, templates: TemplateCounts) {
     config: DEFAULT_CONFIG,
     ownTemplates: [],
     flags: [],
+    confidence: {
+      weights: DEFAULT_CONFIG.tuning.confidenceWeights,
+      threshold: DEFAULT_CONFIG.threshold,
+      minDocs: DEFAULT_CONFIG.minDocs,
+      recency: { kind: "equal", reason: "no-history" },
+      groups: [],
+    },
   });
 }
 

@@ -9,7 +9,9 @@ import type { VariantGroup } from "../config/variants-types.js";
 import { findGit } from "../git/find-git.js";
 import { createGitRunner, type GitRunner } from "../git/git-runner.js";
 import { buildIndex, type BuiltIndex } from "../indexer/build-index.js";
+import type { GroupSwaps } from "../history/history-model.js";
 import { checkPage, type PageCheck } from "./check-page.js";
+import type { LevelCutoffs } from "./confidence-model.js";
 import type { TemplateRewrite } from "./check-model.js";
 import { loadProdCopy } from "./prod-copy.js";
 import type { ChangedLines, ProdCopy } from "./scope-model.js";
@@ -93,10 +95,13 @@ function check(
     prodCopy?: ProdCopy;
     changedLines?: ChangedLines;
     config?: TulisConfig;
+    index?: BuiltIndex;
+    levelCutoffs?: LevelCutoffs;
+    groupSwaps?: readonly GroupSwaps[];
   } = {},
 ): PageCheck {
   return checkPage({
-    index: h.index,
+    index: options.index ?? h.index,
     config: options.config ?? CONFIG,
     groups: GROUPS,
     path: options.path ?? "docs/guides/new.md",
@@ -106,6 +111,12 @@ function check(
     ...(options.changedLines === undefined
       ? {}
       : { changedLines: options.changedLines }),
+    ...(options.levelCutoffs === undefined
+      ? {}
+      : { levelCutoffs: options.levelCutoffs }),
+    ...(options.groupSwaps === undefined
+      ? {}
+      : { groupSwaps: options.groupSwaps }),
   });
 }
 
@@ -142,6 +153,109 @@ describe("rewrites from checkPage: the worked example", () => {
       (candidate) => candidate.observation.dimension === "term.log-in.verb",
     );
     expect(flag?.suggestion).toBe("log in");
+  });
+
+  it("gives the flag and the rewrite a confidence", () => {
+    const result = check(h, page("login to the SAP portal to begin"));
+    const [rewrite] = rewritesOf(result);
+    // Only the docs input: 40 of the 5 minimum docs on the way to 50.
+    expect(rewrite?.confidence.inputs.map((input) => input.name)).toEqual([
+      "docs",
+    ]);
+    expect(rewrite?.confidence.score).toBeCloseTo(
+      Math.log(40 / 5) / Math.log(50 / 5),
+      10,
+    );
+    expect(rewrite?.confidence.level).toBe("strong");
+    const flag = checked(result).outcome.flags.find(
+      (candidate) => candidate.observation.dimension === "term.log-in.verb",
+    );
+    expect(flag?.confidence.inputs.map((input) => input.name)).toEqual([
+      "share",
+      "docs",
+    ]);
+    expect(flag?.confidence.historyFix).toBeUndefined();
+  });
+
+  it("drops flags and rewrites that fall below the hint cut-off", () => {
+    const text = page("login to the SAP portal to begin");
+    const shown = check(h, text);
+    expect(rewritesOf(shown)).toHaveLength(1);
+    expect(checked(shown).outcome.flags.length).toBeGreaterThan(0);
+    const hidden = check(h, text, {
+      levelCutoffs: { strong: 1, hint: 1.01 },
+    });
+    expect(rewritesOf(hidden)).toEqual([]);
+    expect(checked(hidden).outcome.flags).toEqual([]);
+  });
+
+  it("keeps only the flags and rewrites that reach the hint cut-off", () => {
+    const text = page("login to the SAP portal to begin");
+    const [rewrite] = rewritesOf(check(h, text));
+    const flag = checked(check(h, text)).outcome.flags[0];
+    const rewriteScore = rewrite?.confidence.score ?? 0;
+    const flagScore = flag?.confidence.score ?? 0;
+    expect(flagScore).not.toBe(rewriteScore);
+    const between = (flagScore + rewriteScore) / 2;
+    const result = check(h, text, {
+      levelCutoffs: { strong: 1, hint: between },
+    });
+    expect(rewritesOf(result).length > 0).toBe(rewriteScore >= between);
+    expect(checked(result).outcome.flags.length > 0).toBe(flagScore >= between);
+  });
+
+  it("does not use a hidden word flag's suggestion in a rewrite", () => {
+    const text = page("login to the SAP portal to begin");
+    // Recency pulls the word flag down to about 0.6; the rewrite has no
+    // recency input and stays at about 0.9.
+    const config: TulisConfig = {
+      ...CONFIG,
+      tuning: {
+        ...CONFIG.tuning,
+        confidenceWeights: { share: 0.1, docs: 0.2, recency: 1, history: 0 },
+      },
+    };
+    const index: BuiltIndex = {
+      ...h.index,
+      recency: { kind: "weighted", halfLifeDays: 730, complete: true },
+    };
+    const shown = check(h, text, { config, index });
+    const flagScore = checked(shown).outcome.flags[0]?.confidence.score ?? 1;
+    const rewriteScore = rewritesOf(shown)[0]?.confidence.score ?? 0;
+    expect(flagScore).toBeLessThan(0.7);
+    expect(rewriteScore).toBeGreaterThan(0.8);
+    expect(rewritesOf(shown)[0]?.rewrite).toBe(COMMON);
+
+    const result = check(h, text, {
+      config,
+      index,
+      levelCutoffs: { strong: 1, hint: 0.8 },
+    });
+    expect(checked(result).outcome.flags).toEqual([]);
+    const [rewrite] = rewritesOf(result);
+    expect(rewrite?.rewrite).toBe("To begin, login to the SAP portal.");
+  });
+
+  it("gives a verb and noun group's flag a history input and no fix to name", () => {
+    const text = page("login to the SAP portal to begin");
+    const swaps: GroupSwaps[] = [
+      {
+        groupId: "log-in",
+        commits: 4,
+        directions: [
+          { from: "login", to: "log in", swaps: 4, commits: 4, newestTime: 1 },
+        ],
+        examples: [],
+      },
+    ];
+    const without = checked(check(h, text)).outcome.flags[0];
+    const withSwaps = checked(check(h, text, { groupSwaps: swaps })).outcome
+      .flags[0];
+    expect(withSwaps?.confidence.inputs.map((input) => input.name)).toContain(
+      "history",
+    );
+    expect(withSwaps?.confidence.score).not.toBe(without?.confidence.score);
+    expect(withSwaps?.confidence.historyFix).toBeUndefined();
   });
 
   it("gives no rewrite when a link or emphasis sits outside the slots", () => {

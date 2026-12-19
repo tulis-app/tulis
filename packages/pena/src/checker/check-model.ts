@@ -2,6 +2,7 @@ import type { Observation } from "../extract/observation.js";
 import type { SourceRange } from "../markdown/ignored-ranges.js";
 import type { ReportDimension } from "../report/report-model.js";
 import type { NearMatch } from "../templates/template-types.js";
+import type { Confidence } from "./confidence-model.js";
 
 /** Why a check used whole-repo counts instead of the page's doc type. */
 export type RepoFallbackReason =
@@ -31,6 +32,8 @@ export interface CheckFlag {
   /** Equal to verdict.decision.winner, never the observation's value. */
   readonly winner: string;
   readonly verdict: CheckVerdict;
+  /** How sure Tulis is about this flag. */
+  readonly confidence: Confidence;
   /**
    * The text to put in place of the flagged words, when Tulis can say:
    * for word-choice checks (`term.`), the winner with the writer's word
@@ -53,6 +56,8 @@ export interface TemplateRewrite {
   readonly rewrite: string;
   /** The common template it matched, with counts that leave out the page's own prod copy. */
   readonly match: NearMatch;
+  /** How sure Tulis is about this suggestion. */
+  readonly confidence: Confidence;
 }
 
 /** A check the page uses that has no clear convention or too few docs. */

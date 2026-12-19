@@ -498,6 +498,17 @@ export type {
   ChangedLines,
 } from "./checker/scope-model.js";
 export { checkObservations } from "./checker/check-observations.js";
+export { levelFor, scoreRewrite, scoreVerdict } from "./checker/confidence.js";
+export type { ConfidenceContext } from "./checker/confidence.js";
+export { DEFAULT_LEVEL_CUTOFFS } from "./checker/confidence-model.js";
+export type {
+  Confidence,
+  ConfidenceInput,
+  ConfidenceInputName,
+  ConfidenceLevel,
+  HistoryFix,
+  LevelCutoffs,
+} from "./checker/confidence-model.js";
 export { chooseVerdict } from "./checker/choose-verdict.js";
 export type {
   CheckOutcome,
@@ -693,7 +704,9 @@ export { countOwnTemplates, findNearMatch } from "./templates/near-match.js";
 export { buildPageTemplates } from "./templates/page-templates.js";
 export { fillBackTemplate } from "./templates/fill-back.js";
 export type { SlotValue } from "./templates/fill-back.js";
-export { runHistoryPass } from "./history/history-pass.js";
+export { readHistoryState } from "./cache/history-state.js";
+export type { HistoryState } from "./cache/history-state.js";
+export { runHistoryPass, usableHistoryState } from "./history/history-pass.js";
 export type {
   HistoryPassOptions,
   HistoryPassResult,

@@ -4,7 +4,17 @@ import type { Observation } from "../extract/observation.js";
 import type { IndexCounts, ValueCount } from "../indexer/aggregate.js";
 import { checkObservations } from "./check-observations.js";
 
-const SETTINGS = { threshold: 0.8, minDocs: 5 };
+const SETTINGS = {
+  threshold: 0.8,
+  minDocs: 5,
+  confidence: {
+    weights: { share: 0.4, docs: 0.2, recency: 0.2, history: 0.2 },
+    threshold: 0.8,
+    minDocs: 5,
+    recency: { kind: "equal", reason: "no-history" } as const,
+    groups: [],
+  },
+};
 
 function observe(dimension: string, value: string, line = 1): Observation {
   return {

@@ -8561,6 +8561,8 @@
             "name": "Intro paragraph after the title",
             "found": "no",
             "expected": "yes",
+            "confidence": 0.32,
+            "level": "hint",
             "counts": {
               "yes": 24,
               "no": 5
@@ -8613,6 +8615,8 @@
             "name": "Step numbering",
             "found": "sequential",
             "expected": "all-ones",
+            "confidence": 0.38,
+            "level": "hint",
             "counts": {
               "all-ones": 10,
               "sequential": 3
@@ -8665,6 +8669,8 @@
             "name": "Language tag on code blocks",
             "found": "missing",
             "expected": "present",
+            "confidence": 0.15,
+            "level": "hint",
             "counts": {
               "present": 11,
               "missing": 7
@@ -8717,6 +8723,8 @@
             "name": "UI label format",
             "found": "code",
             "expected": "bold",
+            "confidence": 0.53,
+            "level": "hint",
             "counts": {
               "bold": 5,
               "quotes": 1
@@ -8769,6 +8777,8 @@
             "name": "Language name for yaml",
             "found": "yml",
             "expected": "yaml",
+            "confidence": 0.53,
+            "level": "hint",
             "counts": {
               "yaml": 18,
               "yml": 1
@@ -8821,6 +8831,8 @@
             "name": "Language name for yaml",
             "found": "yml",
             "expected": "yaml",
+            "confidence": 0.53,
+            "level": "hint",
             "counts": {
               "yaml": 18,
               "yml": 1
@@ -8948,6 +8960,8 @@
             "name": "Language tag on code blocks",
             "found": "missing",
             "expected": "present",
+            "confidence": 0.15,
+            "level": "hint",
             "counts": {
               "present": 11,
               "missing": 7
@@ -9134,6 +9148,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.74,
+            "level": "hint",
             "counts": {
               "imperative": 13,
               "other": 2
@@ -9260,6 +9276,8 @@
             "name": "Wording: Signon (noun)",
             "found": "sign-on",
             "expected": "signon",
+            "confidence": 0.79,
+            "level": "strong",
             "suggestion": "signon",
             "counts": {
               "signon": 12
@@ -9353,6 +9371,8 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.77,
+            "level": "strong",
             "counts": {
               "sentence": 25,
               "title": 1
@@ -9534,6 +9554,8 @@
             "name": "Step numbering",
             "found": "sequential",
             "expected": "all-ones",
+            "confidence": 0.42,
+            "level": "hint",
             "counts": {
               "all-ones": 11,
               "sequential": 3
@@ -9650,6 +9672,8 @@
             "name": "Intro paragraph after the title",
             "found": "no",
             "expected": "yes",
+            "confidence": 0.32,
+            "level": "hint",
             "counts": {
               "yes": 24,
               "no": 5
@@ -9702,6 +9726,8 @@
             "name": "Step numbering",
             "found": "sequential",
             "expected": "all-ones",
+            "confidence": 0.42,
+            "level": "hint",
             "counts": {
               "all-ones": 11,
               "sequential": 3
@@ -9851,6 +9877,8 @@
             "name": "Heading level jumps",
             "found": "jump",
             "expected": "none",
+            "confidence": 0.84,
+            "level": "strong",
             "counts": {
               "none": 174,
               "jump": 9
@@ -9932,6 +9960,8 @@
             "name": "Heading level jumps",
             "found": "jump",
             "expected": "none",
+            "confidence": 0.84,
+            "level": "strong",
             "counts": {
               "none": 174,
               "jump": 9
@@ -10013,6 +10043,8 @@
             "name": "Heading level jumps",
             "found": "jump",
             "expected": "none",
+            "confidence": 0.84,
+            "level": "strong",
             "counts": {
               "none": 174,
               "jump": 9
@@ -10065,6 +10097,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.32,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -10117,6 +10151,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.74,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -10169,6 +10205,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -10221,6 +10259,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -10273,6 +10313,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -10604,6 +10646,8 @@
             "name": "Wording: Frontend (before a noun)",
             "found": "front-end",
             "expected": "frontend",
+            "confidence": 0.81,
+            "level": "strong",
             "suggestion": "frontend",
             "counts": {
               "frontend": 34,
@@ -10657,6 +10701,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.61,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -10738,6 +10784,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -10790,6 +10838,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -10938,6 +10988,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.61,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -10990,6 +11042,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.32,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -11225,6 +11279,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -11277,6 +11333,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -11329,6 +11387,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -11381,6 +11441,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -11514,6 +11576,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -11566,6 +11630,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -11698,6 +11764,8 @@
             "name": "Wording: Frontend (before a noun)",
             "found": "#eeb1622b08f7",
             "expected": "frontend",
+            "confidence": 0.81,
+            "level": "strong",
             "suggestion": "frontend",
             "counts": {
               "frontend": 34,
@@ -11803,6 +11871,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.34,
+            "level": "hint",
             "counts": {
               "none": 36,
               "dollar": 13
@@ -11855,6 +11925,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.34,
+            "level": "hint",
             "counts": {
               "none": 36,
               "dollar": 13
@@ -11907,6 +11979,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.34,
+            "level": "hint",
             "counts": {
               "none": 36,
               "dollar": 13
@@ -12080,6 +12154,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.75,
+            "level": "strong",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -12132,6 +12208,8 @@
             "name": "Wording: Username",
             "found": "#7935f40392d2",
             "expected": "username",
+            "confidence": 0.72,
+            "level": "hint",
             "suggestion": "username",
             "counts": {
               "username": 7
@@ -12184,6 +12262,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.75,
+            "level": "strong",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -12236,6 +12316,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.75,
+            "level": "strong",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -12288,6 +12370,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.75,
+            "level": "strong",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -12340,6 +12424,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.75,
+            "level": "strong",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -12392,6 +12478,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.75,
+            "level": "strong",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -12444,6 +12532,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.75,
+            "level": "strong",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -12496,6 +12586,8 @@
             "name": "Wording: Reindex",
             "found": "re-index",
             "expected": "reindex",
+            "confidence": 0.06,
+            "level": "hint",
             "suggestion": "reindexing",
             "counts": {
               "reindex": 5,
@@ -12549,6 +12641,8 @@
             "name": "Wording: Reindex",
             "found": "re-index",
             "expected": "reindex",
+            "confidence": 0.06,
+            "level": "hint",
             "suggestion": "reindexing",
             "counts": {
               "reindex": 5,
@@ -12602,6 +12696,8 @@
             "name": "Wording: Reindex",
             "found": "re-index",
             "expected": "reindex",
+            "confidence": 0.06,
+            "level": "hint",
             "suggestion": "reindex",
             "counts": {
               "reindex": 5,
@@ -12655,6 +12751,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.45,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -12707,6 +12805,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.45,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -12759,6 +12859,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.45,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -12811,6 +12913,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.45,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -12863,6 +12967,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.45,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -12915,6 +13021,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.45,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -12967,6 +13075,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.45,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -13019,6 +13129,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.45,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -13071,6 +13183,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.45,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -13123,6 +13237,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.45,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -13175,6 +13291,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.45,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -13227,6 +13345,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.45,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -13279,6 +13399,8 @@
             "name": "Heading end punctuation",
             "found": "colon",
             "expected": "none",
+            "confidence": 0.99,
+            "level": "strong",
             "counts": {
               "none": 202,
               "colon": 2,
@@ -13332,6 +13454,8 @@
             "name": "Heading end punctuation",
             "found": "colon",
             "expected": "none",
+            "confidence": 0.99,
+            "level": "strong",
             "counts": {
               "none": 202,
               "colon": 2,
@@ -13385,6 +13509,8 @@
             "name": "Heading end punctuation",
             "found": "colon",
             "expected": "none",
+            "confidence": 0.99,
+            "level": "strong",
             "counts": {
               "none": 202,
               "colon": 2,
@@ -13756,6 +13882,8 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.58,
+            "level": "hint",
             "counts": {
               "sentence": 160,
               "title": 24
@@ -13837,6 +13965,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.74,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -13889,6 +14019,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.74,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -14018,6 +14150,8 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.58,
+            "level": "hint",
             "counts": {
               "sentence": 160,
               "title": 24
@@ -14070,6 +14204,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.61,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -14173,6 +14309,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.74,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -14301,6 +14439,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -14353,6 +14493,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -14508,6 +14650,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.61,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -14612,6 +14756,8 @@
             "name": "Wording: Rollout (noun)",
             "found": "#0073ee070807",
             "expected": "rollout",
+            "confidence": 0.43,
+            "level": "hint",
             "suggestion": "rollout",
             "counts": {
               "rollout": 5,
@@ -14665,6 +14811,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.61,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -14717,6 +14865,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.74,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -14832,6 +14982,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.64,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -14884,6 +15036,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.38,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -14936,6 +15090,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.38,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -14988,6 +15144,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.64,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -15040,6 +15198,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.38,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -15092,6 +15252,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.38,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -15144,6 +15306,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.64,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -15196,6 +15360,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.64,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -15248,6 +15414,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.64,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -15300,6 +15468,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.64,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -15352,6 +15522,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.64,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -15404,6 +15576,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.64,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -15456,6 +15630,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.64,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -15508,6 +15684,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.64,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -15560,6 +15738,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.38,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -15612,6 +15792,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.64,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -15664,6 +15846,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.38,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -15837,6 +16021,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.37,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -15889,6 +16075,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.37,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -15941,6 +16129,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -15993,6 +16183,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.37,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -16045,6 +16237,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -16097,6 +16291,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.37,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -16149,6 +16345,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.37,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -16289,6 +16487,8 @@
             "name": "Wording: Rollout (noun)",
             "found": "#0073ee070807",
             "expected": "rollout",
+            "confidence": 0.43,
+            "level": "hint",
             "suggestion": "rollout",
             "counts": {
               "rollout": 5,
@@ -16410,6 +16610,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.74,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -16462,6 +16664,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.74,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -16514,6 +16718,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.74,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -16706,6 +16912,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.63,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -16758,6 +16966,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.63,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -16810,6 +17020,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.63,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -16862,6 +17074,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.63,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -16914,6 +17128,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.63,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -16966,6 +17182,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.63,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -17018,6 +17236,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.74,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -17070,6 +17290,8 @@
             "name": "Heading end punctuation",
             "found": "colon",
             "expected": "none",
+            "confidence": 0.99,
+            "level": "strong",
             "counts": {
               "none": 202,
               "colon": 2,
@@ -17123,6 +17345,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.74,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -17175,6 +17399,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.63,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -17227,6 +17453,8 @@
             "name": "Heading end punctuation",
             "found": "colon",
             "expected": "none",
+            "confidence": 0.99,
+            "level": "strong",
             "counts": {
               "none": 202,
               "colon": 2,
@@ -17280,6 +17508,8 @@
             "name": "Heading end punctuation",
             "found": "colon",
             "expected": "none",
+            "confidence": 0.99,
+            "level": "strong",
             "counts": {
               "none": 202,
               "colon": 2,
@@ -17333,6 +17563,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.63,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -17525,6 +17757,8 @@
             "name": "Wording: Rerun",
             "found": "rerun",
             "expected": "re-run",
+            "confidence": 0.69,
+            "level": "hint",
             "suggestion": "re-run",
             "counts": {
               "re-run": 6
@@ -17577,6 +17811,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.74,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -17742,6 +17978,8 @@
             "name": "Wording: Workaround (noun)",
             "found": "work-around",
             "expected": "workaround",
+            "confidence": 0.19,
+            "level": "hint",
             "suggestion": "workaround",
             "counts": {
               "workaround": 5,
@@ -17824,6 +18062,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.61,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -17999,6 +18239,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.73,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -18196,6 +18438,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.61,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -18248,6 +18492,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.74,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -18400,6 +18646,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -18452,6 +18700,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -18668,6 +18918,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.61,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -18720,6 +18972,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.73,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -18909,6 +19163,8 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.58,
+            "level": "hint",
             "counts": {
               "sentence": 160,
               "title": 24
@@ -18961,6 +19217,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.73,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -19636,6 +19894,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -19688,6 +19948,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -19740,6 +20002,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -19792,6 +20056,8 @@
             "name": "Wording: Setup (noun)",
             "found": "#ec153694483b",
             "expected": "setup",
+            "confidence": 0.72,
+            "level": "hint",
             "suggestion": "setup",
             "counts": {
               "setup": 7
@@ -19988,6 +20254,8 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.58,
+            "level": "hint",
             "counts": {
               "sentence": 160,
               "title": 24
@@ -20069,6 +20337,8 @@
             "name": "Language name for ruby",
             "found": "rb",
             "expected": "ruby",
+            "confidence": 0.32,
+            "level": "hint",
             "counts": {
               "ruby": 15,
               "rb": 3
@@ -20121,6 +20391,8 @@
             "name": "Language name for ruby",
             "found": "rb",
             "expected": "ruby",
+            "confidence": 0.32,
+            "level": "hint",
             "counts": {
               "ruby": 15,
               "rb": 3
@@ -20173,6 +20445,8 @@
             "name": "Language name for ruby",
             "found": "rb",
             "expected": "ruby",
+            "confidence": 0.32,
+            "level": "hint",
             "counts": {
               "ruby": 15,
               "rb": 3
@@ -20225,6 +20499,8 @@
             "name": "Language name for ruby",
             "found": "rb",
             "expected": "ruby",
+            "confidence": 0.32,
+            "level": "hint",
             "counts": {
               "ruby": 15,
               "rb": 3
@@ -20277,6 +20553,8 @@
             "name": "Language name for ruby",
             "found": "rb",
             "expected": "ruby",
+            "confidence": 0.32,
+            "level": "hint",
             "counts": {
               "ruby": 15,
               "rb": 3
@@ -20329,6 +20607,8 @@
             "name": "Language name for ruby",
             "found": "rb",
             "expected": "ruby",
+            "confidence": 0.32,
+            "level": "hint",
             "counts": {
               "ruby": 15,
               "rb": 3
@@ -20381,6 +20661,8 @@
             "name": "Language name for ruby",
             "found": "rb",
             "expected": "ruby",
+            "confidence": 0.32,
+            "level": "hint",
             "counts": {
               "ruby": 15,
               "rb": 3
@@ -20433,6 +20715,8 @@
             "name": "Language name for ruby",
             "found": "rb",
             "expected": "ruby",
+            "confidence": 0.32,
+            "level": "hint",
             "counts": {
               "ruby": 15,
               "rb": 3
@@ -20485,6 +20769,8 @@
             "name": "Language name for ruby",
             "found": "rb",
             "expected": "ruby",
+            "confidence": 0.32,
+            "level": "hint",
             "counts": {
               "ruby": 15,
               "rb": 3
@@ -20537,6 +20823,8 @@
             "name": "Language name for ruby",
             "found": "rb",
             "expected": "ruby",
+            "confidence": 0.32,
+            "level": "hint",
             "counts": {
               "ruby": 15,
               "rb": 3
@@ -20589,6 +20877,8 @@
             "name": "Language name for ruby",
             "found": "rb",
             "expected": "ruby",
+            "confidence": 0.32,
+            "level": "hint",
             "counts": {
               "ruby": 15,
               "rb": 3
@@ -20641,6 +20931,8 @@
             "name": "Language name for ruby",
             "found": "rb",
             "expected": "ruby",
+            "confidence": 0.32,
+            "level": "hint",
             "counts": {
               "ruby": 15,
               "rb": 3
@@ -20693,6 +20985,8 @@
             "name": "Language name for ruby",
             "found": "rb",
             "expected": "ruby",
+            "confidence": 0.32,
+            "level": "hint",
             "counts": {
               "ruby": 15,
               "rb": 3
@@ -20847,6 +21141,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.61,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -20899,6 +21195,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.61,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -20951,6 +21249,8 @@
             "name": "Wording: Oncall (elsewhere)",
             "found": "#982ffe54f3cf",
             "expected": "on-call",
+            "confidence": 0.32,
+            "level": "hint",
             "suggestion": "on-call",
             "counts": {
               "on-call": 8,
@@ -21004,6 +21304,8 @@
             "name": "Wording: Oncall (elsewhere)",
             "found": "#982ffe54f3cf",
             "expected": "on-call",
+            "confidence": 0.32,
+            "level": "hint",
             "suggestion": "on-call",
             "counts": {
               "on-call": 8,
@@ -21243,6 +21545,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 173,
               "title": 58
@@ -21295,6 +21599,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.74,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -21347,6 +21653,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 173,
               "title": 58
@@ -21399,6 +21707,8 @@
             "name": "Wording: Hostname",
             "found": "#d710d34b9f7f",
             "expected": "hostname",
+            "confidence": 0.75,
+            "level": "strong",
             "suggestion": "hostname",
             "counts": {
               "hostname": 9
@@ -21451,6 +21761,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.74,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -21707,6 +22019,8 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.58,
+            "level": "hint",
             "counts": {
               "sentence": 160,
               "title": 24
@@ -21788,6 +22102,8 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.58,
+            "level": "hint",
             "counts": {
               "sentence": 160,
               "title": 24
@@ -21995,6 +22311,8 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.58,
+            "level": "hint",
             "counts": {
               "sentence": 160,
               "title": 24
@@ -22047,6 +22365,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.61,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -22143,6 +22463,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.74,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -22195,6 +22517,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.74,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -22362,6 +22686,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -22414,6 +22740,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -22797,6 +23125,8 @@
             "name": "Shell prompt",
             "found": "dollar",
             "expected": "none",
+            "confidence": 0.32,
+            "level": "hint",
             "counts": {
               "none": 37,
               "dollar": 13
@@ -22914,6 +23244,8 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.58,
+            "level": "hint",
             "counts": {
               "sentence": 160,
               "title": 24
@@ -22966,6 +23298,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.61,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -23091,6 +23425,8 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.58,
+            "level": "hint",
             "counts": {
               "sentence": 160,
               "title": 24
@@ -23289,6 +23625,8 @@
             "name": "Heading level jumps",
             "found": "jump",
             "expected": "none",
+            "confidence": 0.84,
+            "level": "strong",
             "counts": {
               "none": 174,
               "jump": 9
@@ -23341,6 +23679,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.74,
+            "level": "hint",
             "counts": {
               "imperative": 74,
               "other": 29
@@ -23521,6 +23861,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.61,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -23626,6 +23968,8 @@
             "name": "Heading end punctuation",
             "found": "colon",
             "expected": "none",
+            "confidence": 0.99,
+            "level": "strong",
             "counts": {
               "none": 202,
               "colon": 2,
@@ -23921,6 +24265,8 @@
             "name": "Wording: Dataset",
             "found": "#57415fb80d15",
             "expected": "dataset",
+            "confidence": 0.61,
+            "level": "hint",
             "suggestion": "dataset",
             "counts": {
               "dataset": 5,
@@ -24014,6 +24360,8 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.58,
+            "level": "hint",
             "counts": {
               "sentence": 160,
               "title": 24
@@ -24066,6 +24414,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.63,
+            "level": "hint",
             "counts": {
               "sentence": 173,
               "title": 58
@@ -24118,6 +24468,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.63,
+            "level": "hint",
             "counts": {
               "sentence": 173,
               "title": 58
@@ -24170,6 +24522,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.63,
+            "level": "hint",
             "counts": {
               "sentence": 173,
               "title": 58
@@ -24222,6 +24576,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.63,
+            "level": "hint",
             "counts": {
               "sentence": 173,
               "title": 58
@@ -24274,6 +24630,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.63,
+            "level": "hint",
             "counts": {
               "sentence": 173,
               "title": 58
@@ -24326,6 +24684,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.63,
+            "level": "hint",
             "counts": {
               "sentence": 173,
               "title": 58
@@ -24378,6 +24738,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.63,
+            "level": "hint",
             "counts": {
               "sentence": 173,
               "title": 58
@@ -24494,6 +24856,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -24546,6 +24910,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -24665,6 +25031,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.61,
+            "level": "hint",
             "counts": {
               "sentence": 172,
               "title": 58
@@ -24717,6 +25085,8 @@
             "name": "Wording: Oncall (elsewhere)",
             "found": "#982ffe54f3cf",
             "expected": "on-call",
+            "confidence": 0.09,
+            "level": "hint",
             "suggestion": "on-call",
             "counts": {
               "on-call": 7,
@@ -24900,6 +25270,8 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.58,
+            "level": "hint",
             "counts": {
               "sentence": 160,
               "title": 24
@@ -24952,6 +25324,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.61,
+            "level": "hint",
             "counts": {
               "sentence": 173,
               "title": 58

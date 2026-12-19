@@ -10,6 +10,7 @@ import {
   type HistoryPassResult,
   type HistorySkipReason,
   type HouseStyleReport,
+  type Confidence,
   type IndexFreshness,
   type IndexProgress,
   type IndexStats,
@@ -394,6 +395,25 @@ export function checkHouseStyleMessage(
   winner: string,
 ): string {
   return `   House style:  ${safeValueText(dimension, winner)}`;
+}
+
+/**
+ * The "How sure:" line: Strong or Hint, and when editors have been changing
+ * one wording to the house style, how many commits did it. The words are
+ * shown like the "You wrote" and "House style" lines show them.
+ */
+export function checkHowSureMessage(
+  confidence: Confidence,
+  dimension: string,
+): string {
+  const level = confidence.level === "strong" ? "Strong" : "Hint";
+  const fix = confidence.historyFix;
+  if (fix === undefined) {
+    return `   How sure:     ${level}`;
+  }
+  const from = safeValueText(dimension, fix.from);
+  const to = safeValueText(dimension, fix.to);
+  return `   How sure:     ${level}. Editors changed ${from} to ${to} in ${formatPlural(fix.commits, "commit")}.`;
 }
 
 /** The writer's sentence in a rewrite block. */

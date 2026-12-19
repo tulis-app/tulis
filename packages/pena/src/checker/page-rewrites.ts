@@ -13,6 +13,7 @@ import type {
   TemplateSlot,
 } from "../templates/template-types.js";
 import type { CheckFlag, TemplateRewrite } from "./check-model.js";
+import { scoreRewrite, type ConfidenceContext } from "./confidence.js";
 
 const TERM_PREFIX = "term.";
 const WHITESPACE = /\s+/g;
@@ -134,6 +135,8 @@ export interface FindRewritesOptions {
   readonly ownTemplates: readonly string[];
   /** The page's word-choice flags, with suggestions (addTermSuggestions). */
   readonly flags: readonly CheckFlag[];
+  /** What each suggestion's confidence is scored with. */
+  readonly confidence: ConfidenceContext;
 }
 
 function collapse(text: string): string {
@@ -191,6 +194,7 @@ export function findPageRewrites(
       text,
       rewrite,
       match,
+      confidence: scoreRewrite(match, options.confidence),
     });
   }
   return rewrites;

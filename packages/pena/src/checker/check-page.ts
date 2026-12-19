@@ -1,5 +1,6 @@
 import type { TulisConfig } from "../config/config-types.js";
 import type { VariantGroup } from "../config/variants-types.js";
+import type { GroupSwaps } from "../history/history-model.js";
 import { mergePluralFolderTypes } from "../doc-types/merge-plural-folder-types.js";
 import {
   createDocTypeResolver,
@@ -28,6 +29,12 @@ import {
 import { addTermSuggestions, findPageRewrites } from "./page-rewrites.js";
 import type { ChangedLines, ProdCopy } from "./scope-model.js";
 import { subtractDoc } from "./subtract-doc.js";
+import {
+  DEFAULT_LEVEL_CUTOFFS,
+  type Confidence,
+  type LevelCutoffs,
+} from "./confidence-model.js";
+import type { ConfidenceContext } from "./confidence.js";
 
 export interface CheckPageOptions {
   readonly index: BuiltIndex;
@@ -44,6 +51,10 @@ export interface CheckPageOptions {
   readonly prodCopy?: ProdCopy;
   /** From findChangedLines; absent checks the whole page. */
   readonly changedLines?: ChangedLines;
+  /** Stored history evidence for `groups`; absent when there is none to use. */
+  readonly groupSwaps?: readonly GroupSwaps[];
+  /** Where flags turn strong, hint or hidden; hidden ones are dropped. Defaults to DEFAULT_LEVEL_CUTOFFS. */
+  readonly levelCutoffs?: LevelCutoffs;
 }
 
 export type PageCheck =
@@ -63,6 +74,11 @@ export type PageCheck =
 
 /** A byte order mark is one UTF-16 code unit. */
 const BOM_LENGTH = 1;
+
+/** Hidden flags and rewrites are never reported. */
+function isShown(item: { readonly confidence: Confidence }): boolean {
+  return item.confidence.level !== "hidden";
+}
 
 /** The page's type, merged with the index's folder types like the indexer does. */
 function resolvePageDocType(
@@ -108,6 +124,17 @@ export function checkPage(options: CheckPageOptions): PageCheck {
   if (doc === undefined)
     throw new Error("An analysed page has no preparation.");
 
+  const confidence: ConfidenceContext = {
+    weights: options.config.tuning.confidenceWeights,
+    threshold: options.config.threshold,
+    minDocs: options.config.minDocs,
+    recency: options.index.recency,
+    groups: options.groups,
+    cutoffs: options.levelCutoffs ?? DEFAULT_LEVEL_CUTOFFS,
+    ...(options.groupSwaps === undefined
+      ? {}
+      : { groupSwaps: options.groupSwaps }),
+  };
   const docType = resolvePageDocType(options, analysis.frontmatter);
   const observations = settleHeadingCase(analysis, options.index.properNouns);
   const checked = checkObservations(
@@ -116,11 +143,16 @@ export function checkPage(options: CheckPageOptions): PageCheck {
       ? options.index.counts
       : subtractDoc(options.index.counts, options.prodCopy),
     docType.from === "none" ? undefined : docType.type,
-    { threshold: options.config.threshold, minDocs: options.config.minDocs },
+    {
+      threshold: options.config.threshold,
+      minDocs: options.config.minDocs,
+      confidence,
+    },
   );
+  const withSuggestions = addTermSuggestions(checked.flags, doc.parsed.source);
   const checkedOutcome: CheckOutcome = {
     ...checked,
-    flags: addTermSuggestions(checked.flags, doc.parsed.source),
+    flags: withSuggestions.filter(isShown),
   };
   const rewrites = findPageRewrites({
     doc,
@@ -129,7 +161,8 @@ export function checkPage(options: CheckPageOptions): PageCheck {
     config: options.config,
     ownTemplates: options.prodCopy?.templates ?? [],
     flags: checkedOutcome.flags,
-  });
+    confidence,
+  }).filter(isShown);
   const outcome =
     options.changedLines === undefined
       ? checkedOutcome

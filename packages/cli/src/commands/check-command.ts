@@ -12,8 +12,10 @@ import {
   loadDecisions,
   loadProdCopy,
   openCache,
+  readHistoryState,
   readPageFile,
   syntaxForPath,
+  usableHistoryState,
   type BuiltIndex,
   type ChangedLines,
   type ProdCopy,
@@ -196,6 +198,13 @@ export async function runCheckCommand(
     linesChecked = toLinesChecked(changedLines);
   }
 
+  // Only reads what `tulis index` stored. A shallow clone never uses it.
+  const shallow =
+    index.recency.kind === "equal" && index.recency.reason === "shallow-clone";
+  const history = shallow
+    ? undefined
+    : usableHistoryState(await readHistoryState(cache), repo.config);
+
   const page = checkPage({
     index,
     config: repo.config,
@@ -205,6 +214,7 @@ export async function runCheckCommand(
     syntax,
     ...(prodCopy === undefined ? {} : { prodCopy }),
     ...(changedLines === undefined ? {} : { changedLines }),
+    ...(history === undefined ? {} : { groupSwaps: history.swaps.groups }),
   });
   if (page.kind === "too-large") {
     return notChecked({

@@ -2,7 +2,7 @@
  * The two outputs of `tulis check`: plain text for writers and JSON for
  * scripts. All wording lives in `messages.ts`; this file lays it out.
  */
-import type { PageRange } from "@tulis/pena";
+import type { Confidence, PageRange } from "@tulis/pena";
 import type { CheckRun, ReportedFlag } from "./check-result.js";
 import { CHECK_SCHEMA_VERSION } from "./check-result.js";
 import { TEMPLATE_REWRITE_CHECK } from "@tulis/pena";
@@ -13,6 +13,7 @@ import {
   checkCheckNameMessage,
   checkExampleMessage,
   checkFlagTitleMessage,
+  checkHowSureMessage,
   checkHouseStyleMessage,
   checkIntroMessage,
   checkRewriteSuggestionMessage,
@@ -58,6 +59,7 @@ function flagBlock(
       checkFlagTitleMessage(position, line, TEMPLATE_REWRITE_CHECK),
       checkRewriteYouWroteMessage(rewrite.text),
       checkRewriteSuggestionMessage(rewrite.rewrite),
+      checkHowSureMessage(rewrite.confidence, TEMPLATE_REWRITE_CHECK),
       checkRewriteWhyMessage(rewrite.match.docs),
       ...exampleLines(reported.evidence),
       checkCheckNameMessage(TEMPLATE_REWRITE_CHECK),
@@ -68,6 +70,7 @@ function flagBlock(
     checkFlagTitleMessage(position, line, observation.dimension),
     checkYouWroteMessage(observation),
     checkHouseStyleMessage(observation.dimension, winner),
+    checkHowSureMessage(reported.flag.confidence, observation.dimension),
     ...checkWhyMessages(verdict, winner, docType, prodBranch),
     ...exampleLines(reported.evidence),
     checkCheckNameMessage(observation.dimension),
@@ -139,6 +142,14 @@ function jsonRange(range: PageRange) {
   };
 }
 
+/** The score to 2 decimals and the level; hidden flags are never reported, so the level is strong or hint. */
+function jsonConfidence(confidence: Confidence) {
+  return {
+    confidence: Math.round(confidence.score * 100) / 100,
+    level: confidence.level === "strong" ? "strong" : "hint",
+  };
+}
+
 /** One entry of `flags` in the JSON output, for either kind of flag. */
 function jsonFlag(file: string, reported: ReportedFlag) {
   const evidence = reported.evidence.map((line) => ({
@@ -155,6 +166,7 @@ function jsonFlag(file: string, reported: ReportedFlag) {
       name: plainCheckName(TEMPLATE_REWRITE_CHECK),
       found: rewrite.text,
       expected: rewrite.rewrite,
+      ...jsonConfidence(rewrite.confidence),
       suggestion: rewrite.rewrite,
       counts: countsOf([
         { value: rewrite.match.text, docs: rewrite.match.docs },
@@ -171,6 +183,7 @@ function jsonFlag(file: string, reported: ReportedFlag) {
     name: plainCheckName(observation.dimension),
     found: observation.value,
     expected: winner,
+    ...jsonConfidence(reported.flag.confidence),
     suggestion: reported.flag.suggestion,
     counts: countsOf(verdict.decision.values),
     countsFrom: verdict.scope,

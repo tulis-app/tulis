@@ -65,6 +65,7 @@ function flag(observation: Observation): CheckFlag {
     observation,
     winner: "w",
     verdict: verdict(observation.dimension),
+    confidence: { score: 0.5, level: "hint", inputs: [] },
   };
 }
 
