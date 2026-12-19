@@ -35,10 +35,11 @@ export interface GitRunOptions {
   readonly maxOutputBytes?: number;
 }
 
-/** The only two `git config` calls Pena may run. Both are read-only lookups. */
+/** The only `git config` calls Pena may run. All are read-only lookups. */
 export const GIT_CONFIG_QUERIES = {
   partialCloneExtension: ["-z", "--get", "extensions.partialclone"],
   promisorRemotes: ["-z", "--bool", "--get-regexp", "^remote\\..*\\.promisor$"],
+  userName: ["-z", "--get", "user.name"],
 } as const;
 
 export type GitConfigQuery = keyof typeof GIT_CONFIG_QUERIES;

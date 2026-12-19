@@ -142,11 +142,12 @@ function jsonRange(range: PageRange) {
   };
 }
 
-/** The score to 2 decimals and the level; hidden flags are never reported, so the level is strong or hint. */
+/** The score to 2 decimals, the level and the team's dismissals; hidden flags are never reported, so the level is strong or hint. */
 function jsonConfidence(confidence: Confidence) {
   return {
     confidence: Math.round(confidence.score * 100) / 100,
     level: confidence.level === "strong" ? "strong" : "hint",
+    dismissals: confidence.dismissals ?? 0,
   };
 }
 

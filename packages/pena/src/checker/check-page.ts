@@ -32,6 +32,7 @@ import { subtractDoc } from "./subtract-doc.js";
 import {
   DEFAULT_LEVEL_CUTOFFS,
   type Confidence,
+  type DismissalTotals,
   type LevelCutoffs,
 } from "./confidence-model.js";
 import type { ConfidenceContext } from "./confidence.js";
@@ -55,6 +56,8 @@ export interface CheckPageOptions {
   readonly groupSwaps?: readonly GroupSwaps[];
   /** Where flags turn strong, hint or hidden; hidden ones are dropped. Defaults to DEFAULT_LEVEL_CUTOFFS. */
   readonly levelCutoffs?: LevelCutoffs;
+  /** The team's dismissals per check ID; absent means none. */
+  readonly dismissals?: DismissalTotals;
 }
 
 export type PageCheck =
@@ -134,6 +137,9 @@ export function checkPage(options: CheckPageOptions): PageCheck {
     ...(options.groupSwaps === undefined
       ? {}
       : { groupSwaps: options.groupSwaps }),
+    ...(options.dismissals === undefined
+      ? {}
+      : { dismissals: options.dismissals }),
   };
   const docType = resolvePageDocType(options, analysis.frontmatter);
   const observations = settleHeadingCase(analysis, options.index.properNouns);

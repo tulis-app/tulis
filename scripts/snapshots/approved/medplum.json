@@ -13483,6 +13483,7 @@
             "expected": "imperative",
             "confidence": 0.75,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "imperative": 129,
               "other": 34
@@ -13721,6 +13722,7 @@
             "expected": "imperative",
             "confidence": 0.75,
             "level": "strong",
+            "dismissals": 0,
             "counts": {
               "imperative": 129,
               "other": 34
@@ -14029,6 +14031,7 @@
             "expected": "title",
             "confidence": 0.59,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "title": 281,
               "sentence": 39
@@ -14113,6 +14116,7 @@
             "expected": "bash",
             "confidence": 0.78,
             "level": "strong",
+            "dismissals": 0,
             "counts": {
               "bash": 11
             },
@@ -14273,6 +14277,7 @@
             "expected": "yes",
             "confidence": 0.66,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "yes": 17,
               "no": 1
@@ -14327,6 +14332,7 @@
             "expected": "present",
             "confidence": 0.23,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 15,
               "missing": 10
@@ -14677,6 +14683,7 @@
             "expected": "imperative",
             "confidence": 0.75,
             "level": "strong",
+            "dismissals": 0,
             "counts": {
               "imperative": 129,
               "other": 34
@@ -15216,6 +15223,7 @@
             "expected": "yes",
             "confidence": 0.76,
             "level": "strong",
+            "dismissals": 0,
             "counts": {
               "yes": 51,
               "no": 4
@@ -15355,6 +15363,7 @@
             "expected": "title",
             "confidence": 0.59,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "title": 281,
               "sentence": 39
@@ -15487,6 +15496,7 @@
             "expected": "sign-in",
             "confidence": 0.77,
             "level": "strong",
+            "dismissals": 0,
             "suggestion": "sign-in",
             "counts": {
               "sign-in": 10
@@ -15541,6 +15551,7 @@
             "expected": "sign-in",
             "confidence": 0.77,
             "level": "strong",
+            "dismissals": 0,
             "suggestion": "sign-in",
             "counts": {
               "sign-in": 10
@@ -15731,6 +15742,7 @@
             "expected": "#ec153694483b",
             "confidence": 0.67,
             "level": "hint",
+            "dismissals": 0,
             "suggestion": "#4da10f1fbb17",
             "counts": {
               "#ec153694483b": 5
@@ -15785,6 +15797,7 @@
             "expected": "#ec153694483b",
             "confidence": 0.67,
             "level": "hint",
+            "dismissals": 0,
             "suggestion": "#4da10f1fbb17",
             "counts": {
               "#ec153694483b": 5
@@ -15936,6 +15949,7 @@
             "expected": "yes",
             "confidence": 0.64,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "yes": 16,
               "no": 1
@@ -15990,6 +16004,7 @@
             "expected": "sequential",
             "confidence": 0.72,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "sequential": 7
             },
@@ -16205,6 +16220,7 @@
             "expected": "imperative",
             "confidence": 0.54,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "imperative": 10,
               "other": 2
@@ -16259,6 +16275,7 @@
             "expected": "imperative",
             "confidence": 0.54,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "imperative": 10,
               "other": 2
@@ -16413,6 +16430,7 @@
             "expected": "ts",
             "confidence": 0.18,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "ts": 6,
               "typescript": 2
@@ -16690,6 +16708,7 @@
             "expected": "#1ae64990e804",
             "confidence": 0.22,
             "level": "hint",
+            "dismissals": 0,
             "suggestion": "#1ae64990e804",
             "counts": {
               "#1ae64990e804": 8,
@@ -16745,6 +16764,7 @@
             "expected": "#1ae64990e804",
             "confidence": 0.22,
             "level": "hint",
+            "dismissals": 0,
             "suggestion": "#1ae64990e804",
             "counts": {
               "#1ae64990e804": 8,
@@ -16800,6 +16820,7 @@
             "expected": "imperative",
             "confidence": 0.5,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "imperative": 10,
               "other": 2
@@ -16953,6 +16974,7 @@
             "expected": "title",
             "confidence": 0.85,
             "level": "strong",
+            "dismissals": 0,
             "counts": {
               "title": 18
             },
@@ -17006,6 +17028,7 @@
             "expected": "title",
             "confidence": 0.72,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "title": 20,
               "sentence": 2
@@ -17060,6 +17083,7 @@
             "expected": "title",
             "confidence": 0.72,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "title": 20,
               "sentence": 2
@@ -17114,6 +17138,7 @@
             "expected": "title",
             "confidence": 0.72,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "title": 20,
               "sentence": 2
@@ -17168,6 +17193,7 @@
             "expected": "title",
             "confidence": 0.72,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "title": 20,
               "sentence": 2
@@ -17222,6 +17248,7 @@
             "expected": "title",
             "confidence": 0.72,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "title": 20,
               "sentence": 2
@@ -17276,6 +17303,7 @@
             "expected": "title",
             "confidence": 0.72,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "title": 20,
               "sentence": 2
@@ -17420,6 +17448,7 @@
             "expected": "end",
             "confidence": 0.54,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "end": 13,
               "start": 1
@@ -17474,6 +17503,7 @@
             "expected": "end",
             "confidence": 0.54,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "end": 13,
               "start": 1
@@ -17561,6 +17591,7 @@
             "expected": "title",
             "confidence": 0.55,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "title": 20,
               "sentence": 2
@@ -17615,6 +17646,7 @@
             "expected": "present",
             "confidence": 0.83,
             "level": "strong",
+            "dismissals": 0,
             "counts": {
               "present": 15
             },
@@ -17668,6 +17700,7 @@
             "expected": "end",
             "confidence": 0.49,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "end": 13,
               "start": 1
@@ -17722,6 +17755,7 @@
             "expected": "present",
             "confidence": 0.83,
             "level": "strong",
+            "dismissals": 0,
             "counts": {
               "present": 15
             },
@@ -17775,6 +17809,7 @@
             "expected": "present",
             "confidence": 0.83,
             "level": "strong",
+            "dismissals": 0,
             "counts": {
               "present": 15
             },
@@ -17828,6 +17863,7 @@
             "expected": "present",
             "confidence": 0.83,
             "level": "strong",
+            "dismissals": 0,
             "counts": {
               "present": 15
             },
@@ -17881,6 +17917,7 @@
             "expected": "present",
             "confidence": 0.83,
             "level": "strong",
+            "dismissals": 0,
             "counts": {
               "present": 15
             },
@@ -17934,6 +17971,7 @@
             "expected": "present",
             "confidence": 0.83,
             "level": "strong",
+            "dismissals": 0,
             "counts": {
               "present": 15
             },
@@ -17987,6 +18025,7 @@
             "expected": "end",
             "confidence": 0.49,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "end": 13,
               "start": 1
@@ -18072,6 +18111,7 @@
             "expected": "none",
             "confidence": 0.85,
             "level": "strong",
+            "dismissals": 0,
             "counts": {
               "none": 390,
               "jump": 19
@@ -18126,6 +18166,7 @@
             "expected": "#7f0348c1e2dd",
             "confidence": 0.84,
             "level": "strong",
+            "dismissals": 0,
             "suggestion": "#7f0348c1e2dd",
             "counts": {
               "#7f0348c1e2dd": 27,
@@ -18181,6 +18222,7 @@
             "expected": "#7f0348c1e2dd",
             "confidence": 0.84,
             "level": "strong",
+            "dismissals": 0,
             "suggestion": "#7f0348c1e2dd",
             "counts": {
               "#7f0348c1e2dd": 27,
@@ -18362,6 +18404,7 @@
             "expected": "timestamp",
             "confidence": 0.86,
             "level": "strong",
+            "dismissals": 0,
             "suggestion": "timestamped",
             "counts": {
               "timestamp": 28,
@@ -18489,6 +18532,7 @@
             "expected": "title",
             "confidence": 0.75,
             "level": "strong",
+            "dismissals": 0,
             "counts": {
               "title": 9
             },
@@ -18542,6 +18586,7 @@
             "expected": "bash",
             "confidence": 0.09,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "bash": 6,
               "sh": 1
@@ -18627,6 +18672,7 @@
             "expected": "sidebar",
             "confidence": 0.83,
             "level": "strong",
+            "dismissals": 0,
             "suggestion": "sidebar",
             "counts": {
               "sidebar": 15
@@ -18738,6 +18784,7 @@
             "expected": "present",
             "confidence": 0.68,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 8,
               "missing": 1
@@ -18792,6 +18839,7 @@
             "expected": "present",
             "confidence": 0.68,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 8,
               "missing": 1
@@ -18846,6 +18894,7 @@
             "expected": "present",
             "confidence": 0.68,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 8,
               "missing": 1
@@ -18900,6 +18949,7 @@
             "expected": "present",
             "confidence": 0.68,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 8,
               "missing": 1
@@ -18954,6 +19004,7 @@
             "expected": "present",
             "confidence": 0.68,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 8,
               "missing": 1
@@ -19008,6 +19059,7 @@
             "expected": "present",
             "confidence": 0.68,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 8,
               "missing": 1
@@ -19207,6 +19259,7 @@
             "expected": "sentence",
             "confidence": 0.54,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "sentence": 13,
               "title": 10
@@ -19278,6 +19331,7 @@
             "expected": "sentence",
             "confidence": 0.55,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "sentence": 13,
               "title": 10
@@ -19429,6 +19483,7 @@
             "expected": "#bce56360af56",
             "confidence": 0.96,
             "level": "strong",
+            "dismissals": 0,
             "suggestion": "#4fef8a5bf3ea",
             "counts": {
               "#bce56360af56": 37
@@ -19512,6 +19567,7 @@
             "expected": "present",
             "confidence": 0.67,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 5
             },
@@ -19565,6 +19621,7 @@
             "expected": "present",
             "confidence": 0.67,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 5
             },
@@ -19618,6 +19675,7 @@
             "expected": "present",
             "confidence": 0.67,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 5
             },
@@ -19727,6 +19785,7 @@
             "expected": "presigned",
             "confidence": 0.62,
             "level": "hint",
+            "dismissals": 0,
             "suggestion": "presigned",
             "counts": {
               "presigned": 11,
@@ -19783,6 +19842,7 @@
             "expected": "presigned",
             "confidence": 0.62,
             "level": "hint",
+            "dismissals": 0,
             "suggestion": "presigned",
             "counts": {
               "presigned": 11,
@@ -19993,6 +20053,7 @@
             "expected": "imperative",
             "confidence": 0.75,
             "level": "strong",
+            "dismissals": 0,
             "counts": {
               "imperative": 129,
               "other": 34
@@ -20152,6 +20213,7 @@
             "expected": "timestamp",
             "confidence": 0.86,
             "level": "strong",
+            "dismissals": 0,
             "suggestion": "#115a2cc92c10",
             "counts": {
               "timestamp": 29,
@@ -20279,6 +20341,7 @@
             "expected": "#ec13e14c5fc9",
             "confidence": 0.3,
             "level": "hint",
+            "dismissals": 0,
             "suggestion": "#ec13e14c5fc9",
             "counts": {
               "#ec13e14c5fc9": 7,
@@ -20334,6 +20397,7 @@
             "expected": "#ec13e14c5fc9",
             "confidence": 0.3,
             "level": "hint",
+            "dismissals": 0,
             "suggestion": "#ec13e14c5fc9",
             "counts": {
               "#ec13e14c5fc9": 7,
@@ -20449,6 +20513,7 @@
             "expected": "hugo-shortcode",
             "confidence": 0.89,
             "level": "strong",
+            "dismissals": 0,
             "counts": {
               "hugo-shortcode": 255,
               "paragraph-label": 11,
@@ -20595,6 +20660,7 @@
             "expected": "recreate",
             "confidence": 0.67,
             "level": "hint",
+            "dismissals": 0,
             "suggestion": "recreated",
             "counts": {
               "recreate": 5
@@ -20787,6 +20853,7 @@
             "expected": "colon",
             "confidence": 0.13,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "colon": 8,
               "heading": 1
@@ -21009,6 +21076,7 @@
             "expected": "present",
             "confidence": 0.62,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 29,
               "missing": 6
@@ -21063,6 +21131,7 @@
             "expected": "present",
             "confidence": 0.62,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 29,
               "missing": 6
@@ -21257,6 +21326,7 @@
             "expected": "yes",
             "confidence": 0.89,
             "level": "strong",
+            "dismissals": 0,
             "counts": {
               "yes": 40,
               "no": 1
@@ -21311,6 +21381,7 @@
             "expected": "present",
             "confidence": 0.63,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 28,
               "missing": 6
@@ -21365,6 +21436,7 @@
             "expected": "present",
             "confidence": 0.63,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 28,
               "missing": 6
@@ -21419,6 +21491,7 @@
             "expected": "#ec153694483b",
             "confidence": 0.77,
             "level": "strong",
+            "dismissals": 0,
             "suggestion": "#ec153694483b",
             "counts": {
               "#ec153694483b": 10
@@ -21473,6 +21546,7 @@
             "expected": "present",
             "confidence": 0.63,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 28,
               "missing": 6
@@ -21622,6 +21696,7 @@
             "expected": "period",
             "confidence": 0.48,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "period": 5,
               "none": 1
@@ -21676,6 +21751,7 @@
             "expected": "period",
             "confidence": 0.48,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "period": 5,
               "none": 1
@@ -21730,6 +21806,7 @@
             "expected": "period",
             "confidence": 0.48,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "period": 5,
               "none": 1
@@ -21784,6 +21861,7 @@
             "expected": "period",
             "confidence": 0.48,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "period": 5,
               "none": 1
@@ -21838,6 +21916,7 @@
             "expected": "period",
             "confidence": 0.48,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "period": 5,
               "none": 1
@@ -21892,6 +21971,7 @@
             "expected": "period",
             "confidence": 0.48,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "period": 5,
               "none": 1
@@ -21946,6 +22026,7 @@
             "expected": "period",
             "confidence": 0.48,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "period": 5,
               "none": 1
@@ -22000,6 +22081,7 @@
             "expected": "period",
             "confidence": 0.48,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "period": 5,
               "none": 1
@@ -22083,6 +22165,7 @@
             "expected": "yes",
             "confidence": 0.3,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "yes": 7,
               "no": 1
@@ -22177,6 +22260,7 @@
             "expected": "title",
             "confidence": 0.09,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "title": 7,
               "sentence": 2
@@ -22231,6 +22315,7 @@
             "expected": "title",
             "confidence": 0.09,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "title": 7,
               "sentence": 2
@@ -22331,6 +22416,7 @@
             "expected": "title",
             "confidence": 0.21,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "title": 7,
               "sentence": 2
@@ -22385,6 +22471,7 @@
             "expected": "title",
             "confidence": 0.21,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "title": 7,
               "sentence": 2
@@ -22439,6 +22526,7 @@
             "expected": "title",
             "confidence": 0.21,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "title": 7,
               "sentence": 2
@@ -22493,6 +22581,7 @@
             "expected": "title",
             "confidence": 0.21,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "title": 7,
               "sentence": 2
@@ -22547,6 +22636,7 @@
             "expected": "title",
             "confidence": 0.21,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "title": 7,
               "sentence": 2
@@ -22647,6 +22737,7 @@
             "expected": "heading",
             "confidence": 0.48,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "heading": 7,
               "colon": 1
@@ -22701,6 +22792,7 @@
             "expected": "heading",
             "confidence": 0.48,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "heading": 7,
               "colon": 1
@@ -22755,6 +22847,7 @@
             "expected": "end",
             "confidence": 0.73,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "end": 8
             },
@@ -22808,6 +22901,7 @@
             "expected": "end",
             "confidence": 0.73,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "end": 8
             },
@@ -23162,6 +23256,7 @@
             "expected": "present",
             "confidence": 0.24,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 10,
               "missing": 7
@@ -23278,6 +23373,7 @@
             "expected": "none",
             "confidence": 0.46,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "none": 10,
               "jump": 1
@@ -23332,6 +23428,7 @@
             "expected": "present",
             "confidence": 0.28,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 10,
               "missing": 7
@@ -23586,6 +23683,7 @@
             "expected": "none",
             "confidence": 0.69,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "none": 6
             },
@@ -23639,6 +23737,7 @@
             "expected": "present",
             "confidence": 0.57,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 262,
               "missing": 94
@@ -23693,6 +23792,7 @@
             "expected": "none",
             "confidence": 0.69,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "none": 6
             },
@@ -23746,6 +23846,7 @@
             "expected": "none",
             "confidence": 0.69,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "none": 6
             },
@@ -23799,6 +23900,7 @@
             "expected": "none",
             "confidence": 0.69,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "none": 6
             },
@@ -23852,6 +23954,7 @@
             "expected": "present",
             "confidence": 0.57,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 262,
               "missing": 94
@@ -23906,6 +24009,7 @@
             "expected": "none",
             "confidence": 0.69,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "none": 6
             },
@@ -23959,6 +24063,7 @@
             "expected": "none",
             "confidence": 0.69,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "none": 6
             },
@@ -24012,6 +24117,7 @@
             "expected": "none",
             "confidence": 0.69,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "none": 6
             },
@@ -24065,6 +24171,7 @@
             "expected": "present",
             "confidence": 0.57,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 262,
               "missing": 94
@@ -24184,6 +24291,7 @@
             "expected": "present",
             "confidence": 0.59,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 23,
               "missing": 7
@@ -24238,6 +24346,7 @@
             "expected": "present",
             "confidence": 0.59,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 23,
               "missing": 7
@@ -24378,6 +24487,7 @@
             "expected": "username",
             "confidence": 0.18,
             "level": "hint",
+            "dismissals": 0,
             "suggestion": "username",
             "counts": {
               "username": 8,
@@ -24433,6 +24543,7 @@
             "expected": "imperative",
             "confidence": 0.66,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "imperative": 13,
               "other": 2
@@ -24614,6 +24725,7 @@
             "expected": "datastore",
             "confidence": 0.67,
             "level": "hint",
+            "dismissals": 0,
             "suggestion": "datastore",
             "counts": {
               "datastore": 5
@@ -24742,6 +24854,7 @@
             "expected": "present",
             "confidence": 0.54,
             "level": "hint",
+            "dismissals": 0,
             "counts": {
               "present": 23,
               "missing": 7

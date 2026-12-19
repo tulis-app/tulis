@@ -162,6 +162,17 @@ describe("buildGitArgs config", () => {
       [...remotes].reverse(),
       [...remotes.slice(0, 3)],
       ["-z", "--get", "EXTENSIONS.PARTIALCLONE"],
+      ["-z", "--get", "user.email"],
+      ["-z", "--get", "user.name", "extra"],
+      ["-z", "--get", "user.name.x"],
+      ["-z", "--get", "user.nam"],
+      ["-z", "--get", "USER.NAME"],
+      ["--get", "user.name"],
+      ["-z", "user.name"],
+      ["-z", "--get-all", "user.name"],
+      ["-z", "--global", "--get", "user.name"],
+      [...GIT_CONFIG_QUERIES.userName, "--unset"],
+      ["user.name", "-z", "--get"],
     ];
     for (const args of refused) {
       expect(() => build("config", args)).toThrow(CONFIG_REFUSED);
@@ -175,6 +186,15 @@ describe("buildGitArgs config", () => {
         expect(message).not.toContain("secretkey");
       }
     }
+  });
+
+  it("accepts the user name lookup with exactly its arguments", () => {
+    const result = build("config", ["-z", "--get", "user.name"]);
+    expect(result.slice(result.indexOf("config") + 1)).toEqual([
+      "-z",
+      "--get",
+      "user.name",
+    ]);
   });
 
   it("refuses a fixed query when paths are given", () => {
@@ -371,7 +391,13 @@ describe("GitRunner.run", () => {
 
   it("config lookups fail with exit 1 in a normal repo", async () => {
     const { runner } = await setup();
-    for (const query of Object.values(GIT_CONFIG_QUERIES)) {
+    // The user name lookup is left out: it answers from the machine's own git
+    // config, so it is tested with an empty HOME in writer-name.test.ts.
+    const queries = [
+      GIT_CONFIG_QUERIES.partialCloneExtension,
+      GIT_CONFIG_QUERIES.promisorRemotes,
+    ];
+    for (const query of queries) {
       const error = await failureOf(runner.run("config", [...query]));
       expect(error.failure).toBe("exit");
       expect(error.exitCode).toBe(1);

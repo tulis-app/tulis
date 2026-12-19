@@ -1241,6 +1241,55 @@ describe("checkHowSureMessage", () => {
     ).toContain("in 1,500 commits.");
   });
 
+  it("adds the team's dismissals, with and without an edit", () => {
+    const withDismissals = (count: number): Confidence => ({
+      ...hint,
+      dismissals: count,
+    });
+    expect(checkHowSureMessage(withDismissals(3), "term.sign-in")).toBe(
+      "   How sure:     Hint. Your team dismissed this 3 times.",
+    );
+    expect(checkHowSureMessage(withDismissals(1), "term.sign-in")).toBe(
+      "   How sure:     Hint. Your team dismissed this 1 time.",
+    );
+    expect(checkHowSureMessage(withDismissals(1200), "term.sign-in")).toBe(
+      "   How sure:     Hint. Your team dismissed this 1,200 times.",
+    );
+    expect(
+      checkHowSureMessage(
+        { ...withDismissals(3), historyFix: fix(4) },
+        "term.sign-in",
+      ),
+    ).toBe(
+      '   How sure:     Hint. Editors changed "login" to "log in" in 4 commits. Your team dismissed this 3 times.',
+    );
+    expect(
+      checkHowSureMessage(
+        { ...withDismissals(1200), historyFix: fix(1) },
+        "term.sign-in",
+      ),
+    ).toBe(
+      '   How sure:     Hint. Editors changed "login" to "log in" in 1 commit. Your team dismissed this 1,200 times.',
+    );
+    expect(
+      checkHowSureMessage({ ...strong, dismissals: 2 }, "term.sign-in"),
+    ).toBe("   How sure:     Strong. Your team dismissed this 2 times.");
+  });
+
+  it("leaves the line as it was for no dismissals", () => {
+    expect(
+      checkHowSureMessage({ ...hint, dismissals: 0 }, "term.sign-in"),
+    ).toBe("   How sure:     Hint");
+    expect(
+      checkHowSureMessage(
+        { ...strong, historyFix: fix(4), dismissals: 0 },
+        "term.sign-in",
+      ),
+    ).toBe(
+      '   How sure:     Strong. Editors changed "login" to "log in" in 4 commits.',
+    );
+  });
+
   it("makes the words safe on one line, like the House style line", () => {
     const line = checkHowSureMessage(
       {
