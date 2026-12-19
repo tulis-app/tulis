@@ -14,6 +14,7 @@ import {
   openCache,
   readHistoryState,
   readPageFile,
+  sumDismissals,
   syntaxForPath,
   usableHistoryState,
   type BuiltIndex,
@@ -215,6 +216,7 @@ export async function runCheckCommand(
     ...(prodCopy === undefined ? {} : { prodCopy }),
     ...(changedLines === undefined ? {} : { changedLines }),
     ...(history === undefined ? {} : { groupSwaps: history.swaps.groups }),
+    dismissals: sumDismissals(decisions.writers),
   });
   if (page.kind === "too-large") {
     return notChecked({

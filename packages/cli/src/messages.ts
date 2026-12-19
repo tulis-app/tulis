@@ -399,8 +399,9 @@ export function checkHouseStyleMessage(
 
 /**
  * The "How sure:" line: Strong or Hint, and when editors have been changing
- * one wording to the house style, how many commits did it. The words are
- * shown like the "You wrote" and "House style" lines show them.
+ * one wording to the house style, how many commits did it, and how often the
+ * team dismissed this kind of flag. The words are shown like the "You wrote"
+ * and "House style" lines show them; the dismissals are only a number.
  */
 export function checkHowSureMessage(
   confidence: Confidence,
@@ -408,12 +409,24 @@ export function checkHowSureMessage(
 ): string {
   const level = confidence.level === "strong" ? "Strong" : "Hint";
   const fix = confidence.historyFix;
-  if (fix === undefined) {
+  const dismissals = confidence.dismissals ?? 0;
+  const sentences: string[] = [];
+  if (fix !== undefined) {
+    const from = safeValueText(dimension, fix.from);
+    const to = safeValueText(dimension, fix.to);
+    sentences.push(
+      `Editors changed ${from} to ${to} in ${formatPlural(fix.commits, "commit")}.`,
+    );
+  }
+  if (dismissals >= 1) {
+    sentences.push(
+      `Your team dismissed this ${formatPlural(dismissals, "time")}.`,
+    );
+  }
+  if (sentences.length === 0) {
     return `   How sure:     ${level}`;
   }
-  const from = safeValueText(dimension, fix.from);
-  const to = safeValueText(dimension, fix.to);
-  return `   How sure:     ${level}. Editors changed ${from} to ${to} in ${formatPlural(fix.commits, "commit")}.`;
+  return `   How sure:     ${level}. ${sentences.join(" ")}`;
 }
 
 /** The writer's sentence in a rewrite block. */

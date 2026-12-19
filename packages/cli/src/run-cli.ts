@@ -7,6 +7,7 @@ import {
 import type { CliIo } from "./cli-io.js";
 import { runCheckCommand } from "./commands/check-command.js";
 import type { CheckFormat, CheckScopeOption } from "./commands/check-result.js";
+import { runDismissCommand } from "./commands/dismiss-command.js";
 import { runDiscoverCommand } from "./commands/discover-command.js";
 import { runIndexCommand } from "./commands/index-command.js";
 import { runVariantsReviewCommand } from "./commands/variants-review.js";
@@ -163,6 +164,20 @@ function buildProgram(
     const format: CheckFormat = opts.format === "json" ? "json" : "text";
     await guarded(() => runCheckCommand(input, { file, scope, format }));
   });
+
+  program
+    .command("dismiss")
+    .description("Stop showing a check you disagree with as often")
+    .helpOption("-h, --help", "Show this help.")
+    .configureOutput(outputFor(io, "tulis dismiss", {}))
+    .argument(
+      "<check name>",
+      'The check to dismiss, as shown on the "Check name:" line of a flag in tulis check.',
+    )
+    .action(async (name: string) => {
+      const input = start();
+      await guarded(() => runDismissCommand(input, name));
+    });
 
   const discover = program
     .command("discover")

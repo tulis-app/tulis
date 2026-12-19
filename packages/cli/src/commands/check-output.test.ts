@@ -707,6 +707,7 @@ describe("renderCheckJson", () => {
           expected: "log in",
           confidence: 0.5,
           level: "hint",
+          dismissals: 0,
           counts: { "log in": 34, login: 6 },
           countsFrom: { kind: "doc-type", docType: "guides" },
           evidence: TWO_EXAMPLES,
@@ -1007,6 +1008,7 @@ describe("renderCheckJson for a rewrite", () => {
         expected: "To begin, log in to the SAP portal.",
         confidence: 0.5,
         level: "hint",
+        dismissals: 0,
         suggestion: "To begin, log in to the SAP portal.",
         counts: { [COMMON_TEMPLATE]: 40 },
         countsFrom: { kind: "repo" },
@@ -1026,6 +1028,7 @@ describe("renderCheckJson for a rewrite", () => {
       "expected",
       "confidence",
       "level",
+      "dismissals",
       "suggestion",
       "counts",
       "countsFrom",
@@ -1116,11 +1119,34 @@ describe("how sure in the output", () => {
     for (const entry of [word, rewrite]) {
       const keys = Object.keys(entry ?? {});
       const at = keys.indexOf("expected");
-      expect(keys.slice(at, at + 3)).toEqual([
+      expect(keys.slice(at, at + 4)).toEqual([
         "expected",
         "confidence",
         "level",
+        "dismissals",
       ]);
+    }
+  });
+
+  it("gives the team's dismissals right after the level, 0 when absent", () => {
+    const dismissed: Confidence = { ...strong, dismissals: 3 };
+    const json = renderCheckJson(
+      run(
+        checked({
+          flags: [
+            signIn(dismissed),
+            signIn(strong),
+            rewriteFlag({ confidence: dismissed }),
+          ],
+        }),
+      ),
+      { tulisVersion: "1.2.3" },
+    );
+    const parsed = JSON.parse(json) as { flags: Record<string, unknown>[] };
+    expect(parsed.flags.map((flag) => flag["dismissals"])).toEqual([3, 0, 3]);
+    for (const entry of parsed.flags) {
+      const keys = Object.keys(entry);
+      expect(keys[keys.indexOf("level") + 1]).toBe("dismissals");
     }
   });
 

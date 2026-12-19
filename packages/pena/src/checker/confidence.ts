@@ -4,11 +4,15 @@ import type { GroupSwaps, SwapDirection } from "../history/history-model.js";
 import type { Recency } from "../indexer/recency-model.js";
 import type { NearMatch } from "../templates/template-types.js";
 import type { CheckVerdict } from "./check-model.js";
+import { TEMPLATE_REWRITE_CHECK } from "../templates/template-types.js";
 import {
   DEFAULT_LEVEL_CUTOFFS,
+  DISMISSALS_TO_HIDE,
+  DISMISSAL_SCORE_FACTOR,
   type Confidence,
   type ConfidenceInput,
   type ConfidenceLevel,
+  type DismissalTotals,
   type HistoryFix,
   type LevelCutoffs,
 } from "./confidence-model.js";
@@ -36,6 +40,8 @@ export interface ConfidenceContext {
   readonly groupSwaps?: readonly GroupSwaps[];
   /** Defaults to DEFAULT_LEVEL_CUTOFFS. */
   readonly cutoffs?: LevelCutoffs;
+  /** The team's dismissals per check ID; absent or missing means none. */
+  readonly dismissals?: DismissalTotals;
 }
 
 /** What history says about one flag: a score, and the edit to name when there is one. */
@@ -215,16 +221,38 @@ function combine(inputs: readonly ConfidenceInput[]): number {
   return clamp01(mean);
 }
 
+/** How often the team dismissed this check ID; anything that is not 1 or more counts as none. */
+function dismissalsFor(checkId: string, context: ConfidenceContext): number {
+  const total = context.dismissals?.get(checkId);
+  return total !== undefined && total >= 1 ? total : 0;
+}
+
+/**
+ * Builds the confidence from the inputs, then lowers it by the team's
+ * dismissals of the flag's check ID. At DISMISSALS_TO_HIDE the flag is hidden
+ * whatever its score. The inputs are never changed.
+ */
 function build(
   inputs: readonly ConfidenceInput[],
   context: ConfidenceContext,
   historyFix: HistoryFix | undefined,
+  checkId: string,
 ): Confidence {
-  const score = combine(inputs);
-  const level = levelFor(score, context.cutoffs ?? DEFAULT_LEVEL_CUTOFFS);
-  return historyFix === undefined
-    ? { score, level, inputs }
-    : { score, level, inputs, historyFix };
+  const dismissals = dismissalsFor(checkId, context);
+  const score =
+    dismissals === 0
+      ? combine(inputs)
+      : combine(inputs) * DISMISSAL_SCORE_FACTOR ** dismissals;
+  const cutoffs = context.cutoffs ?? DEFAULT_LEVEL_CUTOFFS;
+  const level =
+    dismissals >= DISMISSALS_TO_HIDE ? "hidden" : levelFor(score, cutoffs);
+  return {
+    score,
+    level,
+    inputs,
+    ...(historyFix === undefined ? {} : { historyFix }),
+    ...(dismissals === 0 ? {} : { dismissals }),
+  };
 }
 
 /**
@@ -281,7 +309,7 @@ export function scoreVerdict(
       weight: weights.history,
     });
   }
-  return build(inputs, context, history?.fix);
+  return build(inputs, context, history?.fix, verdict.dimension);
 }
 
 /** How sure Tulis is about a sentence pattern suggestion: the docs input alone. */
@@ -296,5 +324,5 @@ export function scoreRewrite(
       weight: context.weights.docs,
     },
   ];
-  return build(inputs, context, undefined);
+  return build(inputs, context, undefined, TEMPLATE_REWRITE_CHECK);
 }

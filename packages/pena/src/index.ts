@@ -213,6 +213,11 @@ export type { TeamFileEditOutcome } from "./config/edit-team-file.js";
 export { addConfirmedGroup, addRejectedGroup } from "./config/edit-variants.js";
 export type { ConfirmedGroup } from "./config/edit-variants.js";
 export { recordDismissal } from "./config/edit-decisions.js";
+export { sumDismissals } from "./config/sum-dismissals.js";
+export { dismissCheck } from "./config/dismiss-check.js";
+export type { DismissOutcome } from "./config/dismiss-check.js";
+export { readGitUserName } from "./git/writer-name.js";
+export { knownCheckNames } from "./extract/known-check-names.js";
 export { prepareDoc } from "./prepare/prepare-doc.js";
 export type {
   PrepareOptions,
@@ -500,12 +505,17 @@ export type {
 export { checkObservations } from "./checker/check-observations.js";
 export { levelFor, scoreRewrite, scoreVerdict } from "./checker/confidence.js";
 export type { ConfidenceContext } from "./checker/confidence.js";
-export { DEFAULT_LEVEL_CUTOFFS } from "./checker/confidence-model.js";
+export {
+  DEFAULT_LEVEL_CUTOFFS,
+  DISMISSALS_TO_HIDE,
+  DISMISSAL_SCORE_FACTOR,
+} from "./checker/confidence-model.js";
 export type {
   Confidence,
   ConfidenceInput,
   ConfidenceInputName,
   ConfidenceLevel,
+  DismissalTotals,
   HistoryFix,
   LevelCutoffs,
 } from "./checker/confidence-model.js";

@@ -113,6 +113,26 @@ describe("usageErrorMessage", () => {
     );
   });
 
+  it("words a missing check name for dismiss", () => {
+    expect(
+      usageErrorMessage("error: missing required argument 'check name'\n", {
+        commandPath: "tulis dismiss",
+        choices: {},
+      }),
+    ).toBe(
+      "Tell Tulis which check to dismiss, for example: tulis dismiss term.sign-in\n",
+    );
+  });
+
+  it("words extra arguments for dismiss", () => {
+    expect(
+      usageErrorMessage(
+        "error: too many arguments for 'dismiss'. Expected 1 argument but got 2: a, b.\n",
+        { commandPath: "tulis dismiss", choices: {} },
+      ),
+    ).toBe(`tulis dismiss dismisses one check at a time, but got "a b".\n`);
+  });
+
   it("words extra arguments", () => {
     expect(
       usageErrorMessage(
