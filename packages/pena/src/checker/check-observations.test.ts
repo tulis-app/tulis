@@ -9,7 +9,17 @@ import type {
 import { SECTIONS_DIMENSION } from "../report/report-model.js";
 import { checkObservations } from "./check-observations.js";
 
-const SETTINGS = { threshold: 0.8, minDocs: 5 };
+const SETTINGS = {
+  threshold: 0.8,
+  minDocs: 5,
+  confidence: {
+    weights: { share: 0.4, docs: 0.2, recency: 0.2, history: 0.2 },
+    threshold: 0.8,
+    minDocs: 5,
+    recency: { kind: "equal", reason: "no-history" } as const,
+    groups: [],
+  },
+};
 
 type Spec = readonly [value: string, observations: number, docs: number];
 type DimensionSpec = readonly [

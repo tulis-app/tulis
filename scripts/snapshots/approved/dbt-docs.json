@@ -18158,6 +18158,8 @@
             "name": "Wording: Dataset",
             "found": "#57415fb80d15",
             "expected": "dataset",
+            "confidence": 0.58,
+            "level": "hint",
             "suggestion": "dataset",
             "counts": {
               "dataset": 38,
@@ -18343,6 +18345,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.65,
+            "level": "hint",
             "counts": {
               "sentence": 455,
               "title": 100
@@ -18447,6 +18451,8 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 368,
               "title": 36
@@ -18499,6 +18505,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.65,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -18551,6 +18559,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.65,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -19228,6 +19238,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.65,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -19280,6 +19292,8 @@
             "name": "Wording: Singletenant (before a noun)",
             "found": "#842fedd15377",
             "expected": "single-tenant",
+            "confidence": 0.33,
+            "level": "hint",
             "suggestion": "#f5828f35ad93",
             "counts": {
               "single-tenant": 20,
@@ -19333,6 +19347,8 @@
             "name": "Language tag on code blocks",
             "found": "missing",
             "expected": "present",
+            "confidence": 0.79,
+            "level": "strong",
             "counts": {
               "present": 255,
               "missing": 40
@@ -19385,6 +19401,8 @@
             "name": "Language tag on code blocks",
             "found": "missing",
             "expected": "present",
+            "confidence": 0.79,
+            "level": "strong",
             "counts": {
               "present": 255,
               "missing": 40
@@ -19437,6 +19455,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.87,
+            "level": "strong",
             "counts": {
               "period": 188,
               "none": 40
@@ -19489,6 +19509,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.87,
+            "level": "strong",
             "counts": {
               "period": 188,
               "none": 40
@@ -19541,6 +19563,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.87,
+            "level": "strong",
             "counts": {
               "period": 188,
               "none": 40
@@ -19693,6 +19717,8 @@
             "name": "Language name for yaml",
             "found": "yml",
             "expected": "yaml",
+            "confidence": 0.46,
+            "level": "hint",
             "counts": {
               "yaml": 129,
               "yml": 31
@@ -19745,6 +19771,8 @@
             "name": "Wording: Login (verb)",
             "found": "login",
             "expected": "#7f0348c1e2dd",
+            "confidence": 0.74,
+            "level": "hint",
             "suggestion": "#7f0348c1e2dd",
             "counts": {
               "#7f0348c1e2dd": 46,
@@ -19798,6 +19826,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.65,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -19850,6 +19880,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.65,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -19902,6 +19934,8 @@
             "name": "Heading end punctuation",
             "found": "colon",
             "expected": "none",
+            "confidence": 0.99,
+            "level": "strong",
             "counts": {
               "none": 507,
               "colon": 5
@@ -19954,6 +19988,8 @@
             "name": "Wording: Singletenant (before a noun)",
             "found": "#842fedd15377",
             "expected": "single-tenant",
+            "confidence": 0.29,
+            "level": "hint",
             "suggestion": "single-tenant",
             "counts": {
               "single-tenant": 19,
@@ -20007,6 +20043,8 @@
             "name": "Wording: Versioncontrol (elsewhere)",
             "found": "version-control",
             "expected": "#c87a5566f563",
+            "confidence": 0.23,
+            "level": "hint",
             "suggestion": "#5c07e729ced6",
             "counts": {
               "#c87a5566f563": 13,
@@ -20060,6 +20098,8 @@
             "name": "Heading end punctuation",
             "found": "colon",
             "expected": "none",
+            "confidence": 0.99,
+            "level": "strong",
             "counts": {
               "none": 507,
               "colon": 5
@@ -20112,6 +20152,8 @@
             "name": "Wording: Sideeffect (elsewhere)",
             "found": "side-effect",
             "expected": "#7106fc2760fb",
+            "confidence": 0.67,
+            "level": "hint",
             "suggestion": "#7106fc2760fb",
             "counts": {
               "#7106fc2760fb": 5
@@ -20284,6 +20326,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -20336,6 +20380,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -20388,6 +20434,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -20440,6 +20488,8 @@
             "name": "Wording: Signin (noun)",
             "found": "#2456d866eeb3",
             "expected": "sign-in",
+            "confidence": 0.69,
+            "level": "hint",
             "suggestion": "sign-in",
             "counts": {
               "sign-in": 15,
@@ -20493,6 +20543,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -20545,6 +20597,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -20597,6 +20651,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -20649,6 +20705,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -20701,6 +20759,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -20753,6 +20813,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -20805,6 +20867,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -20857,6 +20921,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -20909,6 +20975,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -20961,6 +21029,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -21013,6 +21083,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -21065,6 +21137,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -21117,6 +21191,8 @@
             "name": "UI label format",
             "found": "plain",
             "expected": "bold",
+            "confidence": 0.98,
+            "level": "strong",
             "counts": {
               "bold": 156,
               "quotes": 3,
@@ -21171,6 +21247,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -21223,6 +21301,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -21275,6 +21355,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -21327,6 +21409,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -21379,6 +21463,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -21431,6 +21517,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -21483,6 +21571,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -21535,6 +21625,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -21587,6 +21679,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -21639,6 +21733,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -21691,6 +21787,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -21743,6 +21841,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -21795,6 +21895,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -21847,6 +21949,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -21899,6 +22003,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -21951,6 +22057,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -22003,6 +22111,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -22055,6 +22165,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -22107,6 +22219,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -22159,6 +22273,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -22211,6 +22327,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -22263,6 +22381,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -22315,6 +22435,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -22367,6 +22489,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -22419,6 +22543,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -22471,6 +22597,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -22523,6 +22651,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -22575,6 +22705,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -22627,6 +22759,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -22679,6 +22813,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -22731,6 +22867,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -22783,6 +22921,8 @@
             "name": "Wording: Inprogress (elsewhere)",
             "found": "in-progress",
             "expected": "#2b6b853c9e59",
+            "confidence": 0.73,
+            "level": "hint",
             "suggestion": "#2b6b853c9e59",
             "counts": {
               "#2b6b853c9e59": 8
@@ -22835,6 +22975,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -22887,6 +23029,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -22939,6 +23083,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -22991,6 +23137,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -23043,6 +23191,8 @@
             "name": "Wording: Singletenant (before a noun)",
             "found": "#842fedd15377",
             "expected": "single-tenant",
+            "confidence": 0.29,
+            "level": "hint",
             "suggestion": "single-tenant",
             "counts": {
               "single-tenant": 19,
@@ -23096,6 +23246,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -23148,6 +23300,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -23200,6 +23354,8 @@
             "name": "UI label format",
             "found": "quotes",
             "expected": "bold",
+            "confidence": 0.98,
+            "level": "strong",
             "counts": {
               "bold": 156,
               "quotes": 3,
@@ -23254,6 +23410,8 @@
             "name": "Wording: Popup (noun)",
             "found": "pop-up",
             "expected": "popup",
+            "confidence": 0.18,
+            "level": "hint",
             "suggestion": "popup",
             "counts": {
               "popup": 6,
@@ -23308,6 +23466,8 @@
             "name": "Wording: Popup (noun)",
             "found": "pop-up",
             "expected": "popup",
+            "confidence": 0.18,
+            "level": "hint",
             "suggestion": "popup",
             "counts": {
               "popup": 6,
@@ -23362,6 +23522,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -23414,6 +23576,8 @@
             "name": "Wording: Perproject (elsewhere)",
             "found": "per-project",
             "expected": "#09ce501dba17",
+            "confidence": 0.38,
+            "level": "hint",
             "suggestion": "#09ce501dba17",
             "counts": {
               "#09ce501dba17": 8,
@@ -23467,6 +23631,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -23519,6 +23685,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -23571,6 +23739,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -23623,6 +23793,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -23675,6 +23847,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -23727,6 +23901,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -23779,6 +23955,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -23831,6 +24009,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -23883,6 +24063,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -23935,6 +24117,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -23987,6 +24171,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -24039,6 +24225,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -24091,6 +24279,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -24143,6 +24333,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -24195,6 +24387,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -24247,6 +24441,8 @@
             "name": "Wording: Longrunning (before a noun)",
             "found": "#48b9f64409b6",
             "expected": "long-running",
+            "confidence": 0.51,
+            "level": "hint",
             "suggestion": "long-running",
             "counts": {
               "long-running": 10,
@@ -24300,6 +24496,8 @@
             "name": "Wording: Userdefined (before a noun)",
             "found": "#6501b74692a3",
             "expected": "user-defined",
+            "confidence": 0.55,
+            "level": "hint",
             "suggestion": "user-defined",
             "counts": {
               "user-defined": 13,
@@ -24353,6 +24551,8 @@
             "name": "Wording: Inprogress (elsewhere)",
             "found": "in-progress",
             "expected": "#2b6b853c9e59",
+            "confidence": 0.73,
+            "level": "hint",
             "suggestion": "#2b6b853c9e59",
             "counts": {
               "#2b6b853c9e59": 8
@@ -24646,6 +24846,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.65,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -24749,6 +24951,8 @@
             "name": "Wording: Dataset",
             "found": "#57415fb80d15",
             "expected": "dataset",
+            "confidence": 0.6,
+            "level": "hint",
             "suggestion": "datasets",
             "counts": {
               "dataset": 39,
@@ -24802,6 +25006,8 @@
             "name": "Language name for yaml",
             "found": "yml",
             "expected": "yaml",
+            "confidence": 0.48,
+            "level": "hint",
             "counts": {
               "yaml": 128,
               "yml": 31
@@ -24854,6 +25060,8 @@
             "name": "Language name for yaml",
             "found": "yml",
             "expected": "yaml",
+            "confidence": 0.48,
+            "level": "hint",
             "counts": {
               "yaml": 128,
               "yml": 31
@@ -24906,6 +25114,8 @@
             "name": "Language name for yaml",
             "found": "yml",
             "expected": "yaml",
+            "confidence": 0.48,
+            "level": "hint",
             "counts": {
               "yaml": 128,
               "yml": 31
@@ -24958,6 +25168,8 @@
             "name": "Language name for yaml",
             "found": "yml",
             "expected": "yaml",
+            "confidence": 0.48,
+            "level": "hint",
             "counts": {
               "yaml": 128,
               "yml": 31
@@ -25010,6 +25222,8 @@
             "name": "Language name for yaml",
             "found": "yml",
             "expected": "yaml",
+            "confidence": 0.48,
+            "level": "hint",
             "counts": {
               "yaml": 128,
               "yml": 31
@@ -25062,6 +25276,8 @@
             "name": "Language name for yaml",
             "found": "yml",
             "expected": "yaml",
+            "confidence": 0.48,
+            "level": "hint",
             "counts": {
               "yaml": 128,
               "yml": 31
@@ -25114,6 +25330,8 @@
             "name": "Wording: Timestamp",
             "found": "#097c6ba7ca43",
             "expected": "timestamp",
+            "confidence": 0.9,
+            "level": "strong",
             "suggestion": "timestamp",
             "counts": {
               "timestamp": 25
@@ -25348,6 +25566,8 @@
             "name": "Wording: Runtime (before a noun)",
             "found": "#365c0d8e43c2",
             "expected": "runtime",
+            "confidence": 0.19,
+            "level": "hint",
             "suggestion": "runtime",
             "counts": {
               "runtime": 19,
@@ -25535,6 +25755,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.85,
+            "level": "strong",
             "counts": {
               "imperative": 199,
               "other": 69
@@ -25587,6 +25809,8 @@
             "name": "Wording: Runtime (before a noun)",
             "found": "#365c0d8e43c2",
             "expected": "runtime",
+            "confidence": 0.19,
+            "level": "hint",
             "suggestion": "runtime",
             "counts": {
               "runtime": 19,
@@ -25808,6 +26032,8 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 368,
               "title": 36
@@ -25860,6 +26086,8 @@
             "name": "Common sentence pattern",
             "found": "#38fdbae02ca1",
             "expected": "#02c252c4a8ca",
+            "confidence": 0,
+            "level": "hint",
             "suggestion": "#02c252c4a8ca",
             "counts": {
               "#29e80f452d99": 5
@@ -26027,6 +26255,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.65,
+            "level": "hint",
             "counts": {
               "sentence": 455,
               "title": 100
@@ -26119,6 +26349,8 @@
             "name": "Code fence style",
             "found": "indented",
             "expected": "backticks",
+            "confidence": 0.97,
+            "level": "strong",
             "counts": {
               "backticks": 270,
               "indented": 9
@@ -26171,6 +26403,8 @@
             "name": "Language tag on code blocks",
             "found": "missing",
             "expected": "present",
+            "confidence": 0.79,
+            "level": "strong",
             "counts": {
               "present": 255,
               "missing": 40
@@ -26223,6 +26457,8 @@
             "name": "Note syntax",
             "found": "paragraph-label",
             "expected": "directive",
+            "confidence": 0.71,
+            "level": "hint",
             "counts": {
               "directive": 243,
               "paragraph-label": 35
@@ -26367,6 +26603,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.65,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -26481,6 +26719,8 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 368,
               "title": 36
@@ -26595,6 +26835,8 @@
             "name": "Wording: Multitenant",
             "found": "#ecebff63daee",
             "expected": "multi-tenant",
+            "confidence": 0.72,
+            "level": "hint",
             "suggestion": "#2d65914bcf90",
             "counts": {
               "multi-tenant": 41,
@@ -26648,6 +26890,8 @@
             "name": "Wording: Singletenant (before a noun)",
             "found": "#842fedd15377",
             "expected": "single-tenant",
+            "confidence": 0.52,
+            "level": "hint",
             "suggestion": "single-tenant",
             "counts": {
               "single-tenant": 20,
@@ -26701,6 +26945,8 @@
             "name": "Wording: Singletenant (before a noun)",
             "found": "#842fedd15377",
             "expected": "single-tenant",
+            "confidence": 0.52,
+            "level": "hint",
             "suggestion": "single-tenant",
             "counts": {
               "single-tenant": 20,
@@ -26754,6 +27000,8 @@
             "name": "Wording: Reusable",
             "found": "re-usable",
             "expected": "reusable",
+            "confidence": 0.84,
+            "level": "strong",
             "suggestion": "reusable",
             "counts": {
               "reusable": 17
@@ -26806,6 +27054,8 @@
             "name": "Wording: Singletenant (before a noun)",
             "found": "#842fedd15377",
             "expected": "single-tenant",
+            "confidence": 0.52,
+            "level": "hint",
             "suggestion": "single-tenant",
             "counts": {
               "single-tenant": 20,
@@ -26859,6 +27109,8 @@
             "name": "Wording: Singletenant (before a noun)",
             "found": "#842fedd15377",
             "expected": "single-tenant",
+            "confidence": 0.52,
+            "level": "hint",
             "suggestion": "single-tenant",
             "counts": {
               "single-tenant": 20,
@@ -26912,6 +27164,8 @@
             "name": "Wording: Singletenant (before a noun)",
             "found": "#842fedd15377",
             "expected": "single-tenant",
+            "confidence": 0.52,
+            "level": "hint",
             "suggestion": "single-tenant",
             "counts": {
               "single-tenant": 20,
@@ -27017,6 +27271,8 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 368,
               "title": 36
@@ -27221,6 +27477,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.87,
+            "level": "strong",
             "counts": {
               "period": 187,
               "none": 40
@@ -27273,6 +27531,8 @@
             "name": "Wording: Login (verb)",
             "found": "login",
             "expected": "#7f0348c1e2dd",
+            "confidence": 0.75,
+            "level": "strong",
             "suggestion": "#7f0348c1e2dd",
             "counts": {
               "#7f0348c1e2dd": 47,
@@ -27326,6 +27586,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.65,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -27378,6 +27640,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.87,
+            "level": "strong",
             "counts": {
               "period": 187,
               "none": 40
@@ -27430,6 +27694,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.87,
+            "level": "strong",
             "counts": {
               "period": 187,
               "none": 40
@@ -27579,6 +27845,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.85,
+            "level": "strong",
             "counts": {
               "imperative": 199,
               "other": 69
@@ -27728,6 +27996,8 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 368,
               "title": 36
@@ -27780,6 +28050,8 @@
             "name": "Wording: Singlesignon",
             "found": "#260d39925ec2",
             "expected": "#9098089952ab",
+            "confidence": 0.33,
+            "level": "hint",
             "suggestion": "#3bc44ac28dcd",
             "counts": {
               "#9098089952ab": 24,
@@ -27834,6 +28106,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.87,
+            "level": "strong",
             "counts": {
               "period": 187,
               "none": 40
@@ -27886,6 +28160,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.87,
+            "level": "strong",
             "counts": {
               "period": 187,
               "none": 40
@@ -27938,6 +28214,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.87,
+            "level": "strong",
             "counts": {
               "period": 187,
               "none": 40
@@ -27990,6 +28268,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.85,
+            "level": "strong",
             "counts": {
               "imperative": 199,
               "other": 69
@@ -28042,6 +28322,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.65,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -28094,6 +28376,8 @@
             "name": "Wording: Doublecheck (elsewhere)",
             "found": "#6e1c2c42dc7c",
             "expected": "double-check",
+            "confidence": 0.24,
+            "level": "hint",
             "suggestion": "double-check",
             "counts": {
               "double-check": 12,
@@ -28147,6 +28431,8 @@
             "name": "Wording: Doublecheck (elsewhere)",
             "found": "#6e1c2c42dc7c",
             "expected": "double-check",
+            "confidence": 0.24,
+            "level": "hint",
             "suggestion": "double-check",
             "counts": {
               "double-check": 12,
@@ -28281,6 +28567,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.65,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -28333,6 +28621,8 @@
             "name": "Wording: Login (verb)",
             "found": "login",
             "expected": "#7f0348c1e2dd",
+            "confidence": 0.72,
+            "level": "hint",
             "suggestion": "#7f0348c1e2dd",
             "counts": {
               "#7f0348c1e2dd": 46,
@@ -28386,6 +28676,8 @@
             "name": "Wording: Bestpractice (elsewhere)",
             "found": "best-practice",
             "expected": "#7a6282cf4423",
+            "confidence": 0.97,
+            "level": "strong",
             "suggestion": "#ca99123148ff",
             "counts": {
               "#7a6282cf4423": 42
@@ -28438,6 +28730,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.85,
+            "level": "strong",
             "counts": {
               "imperative": 199,
               "other": 69
@@ -28565,6 +28859,8 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.7,
+            "level": "hint",
             "counts": {
               "sentence": 368,
               "title": 36
@@ -28617,6 +28913,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.65,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -28669,6 +28967,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.85,
+            "level": "strong",
             "counts": {
               "imperative": 199,
               "other": 69
@@ -28772,6 +29072,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.65,
+            "level": "hint",
             "counts": {
               "sentence": 454,
               "title": 100
@@ -28824,6 +29126,8 @@
             "name": "Wording: Setup (noun)",
             "found": "#ec153694483b",
             "expected": "setup",
+            "confidence": 0.93,
+            "level": "strong",
             "suggestion": "setup",
             "counts": {
               "setup": 151,
@@ -29015,6 +29319,8 @@
             "name": "Wording: Plainlanguage (elsewhere)",
             "found": "plain-language",
             "expected": "#59b64ed0e0f8",
+            "confidence": 0.4,
+            "level": "hint",
             "suggestion": "#59b64ed0e0f8",
             "counts": {
               "#59b64ed0e0f8": 8,
@@ -29193,6 +29499,8 @@
             "name": "Language name for yaml",
             "found": "yaml",
             "expected": "yml",
+            "confidence": 0.14,
+            "level": "hint",
             "counts": {
               "yml": 13,
               "yaml": 4
@@ -29274,6 +29582,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.59,
+            "level": "hint",
             "counts": {
               "sentence": 16,
               "title": 3
@@ -29383,6 +29693,8 @@
             "name": "Wording: Datatype",
             "found": "datatype",
             "expected": "#1bd9199b7f0e",
+            "confidence": 0.72,
+            "level": "hint",
             "suggestion": "#1bd9199b7f0e",
             "counts": {
               "#1bd9199b7f0e": 66,
@@ -29437,6 +29749,8 @@
             "name": "Wording: Datatype",
             "found": "datatype",
             "expected": "#1bd9199b7f0e",
+            "confidence": 0.72,
+            "level": "hint",
             "suggestion": "#1bd9199b7f0e",
             "counts": {
               "#1bd9199b7f0e": 66,
@@ -29520,6 +29834,8 @@
             "name": "UI label format",
             "found": "quotes",
             "expected": "bold",
+            "confidence": 0.8,
+            "level": "strong",
             "counts": {
               "bold": 17,
               "quotes": 1
@@ -29601,6 +29917,8 @@
             "name": "Language tag on code blocks",
             "found": "missing",
             "expected": "present",
+            "confidence": 0.86,
+            "level": "strong",
             "counts": {
               "present": 46,
               "missing": 2
@@ -29694,6 +30012,8 @@
             "name": "Wording: Datatype",
             "found": "datatype",
             "expected": "#1bd9199b7f0e",
+            "confidence": 0.7,
+            "level": "hint",
             "suggestion": "#1bd9199b7f0e",
             "counts": {
               "#1bd9199b7f0e": 66,
@@ -29854,6 +30174,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.65,
+            "level": "hint",
             "counts": {
               "sentence": 16,
               "title": 3
@@ -29906,6 +30228,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.56,
+            "level": "hint",
             "counts": {
               "imperative": 25,
               "other": 11
@@ -29958,6 +30282,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.65,
+            "level": "hint",
             "counts": {
               "sentence": 16,
               "title": 3
@@ -30076,6 +30402,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.78,
+            "level": "strong",
             "counts": {
               "period": 22,
               "none": 3
@@ -30128,6 +30456,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.6,
+            "level": "hint",
             "counts": {
               "imperative": 25,
               "other": 11
@@ -30298,6 +30628,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.84,
+            "level": "strong",
             "counts": {
               "sentence": 58,
               "title": 13
@@ -30350,6 +30682,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.68,
+            "level": "hint",
             "counts": {
               "period": 38,
               "none": 19
@@ -30402,6 +30736,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.68,
+            "level": "hint",
             "counts": {
               "period": 38,
               "none": 19
@@ -30454,6 +30790,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.68,
+            "level": "hint",
             "counts": {
               "period": 38,
               "none": 19
@@ -30506,6 +30844,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.78,
+            "level": "strong",
             "counts": {
               "imperative": 42,
               "other": 25
@@ -30558,6 +30898,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.68,
+            "level": "hint",
             "counts": {
               "period": 38,
               "none": 19
@@ -30610,6 +30952,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.78,
+            "level": "strong",
             "counts": {
               "imperative": 42,
               "other": 25
@@ -30662,6 +31006,8 @@
             "name": "Wording: Projectlevel (before a noun)",
             "found": "#14d82fd9a4ea",
             "expected": "project-level",
+            "confidence": 0.77,
+            "level": "strong",
             "suggestion": "#1dd88375696b",
             "counts": {
               "project-level": 34,
@@ -30715,6 +31061,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.68,
+            "level": "hint",
             "counts": {
               "period": 38,
               "none": 19
@@ -30767,6 +31115,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.78,
+            "level": "strong",
             "counts": {
               "imperative": 42,
               "other": 25
@@ -30883,6 +31233,8 @@
             "name": "Wording: Leftside (before a noun)",
             "found": "left-side",
             "expected": "#133b67d69eeb",
+            "confidence": 0.1,
+            "level": "hint",
             "suggestion": "#133b67d69eeb",
             "counts": {
               "#133b67d69eeb": 10,
@@ -30936,6 +31288,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.77,
+            "level": "strong",
             "counts": {
               "imperative": 42,
               "other": 25
@@ -30988,6 +31342,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.77,
+            "level": "strong",
             "counts": {
               "imperative": 42,
               "other": 25
@@ -31040,6 +31396,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.77,
+            "level": "strong",
             "counts": {
               "imperative": 42,
               "other": 25
@@ -31216,6 +31574,8 @@
             "name": "Intro paragraph after the title",
             "found": "yes",
             "expected": "no",
+            "confidence": 0.67,
+            "level": "hint",
             "counts": {
               "no": 54,
               "yes": 6
@@ -31268,6 +31628,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.77,
+            "level": "strong",
             "counts": {
               "imperative": 42,
               "other": 25
@@ -31420,6 +31782,8 @@
             "name": "Intro paragraph after the title",
             "found": "yes",
             "expected": "no",
+            "confidence": 0.67,
+            "level": "hint",
             "counts": {
               "no": 54,
               "yes": 6
@@ -31489,6 +31853,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.69,
+            "level": "hint",
             "counts": {
               "period": 39,
               "none": 19
@@ -31541,6 +31907,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.69,
+            "level": "hint",
             "counts": {
               "period": 39,
               "none": 19
@@ -31593,6 +31961,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.69,
+            "level": "hint",
             "counts": {
               "period": 39,
               "none": 19
@@ -31645,6 +32015,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.69,
+            "level": "hint",
             "counts": {
               "period": 39,
               "none": 19
@@ -31697,6 +32069,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.69,
+            "level": "hint",
             "counts": {
               "period": 39,
               "none": 19
@@ -31749,6 +32123,8 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "confidence": 0.69,
+            "level": "hint",
             "counts": {
               "period": 39,
               "none": 19
@@ -31801,6 +32177,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.78,
+            "level": "strong",
             "counts": {
               "imperative": 42,
               "other": 25
@@ -31853,6 +32231,8 @@
             "name": "Heading level jumps",
             "found": "jump",
             "expected": "none",
+            "confidence": 0.36,
+            "level": "hint",
             "counts": {
               "none": 47,
               "jump": 11
@@ -31905,6 +32285,8 @@
             "name": "Language name for yaml",
             "found": "yml",
             "expected": "yaml",
+            "confidence": 0.59,
+            "level": "hint",
             "counts": {
               "yaml": 17,
               "yml": 6
@@ -32008,6 +32390,8 @@
             "name": "Intro paragraph after the title",
             "found": "yes",
             "expected": "no",
+            "confidence": 0.67,
+            "level": "hint",
             "counts": {
               "no": 54,
               "yes": 6
@@ -32185,6 +32569,8 @@
             "name": "Language name for text",
             "found": "txt",
             "expected": "text",
+            "confidence": 0.86,
+            "level": "strong",
             "counts": {
               "text": 27,
               "txt": 1
@@ -32537,6 +32923,8 @@
             "name": "Note syntax",
             "found": "paragraph-label",
             "expected": "directive",
+            "confidence": 0.59,
+            "level": "hint",
             "counts": {
               "directive": 108,
               "paragraph-label": 19
@@ -32794,6 +33182,8 @@
             "name": "Language tag on code blocks",
             "found": "missing",
             "expected": "present",
+            "confidence": 0.86,
+            "level": "strong",
             "counts": {
               "present": 301,
               "missing": 38
@@ -32920,6 +33310,8 @@
             "name": "Code fence style",
             "found": "indented",
             "expected": "backticks",
+            "confidence": 0.99,
+            "level": "strong",
             "counts": {
               "backticks": 318,
               "indented": 4
@@ -32972,6 +33364,8 @@
             "name": "Code fence style",
             "found": "indented",
             "expected": "backticks",
+            "confidence": 0.99,
+            "level": "strong",
             "counts": {
               "backticks": 318,
               "indented": 4
@@ -33024,6 +33418,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.9,
+            "level": "strong",
             "counts": {
               "sentence": 239,
               "title": 20
@@ -33443,6 +33839,8 @@
             "name": "Wording: Colocate",
             "found": "colocate",
             "expected": "co-locate",
+            "confidence": 0.69,
+            "level": "hint",
             "suggestion": "co-locate",
             "counts": {
               "co-locate": 6
@@ -33495,6 +33893,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.9,
+            "level": "strong",
             "counts": {
               "sentence": 239,
               "title": 20
@@ -33547,6 +33947,8 @@
             "name": "Note syntax",
             "found": "paragraph-label",
             "expected": "directive",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "directive": 107,
               "paragraph-label": 19
@@ -33599,6 +34001,8 @@
             "name": "Note syntax",
             "found": "paragraph-label",
             "expected": "directive",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "directive": 107,
               "paragraph-label": 19
@@ -33651,6 +34055,8 @@
             "name": "Language tag on code blocks",
             "found": "missing",
             "expected": "present",
+            "confidence": 0.86,
+            "level": "strong",
             "counts": {
               "present": 301,
               "missing": 38
@@ -33703,6 +34109,8 @@
             "name": "Note syntax",
             "found": "paragraph-label",
             "expected": "directive",
+            "confidence": 0.62,
+            "level": "hint",
             "counts": {
               "directive": 107,
               "paragraph-label": 19
@@ -33755,6 +34163,8 @@
             "name": "Language tag on code blocks",
             "found": "missing",
             "expected": "present",
+            "confidence": 0.86,
+            "level": "strong",
             "counts": {
               "present": 301,
               "missing": 38
@@ -33807,6 +34217,8 @@
             "name": "Code fence style",
             "found": "indented",
             "expected": "backticks",
+            "confidence": 0.99,
+            "level": "strong",
             "counts": {
               "backticks": 318,
               "indented": 4
@@ -33859,6 +34271,8 @@
             "name": "Language tag on code blocks",
             "found": "missing",
             "expected": "present",
+            "confidence": 0.86,
+            "level": "strong",
             "counts": {
               "present": 301,
               "missing": 38
@@ -34032,6 +34446,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.91,
+            "level": "strong",
             "counts": {
               "sentence": 239,
               "title": 20
@@ -34084,6 +34500,8 @@
             "name": "UI label format",
             "found": "code",
             "expected": "bold",
+            "confidence": 0.69,
+            "level": "hint",
             "counts": {
               "bold": 6
             },
@@ -34135,6 +34553,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.61,
+            "level": "hint",
             "counts": {
               "imperative": 18,
               "other": 3
@@ -34331,6 +34751,8 @@
             "name": "Language tag on code blocks",
             "found": "missing",
             "expected": "present",
+            "confidence": 0.86,
+            "level": "strong",
             "counts": {
               "present": 301,
               "missing": 38
@@ -34383,6 +34805,8 @@
             "name": "Language tag on code blocks",
             "found": "missing",
             "expected": "present",
+            "confidence": 0.86,
+            "level": "strong",
             "counts": {
               "present": 301,
               "missing": 38
@@ -34567,6 +34991,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.91,
+            "level": "strong",
             "counts": {
               "sentence": 239,
               "title": 20
@@ -34619,6 +35045,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.91,
+            "level": "strong",
             "counts": {
               "sentence": 239,
               "title": 20
@@ -34671,6 +35099,8 @@
             "name": "Heading end punctuation",
             "found": "colon",
             "expected": "none",
+            "confidence": 0.98,
+            "level": "strong",
             "counts": {
               "none": 346,
               "colon": 9,
@@ -34724,6 +35154,8 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "confidence": 0.91,
+            "level": "strong",
             "counts": {
               "sentence": 239,
               "title": 20
@@ -34776,6 +35208,8 @@
             "name": "Heading end punctuation",
             "found": "colon",
             "expected": "none",
+            "confidence": 0.98,
+            "level": "strong",
             "counts": {
               "none": 346,
               "colon": 9,
@@ -34829,6 +35263,8 @@
             "name": "Heading end punctuation",
             "found": "colon",
             "expected": "none",
+            "confidence": 0.98,
+            "level": "strong",
             "counts": {
               "none": 346,
               "colon": 9,
@@ -34882,6 +35318,8 @@
             "name": "Wording: Datatype",
             "found": "datatype",
             "expected": "#1bd9199b7f0e",
+            "confidence": 0.65,
+            "level": "hint",
             "suggestion": "#c550d53f59ad",
             "counts": {
               "#1bd9199b7f0e": 20,
@@ -35078,6 +35516,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.64,
+            "level": "hint",
             "counts": {
               "imperative": 18,
               "other": 3
@@ -35130,6 +35570,8 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "confidence": 0.64,
+            "level": "hint",
             "counts": {
               "imperative": 18,
               "other": 3
@@ -35363,6 +35805,8 @@
             "name": "Purpose clause position",
             "found": "start",
             "expected": "end",
+            "confidence": 0.29,
+            "level": "hint",
             "counts": {
               "end": 12,
               "start": 3

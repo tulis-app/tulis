@@ -40,6 +40,7 @@ function flag(
       text: "x",
     },
     winner,
+    confidence: { score: 0.5, level: "hint", inputs: [] },
     verdict: {
       dimension,
       scope,

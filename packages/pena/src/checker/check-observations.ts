@@ -3,12 +3,18 @@ import type { ConventionSettings } from "../report/build-report.js";
 import { SECTIONS_DIMENSION } from "../report/report-model.js";
 import type { IndexCounts } from "../indexer/aggregate.js";
 import { chooseVerdict } from "./choose-verdict.js";
+import { scoreVerdict, type ConfidenceContext } from "./confidence.js";
 import type {
   CheckFlag,
   CheckOutcome,
   CheckVerdict,
   UndecidedCheck,
 } from "./check-model.js";
+
+/** The convention settings, and what the confidence of each flag is scored with. */
+export interface CheckSettings extends ConventionSettings {
+  readonly confidence: ConfidenceContext;
+}
 
 interface DimensionGroup {
   readonly verdict: CheckVerdict;
@@ -31,7 +37,7 @@ export function checkObservations(
   observations: readonly Observation[],
   counts: IndexCounts,
   docType: string | undefined,
-  settings: ConventionSettings,
+  settings: CheckSettings,
 ): CheckOutcome {
   const groups = new Map<string, DimensionGroup>();
   for (const observation of observations) {
@@ -74,7 +80,12 @@ export function checkObservations(
       winner !== undefined &&
       observation.value !== winner
     ) {
-      flags.push({ observation, winner, verdict });
+      flags.push({
+        observation,
+        winner,
+        verdict,
+        confidence: scoreVerdict(verdict, settings.confidence),
+      });
     }
   }
   noClearConvention.sort(compareDimensions);

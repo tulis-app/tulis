@@ -1,4 +1,5 @@
 import type {
+  Confidence,
   CountsScope,
   NearMatch,
   EvidenceLine,
@@ -22,6 +23,9 @@ import type {
   ReportedFlag,
 } from "./check-result.js";
 import { orderReportedFlags } from "./check-result.js";
+
+/** A flag's confidence when a test does not care about it. */
+const HINT: Confidence = { score: 0.5, level: "hint", inputs: [] };
 
 function value(name: string, docs: number): ReportValue {
   return {
@@ -78,6 +82,7 @@ function flag(options: {
   readonly scope: CountsScope;
   readonly evidence?: readonly EvidenceLine[];
   readonly column?: number;
+  readonly confidence?: Confidence;
 }): ReportedFlag {
   const column = options.column ?? 9;
   return {
@@ -95,6 +100,7 @@ function flag(options: {
           options.docs,
         ),
       },
+      confidence: options.confidence ?? HINT,
     },
     range: {
       start: { line: options.line, column },
@@ -225,6 +231,7 @@ describe("renderCheckText", () => {
         "1. Line 40: Wording: Sign in",
         '   You wrote:    "login"',
         '   House style:  "log in"',
+        "   How sure:     Hint",
         '   Why:          Used in 34 of the 40 "guides" docs where this comes up.',
         "   Examples from your docs:",
         '     docs/guides/install.md, line 12: "Log in to the admin portal."',
@@ -234,6 +241,7 @@ describe("renderCheckText", () => {
         "2. Line 52: Step end punctuation",
         "   You wrote:    No punctuation",
         "   House style:  Period",
+        "   How sure:     Hint",
         '   Why:          Used in 210 of the 260 "guides" docs where this comes up.',
         "   Examples from your docs:",
         '     docs/guides/backup.md, line 30: "Select Save."',
@@ -697,6 +705,8 @@ describe("renderCheckJson", () => {
           name: "Wording: Sign in",
           found: "login",
           expected: "log in",
+          confidence: 0.5,
+          level: "hint",
           counts: { "log in": 34, login: 6 },
           countsFrom: { kind: "doc-type", docType: "guides" },
           evidence: TWO_EXAMPLES,
@@ -832,6 +842,7 @@ function rewriteFlag(
     readonly rewrite?: string;
     readonly templateText?: string;
     readonly evidence?: readonly EvidenceLine[];
+    readonly confidence?: Confidence;
   } = {},
 ): ReportedFlag {
   const line = options.line ?? 12;
@@ -853,6 +864,7 @@ function rewriteFlag(
       text: options.text ?? "login to the SAP portal to begin",
       rewrite: options.rewrite ?? "To begin, log in to the SAP portal.",
       match,
+      confidence: options.confidence ?? HINT,
     },
     range: {
       start: { line, column },
@@ -882,6 +894,7 @@ describe("renderCheckText for a rewrite", () => {
         "1. Line 12: Common sentence pattern",
         "   You wrote:    login to the SAP portal to begin",
         "   Suggestion:   To begin, log in to the SAP portal.",
+        "   How sure:     Hint",
         "   Why:          40 of your docs write this kind of sentence this way.",
         "   Check name: template.rewrite",
         SEP,
@@ -992,6 +1005,8 @@ describe("renderCheckJson for a rewrite", () => {
         name: "Common sentence pattern",
         found: "login to the SAP portal to begin",
         expected: "To begin, log in to the SAP portal.",
+        confidence: 0.5,
+        level: "hint",
         suggestion: "To begin, log in to the SAP portal.",
         counts: { [COMMON_TEMPLATE]: 40 },
         countsFrom: { kind: "repo" },
@@ -1009,6 +1024,8 @@ describe("renderCheckJson for a rewrite", () => {
       "name",
       "found",
       "expected",
+      "confidence",
+      "level",
       "suggestion",
       "counts",
       "countsFrom",
@@ -1028,5 +1045,91 @@ describe("renderCheckJson for a rewrite", () => {
     const [withSuggestion, without] = render([suggested, plain]).flags;
     expect(withSuggestion).toMatchObject({ suggestion: "log in" });
     expect(without).not.toHaveProperty("suggestion");
+  });
+});
+
+describe("how sure in the output", () => {
+  const strong: Confidence = {
+    score: 0.876,
+    level: "strong",
+    inputs: [],
+    historyFix: { from: "login", to: "log in", commits: 4 },
+  };
+
+  function signIn(confidence: Confidence): ReportedFlag {
+    return flag({
+      dimension: "term.sign-in",
+      found: "login",
+      winner: "log in",
+      line: 40,
+      values: [value("log in", 34), value("login", 6)],
+      docs: 40,
+      scope: DOC_TYPE_SCOPE,
+      confidence,
+    });
+  }
+
+  it("shows the level and the edit right before the first Why line", () => {
+    const lines = renderCheckText(
+      run(checked({ flags: [signIn(strong)] })),
+    ).split("\n");
+    const how = lines.indexOf(
+      '   How sure:     Strong. Editors changed "login" to "log in" in 4 commits.',
+    );
+    expect(how).toBeGreaterThan(0);
+    expect(lines[how - 1]).toBe('   House style:  "log in"');
+    expect(lines[how + 1]?.startsWith("   Why:")).toBe(true);
+  });
+
+  it("shows Hint for a hint, and the level of a rewrite", () => {
+    const text = renderCheckText(
+      run(
+        checked({
+          flags: [
+            signIn({ score: 0.4, level: "hint", inputs: [] }),
+            rewriteFlag({
+              confidence: { score: 0.9, level: "strong", inputs: [] },
+            }),
+          ],
+        }),
+      ),
+    );
+    expect(text).toContain(
+      '   House style:  "log in"\n   How sure:     Hint\n',
+    );
+    expect(text).toContain(
+      "   Suggestion:   To begin, log in to the SAP portal.\n   How sure:     Strong\n   Why:",
+    );
+  });
+
+  it("puts the score rounded to 2 decimals and the level after expected, for both kinds", () => {
+    const json = renderCheckJson(
+      run(checked({ flags: [signIn(strong), rewriteFlag()] })),
+      { tulisVersion: "1.2.3" },
+    );
+    const parsed = JSON.parse(json) as { flags: Record<string, unknown>[] };
+    const [word, rewrite] = parsed.flags;
+    expect(word?.["confidence"]).toBe(0.88);
+    expect(word?.["level"]).toBe("strong");
+    expect(rewrite?.["confidence"]).toBe(0.5);
+    expect(rewrite?.["level"]).toBe("hint");
+    for (const entry of [word, rewrite]) {
+      const keys = Object.keys(entry ?? {});
+      const at = keys.indexOf("expected");
+      expect(keys.slice(at, at + 3)).toEqual([
+        "expected",
+        "confidence",
+        "level",
+      ]);
+    }
+  });
+
+  it("keeps the schema version at 1", () => {
+    const json = renderCheckJson(run(checked({ flags: [signIn(strong)] })), {
+      tulisVersion: "1.2.3",
+    });
+    expect((JSON.parse(json) as { schemaVersion: number }).schemaVersion).toBe(
+      1,
+    );
   });
 });

@@ -92,6 +92,16 @@ function hostileRun(): CheckRun {
           reportValue(hostile("found"), 2),
         ]),
       },
+      confidence: {
+        score: 0.9,
+        level: "strong",
+        inputs: [],
+        historyFix: {
+          from: hostile("from"),
+          to: hostile("winner"),
+          commits: 3,
+        },
+      },
     },
     range: {
       start: { line: 4, column: 1 },
@@ -344,6 +354,7 @@ function hostileRewriteRun(longText = ""): CheckRun {
         reordered: false,
         wordEdits: 1,
       },
+      confidence: { score: 0.5, level: "hint", inputs: [] },
     },
     range: { start: { line: 6, column: 1 }, end: { line: 6, column: 9 } },
     evidence: [

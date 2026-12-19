@@ -2,6 +2,8 @@ import {
   GitSetupError,
   NoProdRefError,
   TeamFileUseError,
+  type Confidence,
+  type HistoryFix,
   type HouseStyleReport,
   type IndexStats,
   type CheckVerdict,
@@ -26,6 +28,7 @@ import {
   checkRewriteSuggestionMessage,
   checkRewriteWhyMessage,
   checkRewriteYouWroteMessage,
+  checkHowSureMessage,
   checkWhyMessages,
   notJudgedMessage,
   observationLines,
@@ -1201,5 +1204,56 @@ describe("pendingFailedMessage", () => {
     expect(line).not.toContain("\u001b");
     expect(line).not.toContain("\n");
     expect(line).not.toContain("\u202e");
+  });
+});
+
+describe("checkHowSureMessage", () => {
+  const strong: Confidence = { score: 0.9, level: "strong", inputs: [] };
+  const hint: Confidence = { score: 0.5, level: "hint", inputs: [] };
+  const fix = (commits: number): HistoryFix => ({
+    from: "login",
+    to: "log in",
+    commits,
+  });
+
+  it("says Strong or Hint, aligned with the other lines", () => {
+    expect(checkHowSureMessage(strong, "term.sign-in")).toBe(
+      "   How sure:     Strong",
+    );
+    expect(checkHowSureMessage(hint, "term.sign-in")).toBe(
+      "   How sure:     Hint",
+    );
+  });
+
+  it("names the edit editors made, with 1 commit and many commits", () => {
+    expect(
+      checkHowSureMessage({ ...strong, historyFix: fix(4) }, "term.sign-in"),
+    ).toBe(
+      '   How sure:     Strong. Editors changed "login" to "log in" in 4 commits.',
+    );
+    expect(
+      checkHowSureMessage({ ...hint, historyFix: fix(1) }, "term.sign-in"),
+    ).toBe(
+      '   How sure:     Hint. Editors changed "login" to "log in" in 1 commit.',
+    );
+    expect(
+      checkHowSureMessage({ ...hint, historyFix: fix(1500) }, "term.sign-in"),
+    ).toContain("in 1,500 commits.");
+  });
+
+  it("makes the words safe on one line, like the House style line", () => {
+    const line = checkHowSureMessage(
+      {
+        ...strong,
+        historyFix: { from: HOSTILE, to: `x${HOSTILE}`, commits: 2 },
+      },
+      "term.sign-in",
+    );
+    expect(line).not.toContain(ESC);
+    expect(line).not.toContain(BIDI);
+    expect(line).not.toContain("\n");
+    expect(line).toBe(
+      `   How sure:     Strong. Editors changed "${HOSTILE_SAFE}" to "x${HOSTILE_SAFE}" in 2 commits.`,
+    );
   });
 });
