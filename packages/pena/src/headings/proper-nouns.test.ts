@@ -9,6 +9,9 @@ import {
   isMarkedForm,
   MAX_DOC_WORD_KEYS,
   MAX_PROPER_NOUNS,
+  countWordCaseAndForms,
+  PAGE_NAME_MIN_USES,
+  pageNameKeys,
   properNounForm,
   properNounKey,
   sumWordCase,
@@ -545,5 +548,67 @@ describe("learnProperNounForms", () => {
     for (const key of keys.slice(0, 3)) expect(result.has(key)).toBe(true);
     const lastKey = keys.at(-1) ?? "";
     expect(result.has(lastKey)).toBe(false);
+  });
+});
+
+describe("pageNameKeys", () => {
+  const names = (text: string): string[] =>
+    [...pageNameKeys(preparedDoc(text))].sort();
+
+  it("uses a minimum of 2", () => {
+    expect(PAGE_NAME_MIN_USES).toBe(2);
+  });
+
+  it("takes words the page capitalises twice mid-sentence", () => {
+    expect(
+      names("Install Docker Engine now. Then start Docker Engine.\n"),
+    ).toEqual(["docker", "engine"]);
+  });
+
+  it("gives nothing for one use", () => {
+    expect(names("Install Docker Engine now.\n")).toEqual([]);
+  });
+
+  it("gives nothing when the page also writes the word in lower case", () => {
+    expect(
+      names("Install Docker Engine now. Start Docker Engine. Fix docker.\n"),
+    ).toEqual(["engine"]);
+    expect(names("Use Server twice: Use Server. Then a server.\n")).toEqual([]);
+  });
+
+  it("gives nothing for sentence starts", () => {
+    expect(names("Docker runs. Docker stops.\n")).toEqual([]);
+  });
+
+  it("gives nothing for words capitalised only in headings", () => {
+    expect(names("## Docker Engine\n\n## Docker Engine\n\nText.\n")).toEqual(
+      [],
+    );
+  });
+
+  it("is worked out once per doc object, and not shared between docs", () => {
+    const doc = preparedDoc("Use Docker Engine. Start Docker Engine.\n");
+    expect(pageNameKeys(doc)).toBe(pageNameKeys(doc));
+    const other = preparedDoc("Nothing here.\n");
+    expect([...pageNameKeys(other)]).toEqual([]);
+    expect([...pageNameKeys(doc)].sort()).toEqual(["docker", "engine"]);
+  });
+});
+
+describe("countWordCaseAndForms memo", () => {
+  it("counts twice on the same doc object with the same maps", () => {
+    const doc = preparedDoc("Use Docker Engine. Start Docker Engine.\n");
+    const first = countWordCaseAndForms(doc);
+    const second = countWordCaseAndForms(doc);
+    expect(second).toBe(first);
+    expect(countWordCase(doc)).toBe(first.counts);
+    expect(countWordForms(doc)).toBe(first.forms);
+  });
+
+  it("does not leak counts from one doc into another", () => {
+    const a = preparedDoc("Use Docker Engine.\n");
+    const b = preparedDoc("Use Kubernetes Engine.\n");
+    expect(countWordCase(a).has("kubernetes")).toBe(false);
+    expect(countWordCase(b).has("docker")).toBe(false);
   });
 });

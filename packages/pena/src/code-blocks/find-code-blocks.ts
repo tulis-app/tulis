@@ -8,8 +8,16 @@ export type CodeFence = "backticks" | "tildes" | "indented";
 export type BlockBefore =
   /** The previous sibling is a paragraph: its last non-blank source line, trimmed, at most the last 300 characters. */
   | { readonly kind: "text"; readonly lastLine: string }
-  /** The previous sibling is a code node (lang normalised as for CodeBlock). */
-  | { readonly kind: "code"; readonly lang: string | undefined };
+  /**
+   * The previous sibling is a code node (lang normalised as for CodeBlock).
+   * `onlyLine` is its one non-blank line, trimmed, when it has exactly one of
+   * at most 300 characters; otherwise undefined.
+   */
+  | {
+      readonly kind: "code";
+      readonly lang: string | undefined;
+      readonly onlyLine: string | undefined;
+    };
 
 const LEAD_IN_CAP = 300;
 
@@ -53,13 +61,35 @@ function lastLineOf(source: string, range: SourceRange): string {
   return source.slice(Math.max(lineStart, end - LEAD_IN_CAP), end).trim();
 }
 
+/** The only non-blank line of a code value, trimmed, when it is short enough. */
+function onlyLineOf(value: string): string | undefined {
+  let found: string | undefined;
+  let lineStart = 0;
+  while (lineStart <= value.length) {
+    const newline = value.indexOf("\n", lineStart);
+    const lineEnd = newline === -1 ? value.length : newline;
+    const line = value.slice(lineStart, lineEnd).trim();
+    if (line !== "") {
+      if (found !== undefined) return undefined;
+      found = line;
+    }
+    if (newline === -1) break;
+    lineStart = newline + 1;
+  }
+  return found !== undefined && found.length <= LEAD_IN_CAP ? found : undefined;
+}
+
 function describeBefore(
   source: string,
   previous: Root | RootContent | undefined,
 ): BlockBefore | undefined {
   if (previous === undefined) return undefined;
   if (previous.type === "code") {
-    return { kind: "code", lang: normaliseLang(previous.lang) };
+    return {
+      kind: "code",
+      lang: normaliseLang(previous.lang),
+      onlyLine: onlyLineOf(previous.value),
+    };
   }
   if (previous.type === "paragraph") {
     const range = nodeRange(previous);

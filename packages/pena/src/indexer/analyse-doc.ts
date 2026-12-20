@@ -2,6 +2,7 @@ import { dropIgnoredObservations } from "../extract/check-ignores.js";
 import type { ExtractorRegistry } from "../extract/registry.js";
 import { runExtractors } from "../extract/run-extractors.js";
 import { titleDecidingKeys } from "../headings/heading-case.js";
+import { namesForHeading } from "../headings/heading-case-extractor.js";
 import { headingUnits } from "../headings/heading-units.js";
 import {
   countWordCaseAndForms,
@@ -57,7 +58,11 @@ function decidingKeysByRange(doc: PreparedDoc): Map<string, string[]> {
   const byRange = new Map<string, string[]>();
   for (const unit of headingUnits(doc)) {
     const key = rangeKey(unit.level, unit.range.start, unit.range.end);
-    if (!byRange.has(key)) byRange.set(key, titleDecidingKeys(unit.tokens));
+    if (!byRange.has(key))
+      byRange.set(
+        key,
+        titleDecidingKeys(unit.tokens, namesForHeading(doc, unit.tokens)),
+      );
   }
   return byRange;
 }

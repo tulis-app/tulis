@@ -10,6 +10,8 @@ export const MAX_PROPER_NOUN_KEY_LENGTH = 100;
 export const PROPER_NOUN_MIN_USES = 5;
 export const PROPER_NOUN_MIN_SHARE = 0.9;
 export const PROPER_NOUN_MIN_DOCS = 2;
+/** A word the page itself capitalises this often, and never writes in lower case, is a name on that page. */
+export const PAGE_NAME_MIN_USES = 2;
 
 export interface WordCaseCount {
   readonly upper: number;
@@ -87,6 +89,13 @@ function mostUsedForm(
   return best;
 }
 
+interface WordCaseAndForms {
+  readonly counts: ReadonlyMap<string, WordCaseCount>;
+  readonly forms: ReadonlyMap<string, WordForm>;
+}
+
+const countsByDoc = new WeakMap<PreparedDoc, WordCaseAndForms>();
+
 /**
  * Counts, per word key, how often a word is capitalised or lowercase in
  * the doc's paragraphs (start positions are not counted). Separately keeps
@@ -94,11 +103,20 @@ function mostUsedForm(
  * MAX_DOC_WORD_KEYS keys): a "capitalised" form (first letter only upper)
  * counts when not at a start position; a "marked" form (an upper-case
  * letter after the first) counts at any position.
+ *
+ * Counted once per doc object: later calls return the same maps. They are
+ * read-only (typed so); never change them.
  */
-export function countWordCaseAndForms(doc: PreparedDoc): {
-  readonly counts: Map<string, WordCaseCount>;
-  readonly forms: Map<string, WordForm>;
-} {
+export function countWordCaseAndForms(doc: PreparedDoc): WordCaseAndForms {
+  let found = countsByDoc.get(doc);
+  if (found === undefined) {
+    found = countUncached(doc);
+    countsByDoc.set(doc, found);
+  }
+  return found;
+}
+
+function countUncached(doc: PreparedDoc): WordCaseAndForms {
   const counts = new Map<string, WordCaseCount>();
   const formCounts = new Map<string, Map<string, number>>();
   const markedCounts = new Map<string, number>();
@@ -185,13 +203,39 @@ export function countWordCaseAndForms(doc: PreparedDoc): {
 }
 
 /** Per word key, how often a word is capitalised or lowercase in the doc's paragraphs. */
-export function countWordCase(doc: PreparedDoc): Map<string, WordCaseCount> {
+export function countWordCase(
+  doc: PreparedDoc,
+): ReadonlyMap<string, WordCaseCount> {
   return countWordCaseAndForms(doc).counts;
 }
 
 /** Per word key, the doc's most used capitalised written form. */
-export function countWordForms(doc: PreparedDoc): Map<string, WordForm> {
+export function countWordForms(
+  doc: PreparedDoc,
+): ReadonlyMap<string, WordForm> {
   return countWordCaseAndForms(doc).forms;
+}
+
+const pageNamesByDoc = new WeakMap<PreparedDoc, ReadonlySet<string>>();
+
+/**
+ * The keys this page itself capitalises (PAGE_NAME_MIN_USES times or more,
+ * never at a start position) and never writes in lower case. Worked out once
+ * per doc object; the set is read-only.
+ */
+export function pageNameKeys(doc: PreparedDoc): ReadonlySet<string> {
+  let names = pageNamesByDoc.get(doc);
+  if (names === undefined) {
+    const found = new Set<string>();
+    for (const [key, count] of countWordCaseAndForms(doc).counts) {
+      if (count.upper >= PAGE_NAME_MIN_USES && count.lower === 0) {
+        found.add(key);
+      }
+    }
+    names = found;
+    pageNamesByDoc.set(doc, names);
+  }
+  return names;
 }
 
 /** Adds up per-doc counts, and counts the docs where each word was capitalised. */
