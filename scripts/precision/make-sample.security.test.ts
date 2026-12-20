@@ -73,6 +73,8 @@ const GOOD_FLAG = {
   name: "Lower heading case",
   found: SECRET,
   expected: "sentence",
+  confidence: 0.61,
+  level: "hint",
   counts: { sentence: 6, [SECRET]: 1 },
   evidence: [{ file: "docs/b.md", line: 2, text: SECRET }],
 };
@@ -154,6 +156,42 @@ describe("malformed check JSON", () => {
     expect(message).toContain(where);
     expect(message).not.toContain(SECRET);
     expect(message).not.toContain("{");
+  });
+
+  it.each([
+    ["a missing confidence", undefined],
+    ["a confidence that is text", SECRET],
+    ["a negative confidence", -0.01],
+    ["a confidence over 1", 1.01],
+    ["a confidence of infinity", Number.POSITIVE_INFINITY],
+    ["a confidence that is not a number", Number.NaN],
+  ])("refuses %s, naming the field", (_name, confidence) => {
+    const message = messageOf(result({ ...GOOD_FLAG, confidence }));
+    expect(message).toContain("flags[0].confidence");
+    expect(message).not.toContain(SECRET);
+  });
+
+  it.each([
+    ["a missing level", undefined],
+    ["a hidden level", "hidden"],
+    ["a level that is not text", 3],
+    ["a level in the wrong case", "Strong"],
+    ["a level holding doc text", SECRET],
+  ])("refuses %s, naming the field", (_name, level) => {
+    const message = messageOf(result({ ...GOOD_FLAG, level }));
+    expect(message).toContain("flags[0].level");
+    expect(message).not.toContain(SECRET);
+  });
+
+  it("accepts the edges of the confidence range", () => {
+    for (const confidence of [0, 1]) {
+      const [flag] = parseCheckResult(
+        "c",
+        PAGE,
+        result({ ...GOOD_FLAG, confidence }),
+      );
+      expect(flag?.confidence).toBe(confidence);
+    }
   });
 
   it("refuses a result without a flags list or that is not an object", () => {

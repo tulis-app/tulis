@@ -1,6 +1,10 @@
 Precision on 600 labelled flags: 80%, likely between 76% and 83%.
 Right 478, wrong 122, not sure 0, not labelled yet 0.
 
+By level
+  Strong   82%  (130 right, 28 wrong, 0 not sure, 0 not labelled)
+  Hint     79%  (348 right, 94 wrong, 0 not sure, 0 not labelled)
+
 By corpus
   kubernetes-website     85%  (85 right, 15 wrong, 0 not sure, 0 not labelled)
   gitlab                 85%  (85 right, 15 wrong, 0 not sure, 0 not labelled)

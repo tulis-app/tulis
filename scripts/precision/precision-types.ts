@@ -37,6 +37,11 @@ export type Label = "right" | "wrong" | "unsure";
 
 export const LABELS: readonly Label[] = ["right", "wrong", "unsure"];
 
+/** How sure Tulis was when it raised a flag: shown as strong, or as a hint. */
+export type SampleLevel = "strong" | "hint";
+
+export const SAMPLE_LEVELS: readonly SampleLevel[] = ["strong", "hint"];
+
 /** One example from the flag's evidence: another doc's matching line. */
 export interface SampleExample {
   /** Repo-relative path with forward slashes. */
@@ -79,6 +84,13 @@ export interface SampleFlag {
   readonly found: string;
   /** The JSON `expected` value (the house style). */
   readonly expected: string;
+  /**
+   * The JSON `confidence`, from 0 to 1. Absent in label files made before
+   * scores existed.
+   */
+  readonly confidence?: number;
+  /** The JSON `level`. Absent in label files made before scores existed. */
+  readonly level?: SampleLevel;
   /** The JSON `suggestion`, when the flag has one. */
   readonly suggestion?: string;
   /** The JSON `counts`, most docs first, then by value. */
@@ -148,9 +160,24 @@ export interface PrecisionScore {
   readonly overall: PrecisionLine;
   /** In label file corpus order. */
   readonly byCorpus: readonly ({ readonly corpus: string } & PrecisionLine)[];
+  /** Strong, hint, then flags with no level; a group with no flags is left out. */
+  readonly byLevel: readonly ({
+    readonly level: SampleLevel | "none";
+  } & PrecisionLine)[];
   /** Most labelled (right + wrong) first, then by check ID. */
   readonly byCheck: readonly ({
     readonly checkId: string;
     readonly name: string;
   } & PrecisionLine)[];
+}
+
+/**
+ * What precision would be if flags under a score were hidden. `cutoff` is in
+ * hundredths (0 to 95). `shown` holds flags whose confidence is at least the
+ * cut-off, `hidden` the rest. Flags with no confidence are left out.
+ */
+export interface CutoffLine {
+  readonly cutoff: number;
+  readonly shown: PrecisionLine;
+  readonly hidden: PrecisionLine;
 }

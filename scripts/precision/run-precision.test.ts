@@ -145,6 +145,25 @@ describe("parseArgs", () => {
     });
   });
 
+  it("reads score with --cutoffs", () => {
+    expect(parsed(["score", "x.yaml", "--cutoffs"])).toEqual({
+      ok: true,
+      command: "score",
+      file: "x.yaml",
+      cutoffs: true,
+    });
+  });
+
+  it("refuses other extra arguments after score", () => {
+    const usage = { ok: false, message: USAGE };
+    expect(parseArgs(["score", "x.yaml", "--other"])).toEqual(usage);
+    expect(parseArgs(["score", "x.yaml", "--cutoffs", "extra"])).toEqual(usage);
+    expect(parseArgs(["score", "x.yaml", "--cutoffs", "--cutoffs"])).toEqual(
+      usage,
+    );
+    expect(parseArgs(["export", "x.yaml", "--cutoffs"])).toEqual(usage);
+  });
+
   it("refuses bad numbers", () => {
     for (const bad of ["0", "-1", "1.5", "abc", "10001", "", "1e3"]) {
       for (const option of ["--flags", "--pages"]) {
@@ -172,7 +191,7 @@ describe("parseArgs", () => {
   it("gives the usage for anything else", () => {
     const usage = { ok: false, message: USAGE };
     expect(USAGE).toBe(
-      "Usage: pnpm precision:sample <label file> [--corpus <name>]... [--flags <n>] [--pages <n>]\n       pnpm precision:score <label file>\n       pnpm precision:export <label file>\n       pnpm precision:import <label file>",
+      "Usage: pnpm precision:sample <label file> [--corpus <name>]... [--flags <n>] [--pages <n>]\n       pnpm precision:score <label file> [--cutoffs]\n       pnpm precision:export <label file>\n       pnpm precision:import <label file>",
     );
     for (const argv of [
       [],
@@ -390,6 +409,43 @@ describe("runPrecision score", () => {
     expect(out).toContain("By corpus");
     expect(out).toContain(
       "  Heading case (heading.case.h2plus)   67%  (2 right, 1 wrong, 0 not sure, 0 not labelled)",
+    );
+    expect(out.at(-1)).not.toBe("");
+  });
+
+  it("prints the cut-off table only with --cutoffs", async () => {
+    const file = join(dir, "labels.yaml");
+    await runPrecision(
+      options(["sample", file], stub({ gitlab: [K1, K2] }).makeSample),
+    );
+    let text = readFileSync(file, "utf8");
+    text = text.replaceAll(
+      '    expected: "sentence"\n',
+      '    expected: "sentence"\n    confidence: 0.6\n    level: hint\n',
+    );
+    text = text.replace("    label:\n", "    label: right\n");
+    writeFileSync(file, text);
+    out = [];
+    expect(
+      await runPrecision(options(["score", file], stub({}).makeSample)),
+    ).toBe(0);
+    expect(out).not.toContain("If flags under a score were hidden");
+    expect(out).toContain("By level");
+    const plain = out;
+    out = [];
+    expect(
+      await runPrecision(
+        options(["score", file, "--cutoffs"], stub({}).makeSample),
+      ),
+    ).toBe(0);
+    expect(out.slice(0, plain.length)).toEqual(plain);
+    expect(out[plain.length]).toBe("");
+    expect(out[plain.length + 1]).toBe("If flags under a score were hidden");
+    expect(out).toContain(
+      "  under 0.60 hidden: 2 shown, 100% right (1 right, 0 wrong); 0 hidden (0 right, 0 wrong)",
+    );
+    expect(out).toContain(
+      "  under 0.65 hidden: 0 shown, no labels (0 right, 0 wrong); 2 hidden (1 right, 0 wrong)",
     );
     expect(out.at(-1)).not.toBe("");
   });
