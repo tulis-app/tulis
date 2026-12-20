@@ -104,9 +104,64 @@ describe("findCodeBlocks before", () => {
       before("```bash\nls\n```\n\n```\nx\n```\n\n~~~yaml\ny\n~~~\n"),
     ).toEqual([
       undefined,
-      { kind: "code", lang: "bash" },
-      { kind: "code", lang: undefined },
+      { kind: "code", lang: "bash", onlyLine: "ls" },
+      { kind: "code", lang: undefined, onlyLine: "x" },
     ]);
+  });
+
+  it("has onlyLine for a one-line code block before", () => {
+    expect(
+      before("```\n  kubectl get pods  \n```\n\n```\nx\n```\n")[1],
+    ).toEqual({
+      kind: "code",
+      lang: undefined,
+      onlyLine: "kubectl get pods",
+    });
+  });
+
+  it("has onlyLine when blank lines surround the one line", () => {
+    expect(before("```\n\n\n$ ls\n\n```\n\n```\nx\n```\n")[1]).toEqual({
+      kind: "code",
+      lang: undefined,
+      onlyLine: "$ ls",
+    });
+  });
+
+  it("has no onlyLine for a block with two non-blank lines", () => {
+    expect(before("```\na\nb\n```\n\n```\nx\n```\n")[1]).toEqual({
+      kind: "code",
+      lang: undefined,
+      onlyLine: undefined,
+    });
+  });
+
+  it("has no onlyLine for a line over 300 characters", () => {
+    const longer = before("```\n" + "a".repeat(301) + "\n```\n\n```\nx\n```\n");
+    expect(longer[1]).toEqual({
+      kind: "code",
+      lang: undefined,
+      onlyLine: undefined,
+    });
+    const exact = before("```\n" + "a".repeat(300) + "\n```\n\n```\nx\n```\n");
+    expect(exact[1]).toEqual({
+      kind: "code",
+      lang: undefined,
+      onlyLine: "a".repeat(300),
+    });
+  });
+
+  it("has no onlyLine for an empty code block", () => {
+    expect(before("```\n```\n\n```\nx\n```\n")[1]).toEqual({
+      kind: "code",
+      lang: undefined,
+      onlyLine: undefined,
+    });
+  });
+
+  it("has no onlyLine field for a paragraph before", () => {
+    const [found] = before("Run this:\n\n```\nx\n```\n");
+    expect(found).toEqual({ kind: "text", lastLine: "Run this:" });
+    expect(found).not.toHaveProperty("onlyLine");
   });
 
   it("is undefined after a heading, a list, HTML or at the start", () => {
@@ -163,7 +218,11 @@ describe("findCodeBlocks before on a parent with many children", () => {
       const found = findCodeBlocks(doc);
       const elapsed = performance.now() - started;
       expect(found).toHaveLength(40_000);
-      expect(found[39_999]?.before).toEqual({ kind: "code", lang: undefined });
+      expect(found[39_999]?.before).toEqual({
+        kind: "code",
+        lang: undefined,
+        onlyLine: "x",
+      });
       expect(elapsed).toBeLessThan(120);
     },
   );

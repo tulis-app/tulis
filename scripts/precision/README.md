@@ -48,8 +48,8 @@ These steps rebuild the same 600 flags on your machine and score them with our a
 You should see:
 
 ```
-Precision on 600 labelled flags: 80%, likely between 76% and 83%.
-Right 478, wrong 122, not sure 0, not labelled yet 0.
+Precision on 600 labelled flags: 82%, likely between 79% and 85%.
+Right 494, wrong 106, not sure 0, not labelled yet 0.
 ```
 
 The score also breaks the number down by how sure Tulis was, by doc set and by check. Add `--cutoffs` to see what precision would be if flags under a given score were hidden.

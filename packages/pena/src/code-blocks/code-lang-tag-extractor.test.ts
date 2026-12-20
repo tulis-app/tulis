@@ -49,3 +49,32 @@ describe("createCodeLangTagExtractor", () => {
     expect(result.observations.map((o) => o.line)).toEqual([1, 12]);
   });
 });
+
+describe("createCodeLangTagExtractor on blocks with no language", () => {
+  function findings(text: string): string[] {
+    const doc = prepareDoc(text, "markdown");
+    if (doc.kind !== "prepared") throw new Error("not prepared");
+    const result = runExtractors(
+      createExtractorRegistry([createCodeLangTagExtractor()]),
+      doc,
+    );
+    expect(result.problems).toEqual([]);
+    return result.observations.map((o) => `${String(o.line)}=${o.value}`);
+  }
+
+  it("leaves out an untagged tree and counts an untagged command", () => {
+    const text =
+      "```\nproject/\n├── docs/\n└── README.md\n```\n\n```\nkubectl get pods\n```\n";
+    expect(findings(text)).toEqual(["7=missing"]);
+  });
+
+  it("leaves out a tagged text tree", () => {
+    const text = "```text\nproject/\n├── docs/\n└── README.md\n```\n";
+    expect(findings(text)).toEqual([]);
+  });
+
+  it("leaves out output after an untagged command", () => {
+    const text = "```\nkubectl get pods\n```\n\n```\nfoo: bar\n```\n";
+    expect(findings(text)).toEqual(["1=missing"]);
+  });
+});

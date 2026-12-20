@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Token } from "../language/tokens.js";
 import { prepareDoc } from "../prepare/prepare-doc.js";
 import {
+  acronymNameKeys,
   headingCase,
   properNounKey,
   titleDecidingKeys,
@@ -213,5 +214,87 @@ describe("titleDecidingKeys", () => {
       expect(headingCase(tokens, new Set(keys.slice(1)))).toBe("title");
       for (const key of keys) expect(properNounKey(key)).toBe(key);
     }
+  });
+});
+
+describe("acronymNameKeys", () => {
+  const names = (heading: string): string[] =>
+    [...acronymNameKeys(tokensOf(heading))].sort();
+
+  it("takes the words an acronym in brackets spells out", () => {
+    expect(names("Role Based Access Control (RBAC)")).toEqual([
+      "access",
+      "based",
+      "control",
+      "role",
+    ]);
+    expect(names("Direct Server Return (DSR)")).toEqual([
+      "direct",
+      "return",
+      "server",
+    ]);
+    expect(names("Google Analytics (GA)")).toEqual(["analytics", "google"]);
+    expect(names("Bring Your Own Key (BYOK)")).toEqual([
+      "bring",
+      "key",
+      "own",
+      "your",
+    ]);
+  });
+
+  it("gives nothing for a word with one capital", () => {
+    expect(names("Candlestick Panel (Beta)")).toEqual([]);
+  });
+
+  it("gives nothing when the letters do not match", () => {
+    expect(names("Set Up (SU)")).toEqual([]);
+    expect(names("Role Based Access Control (RBAX)")).toEqual([]);
+  });
+
+  it("gives nothing when there are too few words", () => {
+    expect(names("Access Control (RBAC)")).toEqual([]);
+    expect(names("(RBAC)")).toEqual([]);
+  });
+
+  it("skips hyphens and minor words", () => {
+    expect(names("Role-Based Access Control (RBAC)")).toEqual([
+      "access",
+      "based",
+      "control",
+      "role",
+      "role-based",
+    ]);
+    expect(names("Identity and Access Management (IAM)")).toEqual([
+      "access",
+      "identity",
+      "management",
+    ]);
+  });
+
+  it("finds an acronym later in a longer heading", () => {
+    expect(
+      names("Configure Multi Factor Authentication (MFA) for the Console"),
+    ).toEqual(["authentication", "factor", "multi"]);
+    expect(names("Set up the Role Based Access Control (RBAC)")).toEqual([
+      "access",
+      "based",
+      "control",
+      "role",
+    ]);
+  });
+
+  it("needs a word of 2 to 8 ASCII letters in brackets", () => {
+    expect(names("Role Based Access Control (rbac)")).toEqual([]);
+    expect(names("Role Based Access Control (RB4C)")).toEqual([]);
+    expect(names("Role Based (RB) Access (RBAC")).toEqual(["based", "role"]);
+  });
+});
+
+describe("titleDecidingKeys with names", () => {
+  it("leaves out the keys in names", () => {
+    const tokens = tokensOf("Upgrade with Docker Engine");
+    expect(titleDecidingKeys(tokens)).toEqual(["docker", "engine"]);
+    expect(titleDecidingKeys(tokens, new Set(["docker"]))).toEqual(["engine"]);
+    expect(titleDecidingKeys(tokens, new Set())).toEqual(["docker", "engine"]);
   });
 });

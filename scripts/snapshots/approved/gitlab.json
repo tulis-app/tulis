@@ -828,13 +828,13 @@
           "dimension": "code.lang-tag",
           "status": "convention",
           "winner": "present",
-          "totalObservations": 19111,
-          "docs": 1729,
+          "totalObservations": 18892,
+          "docs": 1715,
           "values": [
             {
               "value": "present",
-              "observations": 19111,
-              "docs": 1729,
+              "observations": 18892,
+              "docs": 1715,
               "share": 1,
               "evidence": [
                 {
@@ -846,16 +846,16 @@
                   "line": 21
                 },
                 {
-                  "file": "doc/auth/tokens/fine_grained_access_tokens.md",
-                  "line": 147
-                },
-                {
                   "file": "doc/ci/_index.md",
                   "line": 43
                 },
                 {
                   "file": "doc/development/access_tokens_for_gitlab_project.md",
                   "line": 20
+                },
+                {
+                  "file": "doc/editor_extensions/jetbrains_ide/jetbrains_troubleshooting.md",
+                  "line": 71
                 }
               ]
             }
@@ -913,14 +913,14 @@
           "dimension": "heading.case.h1",
           "status": "convention",
           "winner": "sentence",
-          "totalObservations": 2678,
-          "docs": 2678,
+          "totalObservations": 2628,
+          "docs": 2628,
           "values": [
             {
               "value": "sentence",
               "observations": 2355,
               "docs": 2355,
-              "share": 0.8794,
+              "share": 0.8961,
               "evidence": [
                 {
                   "file": "doc/administration/admin_area.md",
@@ -946,9 +946,9 @@
             },
             {
               "value": "title",
-              "observations": 323,
-              "docs": 323,
-              "share": 0.1206,
+              "observations": 273,
+              "docs": 273,
+              "share": 0.1039,
               "evidence": []
             }
           ],
@@ -959,14 +959,14 @@
           "dimension": "heading.case.h2plus",
           "status": "convention",
           "winner": "sentence",
-          "totalObservations": 26862,
-          "docs": 2428,
+          "totalObservations": 26641,
+          "docs": 2423,
           "values": [
             {
               "value": "sentence",
               "observations": 24785,
               "docs": 2384,
-              "share": 0.9227,
+              "share": 0.9303,
               "evidence": [
                 {
                   "file": "doc/AGENTS.md",
@@ -992,9 +992,9 @@
             },
             {
               "value": "title",
-              "observations": 2077,
-              "docs": 546,
-              "share": 0.0773,
+              "observations": 1856,
+              "docs": 482,
+              "share": 0.0697,
               "evidence": []
             }
           ],
@@ -27469,14 +27469,14 @@
             "dimension": "heading.case.h2plus",
             "status": "no-clear-convention",
             "winner": null,
-            "totalObservations": 232,
+            "totalObservations": 230,
             "docs": 28,
             "values": [
               {
                 "value": "title",
-                "observations": 140,
-                "docs": 23,
-                "share": 0.6034,
+                "observations": 138,
+                "docs": 22,
+                "share": 0.6,
                 "evidence": [
                   {
                     "file": "doc/solutions/_index.md",
@@ -27504,7 +27504,7 @@
                 "value": "sentence",
                 "observations": 92,
                 "docs": 17,
-                "share": 0.3966,
+                "share": 0.4,
                 "evidence": [
                   {
                     "file": "doc/solutions/_index.md",
@@ -28212,14 +28212,14 @@
             "dimension": "heading.case.h1",
             "status": "no-clear-convention",
             "winner": null,
-            "totalObservations": 21,
-            "docs": 21,
+            "totalObservations": 18,
+            "docs": 18,
             "values": [
               {
                 "value": "sentence",
                 "observations": 14,
                 "docs": 14,
-                "share": 0.6667,
+                "share": 0.7778,
                 "evidence": [
                   {
                     "file": "doc/operations/_index.md",
@@ -28245,9 +28245,9 @@
               },
               {
                 "value": "title",
-                "observations": 7,
-                "docs": 7,
-                "share": 0.3333,
+                "observations": 4,
+                "docs": 4,
+                "share": 0.2222,
                 "evidence": [
                   {
                     "file": "doc/operations/error_tracking.md",
@@ -28258,16 +28258,12 @@
                     "line": 6
                   },
                   {
-                    "file": "doc/operations/observability/api_access.md",
+                    "file": "doc/operations/observability/setup_self_managed.md",
                     "line": 7
                   },
                   {
                     "file": "doc/operations/incident_management/status_page.md",
                     "line": 6
-                  },
-                  {
-                    "file": "doc/operations/observability/setup_gitlab_com.md",
-                    "line": 7
                   }
                 ]
               }
@@ -29148,12 +29144,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.88,
+            "confidence": 0.89,
             "level": "strong",
             "dismissals": 0,
             "counts": {
               "sentence": 338,
-              "title": 68
+              "title": 59
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -29376,61 +29372,6 @@
             "file": "doc/administration/object_storage.md",
             "range": {
               "start": {
-                "line": 364,
-                "col": 5
-              },
-              "end": {
-                "line": 364,
-                "col": 31
-              }
-            },
-            "checkId": "heading.case.h2plus",
-            "name": "Lower heading case",
-            "found": "title",
-            "expected": "sentence",
-            "confidence": 0.88,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "sentence": 338,
-              "title": 68
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "administration"
-            },
-            "evidence": [
-              {
-                "file": "doc/administration/admin_area.md",
-                "line": 33,
-                "text": "#d95d9b09e82a"
-              },
-              {
-                "file": "doc/administration/administer_users.md",
-                "line": 19,
-                "text": "#cd877a11b45e"
-              },
-              {
-                "file": "doc/administration/appearance.md",
-                "line": 23,
-                "text": "#5ad9195e58c9"
-              },
-              {
-                "file": "doc/administration/application_settings_cache.md",
-                "line": 24,
-                "text": "#57b9b47a5a04"
-              },
-              {
-                "file": "doc/administration/auditor_users.md",
-                "line": 40,
-                "text": "#ebbc7aef772b"
-              }
-            ]
-          },
-          {
-            "file": "doc/administration/object_storage.md",
-            "range": {
-              "start": {
                 "line": 389,
                 "col": 6
               },
@@ -29443,12 +29384,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.88,
+            "confidence": 0.9,
             "level": "strong",
             "dismissals": 0,
             "counts": {
               "sentence": 338,
-              "title": 68
+              "title": 59
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -29498,12 +29439,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.88,
+            "confidence": 0.9,
             "level": "strong",
             "dismissals": 0,
             "counts": {
               "sentence": 338,
-              "title": 68
+              "title": 59
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -29553,12 +29494,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.88,
+            "confidence": 0.9,
             "level": "strong",
             "dismissals": 0,
             "counts": {
               "sentence": 338,
-              "title": 68
+              "title": 59
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -29608,12 +29549,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.88,
+            "confidence": 0.9,
             "level": "strong",
             "dismissals": 0,
             "counts": {
               "sentence": 338,
-              "title": 68
+              "title": 59
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -29992,12 +29933,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.88,
+            "confidence": 0.89,
             "level": "strong",
             "dismissals": 0,
             "counts": {
               "sentence": 338,
-              "title": 68
+              "title": 59
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -31206,12 +31147,12 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.7,
+            "confidence": 0.72,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 130,
-              "title": 13
+              "title": 12
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -31380,12 +31321,12 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.7,
+            "confidence": 0.72,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 130,
-              "title": 13
+              "title": 12
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -31980,12 +31921,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.93,
+            "confidence": 0.94,
             "level": "strong",
             "dismissals": 0,
             "counts": {
               "sentence": 166,
-              "title": 17
+              "title": 14
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -32035,12 +31976,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.93,
+            "confidence": 0.94,
             "level": "strong",
             "dismissals": 0,
             "counts": {
               "sentence": 166,
-              "title": 17
+              "title": 14
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -32123,61 +32064,6 @@
         "linesChecked": "whole-page",
         "warnings": [],
         "flags": [
-          {
-            "file": "doc/ci/secrets/fortanix_dsm_integration.md",
-            "range": {
-              "start": {
-                "line": 6,
-                "col": 9
-              },
-              "end": {
-                "line": 6,
-                "col": 71
-              }
-            },
-            "checkId": "heading.case.h1",
-            "name": "Page title case",
-            "found": "title",
-            "expected": "sentence",
-            "confidence": 0.7,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "sentence": 130,
-              "title": 13
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "ci"
-            },
-            "evidence": [
-              {
-                "file": "doc/ci/secrets/_index.md",
-                "line": 5,
-                "text": "#4559ceecb763"
-              },
-              {
-                "file": "doc/ci/secrets/aws_secrets_manager.md",
-                "line": 5,
-                "text": "#d69945e05b79"
-              },
-              {
-                "file": "doc/ci/secrets/azure_key_vault.md",
-                "line": 6,
-                "text": "#12c76e5a4129"
-              },
-              {
-                "file": "doc/ci/secrets/convert-to-id-tokens.md",
-                "line": 6,
-                "text": "#22adad875be2"
-              },
-              {
-                "file": "doc/ci/secrets/gcp_secret_manager.md",
-                "line": 6,
-                "text": "#39e61a40c777"
-              }
-            ]
-          },
           {
             "file": "doc/ci/secrets/fortanix_dsm_integration.md",
             "range": {
@@ -32807,12 +32693,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.93,
+            "confidence": 0.94,
             "level": "strong",
             "dismissals": 0,
             "counts": {
               "sentence": 166,
-              "title": 17
+              "title": 14
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -33988,12 +33874,12 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.34,
+            "confidence": 0.38,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 481,
-              "title": 118
+              "title": 109
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -34325,12 +34211,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -34380,12 +34266,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -34435,12 +34321,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -34490,12 +34376,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -34545,12 +34431,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -34636,61 +34522,6 @@
                 "file": "doc/development/database/ci_mirrored_tables.md",
                 "line": 132,
                 "text": "#ea9505392f80"
-              }
-            ]
-          },
-          {
-            "file": "doc/development/database/understanding_explain_plans.md",
-            "range": {
-              "start": {
-                "line": 708,
-                "col": 5
-              },
-              "end": {
-                "line": 708,
-                "col": 24
-              }
-            },
-            "checkId": "heading.case.h2plus",
-            "name": "Lower heading case",
-            "found": "title",
-            "expected": "sentence",
-            "confidence": 0.6,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "sentence": 605,
-              "title": 199
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "development"
-            },
-            "evidence": [
-              {
-                "file": "doc/development/database/_index.md",
-                "line": 51,
-                "text": "#fdf26bc8c1c3"
-              },
-              {
-                "file": "doc/development/database/adding_database_indexes.md",
-                "line": 152,
-                "text": "#3b9d16ebb37b"
-              },
-              {
-                "file": "doc/development/database/avoiding_downtime_in_migrations.md",
-                "line": 14,
-                "text": "#bfd2b7a2ac2d"
-              },
-              {
-                "file": "doc/development/database/background_operations.md",
-                "line": 22,
-                "text": "#917153573c48"
-              },
-              {
-                "file": "doc/development/database/batched_background_migration_spec_helpers.md",
-                "line": 11,
-                "text": "#25a8b45d4f31"
               }
             ]
           },
@@ -34819,12 +34650,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -34915,12 +34746,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -35465,12 +35296,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -35520,12 +35351,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -35631,12 +35462,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -35686,12 +35517,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -35797,12 +35628,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -35852,12 +35683,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -35907,12 +35738,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -35962,12 +35793,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -36017,12 +35848,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -36072,12 +35903,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -36127,12 +35958,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -36238,12 +36069,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -36293,12 +36124,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -36348,12 +36179,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -36403,12 +36234,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -36458,12 +36289,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -36513,12 +36344,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -36568,12 +36399,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -36623,12 +36454,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -36930,12 +36761,12 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.34,
+            "confidence": 0.38,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 481,
-              "title": 118
+              "title": 109
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -36985,12 +36816,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -37040,12 +36871,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -37095,12 +36926,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -37150,12 +36981,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -37205,12 +37036,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -37900,12 +37731,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.59,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -38072,12 +37903,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -38182,12 +38013,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -38685,61 +38516,6 @@
             "file": "doc/development/gitlab_shell/process.md",
             "range": {
               "start": {
-                "line": 5,
-                "col": 8
-              },
-              "end": {
-                "line": 5,
-                "col": 34
-              }
-            },
-            "checkId": "heading.case.h1",
-            "name": "Page title case",
-            "found": "title",
-            "expected": "sentence",
-            "confidence": 0.34,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "sentence": 481,
-              "title": 118
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "development"
-            },
-            "evidence": [
-              {
-                "file": "doc/development/gitlab_shell/_index.md",
-                "line": 5,
-                "text": "#f6e53324bd94"
-              },
-              {
-                "file": "doc/development/gitlab_shell/features.md",
-                "line": 5,
-                "text": "#474d3e347c48"
-              },
-              {
-                "file": "doc/development/_index.md",
-                "line": 5,
-                "text": "#faf99502d787"
-              },
-              {
-                "file": "doc/development/activation_engine/_index.md",
-                "line": 5,
-                "text": "#deb42652231b"
-              },
-              {
-                "file": "doc/development/activitypub/actors/_index.md",
-                "line": 5,
-                "text": "#fb4c2282cebf"
-              }
-            ]
-          },
-          {
-            "file": "doc/development/gitlab_shell/process.md",
-            "range": {
-              "start": {
                 "line": 8,
                 "col": 1
               },
@@ -38905,12 +38681,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.59,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -38960,12 +38736,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.59,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -39015,12 +38791,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.59,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -39070,12 +38846,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.59,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -39125,12 +38901,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.59,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -39439,12 +39215,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -39494,12 +39270,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.6,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -39905,12 +39681,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.59,
+            "confidence": 0.61,
             "level": "hint",
             "dismissals": 0,
             "counts": {
               "sentence": 605,
-              "title": 199
+              "title": 197
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -40299,6 +40075,61 @@
             "file": "doc/operations/incident_management/status_page.md",
             "range": {
               "start": {
+                "line": 6,
+                "col": 8
+              },
+              "end": {
+                "line": 6,
+                "col": 19
+              }
+            },
+            "checkId": "heading.case.h1",
+            "name": "Page title case",
+            "found": "title",
+            "expected": "sentence",
+            "confidence": 0.23,
+            "level": "hint",
+            "dismissals": 0,
+            "counts": {
+              "sentence": 14,
+              "title": 3
+            },
+            "countsFrom": {
+              "kind": "doc-type",
+              "docType": "operations"
+            },
+            "evidence": [
+              {
+                "file": "doc/operations/incident_management/_index.md",
+                "line": 5,
+                "text": "#746ac67745d4"
+              },
+              {
+                "file": "doc/operations/incident_management/escalation_policies.md",
+                "line": 6,
+                "text": "#cee225ee89a2"
+              },
+              {
+                "file": "doc/operations/incident_management/incident_timeline_events.md",
+                "line": 6,
+                "text": "#727390d2a997"
+              },
+              {
+                "file": "doc/operations/incident_management/linked_resources.md",
+                "line": 6,
+                "text": "#9811f4bfbc94"
+              },
+              {
+                "file": "doc/operations/incident_management/manage_incidents.md",
+                "line": 6,
+                "text": "#7fc8e04c36c1"
+              }
+            ]
+          },
+          {
+            "file": "doc/operations/incident_management/status_page.md",
+            "range": {
+              "start": {
                 "line": 33,
                 "col": 4
               },
@@ -40518,17 +40349,6 @@
         ],
         "noClearConvention": [
           {
-            "checkId": "heading.case.h1",
-            "name": "Page title case",
-            "lines": [
-              6
-            ],
-            "counts": {
-              "sentence": 14,
-              "title": 6
-            }
-          },
-          {
             "checkId": "phrasing.purpose-clause",
             "name": "Purpose clause position",
             "lines": [
@@ -40669,17 +40489,6 @@
         ],
         "noClearConvention": [
           {
-            "checkId": "heading.case.h1",
-            "name": "Page title case",
-            "lines": [
-              7
-            ],
-            "counts": {
-              "sentence": 14,
-              "title": 6
-            }
-          },
-          {
             "checkId": "phrasing.purpose-clause",
             "name": "Purpose clause position",
             "lines": [
@@ -40810,12 +40619,12 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.89,
+            "confidence": 0.91,
             "level": "strong",
             "dismissals": 0,
             "counts": {
               "sentence": 295,
-              "title": 10
+              "title": 8
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -41008,7 +40817,7 @@
               10
             ],
             "counts": {
-              "title": 23,
+              "title": 22,
               "sentence": 16
             }
           },
@@ -41039,61 +40848,6 @@
         "linesChecked": "whole-page",
         "warnings": [],
         "flags": [
-          {
-            "file": "doc/subscriptions/gitlab_credits_dashboard.md",
-            "range": {
-              "start": {
-                "line": 41,
-                "col": 4
-              },
-              "end": {
-                "line": 41,
-                "col": 23
-              }
-            },
-            "checkId": "heading.case.h2plus",
-            "name": "Lower heading case",
-            "found": "title",
-            "expected": "sentence",
-            "confidence": 0.68,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "sentence": 17,
-              "title": 6
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "subscriptions"
-            },
-            "evidence": [
-              {
-                "file": "doc/subscriptions/billing_account.md",
-                "line": 40,
-                "text": "#fc0464b0405e"
-              },
-              {
-                "file": "doc/subscriptions/choosing_subscription.md",
-                "line": 11,
-                "text": "#ae08ce1e5644"
-              },
-              {
-                "file": "doc/subscriptions/community_programs.md",
-                "line": 31,
-                "text": "#f2eacc852186"
-              },
-              {
-                "file": "doc/subscriptions/free_trials.md",
-                "line": 26,
-                "text": "#9324e9deba2a"
-              },
-              {
-                "file": "doc/subscriptions/gitlab_credits.md",
-                "line": 56,
-                "text": "#9fdbeeb5eeb9"
-              }
-            ]
-          },
           {
             "file": "doc/subscriptions/gitlab_credits_dashboard.md",
             "range": {
@@ -42227,12 +41981,12 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.7,
-            "level": "hint",
+            "confidence": 0.77,
+            "level": "strong",
             "dismissals": 0,
             "counts": {
               "sentence": 728,
-              "title": 72
+              "title": 54
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -42815,12 +42569,12 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.7,
-            "level": "hint",
+            "confidence": 0.77,
+            "level": "strong",
             "dismissals": 0,
             "counts": {
               "sentence": 728,
-              "title": 72
+              "title": 54
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -42927,12 +42681,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.91,
+            "confidence": 0.93,
             "level": "strong",
             "dismissals": 0,
             "counts": {
               "sentence": 659,
-              "title": 118
+              "title": 86
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -43121,63 +42875,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "doc/user/gitlab_com/rate_limits.md",
-            "range": {
-              "start": {
-                "line": 147,
-                "col": 5
-              },
-              "end": {
-                "line": 147,
-                "col": 22
-              }
-            },
-            "checkId": "heading.case.h2plus",
-            "name": "Lower heading case",
-            "found": "title",
-            "expected": "sentence",
-            "confidence": 0.91,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "sentence": 659,
-              "title": 118
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "user"
-            },
-            "evidence": [
-              {
-                "file": "doc/user/gitlab_com/_index.md",
-                "line": 22,
-                "text": "#a5de820b53c9"
-              },
-              {
-                "file": "doc/user/gitlab_com/logging.md",
-                "line": 18,
-                "text": "#b0f1fada76ce"
-              },
-              {
-                "file": "doc/user/ai-governance/_index.md",
-                "line": 33,
-                "text": "#5a38da0df0ab"
-              },
-              {
-                "file": "doc/user/analytics/_index.md",
-                "line": 22,
-                "text": "#5bb1b108e8c2"
-              },
-              {
-                "file": "doc/user/application_security/_index.md",
-                "line": 37,
-                "text": "#682aff78bf7b"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "phrasing.purpose-clause",
@@ -43246,12 +42944,12 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.7,
-            "level": "hint",
+            "confidence": 0.77,
+            "level": "strong",
             "dismissals": 0,
             "counts": {
               "sentence": 728,
-              "title": 72
+              "title": 54
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -43330,12 +43028,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.91,
+            "confidence": 0.93,
             "level": "strong",
             "dismissals": 0,
             "counts": {
               "sentence": 659,
-              "title": 118
+              "title": 86
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -44099,12 +43797,12 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
-            "confidence": 0.91,
+            "confidence": 0.93,
             "level": "strong",
             "dismissals": 0,
             "counts": {
               "sentence": 659,
-              "title": 118
+              "title": 86
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -44332,63 +44030,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "doc/user/project/clusters/add_existing_cluster.md",
-            "range": {
-              "start": {
-                "line": 210,
-                "col": 4
-              },
-              "end": {
-                "line": 210,
-                "col": 55
-              }
-            },
-            "checkId": "heading.case.h2plus",
-            "name": "Lower heading case",
-            "found": "title",
-            "expected": "sentence",
-            "confidence": 0.91,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "sentence": 659,
-              "title": 118
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "user"
-            },
-            "evidence": [
-              {
-                "file": "doc/user/project/clusters/_index.md",
-                "line": 26,
-                "text": "#cfcadc582ac0"
-              },
-              {
-                "file": "doc/user/project/clusters/add_eks_clusters.md",
-                "line": 22,
-                "text": "#9eaf9ff57b7a"
-              },
-              {
-                "file": "doc/user/project/clusters/add_gke_clusters.md",
-                "line": 23,
-                "text": "#c8431b0ded87"
-              },
-              {
-                "file": "doc/user/project/clusters/add_remove_clusters.md",
-                "line": 19,
-                "text": "#19b1597adbd4"
-              },
-              {
-                "file": "doc/user/project/clusters/cluster_access.md",
-                "line": 39,
-                "text": "#ddc2d03c2a49"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "phrasing.purpose-clause",

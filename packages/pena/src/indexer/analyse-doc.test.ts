@@ -9,6 +9,7 @@ import { createTemplateTerms } from "../templates/build-templates.js";
 import { analyseDoc } from "./analyse-doc.js";
 import { parseDocAnalysis } from "./analysis-entry.js";
 import { MAX_TITLE_HEADING_KEYS } from "./doc-analysis.js";
+import { isStillTitle, settleHeadingCase } from "./settle-heading-case.js";
 
 const groups: VariantGroup[] = [
   {
@@ -450,5 +451,40 @@ describe("analyseDoc with ignore comments that name checks", () => {
     expect(analysis.templates.some((t) => t[2].length > 0)).toBe(true);
     const stored = JSON.parse(JSON.stringify(analysis)) as unknown;
     expect(parseDocAnalysis(stored)).toEqual(analysis);
+  });
+});
+
+describe("analyseDoc heading names", () => {
+  const TEXT =
+    "## Upgrade with Docker Engine\n\nUse Docker Engine. Start Docker Engine.\n";
+
+  it("stores only the words that are not names on the page", () => {
+    // Docker and Engine are page names; nothing decides, so no title heading.
+    const result = analysed(TEXT);
+    expect(result.observations.some((o) => o.value === "title")).toBe(false);
+    expect(result.titleHeadings).toEqual([]);
+  });
+
+  it("keeps the other deciding words, so settling can drop the heading", () => {
+    const text =
+      "## Upgrade Docker Engine Tools\n\nUse Docker Engine. Start Docker Engine.\n";
+    const result = analysed(text);
+    expect(result.titleHeadings.map((heading) => heading.keys)).toEqual([
+      ["tools"],
+    ]);
+    expect(isStillTitle(["tools"], new Set())).toBe(true);
+    expect(settleHeadingCase(result, new Set()).length).toBe(
+      result.observations.length,
+    );
+    expect(settleHeadingCase(result, new Set(["tools"])).length).toBe(
+      result.observations.length - 1,
+    );
+  });
+
+  it("leaves out the words an acronym spells out", () => {
+    const result = analysed("## Role Based Access Control (RBAC) Tools\n");
+    expect(result.titleHeadings.map((heading) => heading.keys)).toEqual([
+      ["tools"],
+    ]);
   });
 });

@@ -16,6 +16,7 @@ const text = (lastLine: string): BlockBefore => ({ kind: "text", lastLine });
 const code = (lang: string | undefined): BlockBefore => ({
   kind: "code",
   lang,
+  onlyLine: undefined,
 });
 
 describe("rule 1: follows a shell block", () => {

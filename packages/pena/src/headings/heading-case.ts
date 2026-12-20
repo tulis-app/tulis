@@ -146,12 +146,119 @@ export function headingCase(
   return upperDeciding ? "title" : undefined;
 }
 
-/** properNounKey of each capitalised word not at a phrase start, no repeats, sorted. */
-export function titleDecidingKeys(tokens: readonly Token[]): string[] {
+/**
+ * properNounKey of each capitalised word not at a phrase start, no repeats,
+ * sorted. Words whose key is in `names` are left out: a name keeps its
+ * capitals in any style, so it never decides the case.
+ */
+export function titleDecidingKeys(
+  tokens: readonly Token[],
+  names?: ReadonlySet<string>,
+): string[] {
   const keys = new Set<string>();
   for (const word of countableWords(tokens)) {
     if (word.atStart || word.letterCase !== "upper") continue;
-    keys.add(properNounKey(word.text));
+    const key = properNounKey(word.text);
+    if (names?.has(key) === true) continue;
+    keys.add(key);
   }
   return [...keys].sort();
+}
+
+/** The most tokens one acronym looks back over (words and skipped ones). */
+const MAX_ACRONYM_WALK = 32;
+const MAX_ACRONYM_LETTERS = 8;
+
+function isAsciiLetter(code: number): boolean {
+  return (code >= 65 && code <= 90) || (code >= 97 && code <= 122);
+}
+
+/** The capitals of a 2 to 8 letter ASCII word with at least 2 capitals, or undefined. */
+function acronymLetters(text: string): string | undefined {
+  if (text.length < 2 || text.length > MAX_ACRONYM_LETTERS) return undefined;
+  let capitals = "";
+  for (let i = 0; i < text.length; i += 1) {
+    const code = text.charCodeAt(i);
+    if (!isAsciiLetter(code)) return undefined;
+    if (code <= 90) capitals += text.charAt(i);
+  }
+  if (capitals.length < 2 || text.charAt(0) !== capitals.charAt(0)) {
+    return undefined;
+  }
+  return capitals;
+}
+
+interface AcronymWords {
+  /** One word per letter, nearest last. */
+  readonly words: string[];
+  /** Whole hyphenated tokens (Role-Based) that supplied some of the words. */
+  readonly hyphenated: string[];
+}
+
+/** The words just before index `open`, one per letter; undefined when too few. */
+function wordsBeforeAcronym(
+  tokens: readonly Token[],
+  open: number,
+  count: number,
+): AcronymWords | undefined {
+  const words: string[] = [];
+  const hyphenated: string[] = [];
+  const stop = Math.max(-1, open - 1 - MAX_ACRONYM_WALK);
+  for (let j = open - 1; j > stop && words.length < count; j -= 1) {
+    const token = tokens[j];
+    if (token === undefined) break;
+    if (token.kind === "word") {
+      // A hyphenated word (Role-Based) counts as one word per part.
+      const parts = token.text.split("-");
+      if (parts.length > 1) hyphenated.push(token.text);
+      for (let k = parts.length - 1; k >= 0 && words.length < count; k -= 1) {
+        const part = parts[k] ?? "";
+        if (part !== "" && !MINOR_WORDS.has(part.toLowerCase())) {
+          words.unshift(part);
+        }
+      }
+    } else if (token.kind !== "punctuation" || token.text !== "-") {
+      break;
+    }
+  }
+  return words.length === count ? { words, hyphenated } : undefined;
+}
+
+/**
+ * The keys of words an acronym in brackets spells out: for "Role Based
+ * Access Control (RBAC)", role, based, access and control. Minor words and
+ * hyphens between them are skipped. Nothing is added unless every word's
+ * first letter matches the acronym's letters in order. Each acronym looks
+ * back at most MAX_ACRONYM_WALK tokens, so the work is linear.
+ */
+export function acronymNameKeys(tokens: readonly Token[]): Set<string> {
+  const names = new Set<string>();
+  for (let i = 0; i + 2 < tokens.length; i += 1) {
+    const open = tokens[i];
+    const word = tokens[i + 1];
+    const close = tokens[i + 2];
+    if (
+      open?.kind !== "punctuation" ||
+      open.text !== "(" ||
+      word?.kind !== "word" ||
+      close?.kind !== "punctuation" ||
+      close.text !== ")"
+    ) {
+      continue;
+    }
+    const letters = acronymLetters(word.text);
+    if (letters === undefined) continue;
+    const before = wordsBeforeAcronym(tokens, i, letters.length);
+    if (before === undefined) continue;
+    const matches = before.words.every(
+      (text, index) => text.charAt(0).toUpperCase() === letters.charAt(index),
+    );
+    if (!matches) continue;
+    // The whole hyphenated word is a name too: it is what the heading's own
+    // deciding key is.
+    for (const text of [...before.words, ...before.hyphenated]) {
+      names.add(properNounKey(text));
+    }
+  }
+  return names;
 }

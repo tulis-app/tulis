@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { expectLinearTime } from "@tulis/testkit";
 import type { Token } from "../language/tokens.js";
-import { headingCase } from "./heading-case.js";
+import { acronymNameKeys, headingCase } from "./heading-case.js";
 import { headingEndPunct } from "./heading-end-punct.js";
 
 function token(text: string, kind: Token["kind"], at: number): Token {
@@ -59,5 +59,67 @@ describe("headingCase on hostile headings", () => {
       slack: 4,
       floorMs: 140,
     });
+  });
+});
+
+describe("acronymNameKeys on hostile headings", () => {
+  function acronyms(count: number): Token[] {
+    const tokens: Token[] = [];
+    let at = 0;
+    for (let i = 0; i < count; i += 1) {
+      for (const [text, kind] of [
+        ["(", "punctuation"],
+        ["AB", "word"],
+        [")", "punctuation"],
+      ] as const) {
+        tokens.push(token(text, kind, at));
+        at += 2;
+      }
+    }
+    return tokens;
+  }
+
+  function skips(count: number): Token[] {
+    const tokens: Token[] = [];
+    for (let i = 0; i < count; i += 1) {
+      tokens.push(
+        token(i % 2 === 0 ? "a" : "-", i % 2 === 0 ? "word" : "punctuation", i),
+      );
+    }
+    tokens.push(token("(", "punctuation", count));
+    tokens.push(token("ABCDEFGH", "word", count + 1));
+    tokens.push(token(")", "punctuation", count + 2));
+    return tokens;
+  }
+
+  function run(build: (size: number) => Token[]) {
+    expectLinearTime({
+      prepare: (size: number) => {
+        const tokens = build(size);
+        return () => acronymNameKeys(tokens);
+      },
+      probe: { size: 10000, limitMs: 50 },
+      sizes: [1000, 4000, 16000],
+      smallLimitMs: 30,
+      largeLimitMs: 50,
+      slack: 4,
+      floorMs: 10,
+    });
+  }
+
+  it("a heading of (AB) pairs", { timeout: 30_000 }, () => {
+    run((size) => acronyms(Math.floor(size / 3)));
+  });
+
+  it(
+    "a long run of minor words and hyphens before one acronym",
+    { timeout: 30_000 },
+    () => {
+      run(skips);
+    },
+  );
+
+  it("gives nothing for the pairs", () => {
+    expect(acronymNameKeys(acronyms(100)).size).toBe(0);
   });
 });
