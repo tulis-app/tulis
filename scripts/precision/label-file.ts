@@ -7,6 +7,7 @@ import {
   LABELS,
   LABEL_FILE_VERSION,
   MAX_LABEL_FILE_BYTES,
+  SAMPLE_LEVELS,
 } from "./precision-types.ts";
 import type {
   Label,
@@ -15,6 +16,7 @@ import type {
   SampleCorpusInfo,
   SampleFlag,
   SampleExample,
+  SampleLevel,
   ValueCount,
 } from "./precision-types.ts";
 
@@ -77,6 +79,12 @@ function flagLines(flag: LabelledFlag): string[] {
     `    found: ${quote(flag.found)}`,
     `    expected: ${quote(flag.expected)}`,
   ];
+  if (flag.confidence !== undefined) {
+    lines.push(`    confidence: ${String(flag.confidence)}`);
+  }
+  if (flag.level !== undefined) {
+    lines.push(`    level: ${flag.level}`);
+  }
   if (flag.suggestion !== undefined && flag.suggestion !== "") {
     lines.push(`    suggestion: ${quote(flag.suggestion)}`);
   }
@@ -308,6 +316,40 @@ function readLabel(reader: Reader, data: Data, path: Path): Label | undefined {
   return label;
 }
 
+function readConfidence(
+  reader: Reader,
+  data: Data,
+  path: Path,
+): number | undefined {
+  const value = own(data, "confidence");
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  if (typeof value !== "number" || !Number.isFinite(value)) {
+    return reader.fail([...path, "confidence"], "must be a number");
+  }
+  if (value < 0 || value > 1) {
+    return reader.fail([...path, "confidence"], "must be from 0 to 1");
+  }
+  return value;
+}
+
+function readLevel(
+  reader: Reader,
+  data: Data,
+  path: Path,
+): SampleLevel | undefined {
+  const value = own(data, "level");
+  if (value === undefined || value === null) {
+    return undefined;
+  }
+  const level = SAMPLE_LEVELS.find((candidate) => candidate === value);
+  if (level === undefined) {
+    return reader.fail([...path, "level"], "must be strong or hint");
+  }
+  return level;
+}
+
 function readNote(reader: Reader, data: Data, path: Path): string | undefined {
   const value = own(data, "note");
   if (value === undefined || value === null) {
@@ -328,6 +370,8 @@ const FLAG_FIELDS = [
   "lineText",
   "found",
   "expected",
+  "confidence",
+  "level",
   "suggestion",
   "counts",
   "examples",
@@ -354,6 +398,8 @@ function readFlag(reader: Reader, value: unknown, path: Path): LabelledFlag {
     suggestionValue === undefined || suggestionValue === null
       ? ""
       : reader.text(suggestionValue, [...path, "suggestion"]);
+  const confidence = readConfidence(reader, data, path);
+  const level = readLevel(reader, data, path);
   const label = readLabel(reader, data, path);
   const note = readNote(reader, data, path);
   return {
@@ -367,6 +413,8 @@ function readFlag(reader: Reader, value: unknown, path: Path): LabelledFlag {
     lineText: reader.string(data, "lineText", path),
     found: reader.string(data, "found", path),
     expected: reader.string(data, "expected", path),
+    ...(confidence === undefined ? {} : { confidence }),
+    ...(level === undefined ? {} : { level }),
     ...(suggestion === "" ? {} : { suggestion }),
     counts,
     examples,
@@ -555,6 +603,8 @@ function withoutAnswer(flag: LabelledFlag): SampleFlag {
     lineText: flag.lineText,
     found: flag.found,
     expected: flag.expected,
+    ...(flag.confidence === undefined ? {} : { confidence: flag.confidence }),
+    ...(flag.level === undefined ? {} : { level: flag.level }),
     ...(flag.suggestion === undefined ? {} : { suggestion: flag.suggestion }),
     counts: flag.counts,
     examples: flag.examples,

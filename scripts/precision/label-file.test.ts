@@ -131,6 +131,18 @@ describe("renderLabelFile", () => {
     );
   });
 
+  it("writes confidence and level right after expected, only when present", () => {
+    const text = renderLabelFile(
+      file([flag(KEY_A, { confidence: 0.6, level: "hint", suggestion: "S" })]),
+    );
+    expect(text).toContain(
+      '    expected: "sentence"\n    confidence: 0.6\n    level: hint\n    suggestion: "S"\n',
+    );
+    const plain = renderLabelFile(file([flag(KEY_A)]));
+    expect(plain).not.toContain("confidence");
+    expect(plain).not.toContain("level");
+  });
+
   it("writes a label and a note when set", () => {
     const text = renderLabelFile(
       file([flag(KEY_A, { label: "right", note: "good catch" })]),
@@ -168,6 +180,34 @@ describe("round trip", () => {
       [flag("1111111111111111", { label: "right" })],
     );
     expect(parseLabelFile(renderLabelFile(original))).toEqual(original);
+  });
+
+  it("round trips confidence and level", () => {
+    const original = file([
+      flag(KEY_A, { confidence: 0.61, level: "hint", label: "right" }),
+      flag(KEY_B, { confidence: 1, level: "strong" }),
+      flag(KEY_C, { confidence: 0 }),
+    ]);
+    expect(parseLabelFile(renderLabelFile(original))).toEqual(original);
+  });
+
+  it("reads a file made before scores existed, and writes it back unchanged", () => {
+    const text = renderLabelFile(file([flag(KEY_A), flag(KEY_B)]));
+    const parsed = parseLabelFile(text);
+    expect(parsed.flags[0]).not.toHaveProperty("confidence");
+    expect(parsed.flags[0]).not.toHaveProperty("level");
+    expect(renderLabelFile(parsed)).toBe(text);
+    expect(text).toBe(BASE);
+  });
+
+  it("treats an empty confidence or level as absent", () => {
+    const text = change(
+      '    expected: "sentence"\n',
+      '    expected: "sentence"\n    confidence:\n    level: null\n',
+    );
+    const parsed = parseLabelFile(text).flags[0];
+    expect(parsed).not.toHaveProperty("confidence");
+    expect(parsed).not.toHaveProperty("level");
   });
 
   it("round trips empty lists", () => {
@@ -240,6 +280,50 @@ describe("parseLabelFile labels", () => {
   it("refuses a label that is not text", () => {
     const text = change("    label:\n    note:", "    label: 5\n    note:");
     expect(problem(text)).toContain("must be text");
+  });
+});
+
+describe("parseLabelFile confidence and level", () => {
+  function withExpected(extra: string): string {
+    return change(
+      '    expected: "sentence"\n',
+      `    expected: "sentence"\n${extra}\n`,
+    );
+  }
+
+  it.each([
+    ["text", '    confidence: "high"'],
+    ["a negative number", "    confidence: -0.1"],
+    ["over 1", "    confidence: 1.5"],
+    ["infinite", "    confidence: .inf"],
+    ["not a number", "    confidence: .nan"],
+  ])("refuses a confidence that is %s, naming the path", (_name, line) => {
+    const message = problem(withExpected(line));
+    expect(message).toContain("flags[1].confidence");
+    expect(message).toMatch(/on line \d+: flags\[1\]\.confidence/);
+  });
+
+  it.each([
+    ["an unknown word", "    level: hidden"],
+    ["a number", "    level: 3"],
+    ["in the wrong case", "    level: Strong"],
+  ])("refuses a level that is %s, naming the path", (_name, line) => {
+    const message = problem(withExpected(line));
+    expect(message).toContain("flags[1].level");
+    expect(message).not.toContain("hidden");
+  });
+
+  it("accepts the edges of the range", () => {
+    expect(
+      parseLabelFile(withExpected("    confidence: 0")).flags[0],
+    ).toMatchObject({
+      confidence: 0,
+    });
+    expect(
+      parseLabelFile(withExpected("    confidence: 1")).flags[0],
+    ).toMatchObject({
+      confidence: 1,
+    });
   });
 });
 
@@ -519,5 +603,45 @@ describe("mergeLabels", () => {
     const fresh = file([flag(KEY_A, { line: 99 })]);
     const previous = file([flag(KEY_A, { line: 5, label: "right" })]);
     expect(mergeLabels(fresh, previous).file.flags[0]?.line).toBe(99);
+  });
+
+  it("takes confidence and level from the fresh sample and answers from the old file", () => {
+    const fresh = file([
+      flag(KEY_A, { confidence: 0.7, level: "strong" }),
+      flag(KEY_B, { confidence: 0.2, level: "hint" }),
+    ]);
+    const previous = file([
+      flag(KEY_A, {
+        confidence: 0.3,
+        level: "hint",
+        label: "right",
+        note: "n",
+      }),
+      flag(KEY_B, { label: "wrong" }),
+    ]);
+    const merged = mergeLabels(fresh, previous).file.flags;
+    expect(merged[0]).toMatchObject({
+      confidence: 0.7,
+      level: "strong",
+      label: "right",
+      note: "n",
+    });
+    expect(merged[1]).toMatchObject({
+      confidence: 0.2,
+      level: "hint",
+      label: "wrong",
+    });
+  });
+
+  it("merges an older file that has no scores, keeping its answers", () => {
+    const fresh = file([flag(KEY_A, { confidence: 0.5, level: "hint" })]);
+    const previous = file([flag(KEY_A, { label: "wrong" })]);
+    const result = mergeLabels(fresh, previous);
+    expect(result.kept).toBe(1);
+    expect(result.file.flags[0]).toMatchObject({
+      confidence: 0.5,
+      level: "hint",
+      label: "wrong",
+    });
   });
 });

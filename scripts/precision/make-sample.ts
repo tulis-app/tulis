@@ -19,7 +19,9 @@ import {
   MAX_LINE_TEXT_CHARS,
   type CorpusSample,
   type SampleExample,
+  SAMPLE_LEVELS,
   type SampleFlag,
+  type SampleLevel,
   type ValueCount,
 } from "./precision-types.ts";
 
@@ -47,6 +49,8 @@ interface RawFlag {
   readonly name: string;
   readonly found: string;
   readonly expected: string;
+  readonly confidence: number;
+  readonly level: SampleLevel;
   readonly suggestion?: string;
   readonly counts: readonly ValueCount[];
   readonly evidence: readonly SampleExample[];
@@ -107,6 +111,30 @@ function numberAt(
     );
   }
   return value;
+}
+
+function confidenceAt(parent: Record<string, unknown>, where: string): number {
+  const value = field(parent, "confidence");
+  if (
+    typeof value !== "number" ||
+    !Number.isFinite(value) ||
+    value < 0 ||
+    value > 1
+  ) {
+    throw new ShapeError(
+      `${where}.confidence is missing or not a number from 0 to 1`,
+    );
+  }
+  return value;
+}
+
+function levelAt(parent: Record<string, unknown>, where: string): SampleLevel {
+  const value = field(parent, "level");
+  const level = SAMPLE_LEVELS.find((candidate) => candidate === value);
+  if (level === undefined) {
+    throw new ShapeError(`${where}.level is missing or not strong or hint`);
+  }
+  return level;
 }
 
 function countAt(value: unknown, where: string): number {
@@ -182,6 +210,8 @@ function rawFlagOf(value: unknown, page: string, where: string): RawFlag {
     name: stringAt(flag, "name", where),
     found: stringAt(flag, "found", where),
     expected: stringAt(flag, "expected", where),
+    confidence: confidenceAt(flag, where),
+    level: levelAt(flag, where),
     ...(suggestion === undefined ? {} : { suggestion }),
     counts: countsOf(flag, where),
     evidence: evidenceOf(flag, where),
@@ -320,6 +350,8 @@ async function collectFlags(
           lineText: lineTextOf(pageText, flag.startLine, flag.endLine),
           found: flag.found,
           expected: flag.expected,
+          confidence: flag.confidence,
+          level: flag.level,
           ...(flag.suggestion === undefined
             ? {}
             : { suggestion: flag.suggestion }),

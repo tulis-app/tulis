@@ -52,7 +52,7 @@ Precision on 600 labelled flags: 80%, likely between 76% and 83%.
 Right 478, wrong 122, not sure 0, not labelled yet 0.
 ```
 
-The score also breaks the number down by doc set and by check.
+The score also breaks the number down by how sure Tulis was, by doc set and by check. Add `--cutoffs` to see what precision would be if flags under a given score were hidden.
 
 ## Watch it run on GitHub
 

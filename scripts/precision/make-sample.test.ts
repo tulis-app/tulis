@@ -131,6 +131,15 @@ describe("makeCorpusSample", () => {
     expect(odd?.key).toMatch(/^[0-9a-f]{16}$/);
   });
 
+  it("keeps each flag's confidence and level", () => {
+    expect(first.flags.length).toBeGreaterThan(0);
+    for (const flag of first.flags) {
+      expect(flag.confidence).toBeGreaterThanOrEqual(0);
+      expect(flag.confidence).toBeLessThanOrEqual(1);
+      expect(["strong", "hint"]).toContain(flag.level);
+    }
+  });
+
   it("gives the same result on a second run", () => {
     expect(second).toEqual(first);
   });

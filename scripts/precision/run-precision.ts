@@ -16,7 +16,12 @@ import type {
   LabelledFlag,
   SampleCorpusInfo,
 } from "./precision-types.ts";
-import { renderScore, scoreLabels } from "./score.ts";
+import {
+  cutoffTable,
+  renderCutoffs,
+  renderScore,
+  scoreLabels,
+} from "./score.ts";
 import { SNAPSHOT_CORPORA } from "../snapshots/snapshot-types.ts";
 import type { SnapshotCorpus } from "../snapshots/snapshot-types.ts";
 
@@ -29,7 +34,13 @@ export type ParsedArgs =
       readonly flags: number;
       readonly pages?: number;
     }
-  | { readonly ok: true; readonly command: "score"; readonly file: string }
+  | {
+      readonly ok: true;
+      readonly command: "score";
+      readonly file: string;
+      /** Also print what precision would be if low-score flags were hidden. */
+      readonly cutoffs?: true;
+    }
   | { readonly ok: true; readonly command: "export"; readonly file: string }
   | { readonly ok: true; readonly command: "import"; readonly file: string }
   | { readonly ok: false; readonly message: string };
@@ -52,7 +63,7 @@ export interface RunPrecisionOptions {
 
 export const USAGE = [
   "Usage: pnpm precision:sample <label file> [--corpus <name>]... [--flags <n>] [--pages <n>]",
-  "       pnpm precision:score <label file>",
+  "       pnpm precision:score <label file> [--cutoffs]",
   "       pnpm precision:export <label file>",
   "       pnpm precision:import <label file>",
 ].join("\n");
@@ -85,6 +96,14 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
     return usage;
   }
   const rest = argv.slice(2);
+  if (command === "score") {
+    if (rest.length === 0) {
+      return { ok: true, command, file };
+    }
+    return rest.length === 1 && rest[0] === "--cutoffs"
+      ? { ok: true, command, file, cutoffs: true }
+      : usage;
+  }
   if (command !== "sample") {
     return rest.length === 0 ? { ok: true, command, file } : usage;
   }
@@ -294,6 +313,13 @@ async function runScore(
   const text = renderScore(scoreLabels(labels));
   for (const line of text.replace(/\n$/, "").split("\n")) {
     options.print(line);
+  }
+  if (args.cutoffs === true) {
+    options.print("");
+    const table = renderCutoffs(cutoffTable(labels));
+    for (const line of table.replace(/\n$/, "").split("\n")) {
+      options.print(line);
+    }
   }
   return 0;
 }
