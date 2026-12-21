@@ -37,6 +37,7 @@
         {
           "dimension": "admonition.label-format",
           "status": "convention",
+          "reportOnly": false,
           "winner": "title-case-colon",
           "totalObservations": 65,
           "docs": 36,
@@ -83,6 +84,7 @@
         {
           "dimension": "admonition.syntax",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 65,
           "docs": 36,
@@ -150,6 +152,7 @@
         {
           "dimension": "code.fence",
           "status": "convention",
+          "reportOnly": false,
           "winner": "backticks",
           "totalObservations": 2939,
           "docs": 421,
@@ -196,6 +199,7 @@
         {
           "dimension": "code.lang-name.go",
           "status": "convention",
+          "reportOnly": false,
           "winner": "go",
           "totalObservations": 79,
           "docs": 15,
@@ -235,6 +239,7 @@
         {
           "dimension": "code.lang-name.hcl",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 188,
           "docs": 56,
@@ -309,6 +314,7 @@
         {
           "dimension": "code.lang-name.markdown",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 2,
@@ -327,6 +333,7 @@
         {
           "dimension": "code.lang-name.powershell",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 1,
@@ -345,6 +352,7 @@
         {
           "dimension": "code.lang-name.shell",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 607,
           "docs": 132,
@@ -426,6 +434,7 @@
         {
           "dimension": "code.lang-name.text",
           "status": "convention",
+          "reportOnly": false,
           "winner": "text",
           "totalObservations": 95,
           "docs": 36,
@@ -465,6 +474,7 @@
         {
           "dimension": "code.lang-name.typescript",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 3,
@@ -483,6 +493,7 @@
         {
           "dimension": "code.lang-name.yaml",
           "status": "convention",
+          "reportOnly": false,
           "winner": "yaml",
           "totalObservations": 177,
           "docs": 65,
@@ -529,6 +540,7 @@
         {
           "dimension": "code.lang-tag",
           "status": "convention",
+          "reportOnly": true,
           "winner": "present",
           "totalObservations": 2532,
           "docs": 406,
@@ -575,6 +587,7 @@
         {
           "dimension": "code.shell-prompt",
           "status": "convention",
+          "reportOnly": false,
           "winner": "none",
           "totalObservations": 586,
           "docs": 132,
@@ -621,6 +634,7 @@
         {
           "dimension": "heading.case.h1",
           "status": "convention",
+          "reportOnly": false,
           "winner": "sentence",
           "totalObservations": 643,
           "docs": 641,
@@ -667,6 +681,7 @@
         {
           "dimension": "heading.case.h2plus",
           "status": "convention",
+          "reportOnly": false,
           "winner": "sentence",
           "totalObservations": 7156,
           "docs": 648,
@@ -713,6 +728,7 @@
         {
           "dimension": "heading.end-punct",
           "status": "convention",
+          "reportOnly": false,
           "winner": "none",
           "totalObservations": 10057,
           "docs": 787,
@@ -766,6 +782,7 @@
         {
           "dimension": "phrasing.purpose-clause",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3510,
           "docs": 620,
@@ -833,6 +850,7 @@
         {
           "dimension": "procedure.intro",
           "status": "convention",
+          "reportOnly": false,
           "winner": "colon",
           "totalObservations": 1109,
           "docs": 330,
@@ -879,6 +897,7 @@
         {
           "dimension": "procedure.numbering",
           "status": "convention",
+          "reportOnly": false,
           "winner": "all-ones",
           "totalObservations": 1516,
           "docs": 400,
@@ -925,6 +944,7 @@
         {
           "dimension": "procedure.step-end-punct",
           "status": "convention",
+          "reportOnly": false,
           "winner": "period",
           "totalObservations": 6395,
           "docs": 400,
@@ -971,6 +991,7 @@
         {
           "dimension": "procedure.step-start",
           "status": "convention",
+          "reportOnly": false,
           "winner": "imperative",
           "totalObservations": 7013,
           "docs": 403,
@@ -1017,6 +1038,7 @@
         {
           "dimension": "shape.heading-skip",
           "status": "convention",
+          "reportOnly": false,
           "winner": "none",
           "totalObservations": 670,
           "docs": 670,
@@ -1063,6 +1085,7 @@
         {
           "dimension": "shape.intro",
           "status": "convention",
+          "reportOnly": false,
           "winner": "yes",
           "totalObservations": 775,
           "docs": 775,
@@ -1109,6 +1132,7 @@
         {
           "dimension": "term.accesscontrol.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#bce56360af56",
           "totalObservations": 54,
           "docs": 43,
@@ -1155,6 +1179,7 @@
         {
           "dimension": "term.accesscontrol.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#bce56360af56",
           "totalObservations": 162,
           "docs": 85,
@@ -1208,6 +1233,7 @@
         {
           "dimension": "term.addon.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -1226,6 +1252,7 @@
         {
           "dimension": "term.addon.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -1244,6 +1271,7 @@
         {
           "dimension": "term.adhoc.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 23,
           "docs": 14,
@@ -1311,6 +1339,7 @@
         {
           "dimension": "term.allnew.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#73def075978d",
           "totalObservations": 8,
           "docs": 7,
@@ -1357,6 +1386,7 @@
         {
           "dimension": "term.allowlist.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -1375,6 +1405,7 @@
         {
           "dimension": "term.allowlist.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "allowlist",
           "totalObservations": 18,
           "docs": 12,
@@ -1421,6 +1452,7 @@
         {
           "dimension": "term.alltime.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 4,
@@ -1439,6 +1471,7 @@
         {
           "dimension": "term.alltime.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -1457,6 +1490,7 @@
         {
           "dimension": "term.argocd",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -1475,6 +1509,7 @@
         {
           "dimension": "term.asneeded.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -1493,6 +1528,7 @@
         {
           "dimension": "term.asneeded.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#65bc6abf717e",
           "totalObservations": 40,
           "docs": 35,
@@ -1532,6 +1568,7 @@
         {
           "dimension": "term.atrest.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -1550,6 +1587,7 @@
         {
           "dimension": "term.autocomplete",
           "status": "convention",
+          "reportOnly": false,
           "winner": "autocomplete",
           "totalObservations": 65,
           "docs": 26,
@@ -1596,6 +1634,7 @@
         {
           "dimension": "term.autocompletion",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 21,
           "docs": 14,
@@ -1663,6 +1702,7 @@
         {
           "dimension": "term.automaticallygenerated.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -1681,6 +1721,7 @@
         {
           "dimension": "term.automaticallygenerated.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 4,
@@ -1699,6 +1740,7 @@
         {
           "dimension": "term.autoscaling.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -1724,6 +1766,7 @@
         {
           "dimension": "term.backend.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "backend",
           "totalObservations": 113,
           "docs": 57,
@@ -1763,6 +1806,7 @@
         {
           "dimension": "term.backend.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "backend",
           "totalObservations": 154,
           "docs": 73,
@@ -1802,6 +1846,7 @@
         {
           "dimension": "term.backoff.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 1,
@@ -1820,6 +1865,7 @@
         {
           "dimension": "term.backup.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "backup",
           "totalObservations": 13,
           "docs": 6,
@@ -1859,6 +1905,7 @@
         {
           "dimension": "term.backup.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#1cd0a91b4f07",
           "totalObservations": 33,
           "docs": 14,
@@ -1905,6 +1952,7 @@
         {
           "dimension": "term.baremetal.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -1923,6 +1971,7 @@
         {
           "dimension": "term.base64",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 9,
           "docs": 6,
@@ -1974,6 +2023,7 @@
         {
           "dimension": "term.base64encoded.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 23,
           "docs": 14,
@@ -2040,6 +2090,7 @@
         {
           "dimension": "term.base64encoded.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 3,
@@ -2065,6 +2116,7 @@
         {
           "dimension": "term.bestpractice.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#7a6282cf4423",
           "totalObservations": 85,
           "docs": 50,
@@ -2104,6 +2156,7 @@
         {
           "dimension": "term.bidirectional",
           "status": "convention",
+          "reportOnly": false,
           "winner": "bidirectional",
           "totalObservations": 7,
           "docs": 6,
@@ -2143,6 +2196,7 @@
         {
           "dimension": "term.brandnew.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -2168,6 +2222,7 @@
         {
           "dimension": "term.breakdown.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "breakdown",
           "totalObservations": 7,
           "docs": 5,
@@ -2207,6 +2262,7 @@
         {
           "dimension": "term.breakdown.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#ec77ea58727e",
           "totalObservations": 5,
           "docs": 5,
@@ -2246,6 +2302,7 @@
         {
           "dimension": "term.buildup.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -2264,6 +2321,7 @@
         {
           "dimension": "term.builtin",
           "status": "convention",
+          "reportOnly": false,
           "winner": "built-in",
           "totalObservations": 151,
           "docs": 85,
@@ -2317,6 +2375,7 @@
         {
           "dimension": "term.camelcase",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -2335,6 +2394,7 @@
         {
           "dimension": "term.caseinsensitive.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 2,
@@ -2353,6 +2413,7 @@
         {
           "dimension": "term.caseinsensitive.elsewhere",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 7,
           "docs": 5,
@@ -2400,6 +2461,7 @@
         {
           "dimension": "term.casesensitive.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -2418,6 +2480,7 @@
         {
           "dimension": "term.casesensitive.elsewhere",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 15,
           "docs": 15,
@@ -2481,6 +2544,7 @@
         {
           "dimension": "term.changelog",
           "status": "convention",
+          "reportOnly": false,
           "winner": "changelog",
           "totalObservations": 43,
           "docs": 40,
@@ -2527,6 +2591,7 @@
         {
           "dimension": "term.checkbox",
           "status": "convention",
+          "reportOnly": false,
           "winner": "checkbox",
           "totalObservations": 42,
           "docs": 27,
@@ -2566,6 +2631,7 @@
         {
           "dimension": "term.checkout.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#2cd723e88a7f",
           "totalObservations": 58,
           "docs": 51,
@@ -2605,6 +2671,7 @@
         {
           "dimension": "term.cherrypick.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -2623,6 +2690,7 @@
         {
           "dimension": "term.cleanup.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 8,
           "docs": 4,
@@ -2648,6 +2716,7 @@
         {
           "dimension": "term.cleanup.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#0ef8e24130d9",
           "totalObservations": 13,
           "docs": 9,
@@ -2694,6 +2763,7 @@
         {
           "dimension": "term.cleartext",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 8,
           "docs": 4,
@@ -2719,6 +2789,7 @@
         {
           "dimension": "term.clickthrough.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -2737,6 +2808,7 @@
         {
           "dimension": "term.clientside.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -2762,6 +2834,7 @@
         {
           "dimension": "term.clientside.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -2780,6 +2853,7 @@
         {
           "dimension": "term.cloudnative.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 4,
@@ -2805,6 +2879,7 @@
         {
           "dimension": "term.codebase",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -2823,6 +2898,7 @@
         {
           "dimension": "term.commaseparated.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "comma-separated",
           "totalObservations": 87,
           "docs": 41,
@@ -2869,6 +2945,7 @@
         {
           "dimension": "term.commaseparated.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -2887,6 +2964,7 @@
         {
           "dimension": "term.commonlyused.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 3,
@@ -2912,6 +2990,7 @@
         {
           "dimension": "term.commonlyused.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -2930,6 +3009,7 @@
         {
           "dimension": "term.coordinate",
           "status": "convention",
+          "reportOnly": false,
           "winner": "coordinate",
           "totalObservations": 10,
           "docs": 6,
@@ -2969,6 +3049,7 @@
         {
           "dimension": "term.cutoff.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -2987,6 +3068,7 @@
         {
           "dimension": "term.datacenter",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#7bb73cd26319",
           "totalObservations": 34,
           "docs": 9,
@@ -3033,6 +3115,7 @@
         {
           "dimension": "term.dataloss.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -3051,6 +3134,7 @@
         {
           "dimension": "term.dataloss.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -3069,6 +3153,7 @@
         {
           "dimension": "term.dataplane.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 10,
           "docs": 7,
@@ -3128,6 +3213,7 @@
         {
           "dimension": "term.dataplane.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 6,
           "docs": 3,
@@ -3153,6 +3239,7 @@
         {
           "dimension": "term.dataset",
           "status": "convention",
+          "reportOnly": false,
           "winner": "dataset",
           "totalObservations": 136,
           "docs": 49,
@@ -3199,6 +3286,7 @@
         {
           "dimension": "term.datasource.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#40c265bedde3",
           "totalObservations": 1278,
           "docs": 274,
@@ -3252,6 +3340,7 @@
         {
           "dimension": "term.datasource.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#40c265bedde3",
           "totalObservations": 3074,
           "docs": 407,
@@ -3298,6 +3387,7 @@
         {
           "dimension": "term.datastore",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -3316,6 +3406,7 @@
         {
           "dimension": "term.datatype",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#1bd9199b7f0e",
           "totalObservations": 36,
           "docs": 21,
@@ -3362,6 +3453,7 @@
         {
           "dimension": "term.daterange.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -3380,6 +3472,7 @@
         {
           "dimension": "term.daterange.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -3398,6 +3491,7 @@
         {
           "dimension": "term.datetime.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 8,
           "docs": 5,
@@ -3448,6 +3542,7 @@
         {
           "dimension": "term.datetime.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 6,
           "docs": 4,
@@ -3473,6 +3568,7 @@
         {
           "dimension": "term.decisionmaking.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -3491,6 +3587,7 @@
         {
           "dimension": "term.deepdive.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -3509,6 +3606,7 @@
         {
           "dimension": "term.denylist.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 1,
@@ -3527,6 +3625,7 @@
         {
           "dimension": "term.dockerhub",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 6,
           "docs": 3,
@@ -3545,6 +3644,7 @@
         {
           "dimension": "term.doublecheck.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 3,
@@ -3570,6 +3670,7 @@
         {
           "dimension": "term.doubleclick.elsewhere",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 10,
           "docs": 5,
@@ -3617,6 +3718,7 @@
         {
           "dimension": "term.doublequote.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -3635,6 +3737,7 @@
         {
           "dimension": "term.doublequote.elsewhere",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 11,
           "docs": 9,
@@ -3694,6 +3797,7 @@
         {
           "dimension": "term.drilldown.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "drilldown",
           "totalObservations": 62,
           "docs": 26,
@@ -3733,6 +3837,7 @@
         {
           "dimension": "term.drilldown.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#8976bd71dfbf",
           "totalObservations": 20,
           "docs": 16,
@@ -3786,6 +3891,7 @@
         {
           "dimension": "term.dropdown.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "drop-down",
           "totalObservations": 421,
           "docs": 136,
@@ -3839,6 +3945,7 @@
         {
           "dimension": "term.dropdown.elsewhere",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 253,
           "docs": 108,
@@ -3913,6 +4020,7 @@
         {
           "dimension": "term.dryrun.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -3931,6 +4039,7 @@
         {
           "dimension": "term.dryrun.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 1,
@@ -3956,6 +4065,7 @@
         {
           "dimension": "term.edgecase.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -3974,6 +4084,7 @@
         {
           "dimension": "term.edgecase.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 4,
@@ -3992,6 +4103,7 @@
         {
           "dimension": "term.email",
           "status": "convention",
+          "reportOnly": false,
           "winner": "email",
           "totalObservations": 285,
           "docs": 76,
@@ -4038,6 +4150,7 @@
         {
           "dimension": "term.enduser.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -4056,6 +4169,7 @@
         {
           "dimension": "term.entrypoint",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -4074,6 +4188,7 @@
         {
           "dimension": "term.errorhandling.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 1,
@@ -4092,6 +4207,7 @@
         {
           "dimension": "term.errorhandling.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#e3f0972459f4",
           "totalObservations": 17,
           "docs": 15,
@@ -4131,6 +4247,7 @@
         {
           "dimension": "term.errorrate.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#5b401313c74b",
           "totalObservations": 10,
           "docs": 6,
@@ -4177,6 +4294,7 @@
         {
           "dimension": "term.errorrate.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#5b401313c74b",
           "totalObservations": 29,
           "docs": 15,
@@ -4216,6 +4334,7 @@
         {
           "dimension": "term.failover.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -4234,6 +4353,7 @@
         {
           "dimension": "term.failover.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 1,
@@ -4252,6 +4372,7 @@
         {
           "dimension": "term.fallback.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "fallback",
           "totalObservations": 27,
           "docs": 9,
@@ -4291,6 +4412,7 @@
         {
           "dimension": "term.fallback.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#d15d1c46d351",
           "totalObservations": 14,
           "docs": 11,
@@ -4337,6 +4459,7 @@
         {
           "dimension": "term.fanout.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 1,
@@ -4355,6 +4478,7 @@
         {
           "dimension": "term.featureflag.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#fe888396877c",
           "totalObservations": 7,
           "docs": 7,
@@ -4394,6 +4518,7 @@
         {
           "dimension": "term.featureflag.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#fe888396877c",
           "totalObservations": 23,
           "docs": 15,
@@ -4433,6 +4558,7 @@
         {
           "dimension": "term.filename",
           "status": "convention",
+          "reportOnly": false,
           "winner": "filename",
           "totalObservations": 8,
           "docs": 6,
@@ -4472,6 +4598,7 @@
         {
           "dimension": "term.filepath",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#3621eec234ac",
           "totalObservations": 15,
           "docs": 9,
@@ -4518,6 +4645,7 @@
         {
           "dimension": "term.filesystem",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 41,
           "docs": 19,
@@ -4585,6 +4713,7 @@
         {
           "dimension": "term.finegrained.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "fine-grained",
           "totalObservations": 39,
           "docs": 17,
@@ -4631,6 +4760,7 @@
         {
           "dimension": "term.finegrained.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -4649,6 +4779,7 @@
         {
           "dimension": "term.flamegraph",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#29fd843abdea",
           "totalObservations": 105,
           "docs": 20,
@@ -4688,6 +4819,7 @@
         {
           "dimension": "term.followup.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -4706,6 +4838,7 @@
         {
           "dimension": "term.frequentlyaccessed.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 1,
@@ -4724,6 +4857,7 @@
         {
           "dimension": "term.frontend.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "frontend",
           "totalObservations": 65,
           "docs": 26,
@@ -4777,6 +4911,7 @@
         {
           "dimension": "term.frontend.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "frontend",
           "totalObservations": 14,
           "docs": 12,
@@ -4816,6 +4951,7 @@
         {
           "dimension": "term.fullscreen.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 2,
@@ -4841,6 +4977,7 @@
         {
           "dimension": "term.fullscreen.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 2,
@@ -4859,6 +4996,7 @@
         {
           "dimension": "term.fulltable.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 6,
           "docs": 6,
@@ -4910,6 +5048,7 @@
         {
           "dimension": "term.fullyqualified.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -4935,6 +5074,7 @@
         {
           "dimension": "term.generalpurpose.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -4953,6 +5093,7 @@
         {
           "dimension": "term.groupid",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 4,
@@ -4971,6 +5112,7 @@
         {
           "dimension": "term.handoff.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -4989,6 +5131,7 @@
         {
           "dimension": "term.handoff.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -5007,6 +5150,7 @@
         {
           "dimension": "term.hardcode.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "hard-code",
           "totalObservations": 32,
           "docs": 29,
@@ -5053,6 +5197,7 @@
         {
           "dimension": "term.hardcode.elsewhere",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 7,
           "docs": 7,
@@ -5111,6 +5256,7 @@
         {
           "dimension": "term.healthcheck.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#753ed007e6df",
           "totalObservations": 28,
           "docs": 10,
@@ -5157,6 +5303,7 @@
         {
           "dimension": "term.healthcheck.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#753ed007e6df",
           "totalObservations": 12,
           "docs": 9,
@@ -5196,6 +5343,7 @@
         {
           "dimension": "term.highavailability.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#df6d8e17792d",
           "totalObservations": 41,
           "docs": 22,
@@ -5242,6 +5390,7 @@
         {
           "dimension": "term.highavailability.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#df6d8e17792d",
           "totalObservations": 44,
           "docs": 14,
@@ -5288,6 +5437,7 @@
         {
           "dimension": "term.highcardinality.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "high-cardinality",
           "totalObservations": 33,
           "docs": 16,
@@ -5334,6 +5484,7 @@
         {
           "dimension": "term.highcardinality.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 6,
           "docs": 2,
@@ -5359,6 +5510,7 @@
         {
           "dimension": "term.higherlevel.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -5377,6 +5529,7 @@
         {
           "dimension": "term.higherlevel.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 11,
           "docs": 4,
@@ -5395,6 +5548,7 @@
         {
           "dimension": "term.highlevel.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 2,
@@ -5413,6 +5567,7 @@
         {
           "dimension": "term.highlyavailable.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 4,
@@ -5438,6 +5593,7 @@
         {
           "dimension": "term.highlyavailable.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#8c27d16727d6",
           "totalObservations": 5,
           "docs": 5,
@@ -5477,6 +5633,7 @@
         {
           "dimension": "term.highperformance.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -5502,6 +5659,7 @@
         {
           "dimension": "term.highperformance.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -5520,6 +5678,7 @@
         {
           "dimension": "term.highquality.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -5538,6 +5697,7 @@
         {
           "dimension": "term.highquality.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -5556,6 +5716,7 @@
         {
           "dimension": "term.hightraffic.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -5574,6 +5735,7 @@
         {
           "dimension": "term.hightraffic.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -5592,6 +5754,7 @@
         {
           "dimension": "term.homepage",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#900cd0505dda",
           "totalObservations": 22,
           "docs": 11,
@@ -5638,6 +5801,7 @@
         {
           "dimension": "term.hostname",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 88,
           "docs": 42,
@@ -5705,6 +5869,7 @@
         {
           "dimension": "term.howto.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -5723,6 +5888,7 @@
         {
           "dimension": "term.howto.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#11e316cbc95e",
           "totalObservations": 466,
           "docs": 279,
@@ -5762,6 +5928,7 @@
         {
           "dimension": "term.humanreadable.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "human-readable",
           "totalObservations": 22,
           "docs": 14,
@@ -5808,6 +5975,7 @@
         {
           "dimension": "term.indepth.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -5826,6 +5994,7 @@
         {
           "dimension": "term.indepth.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -5844,6 +6013,7 @@
         {
           "dimension": "term.industrystandard.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -5862,6 +6032,7 @@
         {
           "dimension": "term.inprogress.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 9,
           "docs": 3,
@@ -5880,6 +6051,7 @@
         {
           "dimension": "term.instancetype.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -5898,6 +6070,7 @@
         {
           "dimension": "term.inuse.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#64c6c17ec05d",
           "totalObservations": 6,
           "docs": 6,
@@ -5937,6 +6110,7 @@
         {
           "dimension": "term.iso8601",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 2,
@@ -5962,6 +6136,7 @@
         {
           "dimension": "term.keyfile",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#49fa4f610a5b",
           "totalObservations": 29,
           "docs": 9,
@@ -6001,6 +6176,7 @@
         {
           "dimension": "term.keypair.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 4,
@@ -6019,6 +6195,7 @@
         {
           "dimension": "term.keyvalue.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "key-value",
           "totalObservations": 32,
           "docs": 24,
@@ -6065,6 +6242,7 @@
         {
           "dimension": "term.keyvalue.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 5,
@@ -6090,6 +6268,7 @@
         {
           "dimension": "term.kickoff.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -6108,6 +6287,7 @@
         {
           "dimension": "term.layout.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "layout",
           "totalObservations": 138,
           "docs": 30,
@@ -6147,6 +6327,7 @@
         {
           "dimension": "term.layout.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -6172,6 +6353,7 @@
         {
           "dimension": "term.leastprivilege.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -6190,6 +6372,7 @@
         {
           "dimension": "term.leastprivilege.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -6208,6 +6391,7 @@
         {
           "dimension": "term.lefthand.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 3,
@@ -6233,6 +6417,7 @@
         {
           "dimension": "term.leftmost",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -6258,6 +6443,7 @@
         {
           "dimension": "term.leftside.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "left-side",
           "totalObservations": 100,
           "docs": 50,
@@ -6304,6 +6490,7 @@
         {
           "dimension": "term.leftside.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#133b67d69eeb",
           "totalObservations": 11,
           "docs": 9,
@@ -6343,6 +6530,7 @@
         {
           "dimension": "term.lifecycle",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 16,
           "docs": 13,
@@ -6406,6 +6594,7 @@
         {
           "dimension": "term.lightweight",
           "status": "convention",
+          "reportOnly": false,
           "winner": "lightweight",
           "totalObservations": 6,
           "docs": 5,
@@ -6445,6 +6634,7 @@
         {
           "dimension": "term.loadbalancer.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#7a34bf90b5e9",
           "totalObservations": 9,
           "docs": 5,
@@ -6484,6 +6674,7 @@
         {
           "dimension": "term.loadbalancer.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#7a34bf90b5e9",
           "totalObservations": 26,
           "docs": 14,
@@ -6523,6 +6714,7 @@
         {
           "dimension": "term.loadbalancing.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -6541,6 +6733,7 @@
         {
           "dimension": "term.loadbalancing.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -6559,6 +6752,7 @@
         {
           "dimension": "term.localhost",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -6577,6 +6771,7 @@
         {
           "dimension": "term.lockin.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -6595,6 +6790,7 @@
         {
           "dimension": "term.login.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "login",
           "totalObservations": 216,
           "docs": 62,
@@ -6641,6 +6837,7 @@
         {
           "dimension": "term.login.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#7f0348c1e2dd",
           "totalObservations": 185,
           "docs": 69,
@@ -6687,6 +6884,7 @@
         {
           "dimension": "term.logon.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -6705,6 +6903,7 @@
         {
           "dimension": "term.logonly.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -6723,6 +6922,7 @@
         {
           "dimension": "term.logonly.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -6748,6 +6948,7 @@
         {
           "dimension": "term.logout.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "logout",
           "totalObservations": 39,
           "docs": 15,
@@ -6787,6 +6988,7 @@
         {
           "dimension": "term.logout.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#6a832af49de9",
           "totalObservations": 22,
           "docs": 15,
@@ -6826,6 +7028,7 @@
         {
           "dimension": "term.longrunning.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -6844,6 +7047,7 @@
         {
           "dimension": "term.longstanding",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -6869,6 +7073,7 @@
         {
           "dimension": "term.longterm.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "long-term",
           "totalObservations": 12,
           "docs": 9,
@@ -6908,6 +7113,7 @@
         {
           "dimension": "term.lookback.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -6926,6 +7132,7 @@
         {
           "dimension": "term.lookup.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "lookup",
           "totalObservations": 48,
           "docs": 24,
@@ -6965,6 +7172,7 @@
         {
           "dimension": "term.lookup.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#a973a2796d13",
           "totalObservations": 19,
           "docs": 8,
@@ -7004,6 +7212,7 @@
         {
           "dimension": "term.lowercase.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "lowercase",
           "totalObservations": 14,
           "docs": 10,
@@ -7050,6 +7259,7 @@
         {
           "dimension": "term.lowercase.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 6,
           "docs": 5,
@@ -7075,6 +7285,7 @@
         {
           "dimension": "term.lowerright.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -7100,6 +7311,7 @@
         {
           "dimension": "term.lowlatency.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -7118,6 +7330,7 @@
         {
           "dimension": "term.lowlatency.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -7136,6 +7349,7 @@
         {
           "dimension": "term.lowlevel.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -7154,6 +7368,7 @@
         {
           "dimension": "term.makeup.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -7172,6 +7387,7 @@
         {
           "dimension": "term.metadata.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "metadata",
           "totalObservations": 59,
           "docs": 31,
@@ -7211,6 +7427,7 @@
         {
           "dimension": "term.metadata.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "metadata",
           "totalObservations": 106,
           "docs": 65,
@@ -7250,6 +7467,7 @@
         {
           "dimension": "term.mountpoint",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -7268,6 +7486,7 @@
         {
           "dimension": "term.mssql",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 61,
           "docs": 17,
@@ -7327,6 +7546,7 @@
         {
           "dimension": "term.multidimensional",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 48,
           "docs": 21,
@@ -7386,6 +7606,7 @@
         {
           "dimension": "term.multiline",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 8,
           "docs": 3,
@@ -7411,6 +7632,7 @@
         {
           "dimension": "term.multipart",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -7429,6 +7651,7 @@
         {
           "dimension": "term.multitenant",
           "status": "convention",
+          "reportOnly": false,
           "winner": "multi-tenant",
           "totalObservations": 17,
           "docs": 11,
@@ -7468,6 +7691,7 @@
         {
           "dimension": "term.newlyadded.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -7486,6 +7710,7 @@
         {
           "dimension": "term.newlycreated.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#2afa42c19773",
           "totalObservations": 29,
           "docs": 21,
@@ -7532,6 +7757,7 @@
         {
           "dimension": "term.newlyintroduced.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -7550,6 +7776,7 @@
         {
           "dimension": "term.nextgeneration.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -7575,6 +7802,7 @@
         {
           "dimension": "term.nextgeneration.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -7593,6 +7821,7 @@
         {
           "dimension": "term.nonempty",
           "status": "convention",
+          "reportOnly": false,
           "winner": "non-empty",
           "totalObservations": 16,
           "docs": 13,
@@ -7632,6 +7861,7 @@
         {
           "dimension": "term.nonexistent",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 2,
@@ -7650,6 +7880,7 @@
         {
           "dimension": "term.nonzero",
           "status": "convention",
+          "reportOnly": false,
           "winner": "non-zero",
           "totalObservations": 16,
           "docs": 5,
@@ -7689,6 +7920,7 @@
         {
           "dimension": "term.oncall.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "on-call",
           "totalObservations": 27,
           "docs": 14,
@@ -7742,6 +7974,7 @@
         {
           "dimension": "term.oncall.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 6,
           "docs": 4,
@@ -7774,6 +8007,7 @@
         {
           "dimension": "term.ondemand.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 1,
@@ -7792,6 +8026,7 @@
         {
           "dimension": "term.ondemand.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -7810,6 +8045,7 @@
         {
           "dimension": "term.ongoing",
           "status": "convention",
+          "reportOnly": false,
           "winner": "ongoing",
           "totalObservations": 6,
           "docs": 5,
@@ -7849,6 +8085,7 @@
         {
           "dimension": "term.opensource.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#1ae64990e804",
           "totalObservations": 65,
           "docs": 41,
@@ -7895,6 +8132,7 @@
         {
           "dimension": "term.opensource.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#1ae64990e804",
           "totalObservations": 33,
           "docs": 20,
@@ -7934,6 +8172,7 @@
         {
           "dimension": "term.optin.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 8,
           "docs": 3,
@@ -7959,6 +8198,7 @@
         {
           "dimension": "term.optout.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#0beaa3aeb696",
           "totalObservations": 13,
           "docs": 13,
@@ -7998,6 +8238,7 @@
         {
           "dimension": "term.outdated",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -8016,6 +8257,7 @@
         {
           "dimension": "term.pageview",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 2,
@@ -8034,6 +8276,7 @@
         {
           "dimension": "term.passthrough.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#20ded08e6bd7",
           "totalObservations": 7,
           "docs": 7,
@@ -8073,6 +8316,7 @@
         {
           "dimension": "term.perfield.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -8091,6 +8335,7 @@
         {
           "dimension": "term.perminute.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 3,
@@ -8109,6 +8354,7 @@
         {
           "dimension": "term.perproject.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -8127,6 +8373,7 @@
         {
           "dimension": "term.perrequest.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -8145,6 +8392,7 @@
         {
           "dimension": "term.peruser.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -8163,6 +8411,7 @@
         {
           "dimension": "term.peruser.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -8181,6 +8430,7 @@
         {
           "dimension": "term.pickup.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#b771b19589eb",
           "totalObservations": 5,
           "docs": 5,
@@ -8220,6 +8470,7 @@
         {
           "dimension": "term.plainlanguage.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -8238,6 +8489,7 @@
         {
           "dimension": "term.plaintext.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 8,
           "docs": 2,
@@ -8263,6 +8515,7 @@
         {
           "dimension": "term.plaintext.elsewhere",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 24,
           "docs": 17,
@@ -8314,6 +8567,7 @@
         {
           "dimension": "term.podlevel.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -8332,6 +8586,7 @@
         {
           "dimension": "term.popup.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 2,
@@ -8357,6 +8612,7 @@
         {
           "dimension": "term.prebuilt",
           "status": "convention",
+          "reportOnly": false,
           "winner": "pre-built",
           "totalObservations": 16,
           "docs": 7,
@@ -8403,6 +8659,7 @@
         {
           "dimension": "term.predefined",
           "status": "convention",
+          "reportOnly": false,
           "winner": "predefined",
           "totalObservations": 24,
           "docs": 22,
@@ -8449,6 +8706,7 @@
         {
           "dimension": "term.prefilter",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -8467,6 +8725,7 @@
         {
           "dimension": "term.prerelease",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 1,
@@ -8492,6 +8751,7 @@
         {
           "dimension": "term.prerequisite",
           "status": "convention",
+          "reportOnly": false,
           "winner": "prerequisite",
           "totalObservations": 40,
           "docs": 30,
@@ -8531,6 +8791,7 @@
         {
           "dimension": "term.preselected",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 14,
           "docs": 13,
@@ -8598,6 +8859,7 @@
         {
           "dimension": "term.preset",
           "status": "convention",
+          "reportOnly": false,
           "winner": "preset",
           "totalObservations": 7,
           "docs": 6,
@@ -8644,6 +8906,7 @@
         {
           "dimension": "term.presigned",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 1,
@@ -8662,6 +8925,7 @@
         {
           "dimension": "term.projectlevel.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -8680,6 +8944,7 @@
         {
           "dimension": "term.publicfacing.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -8698,6 +8963,7 @@
         {
           "dimension": "term.publickey.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -8716,6 +8982,7 @@
         {
           "dimension": "term.publickey.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#f569a86d3c2c",
           "totalObservations": 13,
           "docs": 9,
@@ -8755,6 +9022,7 @@
         {
           "dimension": "term.querytime.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#850b4911165a",
           "totalObservations": 25,
           "docs": 17,
@@ -8794,6 +9062,7 @@
         {
           "dimension": "term.querytime.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -8812,6 +9081,7 @@
         {
           "dimension": "term.quickstart",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 8,
           "docs": 6,
@@ -8866,6 +9136,7 @@
         {
           "dimension": "term.randomlygenerated.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -8884,6 +9155,7 @@
         {
           "dimension": "term.randomlygenerated.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -8902,6 +9174,7 @@
         {
           "dimension": "term.readback.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -8920,6 +9193,7 @@
         {
           "dimension": "term.readonly.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "read-only",
           "totalObservations": 61,
           "docs": 26,
@@ -8966,6 +9240,7 @@
         {
           "dimension": "term.readonly.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "read-only",
           "totalObservations": 47,
           "docs": 28,
@@ -9012,6 +9287,7 @@
         {
           "dimension": "term.realtime.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "real-time",
           "totalObservations": 44,
           "docs": 27,
@@ -9058,6 +9334,7 @@
         {
           "dimension": "term.realtime.elsewhere",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 22,
           "docs": 17,
@@ -9125,6 +9402,7 @@
         {
           "dimension": "term.realworld.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "real-world",
           "totalObservations": 10,
           "docs": 8,
@@ -9164,6 +9442,7 @@
         {
           "dimension": "term.realworld.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -9182,6 +9461,7 @@
         {
           "dimension": "term.reapply",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 7,
           "docs": 4,
@@ -9207,6 +9487,7 @@
         {
           "dimension": "term.reassign",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -9225,6 +9506,7 @@
         {
           "dimension": "term.recreate",
           "status": "convention",
+          "reportOnly": false,
           "winner": "recreate",
           "totalObservations": 31,
           "docs": 16,
@@ -9271,6 +9553,7 @@
         {
           "dimension": "term.redhat",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -9289,6 +9572,7 @@
         {
           "dimension": "term.reinitialize",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -9307,6 +9591,7 @@
         {
           "dimension": "term.reinstall",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -9325,6 +9610,7 @@
         {
           "dimension": "term.reopen",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 12,
           "docs": 6,
@@ -9350,6 +9636,7 @@
         {
           "dimension": "term.reorder",
           "status": "convention",
+          "reportOnly": false,
           "winner": "reorder",
           "totalObservations": 24,
           "docs": 18,
@@ -9396,6 +9683,7 @@
         {
           "dimension": "term.rerun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 14,
           "docs": 10,
@@ -9447,6 +9735,7 @@
         {
           "dimension": "term.resourcetype.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -9465,6 +9754,7 @@
         {
           "dimension": "term.resourcetype.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#35e1c63be11a",
           "totalObservations": 29,
           "docs": 17,
@@ -9504,6 +9794,7 @@
         {
           "dimension": "term.resync",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -9522,6 +9813,7 @@
         {
           "dimension": "term.retest",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -9540,6 +9832,7 @@
         {
           "dimension": "term.reusable",
           "status": "convention",
+          "reportOnly": false,
           "winner": "reusable",
           "totalObservations": 36,
           "docs": 30,
@@ -9579,6 +9872,7 @@
         {
           "dimension": "term.reuse",
           "status": "convention",
+          "reportOnly": false,
           "winner": "reuse",
           "totalObservations": 85,
           "docs": 51,
@@ -9625,6 +9919,7 @@
         {
           "dimension": "term.rewrite",
           "status": "convention",
+          "reportOnly": false,
           "winner": "rewrite",
           "totalObservations": 45,
           "docs": 20,
@@ -9664,6 +9959,7 @@
         {
           "dimension": "term.rightclick.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -9682,6 +9978,7 @@
         {
           "dimension": "term.rightclick.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -9707,6 +10004,7 @@
         {
           "dimension": "term.righthand.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -9732,6 +10030,7 @@
         {
           "dimension": "term.rollback.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -9750,6 +10049,7 @@
         {
           "dimension": "term.rollback.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#be5cb6ad8b13",
           "totalObservations": 20,
           "docs": 13,
@@ -9796,6 +10096,7 @@
         {
           "dimension": "term.rollout.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "rollout",
           "totalObservations": 22,
           "docs": 10,
@@ -9835,6 +10136,7 @@
         {
           "dimension": "term.rollout.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#0073ee070807",
           "totalObservations": 18,
           "docs": 12,
@@ -9874,6 +10176,7 @@
         {
           "dimension": "term.rollup.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 2,
@@ -9892,6 +10195,7 @@
         {
           "dimension": "term.rollup.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 2,
@@ -9917,6 +10221,7 @@
         {
           "dimension": "term.rootcause.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 6,
           "docs": 6,
@@ -9968,6 +10273,7 @@
         {
           "dimension": "term.rootcause.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#fa1a0b749eb5",
           "totalObservations": 10,
           "docs": 9,
@@ -10007,6 +10313,7 @@
         {
           "dimension": "term.rootlevel.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 7,
           "docs": 7,
@@ -10062,6 +10369,7 @@
         {
           "dimension": "term.rootlevel.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#9f4a6031a277",
           "totalObservations": 14,
           "docs": 8,
@@ -10101,6 +10409,7 @@
         {
           "dimension": "term.rowlevel.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -10119,6 +10428,7 @@
         {
           "dimension": "term.ruleset",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -10144,6 +10454,7 @@
         {
           "dimension": "term.runtime.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "runtime",
           "totalObservations": 11,
           "docs": 8,
@@ -10190,6 +10501,7 @@
         {
           "dimension": "term.runtime.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "runtime",
           "totalObservations": 22,
           "docs": 14,
@@ -10229,6 +10541,7 @@
         {
           "dimension": "term.scaledown.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 1,
@@ -10247,6 +10560,7 @@
         {
           "dimension": "term.scaleup.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -10265,6 +10579,7 @@
         {
           "dimension": "term.secondlevel.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -10290,6 +10605,7 @@
         {
           "dimension": "term.selfservice.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -10308,6 +10624,7 @@
         {
           "dimension": "term.selfsigned.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "self-signed",
           "totalObservations": 29,
           "docs": 20,
@@ -10347,6 +10664,7 @@
         {
           "dimension": "term.selfsigned.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 6,
           "docs": 3,
@@ -10365,6 +10683,7 @@
         {
           "dimension": "term.serverside.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "server-side",
           "totalObservations": 33,
           "docs": 23,
@@ -10411,6 +10730,7 @@
         {
           "dimension": "term.serverside.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "server-side",
           "totalObservations": 7,
           "docs": 6,
@@ -10457,6 +10777,7 @@
         {
           "dimension": "term.servicelevel.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#f7583e267623",
           "totalObservations": 18,
           "docs": 15,
@@ -10503,6 +10824,7 @@
         {
           "dimension": "term.setup.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "setup",
           "totalObservations": 243,
           "docs": 157,
@@ -10556,6 +10878,7 @@
         {
           "dimension": "term.setup.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#ec153694483b",
           "totalObservations": 422,
           "docs": 205,
@@ -10602,6 +10925,7 @@
         {
           "dimension": "term.sha256",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 8,
           "docs": 7,
@@ -10653,6 +10977,7 @@
         {
           "dimension": "term.shortlived.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "short-lived",
           "totalObservations": 16,
           "docs": 11,
@@ -10692,6 +11017,7 @@
         {
           "dimension": "term.shutdown.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 7,
           "docs": 2,
@@ -10710,6 +11036,7 @@
         {
           "dimension": "term.shutdown.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#53a25cb61867",
           "totalObservations": 6,
           "docs": 6,
@@ -10749,6 +11076,7 @@
         {
           "dimension": "term.sidebar",
           "status": "convention",
+          "reportOnly": false,
           "winner": "sidebar",
           "totalObservations": 156,
           "docs": 42,
@@ -10788,6 +11116,7 @@
         {
           "dimension": "term.sideeffect.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -10806,6 +11135,7 @@
         {
           "dimension": "term.signin.noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 5,
@@ -10856,6 +11186,7 @@
         {
           "dimension": "term.signin.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#2456d866eeb3",
           "totalObservations": 143,
           "docs": 57,
@@ -10895,6 +11226,7 @@
         {
           "dimension": "term.signon.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "sign-on",
           "totalObservations": 11,
           "docs": 10,
@@ -10934,6 +11266,7 @@
         {
           "dimension": "term.signon.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -10952,6 +11285,7 @@
         {
           "dimension": "term.signout.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -10977,6 +11311,7 @@
         {
           "dimension": "term.signout.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#601f295109af",
           "totalObservations": 17,
           "docs": 12,
@@ -11016,6 +11351,7 @@
         {
           "dimension": "term.signup.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 3,
@@ -11041,6 +11377,7 @@
         {
           "dimension": "term.signup.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#b8a1397fa72e",
           "totalObservations": 18,
           "docs": 13,
@@ -11087,6 +11424,7 @@
         {
           "dimension": "term.singleinstance.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -11105,6 +11443,7 @@
         {
           "dimension": "term.singleinstance.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#0487cb3528a1",
           "totalObservations": 6,
           "docs": 5,
@@ -11144,6 +11483,7 @@
         {
           "dimension": "term.singleline.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -11169,6 +11509,7 @@
         {
           "dimension": "term.singleline.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -11187,6 +11528,7 @@
         {
           "dimension": "term.singleresource.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -11212,6 +11554,7 @@
         {
           "dimension": "term.singleresource.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#e682b3c61db1",
           "totalObservations": 7,
           "docs": 5,
@@ -11251,6 +11594,7 @@
         {
           "dimension": "term.singlesignon",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#9098089952ab",
           "totalObservations": 21,
           "docs": 15,
@@ -11297,6 +11641,7 @@
         {
           "dimension": "term.singletenant.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -11315,6 +11660,7 @@
         {
           "dimension": "term.singletenant.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -11333,6 +11679,7 @@
         {
           "dimension": "term.slowdown.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 3,
@@ -11351,6 +11698,7 @@
         {
           "dimension": "term.speedup.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -11369,6 +11717,7 @@
         {
           "dimension": "term.standout.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -11387,6 +11736,7 @@
         {
           "dimension": "term.startup.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "startup",
           "totalObservations": 47,
           "docs": 23,
@@ -11433,6 +11783,7 @@
         {
           "dimension": "term.startup.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 3,
@@ -11451,6 +11802,7 @@
         {
           "dimension": "term.styleguide",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 1,
@@ -11469,6 +11821,7 @@
         {
           "dimension": "term.subdirectory",
           "status": "convention",
+          "reportOnly": false,
           "winner": "subdirectory",
           "totalObservations": 7,
           "docs": 6,
@@ -11508,6 +11861,7 @@
         {
           "dimension": "term.subfolder",
           "status": "convention",
+          "reportOnly": false,
           "winner": "subfolder",
           "totalObservations": 89,
           "docs": 23,
@@ -11554,6 +11908,7 @@
         {
           "dimension": "term.subgroup",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 10,
           "docs": 3,
@@ -11572,6 +11927,7 @@
         {
           "dimension": "term.subpath.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 2,
@@ -11597,6 +11953,7 @@
         {
           "dimension": "term.subpath.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 27,
           "docs": 4,
@@ -11629,6 +11986,7 @@
         {
           "dimension": "term.subresource",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 11,
           "docs": 4,
@@ -11654,6 +12012,7 @@
         {
           "dimension": "term.subsection",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 7,
           "docs": 7,
@@ -11709,6 +12068,7 @@
         {
           "dimension": "term.subset",
           "status": "convention",
+          "reportOnly": false,
           "winner": "subset",
           "totalObservations": 47,
           "docs": 32,
@@ -11755,6 +12115,7 @@
         {
           "dimension": "term.sumologic",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -11773,6 +12134,7 @@
         {
           "dimension": "term.superadmin.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 1,
@@ -11791,6 +12153,7 @@
         {
           "dimension": "term.superadmin.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -11816,6 +12179,7 @@
         {
           "dimension": "term.switchover.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -11834,6 +12198,7 @@
         {
           "dimension": "term.takeover.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 8,
           "docs": 3,
@@ -11852,6 +12217,7 @@
         {
           "dimension": "term.textbased.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -11870,6 +12236,7 @@
         {
           "dimension": "term.textbox",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#08508018f6c2",
           "totalObservations": 38,
           "docs": 12,
@@ -11916,6 +12283,7 @@
         {
           "dimension": "term.threedot.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -11934,6 +12302,7 @@
         {
           "dimension": "term.threedot.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 2,
@@ -11952,6 +12321,7 @@
         {
           "dimension": "term.timeconsuming.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -11970,6 +12340,7 @@
         {
           "dimension": "term.timeframe.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#60805a548b71",
           "totalObservations": 6,
           "docs": 5,
@@ -12009,6 +12380,7 @@
         {
           "dimension": "term.timeout.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "timeout",
           "totalObservations": 184,
           "docs": 60,
@@ -12048,6 +12420,7 @@
         {
           "dimension": "term.timeout.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#371c45cf5115",
           "totalObservations": 61,
           "docs": 30,
@@ -12094,6 +12467,7 @@
         {
           "dimension": "term.timerange.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#98cc28e4b6ac",
           "totalObservations": 118,
           "docs": 62,
@@ -12140,6 +12514,7 @@
         {
           "dimension": "term.timerange.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#98cc28e4b6ac",
           "totalObservations": 538,
           "docs": 146,
@@ -12186,6 +12561,7 @@
         {
           "dimension": "term.timestamp",
           "status": "convention",
+          "reportOnly": false,
           "winner": "timestamp",
           "totalObservations": 197,
           "docs": 67,
@@ -12232,6 +12608,7 @@
         {
           "dimension": "term.timezone",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 116,
           "docs": 35,
@@ -12299,6 +12676,7 @@
         {
           "dimension": "term.topleft.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 7,
           "docs": 6,
@@ -12350,6 +12728,7 @@
         {
           "dimension": "term.topleft.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 4,
@@ -12368,6 +12747,7 @@
         {
           "dimension": "term.topmost",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -12386,6 +12766,7 @@
         {
           "dimension": "term.topright.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 93,
           "docs": 33,
@@ -12453,6 +12834,7 @@
         {
           "dimension": "term.topright.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -12478,6 +12860,7 @@
         {
           "dimension": "term.tradeoff.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -12503,6 +12886,7 @@
         {
           "dimension": "term.truststore",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -12521,6 +12905,7 @@
         {
           "dimension": "term.uppercase",
           "status": "convention",
+          "reportOnly": false,
           "winner": "uppercase",
           "totalObservations": 13,
           "docs": 8,
@@ -12567,6 +12952,7 @@
         {
           "dimension": "term.upperleft.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 9,
           "docs": 6,
@@ -12618,6 +13004,7 @@
         {
           "dimension": "term.upperleft.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -12636,6 +13023,7 @@
         {
           "dimension": "term.upperright.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 11,
           "docs": 6,
@@ -12661,6 +13049,7 @@
         {
           "dimension": "term.upperright.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#ccfa9cfcfe25",
           "totalObservations": 24,
           "docs": 22,
@@ -12700,6 +13089,7 @@
         {
           "dimension": "term.urlencoded.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 5,
@@ -12747,6 +13137,7 @@
         {
           "dimension": "term.urlencoded.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -12765,6 +13156,7 @@
         {
           "dimension": "term.usecase.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 4,
@@ -12783,6 +13175,7 @@
         {
           "dimension": "term.usecase.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#f69a8ec77525",
           "totalObservations": 87,
           "docs": 74,
@@ -12829,6 +13222,7 @@
         {
           "dimension": "term.userdefined.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "user-defined",
           "totalObservations": 9,
           "docs": 6,
@@ -12868,6 +13262,7 @@
         {
           "dimension": "term.userexperience.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 1,
@@ -12886,6 +13281,7 @@
         {
           "dimension": "term.userexperience.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#0ccfb347f0f7",
           "totalObservations": 15,
           "docs": 11,
@@ -12925,6 +13321,7 @@
         {
           "dimension": "term.userfacing.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 7,
           "docs": 4,
@@ -12943,6 +13340,7 @@
         {
           "dimension": "term.userid",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#9b55b418959c",
           "totalObservations": 11,
           "docs": 10,
@@ -12982,6 +13380,7 @@
         {
           "dimension": "term.userlevel.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 3,
@@ -13000,6 +13399,7 @@
         {
           "dimension": "term.userlevel.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 1,
@@ -13018,6 +13418,7 @@
         {
           "dimension": "term.username",
           "status": "convention",
+          "reportOnly": false,
           "winner": "username",
           "totalObservations": 192,
           "docs": 81,
@@ -13064,6 +13465,7 @@
         {
           "dimension": "term.userspecified.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -13089,6 +13491,7 @@
         {
           "dimension": "term.versioncontrol.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 10,
           "docs": 9,
@@ -13148,6 +13551,7 @@
         {
           "dimension": "term.versioncontrol.elsewhere",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 28,
           "docs": 22,
@@ -13215,6 +13619,7 @@
         {
           "dimension": "term.viceversa.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -13240,6 +13645,7 @@
         {
           "dimension": "term.vscode",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -13258,6 +13664,7 @@
         {
           "dimension": "term.walkthrough.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -13276,6 +13683,7 @@
         {
           "dimension": "term.walkthrough.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#62723f393e3b",
           "totalObservations": 6,
           "docs": 6,
@@ -13315,6 +13723,7 @@
         {
           "dimension": "term.webhook",
           "status": "convention",
+          "reportOnly": false,
           "winner": "webhook",
           "totalObservations": 202,
           "docs": 44,
@@ -13354,6 +13763,7 @@
         {
           "dimension": "term.webpage",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -13379,6 +13789,7 @@
         {
           "dimension": "term.webserver.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -13397,6 +13808,7 @@
         {
           "dimension": "term.webserver.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 2,
@@ -13415,6 +13827,7 @@
         {
           "dimension": "term.website",
           "status": "convention",
+          "reportOnly": false,
           "winner": "website",
           "totalObservations": 36,
           "docs": 18,
@@ -13461,6 +13874,7 @@
         {
           "dimension": "term.welldocumented.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -13479,6 +13893,7 @@
         {
           "dimension": "term.whitespace",
           "status": "convention",
+          "reportOnly": false,
           "winner": "whitespace",
           "totalObservations": 13,
           "docs": 12,
@@ -13525,6 +13940,7 @@
         {
           "dimension": "term.widelyused.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -13550,6 +13966,7 @@
         {
           "dimension": "term.widelyused.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -13568,6 +13985,7 @@
         {
           "dimension": "term.workaround.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "workaround",
           "totalObservations": 15,
           "docs": 14,
@@ -13607,6 +14025,7 @@
         {
           "dimension": "term.workaround.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -13625,6 +14044,7 @@
         {
           "dimension": "ui.format",
           "status": "convention",
+          "reportOnly": false,
           "winner": "bold",
           "totalObservations": 2726,
           "docs": 341,
@@ -13706,6 +14126,7 @@
           {
             "dimension": "code.lang-name.hcl",
             "status": "convention",
+            "reportOnly": false,
             "winner": "hcl",
             "totalObservations": 44,
             "docs": 18,
@@ -13745,6 +14166,7 @@
           {
             "dimension": "code.lang-name.shell",
             "status": "convention",
+            "reportOnly": false,
             "winner": "sh",
             "totalObservations": 31,
             "docs": 24,
@@ -13791,6 +14213,7 @@
           {
             "dimension": "term.casesensitive.elsewhere",
             "status": "convention",
+            "reportOnly": false,
             "winner": "case-sensitive",
             "totalObservations": 7,
             "docs": 7,
@@ -13830,6 +14253,7 @@
           {
             "dimension": "term.dropdown.elsewhere",
             "status": "convention",
+            "reportOnly": false,
             "winner": "drop-down",
             "totalObservations": 172,
             "docs": 55,
@@ -13876,6 +14300,7 @@
           {
             "dimension": "term.hostname",
             "status": "convention",
+            "reportOnly": false,
             "winner": "hostname",
             "totalObservations": 47,
             "docs": 22,
@@ -13922,6 +14347,7 @@
           {
             "dimension": "term.mssql",
             "status": "convention",
+            "reportOnly": false,
             "winner": "mssql",
             "totalObservations": 19,
             "docs": 9,
@@ -13961,6 +14387,7 @@
           {
             "dimension": "term.plaintext.elsewhere",
             "status": "convention",
+            "reportOnly": false,
             "winner": "#c9ecf5e54c7b",
             "totalObservations": 5,
             "docs": 5,
@@ -14000,6 +14427,7 @@
           {
             "dimension": "term.preselected",
             "status": "convention",
+            "reportOnly": false,
             "winner": "pre-selected",
             "totalObservations": 7,
             "docs": 7,
@@ -14039,6 +14467,7 @@
           {
             "dimension": "term.servicelevel.before-noun",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 7,
             "docs": 6,
@@ -14090,6 +14519,7 @@
           {
             "dimension": "term.timezone",
             "status": "convention",
+            "reportOnly": false,
             "winner": "timezone",
             "totalObservations": 17,
             "docs": 8,
@@ -14210,6 +14640,7 @@
           {
             "dimension": "code.lang-tag",
             "status": "no-clear-convention",
+            "reportOnly": true,
             "winner": null,
             "totalObservations": 287,
             "docs": 40,
@@ -14277,6 +14708,7 @@
           {
             "dimension": "procedure.intro",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 48,
             "docs": 34,
@@ -14344,6 +14776,7 @@
           {
             "dimension": "term.dropdown.elsewhere",
             "status": "convention",
+            "reportOnly": false,
             "winner": "dropdown",
             "totalObservations": 21,
             "docs": 13,
@@ -14390,6 +14823,7 @@
           {
             "dimension": "term.multidimensional",
             "status": "convention",
+            "reportOnly": false,
             "winner": "multi-dimensional",
             "totalObservations": 27,
             "docs": 13,
@@ -14462,6 +14896,7 @@
           {
             "dimension": "code.lang-tag",
             "status": "no-clear-convention",
+            "reportOnly": true,
             "winner": null,
             "totalObservations": 107,
             "docs": 13,
@@ -14529,6 +14964,7 @@
           {
             "dimension": "shape.heading-skip",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 32,
             "docs": 32,
@@ -14596,6 +15032,7 @@
           {
             "dimension": "shape.intro",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 78,
             "docs": 78,
@@ -14676,6 +15113,7 @@
           {
             "dimension": "code.lang-tag",
             "status": "no-clear-convention",
+            "reportOnly": true,
             "winner": null,
             "totalObservations": 92,
             "docs": 23,
@@ -14743,6 +15181,7 @@
           {
             "dimension": "term.datacenter",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 27,
             "docs": 5,
@@ -14790,6 +15229,7 @@
           {
             "dimension": "term.drilldown.verb",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 9,
             "docs": 8,
@@ -14848,6 +15288,7 @@
           {
             "dimension": "term.humanreadable.before-noun",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 8,
             "docs": 5,
@@ -14895,6 +15336,7 @@
           {
             "dimension": "term.plaintext.elsewhere",
             "status": "convention",
+            "reportOnly": false,
             "winner": "#c9ecf5e54c7b",
             "totalObservations": 6,
             "docs": 5,
@@ -14934,6 +15376,7 @@
           {
             "dimension": "term.subset",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 9,
             "docs": 8,
@@ -14985,6 +15428,7 @@
           {
             "dimension": "term.textbox",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 10,
             "docs": 5,
@@ -15036,6 +15480,7 @@
           {
             "dimension": "term.topright.before-noun",
             "status": "convention",
+            "reportOnly": false,
             "winner": "top-right",
             "totalObservations": 53,
             "docs": 14,
@@ -15101,6 +15546,7 @@
           {
             "dimension": "code.lang-name.hcl",
             "status": "convention",
+            "reportOnly": false,
             "winner": "terraform",
             "totalObservations": 8,
             "docs": 8,
@@ -15147,6 +15593,7 @@
           {
             "dimension": "code.lang-name.shell",
             "status": "convention",
+            "reportOnly": false,
             "winner": "bash",
             "totalObservations": 267,
             "docs": 30,
@@ -15200,6 +15647,7 @@
           {
             "dimension": "procedure.intro",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 94,
             "docs": 37,
@@ -15267,6 +15715,7 @@
           {
             "dimension": "term.base64encoded.before-noun",
             "status": "convention",
+            "reportOnly": false,
             "winner": "base64-encoded",
             "totalObservations": 12,
             "docs": 7,
@@ -15313,6 +15762,7 @@
           {
             "dimension": "term.sha256",
             "status": "convention",
+            "reportOnly": false,
             "winner": "sha256",
             "totalObservations": 5,
             "docs": 5,
@@ -15378,6 +15828,7 @@
           {
             "dimension": "admonition.syntax",
             "status": "convention",
+            "reportOnly": false,
             "winner": "blockquote-label",
             "totalObservations": 12,
             "docs": 8,
@@ -15424,6 +15875,7 @@
           {
             "dimension": "procedure.intro",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 112,
             "docs": 44,
@@ -15491,6 +15943,7 @@
           {
             "dimension": "term.username",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 22,
             "docs": 11,
@@ -15578,6 +16031,7 @@
           {
             "dimension": "heading.case.h1",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 36,
             "docs": 36,
@@ -15689,6 +16143,7 @@
           {
             "dimension": "code.lang-name.hcl",
             "status": "convention",
+            "reportOnly": false,
             "winner": "terraform",
             "totalObservations": 112,
             "docs": 24,
@@ -15728,6 +16183,7 @@
           {
             "dimension": "procedure.step-end-punct",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 277,
             "docs": 28,
@@ -15795,6 +16251,7 @@
           {
             "dimension": "term.filesystem",
             "status": "convention",
+            "reportOnly": false,
             "winner": "#fda638bcc9d2",
             "totalObservations": 9,
             "docs": 5,
@@ -15834,6 +16291,7 @@
           {
             "dimension": "term.subfolder",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 13,
             "docs": 5,
@@ -15881,6 +16339,7 @@
           {
             "dimension": "term.username",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 7,
             "docs": 5,
@@ -16006,6 +16465,7 @@
           {
             "dimension": "admonition.syntax",
             "status": "convention",
+            "reportOnly": false,
             "winner": "blockquote-label",
             "totalObservations": 13,
             "docs": 7,
@@ -16052,6 +16512,7 @@
           {
             "dimension": "code.lang-tag",
             "status": "no-clear-convention",
+            "reportOnly": true,
             "winner": null,
             "totalObservations": 10,
             "docs": 7,
@@ -16115,6 +16576,7 @@
           {
             "dimension": "term.finegrained.before-noun",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 19,
             "docs": 5,
@@ -16162,6 +16624,7 @@
           {
             "dimension": "term.frontend.before-noun",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 6,
             "docs": 5,
@@ -16216,6 +16679,7 @@
           {
             "dimension": "ui.format",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 14,
             "docs": 9,
@@ -16338,6 +16802,7 @@
           {
             "dimension": "shape.intro",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 19,
             "docs": 19,
@@ -16425,6 +16890,7 @@
           {
             "dimension": "code.lang-name.shell",
             "status": "convention",
+            "reportOnly": false,
             "winner": "bash",
             "totalObservations": 40,
             "docs": 12,
@@ -16464,6 +16930,7 @@
           {
             "dimension": "code.lang-tag",
             "status": "no-clear-convention",
+            "reportOnly": true,
             "winner": null,
             "totalObservations": 102,
             "docs": 14,
@@ -16531,6 +16998,7 @@
           {
             "dimension": "procedure.intro",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 40,
             "docs": 14,
@@ -16598,6 +17066,7 @@
           {
             "dimension": "shape.intro",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 16,
             "docs": 16,
@@ -16665,6 +17134,7 @@
           {
             "dimension": "term.dropdown.before-noun",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 14,
             "docs": 9,
@@ -16720,6 +17190,7 @@
           {
             "dimension": "term.opensource.before-noun",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 5,
             "docs": 5,
@@ -16799,6 +17270,7 @@
           {
             "dimension": "shape.heading-skip",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 10,
             "docs": 10,
@@ -16910,61 +17382,6 @@
         "linesChecked": "whole-page",
         "warnings": [],
         "flags": [
-          {
-            "file": "docs/sources/administration/cli.md",
-            "range": {
-              "start": {
-                "line": 26,
-                "col": 1
-              },
-              "end": {
-                "line": 28,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.25,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 28,
-              "missing": 12
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "administration"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/administration/announcement-banner/_index.md",
-                "line": 37,
-                "text": "#3d6de39f2710"
-              },
-              {
-                "file": "docs/sources/administration/correlations/create-a-new-correlation/index.md",
-                "line": 45,
-                "text": "#b63b308bee33"
-              },
-              {
-                "file": "docs/sources/administration/correlations/use-variables-and-transformations/index.md",
-                "line": 27,
-                "text": "#6291999c1642"
-              },
-              {
-                "file": "docs/sources/administration/data-source-management/_index.md",
-                "line": 233,
-                "text": "#356b6e63f8ed"
-              },
-              {
-                "file": "docs/sources/administration/data-source-management/teamlbac/_index.md",
-                "line": 113,
-                "text": "#6f042bb5d5c3"
-              }
-            ]
-          },
           {
             "file": "docs/sources/administration/cli.md",
             "range": {
@@ -17282,63 +17699,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "docs/sources/administration/data-source-management/teamlbac/create-teamlbac-rules/index.md",
-            "range": {
-              "start": {
-                "line": 65,
-                "col": 1
-              },
-              "end": {
-                "line": 67,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.36,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 29,
-              "missing": 12
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "administration"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/administration/announcement-banner/_index.md",
-                "line": 37,
-                "text": "#3d6de39f2710"
-              },
-              {
-                "file": "docs/sources/administration/correlations/create-a-new-correlation/index.md",
-                "line": 45,
-                "text": "#b63b308bee33"
-              },
-              {
-                "file": "docs/sources/administration/correlations/use-variables-and-transformations/index.md",
-                "line": 27,
-                "text": "#6291999c1642"
-              },
-              {
-                "file": "docs/sources/administration/data-source-management/_index.md",
-                "line": 233,
-                "text": "#356b6e63f8ed"
-              },
-              {
-                "file": "docs/sources/administration/data-source-management/teamlbac/_index.md",
-                "line": 113,
-                "text": "#6f042bb5d5c3"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "phrasing.purpose-clause",
@@ -17377,118 +17738,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "docs/sources/administration/enterprise-licensing/activate-aws-marketplace-license/activate-license-on-ecs/index.md",
-            "range": {
-              "start": {
-                "line": 67,
-                "col": 4
-              },
-              "end": {
-                "line": 73,
-                "col": 7
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.38,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 29,
-              "missing": 12
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "administration"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/administration/announcement-banner/_index.md",
-                "line": 37,
-                "text": "#3d6de39f2710"
-              },
-              {
-                "file": "docs/sources/administration/correlations/create-a-new-correlation/index.md",
-                "line": 45,
-                "text": "#b63b308bee33"
-              },
-              {
-                "file": "docs/sources/administration/correlations/use-variables-and-transformations/index.md",
-                "line": 27,
-                "text": "#6291999c1642"
-              },
-              {
-                "file": "docs/sources/administration/data-source-management/_index.md",
-                "line": 233,
-                "text": "#356b6e63f8ed"
-              },
-              {
-                "file": "docs/sources/administration/data-source-management/teamlbac/_index.md",
-                "line": 113,
-                "text": "#6f042bb5d5c3"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/administration/enterprise-licensing/activate-aws-marketplace-license/activate-license-on-ecs/index.md",
-            "range": {
-              "start": {
-                "line": 105,
-                "col": 4
-              },
-              "end": {
-                "line": 107,
-                "col": 7
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.38,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 29,
-              "missing": 12
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "administration"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/administration/announcement-banner/_index.md",
-                "line": 37,
-                "text": "#3d6de39f2710"
-              },
-              {
-                "file": "docs/sources/administration/correlations/create-a-new-correlation/index.md",
-                "line": 45,
-                "text": "#b63b308bee33"
-              },
-              {
-                "file": "docs/sources/administration/correlations/use-variables-and-transformations/index.md",
-                "line": 27,
-                "text": "#6291999c1642"
-              },
-              {
-                "file": "docs/sources/administration/data-source-management/_index.md",
-                "line": 233,
-                "text": "#356b6e63f8ed"
-              },
-              {
-                "file": "docs/sources/administration/data-source-management/teamlbac/_index.md",
-                "line": 113,
-                "text": "#6f042bb5d5c3"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "phrasing.purpose-clause",
@@ -18239,118 +18489,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "docs/sources/administration/roles-and-permissions/access-control/create-custom-roles/index.md",
-            "range": {
-              "start": {
-                "line": 120,
-                "col": 1
-              },
-              "end": {
-                "line": 137,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.36,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 28,
-              "missing": 12
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "administration"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/administration/announcement-banner/_index.md",
-                "line": 37,
-                "text": "#3d6de39f2710"
-              },
-              {
-                "file": "docs/sources/administration/correlations/create-a-new-correlation/index.md",
-                "line": 45,
-                "text": "#b63b308bee33"
-              },
-              {
-                "file": "docs/sources/administration/correlations/use-variables-and-transformations/index.md",
-                "line": 27,
-                "text": "#6291999c1642"
-              },
-              {
-                "file": "docs/sources/administration/data-source-management/_index.md",
-                "line": 233,
-                "text": "#356b6e63f8ed"
-              },
-              {
-                "file": "docs/sources/administration/data-source-management/teamlbac/_index.md",
-                "line": 113,
-                "text": "#6f042bb5d5c3"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/administration/roles-and-permissions/access-control/create-custom-roles/index.md",
-            "range": {
-              "start": {
-                "line": 141,
-                "col": 1
-              },
-              "end": {
-                "line": 159,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.36,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 28,
-              "missing": 12
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "administration"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/administration/announcement-banner/_index.md",
-                "line": 37,
-                "text": "#3d6de39f2710"
-              },
-              {
-                "file": "docs/sources/administration/correlations/create-a-new-correlation/index.md",
-                "line": 45,
-                "text": "#b63b308bee33"
-              },
-              {
-                "file": "docs/sources/administration/correlations/use-variables-and-transformations/index.md",
-                "line": 27,
-                "text": "#6291999c1642"
-              },
-              {
-                "file": "docs/sources/administration/data-source-management/_index.md",
-                "line": 233,
-                "text": "#356b6e63f8ed"
-              },
-              {
-                "file": "docs/sources/administration/data-source-management/teamlbac/_index.md",
-                "line": 113,
-                "text": "#6f042bb5d5c3"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "code.lang-name.hcl",
@@ -19140,22 +19279,6 @@
             }
           },
           {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              164,
-              179,
-              192,
-              202,
-              300,
-              310
-            ],
-            "counts": {
-              "present": 32,
-              "missing": 15
-            }
-          },
-          {
             "checkId": "phrasing.purpose-clause",
             "name": "Purpose clause position",
             "lines": [
@@ -19271,35 +19394,6 @@
             }
           },
           {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              38,
-              44,
-              58,
-              68,
-              72,
-              80,
-              94,
-              100,
-              110,
-              114,
-              131,
-              159,
-              177,
-              199,
-              208,
-              215,
-              228,
-              237,
-              244
-            ],
-            "counts": {
-              "present": 32,
-              "missing": 15
-            }
-          },
-          {
             "checkId": "phrasing.purpose-clause",
             "name": "Purpose clause position",
             "lines": [
@@ -19332,18 +19426,6 @@
         "warnings": [],
         "flags": [],
         "noClearConvention": [
-          {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              35,
-              48
-            ],
-            "counts": {
-              "present": 32,
-              "missing": 16
-            }
-          },
           {
             "checkId": "phrasing.purpose-clause",
             "name": "Purpose clause position",
@@ -20264,17 +20346,6 @@
         ],
         "noClearConvention": [
           {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              95
-            ],
-            "counts": {
-              "present": 32,
-              "missing": 16
-            }
-          },
-          {
             "checkId": "phrasing.purpose-clause",
             "name": "Purpose clause position",
             "lines": [
@@ -20570,17 +20641,6 @@
           }
         ],
         "noClearConvention": [
-          {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              64
-            ],
-            "counts": {
-              "present": 32,
-              "missing": 16
-            }
-          },
           {
             "checkId": "phrasing.purpose-clause",
             "name": "Purpose clause position",
@@ -21339,28 +21399,6 @@
           }
         ],
         "noClearConvention": [
-          {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              67,
-              121,
-              131,
-              150,
-              165,
-              204,
-              220,
-              230,
-              264,
-              310,
-              364,
-              400
-            ],
-            "counts": {
-              "present": 32,
-              "missing": 16
-            }
-          },
           {
             "checkId": "phrasing.purpose-clause",
             "name": "Purpose clause position",
@@ -22200,46 +22238,6 @@
         ],
         "noClearConvention": [
           {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              52,
-              125,
-              151,
-              175,
-              196,
-              213,
-              231,
-              251,
-              271,
-              287,
-              302,
-              315,
-              352,
-              373,
-              399,
-              423,
-              455,
-              493,
-              519,
-              537,
-              554,
-              569,
-              611,
-              640,
-              659,
-              689,
-              752,
-              775,
-              800,
-              816
-            ],
-            "counts": {
-              "present": 32,
-              "missing": 16
-            }
-          },
-          {
             "checkId": "phrasing.purpose-clause",
             "name": "Purpose clause position",
             "lines": [
@@ -22300,29 +22298,6 @@
               "shell": 3,
               "bash": 5,
               "sh": 1
-            }
-          },
-          {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              36,
-              78,
-              87,
-              93,
-              115,
-              121,
-              136,
-              148,
-              165,
-              177,
-              187,
-              211,
-              238
-            ],
-            "counts": {
-              "present": 32,
-              "missing": 16
             }
           },
           {
@@ -23846,446 +23821,6 @@
             "file": "docs/sources/datasources/opentsdb/template-variables/index.md",
             "range": {
               "start": {
-                "line": 72,
-                "col": 1
-              },
-              "end": {
-                "line": 74,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.82,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 103,
-              "missing": 17
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "datasources"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/datasources/alertmanager/_index.md",
-                "line": 81,
-                "text": "#cf1c4ecfbf68"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
-                "line": 123,
-                "text": "#620aac6641dd"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/annotations/index.md",
-                "line": 95,
-                "text": "#1193393a7a22"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/aws-authentication/index.md",
-                "line": 97,
-                "text": "#1767de1b5e08"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
-                "line": 167,
-                "text": "#c84af8e17013"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/datasources/opentsdb/template-variables/index.md",
-            "range": {
-              "start": {
-                "line": 80,
-                "col": 1
-              },
-              "end": {
-                "line": 82,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.82,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 103,
-              "missing": 17
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "datasources"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/datasources/alertmanager/_index.md",
-                "line": 81,
-                "text": "#cf1c4ecfbf68"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
-                "line": 123,
-                "text": "#620aac6641dd"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/annotations/index.md",
-                "line": 95,
-                "text": "#1193393a7a22"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/aws-authentication/index.md",
-                "line": 97,
-                "text": "#1767de1b5e08"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
-                "line": 167,
-                "text": "#c84af8e17013"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/datasources/opentsdb/template-variables/index.md",
-            "range": {
-              "start": {
-                "line": 88,
-                "col": 1
-              },
-              "end": {
-                "line": 90,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.82,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 103,
-              "missing": 17
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "datasources"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/datasources/alertmanager/_index.md",
-                "line": 81,
-                "text": "#cf1c4ecfbf68"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
-                "line": 123,
-                "text": "#620aac6641dd"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/annotations/index.md",
-                "line": 95,
-                "text": "#1193393a7a22"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/aws-authentication/index.md",
-                "line": 97,
-                "text": "#1767de1b5e08"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
-                "line": 167,
-                "text": "#c84af8e17013"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/datasources/opentsdb/template-variables/index.md",
-            "range": {
-              "start": {
-                "line": 96,
-                "col": 1
-              },
-              "end": {
-                "line": 98,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.82,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 103,
-              "missing": 17
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "datasources"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/datasources/alertmanager/_index.md",
-                "line": 81,
-                "text": "#cf1c4ecfbf68"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
-                "line": 123,
-                "text": "#620aac6641dd"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/annotations/index.md",
-                "line": 95,
-                "text": "#1193393a7a22"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/aws-authentication/index.md",
-                "line": 97,
-                "text": "#1767de1b5e08"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
-                "line": 167,
-                "text": "#c84af8e17013"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/datasources/opentsdb/template-variables/index.md",
-            "range": {
-              "start": {
-                "line": 104,
-                "col": 1
-              },
-              "end": {
-                "line": 106,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.82,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 103,
-              "missing": 17
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "datasources"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/datasources/alertmanager/_index.md",
-                "line": 81,
-                "text": "#cf1c4ecfbf68"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
-                "line": 123,
-                "text": "#620aac6641dd"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/annotations/index.md",
-                "line": 95,
-                "text": "#1193393a7a22"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/aws-authentication/index.md",
-                "line": 97,
-                "text": "#1767de1b5e08"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
-                "line": 167,
-                "text": "#c84af8e17013"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/datasources/opentsdb/template-variables/index.md",
-            "range": {
-              "start": {
-                "line": 112,
-                "col": 1
-              },
-              "end": {
-                "line": 114,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.82,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 103,
-              "missing": 17
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "datasources"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/datasources/alertmanager/_index.md",
-                "line": 81,
-                "text": "#cf1c4ecfbf68"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
-                "line": 123,
-                "text": "#620aac6641dd"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/annotations/index.md",
-                "line": 95,
-                "text": "#1193393a7a22"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/aws-authentication/index.md",
-                "line": 97,
-                "text": "#1767de1b5e08"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
-                "line": 167,
-                "text": "#c84af8e17013"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/datasources/opentsdb/template-variables/index.md",
-            "range": {
-              "start": {
-                "line": 128,
-                "col": 1
-              },
-              "end": {
-                "line": 130,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.82,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 103,
-              "missing": 17
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "datasources"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/datasources/alertmanager/_index.md",
-                "line": 81,
-                "text": "#cf1c4ecfbf68"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
-                "line": 123,
-                "text": "#620aac6641dd"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/annotations/index.md",
-                "line": 95,
-                "text": "#1193393a7a22"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/aws-authentication/index.md",
-                "line": 97,
-                "text": "#1767de1b5e08"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
-                "line": 167,
-                "text": "#c84af8e17013"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/datasources/opentsdb/template-variables/index.md",
-            "range": {
-              "start": {
-                "line": 134,
-                "col": 1
-              },
-              "end": {
-                "line": 136,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.82,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 103,
-              "missing": 17
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "datasources"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/datasources/alertmanager/_index.md",
-                "line": 81,
-                "text": "#cf1c4ecfbf68"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
-                "line": 123,
-                "text": "#620aac6641dd"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/annotations/index.md",
-                "line": 95,
-                "text": "#1193393a7a22"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/aws-authentication/index.md",
-                "line": 97,
-                "text": "#1767de1b5e08"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
-                "line": 167,
-                "text": "#c84af8e17013"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/datasources/opentsdb/template-variables/index.md",
-            "range": {
-              "start": {
                 "line": 150,
                 "col": 1
               },
@@ -24984,61 +24519,6 @@
             "file": "docs/sources/datasources/prometheus/alerting/index.md",
             "range": {
               "start": {
-                "line": 174,
-                "col": 1
-              },
-              "end": {
-                "line": 176,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.78,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 102,
-              "missing": 17
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "datasources"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/datasources/alertmanager/_index.md",
-                "line": 81,
-                "text": "#cf1c4ecfbf68"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
-                "line": 123,
-                "text": "#620aac6641dd"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/annotations/index.md",
-                "line": 95,
-                "text": "#1193393a7a22"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/aws-authentication/index.md",
-                "line": 97,
-                "text": "#1767de1b5e08"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
-                "line": 167,
-                "text": "#c84af8e17013"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/datasources/prometheus/alerting/index.md",
-            "range": {
-              "start": {
                 "line": 190,
                 "col": 5
               },
@@ -25289,61 +24769,6 @@
                 "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
                 "line": 55,
                 "text": "#8f89a5615eba"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/datasources/prometheus/query-editor/_index.md",
-            "range": {
-              "start": {
-                "line": 260,
-                "col": 1
-              },
-              "end": {
-                "line": 262,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.78,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 102,
-              "missing": 17
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "datasources"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/datasources/alertmanager/_index.md",
-                "line": 81,
-                "text": "#cf1c4ecfbf68"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
-                "line": 123,
-                "text": "#620aac6641dd"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/annotations/index.md",
-                "line": 95,
-                "text": "#1193393a7a22"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/aws-authentication/index.md",
-                "line": 97,
-                "text": "#1767de1b5e08"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
-                "line": 167,
-                "text": "#c84af8e17013"
               }
             ]
           },
@@ -26139,61 +25564,6 @@
                 "file": "docs/sources/datasources/aws-cloudwatch/aws-authentication/index.md",
                 "line": 140,
                 "text": "#c9cdc51901f4"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/datasources/zipkin/template-variables/index.md",
-            "range": {
-              "start": {
-                "line": 74,
-                "col": 4
-              },
-              "end": {
-                "line": 76,
-                "col": 7
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.78,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 103,
-              "missing": 17
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "datasources"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/datasources/alertmanager/_index.md",
-                "line": 81,
-                "text": "#cf1c4ecfbf68"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/_index.md",
-                "line": 123,
-                "text": "#620aac6641dd"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/annotations/index.md",
-                "line": 95,
-                "text": "#1193393a7a22"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/aws-authentication/index.md",
-                "line": 97,
-                "text": "#1767de1b5e08"
-              },
-              {
-                "file": "docs/sources/datasources/aws-cloudwatch/configure/index.md",
-                "line": 167,
-                "text": "#c84af8e17013"
               }
             ]
           },
@@ -28484,61 +27854,6 @@
             "file": "docs/sources/setup-grafana/configure-access/configure-authentication/saml/saml-file/_index.md",
             "range": {
               "start": {
-                "line": 104,
-                "col": 1
-              },
-              "end": {
-                "line": 106,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.59,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 48,
-              "missing": 22
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "setup-grafana"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/setup-grafana/configure-access/configure-authentication/_index.md",
-                "line": 138,
-                "text": "#525efaf2329b"
-              },
-              {
-                "file": "docs/sources/setup-grafana/configure-access/configure-authentication/anonymous-auth/index.md",
-                "line": 45,
-                "text": "#ba5492640d3b"
-              },
-              {
-                "file": "docs/sources/setup-grafana/configure-access/configure-authentication/auth-proxy/index.md",
-                "line": 29,
-                "text": "#39d3942ea1c6"
-              },
-              {
-                "file": "docs/sources/setup-grafana/configure-access/configure-authentication/enhanced-ldap/index.md",
-                "line": 60,
-                "text": "#51fc12a106ed"
-              },
-              {
-                "file": "docs/sources/setup-grafana/configure-access/configure-authentication/entraid/index.md",
-                "line": 165,
-                "text": "#0c6594381644"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/setup-grafana/configure-access/configure-authentication/saml/saml-file/_index.md",
-            "range": {
-              "start": {
                 "line": 130,
                 "col": 4
               },
@@ -29182,63 +28497,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "docs/sources/setup-grafana/configure-grafana/configure-custom-branding/index.md",
-            "range": {
-              "start": {
-                "line": 167,
-                "col": 1
-              },
-              "end": {
-                "line": 175,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.59,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 48,
-              "missing": 22
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "setup-grafana"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/setup-grafana/configure-access/configure-authentication/_index.md",
-                "line": 138,
-                "text": "#525efaf2329b"
-              },
-              {
-                "file": "docs/sources/setup-grafana/configure-access/configure-authentication/anonymous-auth/index.md",
-                "line": 45,
-                "text": "#ba5492640d3b"
-              },
-              {
-                "file": "docs/sources/setup-grafana/configure-access/configure-authentication/auth-proxy/index.md",
-                "line": 29,
-                "text": "#39d3942ea1c6"
-              },
-              {
-                "file": "docs/sources/setup-grafana/configure-access/configure-authentication/enhanced-ldap/index.md",
-                "line": 60,
-                "text": "#51fc12a106ed"
-              },
-              {
-                "file": "docs/sources/setup-grafana/configure-access/configure-authentication/entraid/index.md",
-                "line": 165,
-                "text": "#0c6594381644"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "phrasing.purpose-clause",
@@ -29718,116 +28977,6 @@
             "file": "docs/sources/setup-grafana/set-up-grafana-monitoring.md",
             "range": {
               "start": {
-                "line": 52,
-                "col": 1
-              },
-              "end": {
-                "line": 57,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.65,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 49,
-              "missing": 22
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "setup-grafana"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/setup-grafana/configure-docker.md",
-                "line": 92,
-                "text": "#221a658f5f92"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-grafana-live.md",
-                "line": 282,
-                "text": "#c75de46ec86c"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-https.md",
-                "line": 50,
-                "text": "#25cdee305236"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-nats-for-high-availability.md",
-                "line": 80,
-                "text": "#559d077f8266"
-              },
-              {
-                "file": "docs/sources/setup-grafana/start-restart-grafana.md",
-                "line": 33,
-                "text": "#bbdd6d9e9bb2"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/setup-grafana/set-up-grafana-monitoring.md",
-            "range": {
-              "start": {
-                "line": 65,
-                "col": 4
-              },
-              "end": {
-                "line": 73,
-                "col": 7
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.65,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 49,
-              "missing": 22
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "setup-grafana"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/setup-grafana/configure-docker.md",
-                "line": 92,
-                "text": "#221a658f5f92"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-grafana-live.md",
-                "line": 282,
-                "text": "#c75de46ec86c"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-https.md",
-                "line": 50,
-                "text": "#25cdee305236"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-nats-for-high-availability.md",
-                "line": 80,
-                "text": "#559d077f8266"
-              },
-              {
-                "file": "docs/sources/setup-grafana/start-restart-grafana.md",
-                "line": 33,
-                "text": "#bbdd6d9e9bb2"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/setup-grafana/set-up-grafana-monitoring.md",
-            "range": {
-              "start": {
                 "line": 75,
                 "col": 4
               },
@@ -29883,281 +29032,6 @@
             "file": "docs/sources/setup-grafana/set-up-grafana-monitoring.md",
             "range": {
               "start": {
-                "line": 77,
-                "col": 4
-              },
-              "end": {
-                "line": 80,
-                "col": 7
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.65,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 49,
-              "missing": 22
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "setup-grafana"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/setup-grafana/configure-docker.md",
-                "line": 92,
-                "text": "#221a658f5f92"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-grafana-live.md",
-                "line": 282,
-                "text": "#c75de46ec86c"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-https.md",
-                "line": 50,
-                "text": "#25cdee305236"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-nats-for-high-availability.md",
-                "line": 80,
-                "text": "#559d077f8266"
-              },
-              {
-                "file": "docs/sources/setup-grafana/start-restart-grafana.md",
-                "line": 33,
-                "text": "#bbdd6d9e9bb2"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/setup-grafana/set-up-grafana-monitoring.md",
-            "range": {
-              "start": {
-                "line": 86,
-                "col": 4
-              },
-              "end": {
-                "line": 94,
-                "col": 7
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.65,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 49,
-              "missing": 22
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "setup-grafana"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/setup-grafana/configure-docker.md",
-                "line": 92,
-                "text": "#221a658f5f92"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-grafana-live.md",
-                "line": 282,
-                "text": "#c75de46ec86c"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-https.md",
-                "line": 50,
-                "text": "#25cdee305236"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-nats-for-high-availability.md",
-                "line": 80,
-                "text": "#559d077f8266"
-              },
-              {
-                "file": "docs/sources/setup-grafana/start-restart-grafana.md",
-                "line": 33,
-                "text": "#bbdd6d9e9bb2"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/setup-grafana/set-up-grafana-monitoring.md",
-            "range": {
-              "start": {
-                "line": 109,
-                "col": 4
-              },
-              "end": {
-                "line": 117,
-                "col": 7
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.65,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 49,
-              "missing": 22
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "setup-grafana"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/setup-grafana/configure-docker.md",
-                "line": 92,
-                "text": "#221a658f5f92"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-grafana-live.md",
-                "line": 282,
-                "text": "#c75de46ec86c"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-https.md",
-                "line": 50,
-                "text": "#25cdee305236"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-nats-for-high-availability.md",
-                "line": 80,
-                "text": "#559d077f8266"
-              },
-              {
-                "file": "docs/sources/setup-grafana/start-restart-grafana.md",
-                "line": 33,
-                "text": "#bbdd6d9e9bb2"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/setup-grafana/set-up-grafana-monitoring.md",
-            "range": {
-              "start": {
-                "line": 121,
-                "col": 4
-              },
-              "end": {
-                "line": 127,
-                "col": 7
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.65,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 49,
-              "missing": 22
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "setup-grafana"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/setup-grafana/configure-docker.md",
-                "line": 92,
-                "text": "#221a658f5f92"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-grafana-live.md",
-                "line": 282,
-                "text": "#c75de46ec86c"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-https.md",
-                "line": 50,
-                "text": "#25cdee305236"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-nats-for-high-availability.md",
-                "line": 80,
-                "text": "#559d077f8266"
-              },
-              {
-                "file": "docs/sources/setup-grafana/start-restart-grafana.md",
-                "line": 33,
-                "text": "#bbdd6d9e9bb2"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/setup-grafana/set-up-grafana-monitoring.md",
-            "range": {
-              "start": {
-                "line": 139,
-                "col": 4
-              },
-              "end": {
-                "line": 147,
-                "col": 7
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.65,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 49,
-              "missing": 22
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "setup-grafana"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/setup-grafana/configure-docker.md",
-                "line": 92,
-                "text": "#221a658f5f92"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-grafana-live.md",
-                "line": 282,
-                "text": "#c75de46ec86c"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-https.md",
-                "line": 50,
-                "text": "#25cdee305236"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-nats-for-high-availability.md",
-                "line": 80,
-                "text": "#559d077f8266"
-              },
-              {
-                "file": "docs/sources/setup-grafana/start-restart-grafana.md",
-                "line": 33,
-                "text": "#bbdd6d9e9bb2"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/setup-grafana/set-up-grafana-monitoring.md",
-            "range": {
-              "start": {
                 "line": 149,
                 "col": 4
               },
@@ -30206,61 +29080,6 @@
                 "file": "docs/sources/setup-grafana/sign-in-to-grafana.md",
                 "line": 23,
                 "text": "#5c367f5ef66a"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/setup-grafana/set-up-grafana-monitoring.md",
-            "range": {
-              "start": {
-                "line": 151,
-                "col": 4
-              },
-              "end": {
-                "line": 154,
-                "col": 7
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.65,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 49,
-              "missing": 22
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "setup-grafana"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/setup-grafana/configure-docker.md",
-                "line": 92,
-                "text": "#221a658f5f92"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-grafana-live.md",
-                "line": 282,
-                "text": "#c75de46ec86c"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-https.md",
-                "line": 50,
-                "text": "#25cdee305236"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-nats-for-high-availability.md",
-                "line": 80,
-                "text": "#559d077f8266"
-              },
-              {
-                "file": "docs/sources/setup-grafana/start-restart-grafana.md",
-                "line": 33,
-                "text": "#bbdd6d9e9bb2"
               }
             ]
           },
@@ -30317,61 +29136,6 @@
                 "file": "docs/sources/setup-grafana/configure-grafana/_index.md",
                 "line": 227,
                 "text": "#f3ddc17ae532"
-              }
-            ]
-          },
-          {
-            "file": "docs/sources/setup-grafana/set-up-grafana-monitoring.md",
-            "range": {
-              "start": {
-                "line": 160,
-                "col": 4
-              },
-              "end": {
-                "line": 169,
-                "col": 7
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.65,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 49,
-              "missing": 22
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "setup-grafana"
-            },
-            "evidence": [
-              {
-                "file": "docs/sources/setup-grafana/configure-docker.md",
-                "line": 92,
-                "text": "#221a658f5f92"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-grafana-live.md",
-                "line": 282,
-                "text": "#c75de46ec86c"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-https.md",
-                "line": 50,
-                "text": "#25cdee305236"
-              },
-              {
-                "file": "docs/sources/setup-grafana/set-up-nats-for-high-availability.md",
-                "line": 80,
-                "text": "#559d077f8266"
-              },
-              {
-                "file": "docs/sources/setup-grafana/start-restart-grafana.md",
-                "line": 33,
-                "text": "#bbdd6d9e9bb2"
               }
             ]
           }
@@ -30473,18 +29237,6 @@
               "sh": 44,
               "shell": 13,
               "console": 3
-            }
-          },
-          {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              61,
-              73
-            ],
-            "counts": {
-              "present": 9,
-              "missing": 7
             }
           },
           {
@@ -30755,21 +29507,6 @@
         ],
         "noClearConvention": [
           {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              15,
-              21,
-              27,
-              33,
-              42
-            ],
-            "counts": {
-              "present": 10,
-              "missing": 6
-            }
-          },
-          {
             "checkId": "shape.intro",
             "name": "Intro paragraph after the title",
             "lines": [
@@ -30959,23 +29696,6 @@
           }
         ],
         "noClearConvention": [
-          {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              21,
-              27,
-              33,
-              39,
-              45,
-              50,
-              62
-            ],
-            "counts": {
-              "present": 9,
-              "missing": 6
-            }
-          },
           {
             "checkId": "phrasing.purpose-clause",
             "name": "Purpose clause position",
@@ -31975,17 +30695,6 @@
         ],
         "noClearConvention": [
           {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              101
-            ],
-            "counts": {
-              "present": 18,
-              "missing": 7
-            }
-          },
-          {
             "checkId": "phrasing.purpose-clause",
             "name": "Purpose clause position",
             "lines": [
@@ -32384,18 +31093,6 @@
             }
           },
           {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              314,
-              342
-            ],
-            "counts": {
-              "present": 17,
-              "missing": 8
-            }
-          },
-          {
             "checkId": "phrasing.purpose-clause",
             "name": "Purpose clause position",
             "lines": [
@@ -32673,18 +31370,6 @@
         ],
         "noClearConvention": [
           {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              154,
-              160
-            ],
-            "counts": {
-              "present": 18,
-              "missing": 7
-            }
-          },
-          {
             "checkId": "phrasing.purpose-clause",
             "name": "Purpose clause position",
             "lines": [
@@ -32846,18 +31531,6 @@
         "warnings": [],
         "flags": [],
         "noClearConvention": [
-          {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              146,
-              173
-            ],
-            "counts": {
-              "present": 17,
-              "missing": 8
-            }
-          },
           {
             "checkId": "phrasing.purpose-clause",
             "name": "Purpose clause position",
@@ -33425,17 +32098,6 @@
           }
         ],
         "noClearConvention": [
-          {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              133
-            ],
-            "counts": {
-              "missing": 4,
-              "present": 4
-            }
-          },
           {
             "checkId": "phrasing.purpose-clause",
             "name": "Purpose clause position",

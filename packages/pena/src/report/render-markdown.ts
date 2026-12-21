@@ -24,6 +24,13 @@ import type {
 const MAX_DOC_TYPE_ROWS = 50;
 /** Most evidence links in one row cell per value (the JSON keeps more). */
 const MAX_EVIDENCE_LINKS = 3;
+/** The sentence shown once after the table that holds a report-only check. */
+export const REPORT_ONLY_SENTENCES: ReadonlyMap<string, string> = new Map([
+  [
+    "code.lang-tag",
+    "Tulis shows the language tag habit but never flags a block without a tag: leaving the tag off is often a fair choice for that block, and Tulis can't tell it from a slip.",
+  ],
+]);
 const TABLE_HEADER = [
   "| What | Your house style | Share | Uses | Docs | Examples |",
   "| --- | --- | --- | --- | --- | --- |",
@@ -197,6 +204,10 @@ function categorySections(report: HouseStyleReport): string[] {
       `## ${categoryTitle(category)}`,
       conventionTable(decided, report.settings.threshold),
     );
+    for (const d of decided) {
+      const sentence = REPORT_ONLY_SENTENCES.get(d.dimension);
+      if (sentence !== undefined) blocks.push(sentence);
+    }
   }
   if (tooFew > 0) {
     blocks.push(

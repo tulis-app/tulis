@@ -37,6 +37,7 @@
         {
           "dimension": "admonition.syntax",
           "status": "convention",
+          "reportOnly": false,
           "winner": "hugo-shortcode",
           "totalObservations": 1124,
           "docs": 356,
@@ -76,6 +77,7 @@
         {
           "dimension": "code.fence",
           "status": "convention",
+          "reportOnly": false,
           "winner": "backticks",
           "totalObservations": 5373,
           "docs": 669,
@@ -122,6 +124,7 @@
         {
           "dimension": "code.lang-name.csharp",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -140,6 +143,7 @@
         {
           "dimension": "code.lang-name.diff",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -165,6 +169,7 @@
         {
           "dimension": "code.lang-name.dockerfile",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -183,6 +188,7 @@
         {
           "dimension": "code.lang-name.go",
           "status": "convention",
+          "reportOnly": false,
           "winner": "go",
           "totalObservations": 68,
           "docs": 11,
@@ -229,6 +235,7 @@
         {
           "dimension": "code.lang-name.javascript",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -247,6 +254,7 @@
         {
           "dimension": "code.lang-name.markdown",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 11,
           "docs": 3,
@@ -265,6 +273,7 @@
         {
           "dimension": "code.lang-name.powershell",
           "status": "convention",
+          "reportOnly": false,
           "winner": "powershell",
           "totalObservations": 47,
           "docs": 12,
@@ -304,6 +313,7 @@
         {
           "dimension": "code.lang-name.protobuf",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 2,
@@ -329,6 +339,7 @@
         {
           "dimension": "code.lang-name.python",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -347,6 +358,7 @@
         {
           "dimension": "code.lang-name.shell",
           "status": "convention",
+          "reportOnly": false,
           "winner": "shell",
           "totalObservations": 2697,
           "docs": 301,
@@ -414,6 +426,7 @@
         {
           "dimension": "code.lang-name.text",
           "status": "convention",
+          "reportOnly": false,
           "winner": "none",
           "totalObservations": 164,
           "docs": 51,
@@ -460,6 +473,7 @@
         {
           "dimension": "code.lang-name.yaml",
           "status": "convention",
+          "reportOnly": false,
           "winner": "yaml",
           "totalObservations": 834,
           "docs": 221,
@@ -499,6 +513,7 @@
         {
           "dimension": "code.lang-tag",
           "status": "convention",
+          "reportOnly": true,
           "winner": "present",
           "totalObservations": 4248,
           "docs": 657,
@@ -545,6 +560,7 @@
         {
           "dimension": "code.shell-prompt",
           "status": "convention",
+          "reportOnly": false,
           "winner": "none",
           "totalObservations": 2572,
           "docs": 299,
@@ -584,6 +600,7 @@
         {
           "dimension": "heading.case.h1",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 720,
           "docs": 712,
@@ -651,6 +668,7 @@
         {
           "dimension": "heading.case.h2plus",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 6434,
           "docs": 760,
@@ -718,6 +736,7 @@
         {
           "dimension": "heading.end-punct",
           "status": "convention",
+          "reportOnly": false,
           "winner": "none",
           "totalObservations": 14196,
           "docs": 1726,
@@ -771,6 +790,7 @@
         {
           "dimension": "phrasing.purpose-clause",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1460,
           "docs": 425,
@@ -838,6 +858,7 @@
         {
           "dimension": "procedure.intro",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 167,
           "docs": 108,
@@ -905,6 +926,7 @@
         {
           "dimension": "procedure.numbering",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 295,
           "docs": 148,
@@ -972,6 +994,7 @@
         {
           "dimension": "procedure.step-end-punct",
           "status": "convention",
+          "reportOnly": false,
           "winner": "period",
           "totalObservations": 567,
           "docs": 122,
@@ -1018,6 +1041,7 @@
         {
           "dimension": "procedure.step-start",
           "status": "convention",
+          "reportOnly": false,
           "winner": "imperative",
           "totalObservations": 1003,
           "docs": 149,
@@ -1064,6 +1088,7 @@
         {
           "dimension": "shape.heading-skip",
           "status": "convention",
+          "reportOnly": false,
           "winner": "none",
           "totalObservations": 963,
           "docs": 963,
@@ -1110,6 +1135,7 @@
         {
           "dimension": "shape.intro",
           "status": "convention",
+          "reportOnly": false,
           "winner": "yes",
           "totalObservations": 1522,
           "docs": 1522,
@@ -1156,6 +1182,7 @@
         {
           "dimension": "term.3rdparty.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#3ff58133cb30",
           "totalObservations": 9,
           "docs": 8,
@@ -1195,6 +1222,7 @@
         {
           "dimension": "term.accesscontrol.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#bce56360af56",
           "totalObservations": 17,
           "docs": 10,
@@ -1234,6 +1262,7 @@
         {
           "dimension": "term.accesscontrol.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#bce56360af56",
           "totalObservations": 48,
           "docs": 33,
@@ -1273,6 +1302,7 @@
         {
           "dimension": "term.addon.noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 126,
           "docs": 51,
@@ -1340,6 +1370,7 @@
         {
           "dimension": "term.addon.verb",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 5,
@@ -1387,6 +1418,7 @@
         {
           "dimension": "term.allnew.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -1405,6 +1437,7 @@
         {
           "dimension": "term.allowlist.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 15,
           "docs": 6,
@@ -1459,6 +1492,7 @@
         {
           "dimension": "term.allowlist.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 13,
           "docs": 4,
@@ -1491,6 +1525,7 @@
         {
           "dimension": "term.alltime.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#c79ddf2b5ad4",
           "totalObservations": 7,
           "docs": 6,
@@ -1530,6 +1565,7 @@
         {
           "dimension": "term.antiaffinity.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "anti-affinity",
           "totalObservations": 17,
           "docs": 7,
@@ -1576,6 +1612,7 @@
         {
           "dimension": "term.antiaffinity.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "anti-affinity",
           "totalObservations": 36,
           "docs": 11,
@@ -1622,6 +1659,7 @@
         {
           "dimension": "term.asneeded.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#65bc6abf717e",
           "totalObservations": 34,
           "docs": 31,
@@ -1661,6 +1699,7 @@
         {
           "dimension": "term.atrest.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 20,
           "docs": 6,
@@ -1720,6 +1759,7 @@
         {
           "dimension": "term.atrest.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#ec1a5408a588",
           "totalObservations": 40,
           "docs": 14,
@@ -1759,6 +1799,7 @@
         {
           "dimension": "term.autocomplete",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -1777,6 +1818,7 @@
         {
           "dimension": "term.autocompletion",
           "status": "convention",
+          "reportOnly": false,
           "winner": "autocompletion",
           "totalObservations": 22,
           "docs": 8,
@@ -1823,6 +1865,7 @@
         {
           "dimension": "term.automaticallygenerated.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 1,
@@ -1841,6 +1884,7 @@
         {
           "dimension": "term.automaticallygenerated.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#d794014ab308",
           "totalObservations": 6,
           "docs": 5,
@@ -1880,6 +1924,7 @@
         {
           "dimension": "term.autoscaling.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 23,
           "docs": 13,
@@ -1950,6 +1995,7 @@
         {
           "dimension": "term.autoscaling.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "autoscaling",
           "totalObservations": 88,
           "docs": 25,
@@ -1996,6 +2042,7 @@
         {
           "dimension": "term.backend.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "backend",
           "totalObservations": 83,
           "docs": 23,
@@ -2049,6 +2096,7 @@
         {
           "dimension": "term.backend.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "backend",
           "totalObservations": 118,
           "docs": 36,
@@ -2095,6 +2143,7 @@
         {
           "dimension": "term.backoff.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "backoff",
           "totalObservations": 42,
           "docs": 13,
@@ -2141,6 +2190,7 @@
         {
           "dimension": "term.backup.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "backup",
           "totalObservations": 39,
           "docs": 17,
@@ -2187,6 +2237,7 @@
         {
           "dimension": "term.backup.verb",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 19,
           "docs": 12,
@@ -2250,6 +2301,7 @@
         {
           "dimension": "term.baremetal.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 7,
           "docs": 6,
@@ -2305,6 +2357,7 @@
         {
           "dimension": "term.baremetal.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -2323,6 +2376,7 @@
         {
           "dimension": "term.base64",
           "status": "convention",
+          "reportOnly": false,
           "winner": "base64",
           "totalObservations": 47,
           "docs": 22,
@@ -2376,6 +2430,7 @@
         {
           "dimension": "term.base64encoded.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 17,
           "docs": 11,
@@ -2443,6 +2498,7 @@
         {
           "dimension": "term.base64encoded.elsewhere",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 9,
           "docs": 8,
@@ -2505,6 +2561,7 @@
         {
           "dimension": "term.bestpractice.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -2530,6 +2587,7 @@
         {
           "dimension": "term.bestpractice.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#7a6282cf4423",
           "totalObservations": 41,
           "docs": 33,
@@ -2576,6 +2634,7 @@
         {
           "dimension": "term.bidirectional",
           "status": "convention",
+          "reportOnly": false,
           "winner": "bidirectional",
           "totalObservations": 6,
           "docs": 6,
@@ -2622,6 +2681,7 @@
         {
           "dimension": "term.brandnew.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -2640,6 +2700,7 @@
         {
           "dimension": "term.breakdown.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 16,
           "docs": 2,
@@ -2658,6 +2719,7 @@
         {
           "dimension": "term.breakout.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -2676,6 +2738,7 @@
         {
           "dimension": "term.breakout.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -2694,6 +2757,7 @@
         {
           "dimension": "term.buildup.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -2712,6 +2776,7 @@
         {
           "dimension": "term.builtin",
           "status": "convention",
+          "reportOnly": false,
           "winner": "built-in",
           "totalObservations": 186,
           "docs": 95,
@@ -2765,6 +2830,7 @@
         {
           "dimension": "term.callout.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "callout",
           "totalObservations": 13,
           "docs": 7,
@@ -2804,6 +2870,7 @@
         {
           "dimension": "term.callout.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#7de1bffb13df",
           "totalObservations": 5,
           "docs": 5,
@@ -2843,6 +2910,7 @@
         {
           "dimension": "term.camelcase",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 1,
@@ -2861,6 +2929,7 @@
         {
           "dimension": "term.caseinsensitive.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -2879,6 +2948,7 @@
         {
           "dimension": "term.caseinsensitive.elsewhere",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 9,
           "docs": 7,
@@ -2930,6 +3000,7 @@
         {
           "dimension": "term.casesensitive.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "case-sensitive",
           "totalObservations": 6,
           "docs": 6,
@@ -2976,6 +3047,7 @@
         {
           "dimension": "term.changelog",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -2994,6 +3066,7 @@
         {
           "dimension": "term.checkbox",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -3012,6 +3085,7 @@
         {
           "dimension": "term.checkin.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#086977782914",
           "totalObservations": 6,
           "docs": 5,
@@ -3051,6 +3125,7 @@
         {
           "dimension": "term.checkout.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 1,
@@ -3069,6 +3144,7 @@
         {
           "dimension": "term.checkout.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#2cd723e88a7f",
           "totalObservations": 24,
           "docs": 18,
@@ -3108,6 +3184,7 @@
         {
           "dimension": "term.cherrypick.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 2,
@@ -3133,6 +3210,7 @@
         {
           "dimension": "term.cherrypick.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 6,
           "docs": 2,
@@ -3151,6 +3229,7 @@
         {
           "dimension": "term.cleanup.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "cleanup",
           "totalObservations": 49,
           "docs": 30,
@@ -3204,6 +3283,7 @@
         {
           "dimension": "term.cleanup.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#0ef8e24130d9",
           "totalObservations": 132,
           "docs": 75,
@@ -3257,6 +3337,7 @@
         {
           "dimension": "term.cleartext",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 12,
           "docs": 7,
@@ -3312,6 +3393,7 @@
         {
           "dimension": "term.clickthrough.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -3330,6 +3412,7 @@
         {
           "dimension": "term.clientside.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "client-side",
           "totalObservations": 20,
           "docs": 10,
@@ -3376,6 +3459,7 @@
         {
           "dimension": "term.clientside.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 13,
           "docs": 4,
@@ -3401,6 +3485,7 @@
         {
           "dimension": "term.cloudnative.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#7c50499b3dcc",
           "totalObservations": 31,
           "docs": 16,
@@ -3447,6 +3532,7 @@
         {
           "dimension": "term.cloudnative.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 2,
@@ -3465,6 +3551,7 @@
         {
           "dimension": "term.codebase",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 12,
           "docs": 8,
@@ -3520,6 +3607,7 @@
         {
           "dimension": "term.colocate",
           "status": "convention",
+          "reportOnly": false,
           "winner": "co-locate",
           "totalObservations": 31,
           "docs": 14,
@@ -3566,6 +3654,7 @@
         {
           "dimension": "term.commaseparated.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 34,
           "docs": 19,
@@ -3633,6 +3722,7 @@
         {
           "dimension": "term.commaseparated.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -3651,6 +3741,7 @@
         {
           "dimension": "term.commonlyused.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#f1ee16e64e83",
           "totalObservations": 7,
           "docs": 7,
@@ -3690,6 +3781,7 @@
         {
           "dimension": "term.commonlyused.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#f1ee16e64e83",
           "totalObservations": 6,
           "docs": 6,
@@ -3729,6 +3821,7 @@
         {
           "dimension": "term.coordinate",
           "status": "convention",
+          "reportOnly": false,
           "winner": "coordinate",
           "totalObservations": 41,
           "docs": 26,
@@ -3775,6 +3868,7 @@
         {
           "dimension": "term.crashloop",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 10,
           "docs": 8,
@@ -3834,6 +3928,7 @@
         {
           "dimension": "term.datacenter",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 5,
@@ -3859,6 +3954,7 @@
         {
           "dimension": "term.dataloss.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#44f8c4465e4a",
           "totalObservations": 6,
           "docs": 6,
@@ -3898,6 +3994,7 @@
         {
           "dimension": "term.dataplane.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 6,
           "docs": 1,
@@ -3923,6 +4020,7 @@
         {
           "dimension": "term.dataplane.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#7225a08be0c6",
           "totalObservations": 9,
           "docs": 5,
@@ -3969,6 +4067,7 @@
         {
           "dimension": "term.dataset",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -3987,6 +4086,7 @@
         {
           "dimension": "term.datasource.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 3,
@@ -4005,6 +4105,7 @@
         {
           "dimension": "term.datasource.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#40c265bedde3",
           "totalObservations": 26,
           "docs": 8,
@@ -4051,6 +4152,7 @@
         {
           "dimension": "term.datastore",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 11,
           "docs": 6,
@@ -4076,6 +4178,7 @@
         {
           "dimension": "term.datatype",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 3,
@@ -4094,6 +4197,7 @@
         {
           "dimension": "term.daterange.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -4112,6 +4216,7 @@
         {
           "dimension": "term.datetime.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -4130,6 +4235,7 @@
         {
           "dimension": "term.denylist.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -4148,6 +4254,7 @@
         {
           "dimension": "term.dockerhub",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#1f6b8212fdab",
           "totalObservations": 12,
           "docs": 8,
@@ -4187,6 +4294,7 @@
         {
           "dimension": "term.doublecheck.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -4205,6 +4313,7 @@
         {
           "dimension": "term.doublequote.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -4223,6 +4332,7 @@
         {
           "dimension": "term.doublequote.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 2,
@@ -4241,6 +4351,7 @@
         {
           "dimension": "term.drilldown.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -4259,6 +4370,7 @@
         {
           "dimension": "term.dropdown.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 6,
           "docs": 2,
@@ -4284,6 +4396,7 @@
         {
           "dimension": "term.dropin.noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 7,
           "docs": 5,
@@ -4334,6 +4447,7 @@
         {
           "dimension": "term.dryrun.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 15,
           "docs": 5,
@@ -4385,6 +4499,7 @@
         {
           "dimension": "term.dryrun.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "dry-run",
           "totalObservations": 9,
           "docs": 5,
@@ -4431,6 +4546,7 @@
         {
           "dimension": "term.edgecase.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -4449,6 +4565,7 @@
         {
           "dimension": "term.edgecase.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -4467,6 +4584,7 @@
         {
           "dimension": "term.email",
           "status": "convention",
+          "reportOnly": false,
           "winner": "email",
           "totalObservations": 19,
           "docs": 13,
@@ -4506,6 +4624,7 @@
         {
           "dimension": "term.enduser.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 12,
           "docs": 9,
@@ -4569,6 +4688,7 @@
         {
           "dimension": "term.enduser.elsewhere",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 22,
           "docs": 18,
@@ -4632,6 +4752,7 @@
         {
           "dimension": "term.entrypoint",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 12,
           "docs": 8,
@@ -4691,6 +4812,7 @@
         {
           "dimension": "term.failover.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -4709,6 +4831,7 @@
         {
           "dimension": "term.failover.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -4734,6 +4857,7 @@
         {
           "dimension": "term.fallback.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "fallback",
           "totalObservations": 15,
           "docs": 14,
@@ -4773,6 +4897,7 @@
         {
           "dimension": "term.fallback.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#d15d1c46d351",
           "totalObservations": 51,
           "docs": 38,
@@ -4819,6 +4944,7 @@
         {
           "dimension": "term.fanout.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 1,
@@ -4837,6 +4963,7 @@
         {
           "dimension": "term.featureflag.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#fe888396877c",
           "totalObservations": 23,
           "docs": 16,
@@ -4876,6 +5003,7 @@
         {
           "dimension": "term.filename",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 55,
           "docs": 26,
@@ -4943,6 +5071,7 @@
         {
           "dimension": "term.filepath",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#3621eec234ac",
           "totalObservations": 13,
           "docs": 13,
@@ -4982,6 +5111,7 @@
         {
           "dimension": "term.filesystem",
           "status": "convention",
+          "reportOnly": false,
           "winner": "filesystem",
           "totalObservations": 235,
           "docs": 79,
@@ -5028,6 +5158,7 @@
         {
           "dimension": "term.finegrained.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "fine-grained",
           "totalObservations": 32,
           "docs": 25,
@@ -5067,6 +5198,7 @@
         {
           "dimension": "term.finegrained.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -5085,6 +5217,7 @@
         {
           "dimension": "term.frontend.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "frontend",
           "totalObservations": 44,
           "docs": 11,
@@ -5131,6 +5264,7 @@
         {
           "dimension": "term.frontend.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "frontend",
           "totalObservations": 29,
           "docs": 18,
@@ -5184,6 +5318,7 @@
         {
           "dimension": "term.frontmatter.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -5209,6 +5344,7 @@
         {
           "dimension": "term.frontmatter.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#b110833a6a3e",
           "totalObservations": 35,
           "docs": 13,
@@ -5255,6 +5391,7 @@
         {
           "dimension": "term.fullyqualified.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 22,
           "docs": 12,
@@ -5314,6 +5451,7 @@
         {
           "dimension": "term.fullyqualified.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 2,
@@ -5339,6 +5477,7 @@
         {
           "dimension": "term.generalpurpose.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -5357,6 +5496,7 @@
         {
           "dimension": "term.generalpurpose.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -5375,6 +5515,7 @@
         {
           "dimension": "term.groupid",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#a8f6a07cc7cf",
           "totalObservations": 18,
           "docs": 6,
@@ -5414,6 +5555,7 @@
         {
           "dimension": "term.handoff.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -5432,6 +5574,7 @@
         {
           "dimension": "term.handoff.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -5450,6 +5593,7 @@
         {
           "dimension": "term.hardcode.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -5475,6 +5619,7 @@
         {
           "dimension": "term.hardcode.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -5507,6 +5652,7 @@
         {
           "dimension": "term.healthcheck.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#753ed007e6df",
           "totalObservations": 27,
           "docs": 14,
@@ -5560,6 +5706,7 @@
         {
           "dimension": "term.healthcheck.elsewhere",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 46,
           "docs": 19,
@@ -5623,6 +5770,7 @@
         {
           "dimension": "term.highavailability.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 14,
           "docs": 11,
@@ -5686,6 +5834,7 @@
         {
           "dimension": "term.highavailability.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#df6d8e17792d",
           "totalObservations": 15,
           "docs": 12,
@@ -5732,6 +5881,7 @@
         {
           "dimension": "term.highcardinality.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -5750,6 +5900,7 @@
         {
           "dimension": "term.higherlevel.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 16,
           "docs": 12,
@@ -5817,6 +5968,7 @@
         {
           "dimension": "term.higherlevel.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -5835,6 +5987,7 @@
         {
           "dimension": "term.highlevel.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 16,
           "docs": 15,
@@ -5902,6 +6055,7 @@
         {
           "dimension": "term.highlevel.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#15ecadd4df25",
           "totalObservations": 8,
           "docs": 8,
@@ -5941,6 +6095,7 @@
         {
           "dimension": "term.highlyavailable.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#8c27d16727d6",
           "totalObservations": 22,
           "docs": 12,
@@ -5987,6 +6142,7 @@
         {
           "dimension": "term.highlyavailable.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#8c27d16727d6",
           "totalObservations": 7,
           "docs": 6,
@@ -6033,6 +6189,7 @@
         {
           "dimension": "term.highperformance.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 5,
@@ -6058,6 +6215,7 @@
         {
           "dimension": "term.highperformance.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -6076,6 +6234,7 @@
         {
           "dimension": "term.hightraffic.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -6094,6 +6253,7 @@
         {
           "dimension": "term.hightraffic.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -6112,6 +6272,7 @@
         {
           "dimension": "term.homepage",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -6130,6 +6291,7 @@
         {
           "dimension": "term.hostname",
           "status": "convention",
+          "reportOnly": false,
           "winner": "hostname",
           "totalObservations": 146,
           "docs": 52,
@@ -6176,6 +6338,7 @@
         {
           "dimension": "term.howto.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#11e316cbc95e",
           "totalObservations": 569,
           "docs": 327,
@@ -6215,6 +6378,7 @@
         {
           "dimension": "term.humanreadable.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 9,
           "docs": 8,
@@ -6270,6 +6434,7 @@
         {
           "dimension": "term.humanreadable.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 5,
@@ -6295,6 +6460,7 @@
         {
           "dimension": "term.indepth.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 5,
@@ -6320,6 +6486,7 @@
         {
           "dimension": "term.indepth.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -6338,6 +6505,7 @@
         {
           "dimension": "term.inprogress.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 6,
           "docs": 4,
@@ -6363,6 +6531,7 @@
         {
           "dimension": "term.inprogress.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#2b6b853c9e59",
           "totalObservations": 10,
           "docs": 10,
@@ -6402,6 +6571,7 @@
         {
           "dimension": "term.instancetype.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 2,
@@ -6420,6 +6590,7 @@
         {
           "dimension": "term.inuse.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 16,
           "docs": 12,
@@ -6483,6 +6654,7 @@
         {
           "dimension": "term.inuse.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#64c6c17ec05d",
           "totalObservations": 42,
           "docs": 35,
@@ -6529,6 +6701,7 @@
         {
           "dimension": "term.iso8601",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 1,
@@ -6547,6 +6720,7 @@
         {
           "dimension": "term.keyfile",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#49fa4f610a5b",
           "totalObservations": 10,
           "docs": 8,
@@ -6600,6 +6774,7 @@
         {
           "dimension": "term.keypair.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 3,
@@ -6618,6 +6793,7 @@
         {
           "dimension": "term.keypair.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#9c4aaf060bce",
           "totalObservations": 14,
           "docs": 7,
@@ -6664,6 +6840,7 @@
         {
           "dimension": "term.keyvalue.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "key-value",
           "totalObservations": 38,
           "docs": 22,
@@ -6710,6 +6887,7 @@
         {
           "dimension": "term.keyvalue.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -6728,6 +6906,7 @@
         {
           "dimension": "term.kickoff.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -6746,6 +6925,7 @@
         {
           "dimension": "term.layout.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "layout",
           "totalObservations": 17,
           "docs": 8,
@@ -6785,6 +6965,7 @@
         {
           "dimension": "term.layout.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -6803,6 +6984,7 @@
         {
           "dimension": "term.leastprivilege.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 9,
           "docs": 7,
@@ -6858,6 +7040,7 @@
         {
           "dimension": "term.leastprivilege.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#5b9cc3a4da68",
           "totalObservations": 9,
           "docs": 8,
@@ -6897,6 +7080,7 @@
         {
           "dimension": "term.lefthand.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -6915,6 +7099,7 @@
         {
           "dimension": "term.lifecycle",
           "status": "convention",
+          "reportOnly": false,
           "winner": "lifecycle",
           "totalObservations": 190,
           "docs": 82,
@@ -6961,6 +7146,7 @@
         {
           "dimension": "term.lightweight",
           "status": "convention",
+          "reportOnly": false,
           "winner": "lightweight",
           "totalObservations": 16,
           "docs": 14,
@@ -7000,6 +7186,7 @@
         {
           "dimension": "term.loadbalancer.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#7a34bf90b5e9",
           "totalObservations": 90,
           "docs": 19,
@@ -7053,6 +7240,7 @@
         {
           "dimension": "term.loadbalancer.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#7a34bf90b5e9",
           "totalObservations": 169,
           "docs": 51,
@@ -7106,6 +7294,7 @@
         {
           "dimension": "term.loadbalancing.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#fb6e3b94cf5e",
           "totalObservations": 45,
           "docs": 15,
@@ -7152,6 +7341,7 @@
         {
           "dimension": "term.loadbalancing.elsewhere",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 24,
           "docs": 19,
@@ -7218,6 +7408,7 @@
         {
           "dimension": "term.localhost",
           "status": "convention",
+          "reportOnly": false,
           "winner": "localhost",
           "totalObservations": 25,
           "docs": 15,
@@ -7264,6 +7455,7 @@
         {
           "dimension": "term.lockfile",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 1,
@@ -7282,6 +7474,7 @@
         {
           "dimension": "term.login.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "login",
           "totalObservations": 9,
           "docs": 6,
@@ -7328,6 +7521,7 @@
         {
           "dimension": "term.login.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#7f0348c1e2dd",
           "totalObservations": 7,
           "docs": 6,
@@ -7367,6 +7561,7 @@
         {
           "dimension": "term.logon.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -7385,6 +7580,7 @@
         {
           "dimension": "term.logon.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -7403,6 +7599,7 @@
         {
           "dimension": "term.logonly.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -7421,6 +7618,7 @@
         {
           "dimension": "term.longrunning.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "long-running",
           "totalObservations": 6,
           "docs": 6,
@@ -7467,6 +7665,7 @@
         {
           "dimension": "term.longrunning.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -7485,6 +7684,7 @@
         {
           "dimension": "term.longstanding",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -7503,6 +7703,7 @@
         {
           "dimension": "term.longterm.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 10,
           "docs": 8,
@@ -7565,6 +7766,7 @@
         {
           "dimension": "term.longterm.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -7583,6 +7785,7 @@
         {
           "dimension": "term.lookup.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "lookup",
           "totalObservations": 25,
           "docs": 18,
@@ -7622,6 +7825,7 @@
         {
           "dimension": "term.lookup.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#a973a2796d13",
           "totalObservations": 22,
           "docs": 19,
@@ -7668,6 +7872,7 @@
         {
           "dimension": "term.lowercase.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "lowercase",
           "totalObservations": 13,
           "docs": 7,
@@ -7714,6 +7919,7 @@
         {
           "dimension": "term.lowercase.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 5,
@@ -7739,6 +7945,7 @@
         {
           "dimension": "term.lowlatency.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -7764,6 +7971,7 @@
         {
           "dimension": "term.lowlatency.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -7782,6 +7990,7 @@
         {
           "dimension": "term.lowlevel.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 5,
@@ -7807,6 +8016,7 @@
         {
           "dimension": "term.lowlevel.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -7825,6 +8035,7 @@
         {
           "dimension": "term.lowrisk.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -7843,6 +8054,7 @@
         {
           "dimension": "term.lowrisk.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -7861,6 +8073,7 @@
         {
           "dimension": "term.machinereadable.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 5,
@@ -7908,6 +8121,7 @@
         {
           "dimension": "term.machinereadable.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -7926,6 +8140,7 @@
         {
           "dimension": "term.makeup.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#481df0ab8e0c",
           "totalObservations": 13,
           "docs": 13,
@@ -7965,6 +8180,7 @@
         {
           "dimension": "term.manuallytriggered.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -7983,6 +8199,7 @@
         {
           "dimension": "term.metadata.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "metadata",
           "totalObservations": 45,
           "docs": 18,
@@ -8022,6 +8239,7 @@
         {
           "dimension": "term.metadata.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "metadata",
           "totalObservations": 102,
           "docs": 45,
@@ -8068,6 +8286,7 @@
         {
           "dimension": "term.mountpoint",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#00824c35dba2",
           "totalObservations": 8,
           "docs": 8,
@@ -8107,6 +8326,7 @@
         {
           "dimension": "term.multidimensional",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -8125,6 +8345,7 @@
         {
           "dimension": "term.multiline",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 6,
           "docs": 4,
@@ -8143,6 +8364,7 @@
         {
           "dimension": "term.multipart",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -8161,6 +8383,7 @@
         {
           "dimension": "term.multitenant",
           "status": "convention",
+          "reportOnly": false,
           "winner": "multi-tenant",
           "totalObservations": 15,
           "docs": 7,
@@ -8207,6 +8430,7 @@
         {
           "dimension": "term.multiversion",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -8225,6 +8449,7 @@
         {
           "dimension": "term.nameserver",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 10,
           "docs": 3,
@@ -8250,6 +8475,7 @@
         {
           "dimension": "term.newlyadded.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 4,
@@ -8268,6 +8494,7 @@
         {
           "dimension": "term.newlycreated.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#2afa42c19773",
           "totalObservations": 26,
           "docs": 21,
@@ -8314,6 +8541,7 @@
         {
           "dimension": "term.nextgeneration.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -8332,6 +8560,7 @@
         {
           "dimension": "term.nonempty",
           "status": "convention",
+          "reportOnly": false,
           "winner": "non-empty",
           "totalObservations": 22,
           "docs": 15,
@@ -8378,6 +8607,7 @@
         {
           "dimension": "term.nonexistent",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 6,
           "docs": 4,
@@ -8403,6 +8633,7 @@
         {
           "dimension": "term.nonzero",
           "status": "convention",
+          "reportOnly": false,
           "winner": "non-zero",
           "totalObservations": 25,
           "docs": 16,
@@ -8449,6 +8680,7 @@
         {
           "dimension": "term.oftentimes",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -8467,6 +8699,7 @@
         {
           "dimension": "term.ondemand.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -8485,6 +8718,7 @@
         {
           "dimension": "term.ondemand.elsewhere",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 7,
           "docs": 7,
@@ -8540,6 +8774,7 @@
         {
           "dimension": "term.ongoing",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 10,
           "docs": 10,
@@ -8599,6 +8834,7 @@
         {
           "dimension": "term.opensource.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 24,
           "docs": 21,
@@ -8666,6 +8902,7 @@
         {
           "dimension": "term.opensource.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#1ae64990e804",
           "totalObservations": 8,
           "docs": 6,
@@ -8712,6 +8949,7 @@
         {
           "dimension": "term.optin.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -8730,6 +8968,7 @@
         {
           "dimension": "term.optin.verb",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 12,
           "docs": 9,
@@ -8793,6 +9032,7 @@
         {
           "dimension": "term.optout.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -8811,6 +9051,7 @@
         {
           "dimension": "term.optout.verb",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 19,
           "docs": 14,
@@ -8878,6 +9119,7 @@
         {
           "dimension": "term.outdated",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 7,
           "docs": 6,
@@ -8929,6 +9171,7 @@
         {
           "dimension": "term.overprovisioned",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -8954,6 +9197,7 @@
         {
           "dimension": "term.overprovisioning",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 2,
@@ -8972,6 +9216,7 @@
         {
           "dimension": "term.oversubscription",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -8990,6 +9235,7 @@
         {
           "dimension": "term.partway",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -9008,6 +9254,7 @@
         {
           "dimension": "term.passthrough.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -9026,6 +9273,7 @@
         {
           "dimension": "term.perfield.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -9044,6 +9292,7 @@
         {
           "dimension": "term.perminute.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 3,
@@ -9062,6 +9311,7 @@
         {
           "dimension": "term.perrequest.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -9080,6 +9330,7 @@
         {
           "dimension": "term.peruser.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -9098,6 +9349,7 @@
         {
           "dimension": "term.peruser.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -9116,6 +9368,7 @@
         {
           "dimension": "term.pickup.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#b771b19589eb",
           "totalObservations": 16,
           "docs": 13,
@@ -9162,6 +9415,7 @@
         {
           "dimension": "term.plaintext.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 15,
           "docs": 8,
@@ -9224,6 +9478,7 @@
         {
           "dimension": "term.plaintext.elsewhere",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 9,
           "docs": 7,
@@ -9283,6 +9538,7 @@
         {
           "dimension": "term.podlevel.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "pod-level",
           "totalObservations": 168,
           "docs": 46,
@@ -9329,6 +9585,7 @@
         {
           "dimension": "term.podlevel.elsewhere",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 22,
           "docs": 14,
@@ -9388,6 +9645,7 @@
         {
           "dimension": "term.popup.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -9406,6 +9664,7 @@
         {
           "dimension": "term.prebuilt",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -9431,6 +9690,7 @@
         {
           "dimension": "term.predefined",
           "status": "convention",
+          "reportOnly": false,
           "winner": "predefined",
           "totalObservations": 11,
           "docs": 10,
@@ -9477,6 +9737,7 @@
         {
           "dimension": "term.preexisting",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 4,
@@ -9495,6 +9756,7 @@
         {
           "dimension": "term.prefilter",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 2,
@@ -9520,6 +9782,7 @@
         {
           "dimension": "term.preflight",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 29,
           "docs": 11,
@@ -9587,6 +9850,7 @@
         {
           "dimension": "term.prerelease",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -9605,6 +9869,7 @@
         {
           "dimension": "term.prerequisite",
           "status": "convention",
+          "reportOnly": false,
           "winner": "prerequisite",
           "totalObservations": 32,
           "docs": 24,
@@ -9644,6 +9909,7 @@
         {
           "dimension": "term.preset",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 3,
@@ -9662,6 +9928,7 @@
         {
           "dimension": "term.publicfacing.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -9680,6 +9947,7 @@
         {
           "dimension": "term.publickey.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#f569a86d3c2c",
           "totalObservations": 12,
           "docs": 10,
@@ -9726,6 +9994,7 @@
         {
           "dimension": "term.publickey.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#f569a86d3c2c",
           "totalObservations": 16,
           "docs": 8,
@@ -9765,6 +10034,7 @@
         {
           "dimension": "term.quickstart",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 12,
           "docs": 10,
@@ -9824,6 +10094,7 @@
         {
           "dimension": "term.randomlygenerated.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -9842,6 +10113,7 @@
         {
           "dimension": "term.randomlygenerated.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -9860,6 +10132,7 @@
         {
           "dimension": "term.readback.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -9878,6 +10151,7 @@
         {
           "dimension": "term.readonly.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "read-only",
           "totalObservations": 49,
           "docs": 29,
@@ -9924,6 +10198,7 @@
         {
           "dimension": "term.readonly.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "read-only",
           "totalObservations": 32,
           "docs": 15,
@@ -9977,6 +10252,7 @@
         {
           "dimension": "term.realtime.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 5,
@@ -10002,6 +10278,7 @@
         {
           "dimension": "term.realworld.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 7,
           "docs": 6,
@@ -10053,6 +10330,7 @@
         {
           "dimension": "term.realworld.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -10078,6 +10356,7 @@
         {
           "dimension": "term.reapply",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -10096,6 +10375,7 @@
         {
           "dimension": "term.recheck",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -10114,6 +10394,7 @@
         {
           "dimension": "term.recreate",
           "status": "convention",
+          "reportOnly": false,
           "winner": "recreate",
           "totalObservations": 111,
           "docs": 63,
@@ -10160,6 +10441,7 @@
         {
           "dimension": "term.redhat",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -10178,6 +10460,7 @@
         {
           "dimension": "term.refetch",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -10196,6 +10479,7 @@
         {
           "dimension": "term.reinitialize",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -10214,6 +10498,7 @@
         {
           "dimension": "term.reinstall",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -10232,6 +10517,7 @@
         {
           "dimension": "term.reopen",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 2,
@@ -10250,6 +10536,7 @@
         {
           "dimension": "term.reorder",
           "status": "convention",
+          "reportOnly": false,
           "winner": "reorder",
           "totalObservations": 8,
           "docs": 6,
@@ -10296,6 +10583,7 @@
         {
           "dimension": "term.rerun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "re-run",
           "totalObservations": 11,
           "docs": 11,
@@ -10342,6 +10630,7 @@
         {
           "dimension": "term.resourcetype.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#35e1c63be11a",
           "totalObservations": 12,
           "docs": 9,
@@ -10381,6 +10670,7 @@
         {
           "dimension": "term.resourcetype.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#35e1c63be11a",
           "totalObservations": 113,
           "docs": 56,
@@ -10420,6 +10710,7 @@
         {
           "dimension": "term.resync",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -10445,6 +10736,7 @@
         {
           "dimension": "term.reusable",
           "status": "convention",
+          "reportOnly": false,
           "winner": "reusable",
           "totalObservations": 11,
           "docs": 9,
@@ -10484,6 +10776,7 @@
         {
           "dimension": "term.reuse",
           "status": "convention",
+          "reportOnly": false,
           "winner": "reuse",
           "totalObservations": 39,
           "docs": 33,
@@ -10530,6 +10823,7 @@
         {
           "dimension": "term.rewrite",
           "status": "convention",
+          "reportOnly": false,
           "winner": "rewrite",
           "totalObservations": 19,
           "docs": 9,
@@ -10576,6 +10870,7 @@
         {
           "dimension": "term.righthand.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -10594,6 +10889,7 @@
         {
           "dimension": "term.rollback.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "rollback",
           "totalObservations": 33,
           "docs": 16,
@@ -10633,6 +10929,7 @@
         {
           "dimension": "term.rollback.verb",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 48,
           "docs": 18,
@@ -10696,6 +10993,7 @@
         {
           "dimension": "term.rollout.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "rollout",
           "totalObservations": 149,
           "docs": 31,
@@ -10742,6 +11040,7 @@
         {
           "dimension": "term.rollout.verb",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 26,
           "docs": 14,
@@ -10801,6 +11100,7 @@
         {
           "dimension": "term.rollup.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -10819,6 +11119,7 @@
         {
           "dimension": "term.rootcause.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -10837,6 +11138,7 @@
         {
           "dimension": "term.rootlevel.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -10855,6 +11157,7 @@
         {
           "dimension": "term.ruleset",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -10873,6 +11176,7 @@
         {
           "dimension": "term.runtime.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "runtime",
           "totalObservations": 184,
           "docs": 89,
@@ -10912,6 +11216,7 @@
         {
           "dimension": "term.runtime.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "runtime",
           "totalObservations": 379,
           "docs": 132,
@@ -10958,6 +11263,7 @@
         {
           "dimension": "term.scaledown.noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 8,
           "docs": 5,
@@ -11012,6 +11318,7 @@
         {
           "dimension": "term.scaledown.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#eb43c94b3db2",
           "totalObservations": 52,
           "docs": 20,
@@ -11051,6 +11358,7 @@
         {
           "dimension": "term.scaleup.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 2,
@@ -11076,6 +11384,7 @@
         {
           "dimension": "term.scaleup.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#5fbf7a9d604e",
           "totalObservations": 36,
           "docs": 16,
@@ -11115,6 +11424,7 @@
         {
           "dimension": "term.secondlevel.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 2,
@@ -11133,6 +11443,7 @@
         {
           "dimension": "term.selfsigned.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "self-signed",
           "totalObservations": 14,
           "docs": 12,
@@ -11179,6 +11490,7 @@
         {
           "dimension": "term.selfsigned.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 4,
@@ -11204,6 +11516,7 @@
         {
           "dimension": "term.serverside.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "server-side",
           "totalObservations": 82,
           "docs": 21,
@@ -11250,6 +11563,7 @@
         {
           "dimension": "term.serverside.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "server-side",
           "totalObservations": 22,
           "docs": 12,
@@ -11296,6 +11610,7 @@
         {
           "dimension": "term.servicelevel.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -11314,6 +11629,7 @@
         {
           "dimension": "term.setup.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "setup",
           "totalObservations": 67,
           "docs": 48,
@@ -11367,6 +11683,7 @@
         {
           "dimension": "term.setup.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#ec153694483b",
           "totalObservations": 207,
           "docs": 111,
@@ -11420,6 +11737,7 @@
         {
           "dimension": "term.sha1",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 1,
@@ -11438,6 +11756,7 @@
         {
           "dimension": "term.sha256",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 6,
           "docs": 5,
@@ -11489,6 +11808,7 @@
         {
           "dimension": "term.shortlived.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "short-lived",
           "totalObservations": 15,
           "docs": 9,
@@ -11535,6 +11855,7 @@
         {
           "dimension": "term.shortlived.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "short-lived",
           "totalObservations": 6,
           "docs": 6,
@@ -11574,6 +11895,7 @@
         {
           "dimension": "term.shutdown.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "shutdown",
           "totalObservations": 118,
           "docs": 21,
@@ -11620,6 +11942,7 @@
         {
           "dimension": "term.shutdown.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#53a25cb61867",
           "totalObservations": 52,
           "docs": 25,
@@ -11666,6 +11989,7 @@
         {
           "dimension": "term.sidebar",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 8,
           "docs": 3,
@@ -11691,6 +12015,7 @@
         {
           "dimension": "term.sideeffect.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -11709,6 +12034,7 @@
         {
           "dimension": "term.sideeffect.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#7106fc2760fb",
           "totalObservations": 37,
           "docs": 12,
@@ -11755,6 +12081,7 @@
         {
           "dimension": "term.signin.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 2,
@@ -11773,6 +12100,7 @@
         {
           "dimension": "term.signoff.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 1,
@@ -11791,6 +12119,7 @@
         {
           "dimension": "term.signoff.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -11809,6 +12138,7 @@
         {
           "dimension": "term.signup.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 1,
@@ -11827,6 +12157,7 @@
         {
           "dimension": "term.singleinstance.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "single-instance",
           "totalObservations": 8,
           "docs": 5,
@@ -11873,6 +12204,7 @@
         {
           "dimension": "term.singleinstance.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#0487cb3528a1",
           "totalObservations": 8,
           "docs": 7,
@@ -11912,6 +12244,7 @@
         {
           "dimension": "term.singleline.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -11930,6 +12263,7 @@
         {
           "dimension": "term.singleline.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -11948,6 +12282,7 @@
         {
           "dimension": "term.singleresource.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 6,
           "docs": 3,
@@ -11973,6 +12308,7 @@
         {
           "dimension": "term.singleresource.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 4,
@@ -11991,6 +12327,7 @@
         {
           "dimension": "term.singletenant.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 1,
@@ -12009,6 +12346,7 @@
         {
           "dimension": "term.slowdown.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -12027,6 +12365,7 @@
         {
           "dimension": "term.slowdown.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -12045,6 +12384,7 @@
         {
           "dimension": "term.speedup.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 1,
@@ -12063,6 +12403,7 @@
         {
           "dimension": "term.speedup.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#9d4039fa86f7",
           "totalObservations": 5,
           "docs": 5,
@@ -12102,6 +12443,7 @@
         {
           "dimension": "term.stackoverflow",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 3,
@@ -12120,6 +12462,7 @@
         {
           "dimension": "term.standup.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -12138,6 +12481,7 @@
         {
           "dimension": "term.startup.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "startup",
           "totalObservations": 130,
           "docs": 61,
@@ -12184,6 +12528,7 @@
         {
           "dimension": "term.startup.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#3c2962a230ed",
           "totalObservations": 24,
           "docs": 21,
@@ -12223,6 +12568,7 @@
         {
           "dimension": "term.styleguide",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#990a45a967bf",
           "totalObservations": 16,
           "docs": 12,
@@ -12262,6 +12608,7 @@
         {
           "dimension": "term.subcommand",
           "status": "convention",
+          "reportOnly": false,
           "winner": "subcommand",
           "totalObservations": 89,
           "docs": 42,
@@ -12308,6 +12655,7 @@
         {
           "dimension": "term.subdirectory",
           "status": "convention",
+          "reportOnly": false,
           "winner": "subdirectory",
           "totalObservations": 35,
           "docs": 15,
@@ -12361,6 +12709,7 @@
         {
           "dimension": "term.subfield",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 15,
           "docs": 5,
@@ -12419,6 +12768,7 @@
         {
           "dimension": "term.subfolder",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -12437,6 +12787,7 @@
         {
           "dimension": "term.subgroup",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 2,
@@ -12462,6 +12813,7 @@
         {
           "dimension": "term.subpath.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 1,
@@ -12480,6 +12832,7 @@
         {
           "dimension": "term.subpath.elsewhere",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 9,
           "docs": 9,
@@ -12538,6 +12891,7 @@
         {
           "dimension": "term.subproject",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -12563,6 +12917,7 @@
         {
           "dimension": "term.subresource",
           "status": "convention",
+          "reportOnly": false,
           "winner": "subresource",
           "totalObservations": 153,
           "docs": 48,
@@ -12609,6 +12964,7 @@
         {
           "dimension": "term.subsection",
           "status": "convention",
+          "reportOnly": false,
           "winner": "subsection",
           "totalObservations": 6,
           "docs": 5,
@@ -12648,6 +13004,7 @@
         {
           "dimension": "term.subset",
           "status": "convention",
+          "reportOnly": false,
           "winner": "subset",
           "totalObservations": 50,
           "docs": 39,
@@ -12687,6 +13044,7 @@
         {
           "dimension": "term.superadmin.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -12705,6 +13063,7 @@
         {
           "dimension": "term.superadmin.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -12723,6 +13082,7 @@
         {
           "dimension": "term.superuser.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 17,
           "docs": 10,
@@ -12785,6 +13145,7 @@
         {
           "dimension": "term.superuser.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 3,
@@ -12810,6 +13171,7 @@
         {
           "dimension": "term.supplychain.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -12828,6 +13190,7 @@
         {
           "dimension": "term.supplychain.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 2,
@@ -12846,6 +13209,7 @@
         {
           "dimension": "term.switchover.noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 2,
@@ -12864,6 +13228,7 @@
         {
           "dimension": "term.switchover.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -12882,6 +13247,7 @@
         {
           "dimension": "term.takeover.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#a38f91217547",
           "totalObservations": 10,
           "docs": 10,
@@ -12921,6 +13287,7 @@
         {
           "dimension": "term.teardown.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -12939,6 +13306,7 @@
         {
           "dimension": "term.timeconsuming.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -12957,6 +13325,7 @@
         {
           "dimension": "term.timeframe.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -12975,6 +13344,7 @@
         {
           "dimension": "term.timeout.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "timeout",
           "totalObservations": 67,
           "docs": 32,
@@ -13014,6 +13384,7 @@
         {
           "dimension": "term.timeout.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#371c45cf5115",
           "totalObservations": 6,
           "docs": 6,
@@ -13060,6 +13431,7 @@
         {
           "dimension": "term.timestamp",
           "status": "convention",
+          "reportOnly": false,
           "winner": "timestamp",
           "totalObservations": 48,
           "docs": 28,
@@ -13106,6 +13478,7 @@
         {
           "dimension": "term.timezone",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 15,
           "docs": 3,
@@ -13131,6 +13504,7 @@
         {
           "dimension": "term.topmost",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -13149,6 +13523,7 @@
         {
           "dimension": "term.topright.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -13167,6 +13542,7 @@
         {
           "dimension": "term.tradeoff.noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 15,
           "docs": 10,
@@ -13237,6 +13613,7 @@
         {
           "dimension": "term.tradeoff.verb",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -13255,6 +13632,7 @@
         {
           "dimension": "term.typechecking",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 13,
           "docs": 4,
@@ -13273,6 +13651,7 @@
         {
           "dimension": "term.uppercase",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -13298,6 +13677,7 @@
         {
           "dimension": "term.upperright.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -13316,6 +13696,7 @@
         {
           "dimension": "term.usecase.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 4,
           "docs": 4,
@@ -13334,6 +13715,7 @@
         {
           "dimension": "term.usecase.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#f69a8ec77525",
           "totalObservations": 102,
           "docs": 68,
@@ -13380,6 +13762,7 @@
         {
           "dimension": "term.userdefined.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "user-defined",
           "totalObservations": 6,
           "docs": 6,
@@ -13419,6 +13802,7 @@
         {
           "dimension": "term.userdefined.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -13437,6 +13821,7 @@
         {
           "dimension": "term.userexperience.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -13455,6 +13840,7 @@
         {
           "dimension": "term.userexperience.elsewhere",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#0ccfb347f0f7",
           "totalObservations": 5,
           "docs": 5,
@@ -13494,6 +13880,7 @@
         {
           "dimension": "term.userfacing.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "user-facing",
           "totalObservations": 12,
           "docs": 9,
@@ -13540,6 +13927,7 @@
         {
           "dimension": "term.userid",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#9b55b418959c",
           "totalObservations": 9,
           "docs": 5,
@@ -13579,6 +13967,7 @@
         {
           "dimension": "term.username",
           "status": "convention",
+          "reportOnly": false,
           "winner": "username",
           "totalObservations": 107,
           "docs": 35,
@@ -13625,6 +14014,7 @@
         {
           "dimension": "term.userspecified.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 5,
           "docs": 4,
@@ -13650,6 +14040,7 @@
         {
           "dimension": "term.versioncontrol.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -13668,6 +14059,7 @@
         {
           "dimension": "term.versioncontrol.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 2,
@@ -13686,6 +14078,7 @@
         {
           "dimension": "term.viceversa.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 3,
@@ -13704,6 +14097,7 @@
         {
           "dimension": "term.vscode",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -13722,6 +14116,7 @@
         {
           "dimension": "term.walkthrough.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "walkthrough",
           "totalObservations": 24,
           "docs": 16,
@@ -13768,6 +14163,7 @@
         {
           "dimension": "term.walkthrough.verb",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#62723f393e3b",
           "totalObservations": 7,
           "docs": 7,
@@ -13814,6 +14210,7 @@
         {
           "dimension": "term.webhook",
           "status": "convention",
+          "reportOnly": false,
           "winner": "webhook",
           "totalObservations": 666,
           "docs": 67,
@@ -13853,6 +14250,7 @@
         {
           "dimension": "term.webpage",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 2,
           "docs": 2,
@@ -13871,6 +14269,7 @@
         {
           "dimension": "term.webserver.before-noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "#f16d75445484",
           "totalObservations": 12,
           "docs": 7,
@@ -13917,6 +14316,7 @@
         {
           "dimension": "term.webserver.elsewhere",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 30,
           "docs": 19,
@@ -13984,6 +14384,7 @@
         {
           "dimension": "term.website",
           "status": "convention",
+          "reportOnly": false,
           "winner": "website",
           "totalObservations": 74,
           "docs": 36,
@@ -14030,6 +14431,7 @@
         {
           "dimension": "term.welldefined.before-noun",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 7,
           "docs": 7,
@@ -14085,6 +14487,7 @@
         {
           "dimension": "term.welldefined.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -14103,6 +14506,7 @@
         {
           "dimension": "term.welldocumented.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -14121,6 +14525,7 @@
         {
           "dimension": "term.whitespace",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 6,
           "docs": 4,
@@ -14139,6 +14544,7 @@
         {
           "dimension": "term.widelyused.before-noun",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 1,
           "docs": 1,
@@ -14157,6 +14563,7 @@
         {
           "dimension": "term.workaround.noun",
           "status": "convention",
+          "reportOnly": false,
           "winner": "workaround",
           "totalObservations": 17,
           "docs": 8,
@@ -14203,6 +14610,7 @@
         {
           "dimension": "term.workaround.verb",
           "status": "no-clear-convention",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 13,
           "docs": 9,
@@ -14270,6 +14678,7 @@
         {
           "dimension": "term.zerodowntime.elsewhere",
           "status": "too-few-docs",
+          "reportOnly": false,
           "winner": null,
           "totalObservations": 3,
           "docs": 1,
@@ -14288,6 +14697,7 @@
         {
           "dimension": "ui.format",
           "status": "convention",
+          "reportOnly": false,
           "winner": "bold",
           "totalObservations": 28,
           "docs": 8,
@@ -14368,6 +14778,7 @@
           {
             "dimension": "phrasing.purpose-clause",
             "status": "convention",
+            "reportOnly": false,
             "winner": "end",
             "totalObservations": 5,
             "docs": 5,
@@ -14420,6 +14831,7 @@
           {
             "dimension": "code.lang-tag",
             "status": "no-clear-convention",
+            "reportOnly": true,
             "winner": null,
             "totalObservations": 252,
             "docs": 148,
@@ -14487,6 +14899,7 @@
           {
             "dimension": "heading.case.h2plus",
             "status": "convention",
+            "reportOnly": false,
             "winner": "sentence",
             "totalObservations": 270,
             "docs": 162,
@@ -14533,6 +14946,7 @@
           {
             "dimension": "term.addon.noun",
             "status": "convention",
+            "reportOnly": false,
             "winner": "addon",
             "totalObservations": 16,
             "docs": 14,
@@ -14579,6 +14993,7 @@
           {
             "dimension": "term.codebase",
             "status": "convention",
+            "reportOnly": false,
             "winner": "codebase",
             "totalObservations": 8,
             "docs": 5,
@@ -14618,6 +15033,7 @@
           {
             "dimension": "term.fallback.verb",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 7,
             "docs": 5,
@@ -14669,6 +15085,7 @@
           {
             "dimension": "term.filesystem",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 12,
             "docs": 7,
@@ -14741,6 +15158,7 @@
           {
             "dimension": "code.lang-name.shell",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 468,
             "docs": 87,
@@ -14822,6 +15240,7 @@
           {
             "dimension": "heading.case.h2plus",
             "status": "convention",
+            "reportOnly": false,
             "winner": "sentence",
             "totalObservations": 2332,
             "docs": 274,
@@ -14868,6 +15287,7 @@
           {
             "dimension": "procedure.intro",
             "status": "convention",
+            "reportOnly": false,
             "winner": "colon",
             "totalObservations": 73,
             "docs": 44,
@@ -14914,6 +15334,7 @@
           {
             "dimension": "term.autoscaling.before-noun",
             "status": "convention",
+            "reportOnly": false,
             "winner": "autoscaling",
             "totalObservations": 17,
             "docs": 9,
@@ -14960,6 +15381,7 @@
           {
             "dimension": "term.cloudnative.before-noun",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 29,
             "docs": 15,
@@ -15027,6 +15449,7 @@
           {
             "dimension": "term.enduser.elsewhere",
             "status": "convention",
+            "reportOnly": false,
             "winner": "#45c771b692c0",
             "totalObservations": 15,
             "docs": 13,
@@ -15073,6 +15496,7 @@
           {
             "dimension": "term.fullyqualified.before-noun",
             "status": "convention",
+            "reportOnly": false,
             "winner": "#4e473a3b6f38",
             "totalObservations": 16,
             "docs": 7,
@@ -15119,6 +15543,7 @@
           {
             "dimension": "term.healthcheck.elsewhere",
             "status": "convention",
+            "reportOnly": false,
             "winner": "#753ed007e6df",
             "totalObservations": 18,
             "docs": 8,
@@ -15165,6 +15590,7 @@
           {
             "dimension": "term.loadbalancing.elsewhere",
             "status": "convention",
+            "reportOnly": false,
             "winner": "#fb6e3b94cf5e",
             "totalObservations": 13,
             "docs": 10,
@@ -15211,6 +15637,7 @@
           {
             "dimension": "term.longterm.before-noun",
             "status": "convention",
+            "reportOnly": false,
             "winner": "long-term",
             "totalObservations": 5,
             "docs": 5,
@@ -15250,6 +15677,7 @@
           {
             "dimension": "term.ongoing",
             "status": "convention",
+            "reportOnly": false,
             "winner": "ongoing",
             "totalObservations": 6,
             "docs": 6,
@@ -15296,6 +15724,7 @@
           {
             "dimension": "term.podlevel.elsewhere",
             "status": "convention",
+            "reportOnly": false,
             "winner": "#fa1105a29178",
             "totalObservations": 7,
             "docs": 6,
@@ -15342,6 +15771,7 @@
           {
             "dimension": "term.predefined",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 7,
             "docs": 6,
@@ -15393,6 +15823,7 @@
           {
             "dimension": "term.rollout.verb",
             "status": "convention",
+            "reportOnly": false,
             "winner": "#0073ee070807",
             "totalObservations": 11,
             "docs": 9,
@@ -15439,6 +15870,7 @@
           {
             "dimension": "term.shutdown.verb",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 24,
             "docs": 13,
@@ -15502,6 +15934,7 @@
           {
             "dimension": "term.subpath.elsewhere",
             "status": "convention",
+            "reportOnly": false,
             "winner": "subpath",
             "totalObservations": 6,
             "docs": 6,
@@ -15568,6 +16001,7 @@
           {
             "dimension": "heading.case.h2plus",
             "status": "convention",
+            "reportOnly": false,
             "winner": "sentence",
             "totalObservations": 1181,
             "docs": 184,
@@ -15614,6 +16048,7 @@
           {
             "dimension": "term.backup.verb",
             "status": "convention",
+            "reportOnly": false,
             "winner": "#1cd0a91b4f07",
             "totalObservations": 12,
             "docs": 6,
@@ -15660,6 +16095,7 @@
           {
             "dimension": "term.cleanup.noun",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 5,
             "docs": 5,
@@ -15710,6 +16146,7 @@
           {
             "dimension": "term.nonzero",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 7,
             "docs": 5,
@@ -15757,6 +16194,7 @@
           {
             "dimension": "term.quickstart",
             "status": "convention",
+            "reportOnly": false,
             "winner": "quickstart",
             "totalObservations": 10,
             "docs": 8,
@@ -15803,6 +16241,7 @@
           {
             "dimension": "term.serverside.before-noun",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 8,
             "docs": 5,
@@ -15850,6 +16289,7 @@
           {
             "dimension": "term.subcommand",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 19,
             "docs": 9,
@@ -15933,6 +16373,7 @@
           {
             "dimension": "heading.case.h2plus",
             "status": "convention",
+            "reportOnly": false,
             "winner": "title",
             "totalObservations": 2369,
             "docs": 72,
@@ -15992,6 +16433,7 @@
           {
             "dimension": "code.lang-tag",
             "status": "convention",
+            "reportOnly": true,
             "winner": "missing",
             "totalObservations": 217,
             "docs": 116,
@@ -16038,6 +16480,7 @@
           {
             "dimension": "heading.case.h1",
             "status": "convention",
+            "reportOnly": false,
             "winner": "sentence",
             "totalObservations": 132,
             "docs": 132,
@@ -16084,6 +16527,7 @@
           {
             "dimension": "heading.case.h2plus",
             "status": "convention",
+            "reportOnly": false,
             "winner": "title",
             "totalObservations": 27,
             "docs": 27,
@@ -16123,6 +16567,7 @@
           {
             "dimension": "shape.intro",
             "status": "convention",
+            "reportOnly": false,
             "winner": "no",
             "totalObservations": 143,
             "docs": 143,
@@ -16162,6 +16607,7 @@
           {
             "dimension": "term.caseinsensitive.elsewhere",
             "status": "convention",
+            "reportOnly": false,
             "winner": "#57a4e6f71688",
             "totalObservations": 5,
             "docs": 5,
@@ -16201,6 +16647,7 @@
           {
             "dimension": "term.filename",
             "status": "convention",
+            "reportOnly": false,
             "winner": "#879d92bdd5bb",
             "totalObservations": 16,
             "docs": 10,
@@ -16297,6 +16744,7 @@
           {
             "dimension": "heading.case.h1",
             "status": "convention",
+            "reportOnly": false,
             "winner": "title",
             "totalObservations": 43,
             "docs": 43,
@@ -16343,6 +16791,7 @@
           {
             "dimension": "heading.case.h2plus",
             "status": "convention",
+            "reportOnly": false,
             "winner": "sentence",
             "totalObservations": 223,
             "docs": 36,
@@ -16389,6 +16838,7 @@
           {
             "dimension": "procedure.numbering",
             "status": "convention",
+            "reportOnly": false,
             "winner": "all-ones",
             "totalObservations": 45,
             "docs": 16,
@@ -16435,6 +16885,7 @@
           {
             "dimension": "procedure.step-end-punct",
             "status": "no-clear-convention",
+            "reportOnly": false,
             "winner": null,
             "totalObservations": 46,
             "docs": 12,
@@ -16532,6 +16983,7 @@
           {
             "dimension": "heading.case.h1",
             "status": "convention",
+            "reportOnly": false,
             "winner": "sentence",
             "totalObservations": 7,
             "docs": 7,
@@ -17112,281 +17564,6 @@
             "file": "content/en/docs/concepts/services-networking/dns-pod-service.md",
             "range": {
               "start": {
-                "line": 48,
-                "col": 1
-              },
-              "end": {
-                "line": 52,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.72,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 165,
-              "missing": 37
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "concept"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/concepts/services-networking/cluster-ip-allocation.md",
-                "line": 46,
-                "text": "#e88b6c762b0f"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/dual-stack.md",
-                "line": 170,
-                "text": "#063214f6d727"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/endpoint-slices.md",
-                "line": 40,
-                "text": "#ec72a37fd0b0"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/gateway.md",
-                "line": 75,
-                "text": "#b4d165507c22"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/ingress.md",
-                "line": 165,
-                "text": "#50a632a39d30"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/concepts/services-networking/dns-pod-service.md",
-            "range": {
-              "start": {
-                "line": 107,
-                "col": 1
-              },
-              "end": {
-                "line": 109,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.72,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 165,
-              "missing": 37
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "concept"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/concepts/services-networking/cluster-ip-allocation.md",
-                "line": 46,
-                "text": "#e88b6c762b0f"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/dual-stack.md",
-                "line": 170,
-                "text": "#063214f6d727"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/endpoint-slices.md",
-                "line": 40,
-                "text": "#ec72a37fd0b0"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/gateway.md",
-                "line": 75,
-                "text": "#b4d165507c22"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/ingress.md",
-                "line": 165,
-                "text": "#50a632a39d30"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/concepts/services-networking/dns-pod-service.md",
-            "range": {
-              "start": {
-                "line": 114,
-                "col": 1
-              },
-              "end": {
-                "line": 116,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.72,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 165,
-              "missing": 37
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "concept"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/concepts/services-networking/cluster-ip-allocation.md",
-                "line": 46,
-                "text": "#e88b6c762b0f"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/dual-stack.md",
-                "line": 170,
-                "text": "#063214f6d727"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/endpoint-slices.md",
-                "line": 40,
-                "text": "#ec72a37fd0b0"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/gateway.md",
-                "line": 75,
-                "text": "#b4d165507c22"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/ingress.md",
-                "line": 165,
-                "text": "#50a632a39d30"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/concepts/services-networking/dns-pod-service.md",
-            "range": {
-              "start": {
-                "line": 120,
-                "col": 1
-              },
-              "end": {
-                "line": 122,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.72,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 165,
-              "missing": 37
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "concept"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/concepts/services-networking/cluster-ip-allocation.md",
-                "line": 46,
-                "text": "#e88b6c762b0f"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/dual-stack.md",
-                "line": 170,
-                "text": "#063214f6d727"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/endpoint-slices.md",
-                "line": 40,
-                "text": "#ec72a37fd0b0"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/gateway.md",
-                "line": 75,
-                "text": "#b4d165507c22"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/ingress.md",
-                "line": 165,
-                "text": "#50a632a39d30"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/concepts/services-networking/dns-pod-service.md",
-            "range": {
-              "start": {
-                "line": 128,
-                "col": 1
-              },
-              "end": {
-                "line": 130,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.72,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 165,
-              "missing": 37
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "concept"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/concepts/services-networking/cluster-ip-allocation.md",
-                "line": 46,
-                "text": "#e88b6c762b0f"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/dual-stack.md",
-                "line": 170,
-                "text": "#063214f6d727"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/endpoint-slices.md",
-                "line": 40,
-                "text": "#ec72a37fd0b0"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/gateway.md",
-                "line": 75,
-                "text": "#b4d165507c22"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/ingress.md",
-                "line": 165,
-                "text": "#50a632a39d30"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/concepts/services-networking/dns-pod-service.md",
-            "range": {
-              "start": {
                 "line": 245,
                 "col": 5
               },
@@ -17546,61 +17723,6 @@
                 "file": "content/en/docs/concepts/services-networking/gateway.md",
                 "line": 19,
                 "text": "#748e464b2b49"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/concepts/services-networking/dns-pod-service.md",
-            "range": {
-              "start": {
-                "line": 337,
-                "col": 1
-              },
-              "end": {
-                "line": 341,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.72,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 165,
-              "missing": 37
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "concept"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/concepts/services-networking/cluster-ip-allocation.md",
-                "line": 46,
-                "text": "#e88b6c762b0f"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/dual-stack.md",
-                "line": 170,
-                "text": "#063214f6d727"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/endpoint-slices.md",
-                "line": 40,
-                "text": "#ec72a37fd0b0"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/gateway.md",
-                "line": 75,
-                "text": "#b4d165507c22"
-              },
-              {
-                "file": "content/en/docs/concepts/services-networking/ingress.md",
-                "line": 165,
-                "text": "#50a632a39d30"
               }
             ]
           }
@@ -18425,63 +18547,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "content/en/docs/concepts/workloads/pods/pod-qos.md",
-            "range": {
-              "start": {
-                "line": 119,
-                "col": 1
-              },
-              "end": {
-                "line": 121,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.7,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 165,
-              "missing": 37
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "concept"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/concepts/workloads/pods/_index.md",
-                "line": 72,
-                "text": "#fcf4970574ef"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/pods/advanced-pod-config.md",
-                "line": 30,
-                "text": "#46bb9c0487b9"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/pods/init-containers.md",
-                "line": 107,
-                "text": "#33605d8c4c34"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/pods/pod-condition.md",
-                "line": 69,
-                "text": "#708d46a17acb"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/pods/pod-hostname.md",
-                "line": 21,
-                "text": "#e35072080820"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "heading.case.h1",
@@ -18771,226 +18837,6 @@
                 "file": "content/en/docs/contribute/participate/pr-wranglers.md",
                 "line": 34,
                 "text": "#5b355b66423e"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/contribute/style/style-guide.md",
-            "range": {
-              "start": {
-                "line": 390,
-                "col": 1
-              },
-              "end": {
-                "line": 394,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.71,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 165,
-              "missing": 37
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "concept"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/contribute/style/content-organization.md",
-                "line": 27,
-                "text": "#15d98781e562"
-              },
-              {
-                "file": "content/en/docs/contribute/style/diagram-guide.md",
-                "line": 321,
-                "text": "#62ddedf45a7f"
-              },
-              {
-                "file": "content/en/docs/contribute/style/page-content-types.md",
-                "line": 30,
-                "text": "#e3bd2fb66585"
-              },
-              {
-                "file": "content/en/docs/concepts/overview/working-with-objects/_index.md",
-                "line": 89,
-                "text": "#d45bedbb61d6"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale.md",
-                "line": 134,
-                "text": "#2552e715f142"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/contribute/style/style-guide.md",
-            "range": {
-              "start": {
-                "line": 404,
-                "col": 1
-              },
-              "end": {
-                "line": 416,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.71,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 165,
-              "missing": 37
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "concept"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/contribute/style/content-organization.md",
-                "line": 27,
-                "text": "#15d98781e562"
-              },
-              {
-                "file": "content/en/docs/contribute/style/diagram-guide.md",
-                "line": 321,
-                "text": "#62ddedf45a7f"
-              },
-              {
-                "file": "content/en/docs/contribute/style/page-content-types.md",
-                "line": 30,
-                "text": "#e3bd2fb66585"
-              },
-              {
-                "file": "content/en/docs/concepts/overview/working-with-objects/_index.md",
-                "line": 89,
-                "text": "#d45bedbb61d6"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale.md",
-                "line": 134,
-                "text": "#2552e715f142"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/contribute/style/style-guide.md",
-            "range": {
-              "start": {
-                "line": 438,
-                "col": 1
-              },
-              "end": {
-                "line": 442,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.71,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 165,
-              "missing": 37
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "concept"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/contribute/style/content-organization.md",
-                "line": 27,
-                "text": "#15d98781e562"
-              },
-              {
-                "file": "content/en/docs/contribute/style/diagram-guide.md",
-                "line": 321,
-                "text": "#62ddedf45a7f"
-              },
-              {
-                "file": "content/en/docs/contribute/style/page-content-types.md",
-                "line": 30,
-                "text": "#e3bd2fb66585"
-              },
-              {
-                "file": "content/en/docs/concepts/overview/working-with-objects/_index.md",
-                "line": 89,
-                "text": "#d45bedbb61d6"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale.md",
-                "line": 134,
-                "text": "#2552e715f142"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/contribute/style/style-guide.md",
-            "range": {
-              "start": {
-                "line": 456,
-                "col": 1
-              },
-              "end": {
-                "line": 460,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.71,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 165,
-              "missing": 37
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "concept"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/contribute/style/content-organization.md",
-                "line": 27,
-                "text": "#15d98781e562"
-              },
-              {
-                "file": "content/en/docs/contribute/style/diagram-guide.md",
-                "line": 321,
-                "text": "#62ddedf45a7f"
-              },
-              {
-                "file": "content/en/docs/contribute/style/page-content-types.md",
-                "line": 30,
-                "text": "#e3bd2fb66585"
-              },
-              {
-                "file": "content/en/docs/concepts/overview/working-with-objects/_index.md",
-                "line": 89,
-                "text": "#d45bedbb61d6"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale.md",
-                "line": 134,
-                "text": "#2552e715f142"
               }
             ]
           },
@@ -19321,61 +19167,6 @@
                 "file": "content/en/docs/concepts/cluster-administration/_index.md",
                 "line": 26,
                 "text": "#f53430147828"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/contribute/style/style-guide.md",
-            "range": {
-              "start": {
-                "line": 498,
-                "col": 1
-              },
-              "end": {
-                "line": 502,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.71,
-            "level": "hint",
-            "dismissals": 0,
-            "counts": {
-              "present": 165,
-              "missing": 37
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "concept"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/contribute/style/content-organization.md",
-                "line": 27,
-                "text": "#15d98781e562"
-              },
-              {
-                "file": "content/en/docs/contribute/style/diagram-guide.md",
-                "line": 321,
-                "text": "#62ddedf45a7f"
-              },
-              {
-                "file": "content/en/docs/contribute/style/page-content-types.md",
-                "line": 30,
-                "text": "#e3bd2fb66585"
-              },
-              {
-                "file": "content/en/docs/concepts/overview/working-with-objects/_index.md",
-                "line": 89,
-                "text": "#d45bedbb61d6"
-              },
-              {
-                "file": "content/en/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale.md",
-                "line": 134,
-                "text": "#2552e715f142"
               }
             ]
           }
@@ -20807,18 +20598,6 @@
         "flags": [],
         "noClearConvention": [
           {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              20,
-              26
-            ],
-            "counts": {
-              "missing": 136,
-              "present": 13
-            }
-          },
-          {
             "checkId": "heading.case.h1",
             "name": "Page title case",
             "lines": [
@@ -21733,20 +21512,7 @@
         "linesChecked": "whole-page",
         "warnings": [],
         "flags": [],
-        "noClearConvention": [
-          {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              35,
-              41
-            ],
-            "counts": {
-              "missing": 135,
-              "present": 14
-            }
-          }
-        ]
+        "noClearConvention": []
       }
     },
     {
@@ -21762,19 +21528,7 @@
         "linesChecked": "whole-page",
         "warnings": [],
         "flags": [],
-        "noClearConvention": [
-          {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              20
-            ],
-            "counts": {
-              "missing": 135,
-              "present": 14
-            }
-          }
-        ]
+        "noClearConvention": []
       }
     },
     {
@@ -21790,19 +21544,7 @@
         "linesChecked": "whole-page",
         "warnings": [],
         "flags": [],
-        "noClearConvention": [
-          {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              18
-            ],
-            "counts": {
-              "missing": 135,
-              "present": 14
-            }
-          }
-        ]
+        "noClearConvention": []
       }
     },
     {
@@ -21818,19 +21560,7 @@
         "linesChecked": "whole-page",
         "warnings": [],
         "flags": [],
-        "noClearConvention": [
-          {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              18
-            ],
-            "counts": {
-              "missing": 135,
-              "present": 14
-            }
-          }
-        ]
+        "noClearConvention": []
       }
     },
     {
@@ -21846,20 +21576,7 @@
         "linesChecked": "whole-page",
         "warnings": [],
         "flags": [],
-        "noClearConvention": [
-          {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              18,
-              24
-            ],
-            "counts": {
-              "missing": 135,
-              "present": 14
-            }
-          }
-        ]
+        "noClearConvention": []
       }
     },
     {
@@ -21875,19 +21592,7 @@
         "linesChecked": "whole-page",
         "warnings": [],
         "flags": [],
-        "noClearConvention": [
-          {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              18
-            ],
-            "counts": {
-              "missing": 135,
-              "present": 14
-            }
-          }
-        ]
+        "noClearConvention": []
       }
     },
     {
@@ -21903,19 +21608,7 @@
         "linesChecked": "whole-page",
         "warnings": [],
         "flags": [],
-        "noClearConvention": [
-          {
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "lines": [
-              18
-            ],
-            "counts": {
-              "missing": 135,
-              "present": 14
-            }
-          }
-        ]
+        "noClearConvention": []
       }
     },
     {
@@ -22531,61 +22224,6 @@
             "counts": {
               "backticks": 184,
               "indented": 7
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/access-application-cluster/access-cluster-services.md",
-                "line": 58,
-                "text": "#48e25227d2fa"
-              },
-              {
-                "file": "content/en/docs/tasks/access-application-cluster/configure-access-multiple-clusters.md",
-                "line": 55,
-                "text": "#7bee0bd5cd9e"
-              },
-              {
-                "file": "content/en/docs/tasks/access-application-cluster/configure-access-single-cluster.md",
-                "line": 65,
-                "text": "#fd1507dbfd65"
-              },
-              {
-                "file": "content/en/docs/tasks/access-application-cluster/create-external-load-balancer.md",
-                "line": 40,
-                "text": "#e99a0341ad6b"
-              },
-              {
-                "file": "content/en/docs/tasks/access-application-cluster/list-all-running-container-images.md",
-                "line": 35,
-                "text": "#9a41c5eaaaaa"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/access-application-cluster/communicate-containers-same-pod-shared-volume.md",
-            "range": {
-              "start": {
-                "line": 101,
-                "col": 1
-              },
-              "end": {
-                "line": 103,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.85,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 180,
-              "missing": 50
             },
             "countsFrom": {
               "kind": "doc-type",
@@ -24339,173 +23977,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "content/en/docs/tasks/administer-cluster/kubeadm/change-package-repository.md",
-            "range": {
-              "start": {
-                "line": 58,
-                "col": 1
-              },
-              "end": {
-                "line": 60,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.85,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 179,
-              "missing": 50
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/adding-linux-nodes.md",
-                "line": 29,
-                "text": "#2b2a93809a79"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/adding-windows-nodes.md",
-                "line": 42,
-                "text": "#d4478b4be11b"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-certs.md",
-                "line": 56,
-                "text": "#b6cd5bb6dad7"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-reconfigure.md",
-                "line": 68,
-                "text": "#3e089b7f6855"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade.md",
-                "line": 73,
-                "text": "#082be1a7e3ae"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/administer-cluster/kubeadm/change-package-repository.md",
-            "range": {
-              "start": {
-                "line": 158,
-                "col": 4
-              },
-              "end": {
-                "line": 160,
-                "col": 7
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.85,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 179,
-              "missing": 50
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/adding-linux-nodes.md",
-                "line": 29,
-                "text": "#2b2a93809a79"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/adding-windows-nodes.md",
-                "line": 42,
-                "text": "#d4478b4be11b"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-certs.md",
-                "line": 56,
-                "text": "#b6cd5bb6dad7"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-reconfigure.md",
-                "line": 68,
-                "text": "#3e089b7f6855"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade.md",
-                "line": 73,
-                "text": "#082be1a7e3ae"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/administer-cluster/kubeadm/change-package-repository.md",
-            "range": {
-              "start": {
-                "line": 189,
-                "col": 4
-              },
-              "end": {
-                "line": 197,
-                "col": 7
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.85,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 179,
-              "missing": 50
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/adding-linux-nodes.md",
-                "line": 29,
-                "text": "#2b2a93809a79"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/adding-windows-nodes.md",
-                "line": 42,
-                "text": "#d4478b4be11b"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-certs.md",
-                "line": 56,
-                "text": "#b6cd5bb6dad7"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-reconfigure.md",
-                "line": 68,
-                "text": "#3e089b7f6855"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/kubeadm/kubeadm-upgrade.md",
-                "line": 73,
-                "text": "#082be1a7e3ae"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "heading.case.h1",
@@ -25162,228 +24634,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "content/en/docs/tasks/administer-cluster/manage-resources/cpu-default-namespace.md",
-            "range": {
-              "start": {
-                "line": 115,
-                "col": 1
-              },
-              "end": {
-                "line": 117,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.85,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 179,
-              "missing": 50
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/cpu-constraint-namespace.md",
-                "line": 42,
-                "text": "#607e3c32ff03"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/memory-constraint-namespace.md",
-                "line": 38,
-                "text": "#2191fad866e9"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/memory-default-namespace.md",
-                "line": 46,
-                "text": "#8b75ff774763"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace.md",
-                "line": 37,
-                "text": "#89ad8f268a8d"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/quota-pod-namespace.md",
-                "line": 34,
-                "text": "#0f9ce5f6abdf"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/administer-cluster/manage-resources/cpu-default-namespace.md",
-            "range": {
-              "start": {
-                "line": 122,
-                "col": 1
-              },
-              "end": {
-                "line": 128,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.85,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 179,
-              "missing": 50
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/cpu-constraint-namespace.md",
-                "line": 42,
-                "text": "#607e3c32ff03"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/memory-constraint-namespace.md",
-                "line": 38,
-                "text": "#2191fad866e9"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/memory-default-namespace.md",
-                "line": 46,
-                "text": "#8b75ff774763"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace.md",
-                "line": 37,
-                "text": "#89ad8f268a8d"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/quota-pod-namespace.md",
-                "line": 34,
-                "text": "#0f9ce5f6abdf"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/administer-cluster/manage-resources/cpu-default-namespace.md",
-            "range": {
-              "start": {
-                "line": 145,
-                "col": 1
-              },
-              "end": {
-                "line": 147,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.85,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 179,
-              "missing": 50
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/cpu-constraint-namespace.md",
-                "line": 42,
-                "text": "#607e3c32ff03"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/memory-constraint-namespace.md",
-                "line": 38,
-                "text": "#2191fad866e9"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/memory-default-namespace.md",
-                "line": 46,
-                "text": "#8b75ff774763"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace.md",
-                "line": 37,
-                "text": "#89ad8f268a8d"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/quota-pod-namespace.md",
-                "line": 34,
-                "text": "#0f9ce5f6abdf"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/administer-cluster/manage-resources/cpu-default-namespace.md",
-            "range": {
-              "start": {
-                "line": 154,
-                "col": 1
-              },
-              "end": {
-                "line": 160,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.85,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 179,
-              "missing": 50
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/cpu-constraint-namespace.md",
-                "line": 42,
-                "text": "#607e3c32ff03"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/memory-constraint-namespace.md",
-                "line": 38,
-                "text": "#2191fad866e9"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/memory-default-namespace.md",
-                "line": 46,
-                "text": "#8b75ff774763"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/quota-memory-cpu-namespace.md",
-                "line": 37,
-                "text": "#89ad8f268a8d"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/manage-resources/quota-pod-namespace.md",
-                "line": 34,
-                "text": "#0f9ce5f6abdf"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "heading.case.h1",
@@ -25468,61 +24719,6 @@
                 "text": "#fba7023d612e"
               }
             ]
-          },
-          {
-            "file": "content/en/docs/tasks/administer-cluster/securing-a-cluster.md",
-            "range": {
-              "start": {
-                "line": 141,
-                "col": 1
-              },
-              "end": {
-                "line": 149,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.85,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 180,
-              "missing": 50
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/administer-cluster/access-cluster-api.md",
-                "line": 30,
-                "text": "#82ffc3a4e29b"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/certificates.md",
-                "line": 20,
-                "text": "#5c9d61a456a4"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/change-default-storage-class.md",
-                "line": 39,
-                "text": "#f382f8d3b03e"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/change-pv-access-mode-readwriteoncepod.md",
-                "line": 66,
-                "text": "#9add82ed3e6f"
-              },
-              {
-                "file": "content/en/docs/tasks/administer-cluster/change-pv-reclaim-policy.md",
-                "line": 33,
-                "text": "#e7440b88b8ca"
-              }
-            ]
           }
         ],
         "noClearConvention": [
@@ -25577,283 +24773,7 @@
         "checked": true,
         "linesChecked": "whole-page",
         "warnings": [],
-        "flags": [
-          {
-            "file": "content/en/docs/tasks/configure-pod-container/assign-memory-resource.md",
-            "range": {
-              "start": {
-                "line": 119,
-                "col": 1
-              },
-              "end": {
-                "line": 122,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.85,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 179,
-              "missing": 50
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-cpu-resource.md",
-                "line": 32,
-                "text": "#e971d8ad1284"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pod-level-resources.md",
-                "line": 71,
-                "text": "#b592fb8c77eb"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md",
-                "line": 26,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes.md",
-                "line": 25,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/configure-bind-mount-options.md",
-                "line": 38,
-                "text": "#b23d7f355a1d"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/configure-pod-container/assign-memory-resource.md",
-            "range": {
-              "start": {
-                "line": 198,
-                "col": 1
-              },
-              "end": {
-                "line": 203,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.85,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 179,
-              "missing": 50
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-cpu-resource.md",
-                "line": 32,
-                "text": "#e971d8ad1284"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pod-level-resources.md",
-                "line": 71,
-                "text": "#b592fb8c77eb"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md",
-                "line": 26,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes.md",
-                "line": 25,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/configure-bind-mount-options.md",
-                "line": 38,
-                "text": "#b23d7f355a1d"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/configure-pod-container/assign-memory-resource.md",
-            "range": {
-              "start": {
-                "line": 207,
-                "col": 1
-              },
-              "end": {
-                "line": 209,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.85,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 179,
-              "missing": 50
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-cpu-resource.md",
-                "line": 32,
-                "text": "#e971d8ad1284"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pod-level-resources.md",
-                "line": 71,
-                "text": "#b592fb8c77eb"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md",
-                "line": 26,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes.md",
-                "line": 25,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/configure-bind-mount-options.md",
-                "line": 38,
-                "text": "#b23d7f355a1d"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/configure-pod-container/assign-memory-resource.md",
-            "range": {
-              "start": {
-                "line": 220,
-                "col": 1
-              },
-              "end": {
-                "line": 222,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.85,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 179,
-              "missing": 50
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-cpu-resource.md",
-                "line": 32,
-                "text": "#e971d8ad1284"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pod-level-resources.md",
-                "line": 71,
-                "text": "#b592fb8c77eb"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md",
-                "line": 26,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes.md",
-                "line": 25,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/configure-bind-mount-options.md",
-                "line": 38,
-                "text": "#b23d7f355a1d"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/configure-pod-container/assign-memory-resource.md",
-            "range": {
-              "start": {
-                "line": 294,
-                "col": 1
-              },
-              "end": {
-                "line": 296,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.85,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 179,
-              "missing": 50
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-cpu-resource.md",
-                "line": 32,
-                "text": "#e971d8ad1284"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pod-level-resources.md",
-                "line": 71,
-                "text": "#b592fb8c77eb"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes-using-node-affinity.md",
-                "line": 26,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/assign-pods-nodes.md",
-                "line": 25,
-                "text": "#8921f2d874d3"
-              },
-              {
-                "file": "content/en/docs/tasks/configure-pod-container/configure-bind-mount-options.md",
-                "line": 38,
-                "text": "#b23d7f355a1d"
-              }
-            ]
-          }
-        ],
+        "flags": [],
         "noClearConvention": [
           {
             "checkId": "heading.case.h1",
@@ -25897,61 +24817,6 @@
         "linesChecked": "whole-page",
         "warnings": [],
         "flags": [
-          {
-            "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions.md",
-            "range": {
-              "start": {
-                "line": 91,
-                "col": 1
-              },
-              "end": {
-                "line": 93,
-                "col": 4
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.84,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 179,
-              "missing": 50
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definition-versioning.md",
-                "line": 105,
-                "text": "#3c697890e3b1"
-              },
-              {
-                "file": "content/en/docs/tasks/debug/debug-cluster/_index.md",
-                "line": 28,
-                "text": "#422d44e306cd"
-              },
-              {
-                "file": "content/en/docs/tasks/extend-kubectl/kubectl-plugins.md",
-                "line": 75,
-                "text": "#bb800d0d4836"
-              },
-              {
-                "file": "content/en/docs/tasks/manage-hugepages/scheduling-hugepages.md",
-                "line": 73,
-                "text": "#35e785d94f46"
-              },
-              {
-                "file": "content/en/docs/contribute/generate-ref-docs/config-api.md",
-                "line": 35,
-                "text": "#40ba14a593f8"
-              }
-            ]
-          },
           {
             "file": "content/en/docs/tasks/extend-kubernetes/custom-resources/custom-resource-definitions.md",
             "range": {
@@ -27109,61 +25974,6 @@
                 "file": "content/en/docs/tasks/job/job-with-pod-to-pod-communication.md",
                 "line": 117,
                 "text": "#0c0df3052c44"
-              }
-            ]
-          },
-          {
-            "file": "content/en/docs/tasks/job/pod-failure-policy.md",
-            "range": {
-              "start": {
-                "line": 208,
-                "col": 4
-              },
-              "end": {
-                "line": 210,
-                "col": 7
-              }
-            },
-            "checkId": "code.lang-tag",
-            "name": "Language tag on code blocks",
-            "found": "missing",
-            "expected": "present",
-            "confidence": 0.84,
-            "level": "strong",
-            "dismissals": 0,
-            "counts": {
-              "present": 179,
-              "missing": 50
-            },
-            "countsFrom": {
-              "kind": "doc-type",
-              "docType": "task"
-            },
-            "evidence": [
-              {
-                "file": "content/en/docs/tasks/job/automated-tasks-with-cron-jobs.md",
-                "line": 29,
-                "text": "#86a1eaadba8f"
-              },
-              {
-                "file": "content/en/docs/tasks/job/coarse-parallel-processing-work-queue.md",
-                "line": 49,
-                "text": "#73e3443a9d37"
-              },
-              {
-                "file": "content/en/docs/tasks/job/fine-parallel-processing-work-queue.md",
-                "line": 64,
-                "text": "#97e9757ec580"
-              },
-              {
-                "file": "content/en/docs/tasks/job/indexed-parallel-processing-static.md",
-                "line": 60,
-                "text": "#9d5b4afe9b08"
-              },
-              {
-                "file": "content/en/docs/tasks/job/job-with-pod-to-pod-communication.md",
-                "line": 54,
-                "text": "#a909dc3080b9"
               }
             ]
           },
