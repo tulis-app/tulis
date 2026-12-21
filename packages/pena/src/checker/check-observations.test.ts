@@ -300,3 +300,77 @@ describe("checkObservations", () => {
     expect(input.repo.dimensions.get("h.case")?.size).toBe(2);
   });
 });
+
+describe("checkObservations with a report-only check", () => {
+  const TAGGED: readonly Spec[] = [
+    ["present", 90, 20],
+    ["missing", 10, 2],
+  ];
+
+  it("never flags a report-only value, and still flags another check", () => {
+    const outcome = checkObservations(
+      [
+        observe("code.lang-tag", "missing", 3),
+        observe("code.fence", "tilde", 5),
+      ],
+      counts(
+        scope(30, [
+          ["code.lang-tag", 22, [["present", 100, 22]]],
+          [
+            "code.fence",
+            22,
+            [
+              ["backtick", 90, 20],
+              ["tilde", 10, 2],
+            ],
+          ],
+        ]),
+      ),
+      undefined,
+      SETTINGS,
+    );
+    expect(outcome.flags).toHaveLength(1);
+    expect(outcome.flags[0]?.observation.dimension).toBe("code.fence");
+    expect(outcome.noClearConvention).toEqual([]);
+    expect(outcome.tooFewDocs).toEqual([]);
+  });
+
+  it("gives a report-only dimension with a clear mixed convention no flag", () => {
+    const outcome = checkObservations(
+      [observe("code.lang-tag", "missing")],
+      counts(scope(30, [["code.lang-tag", 22, TAGGED]])),
+      undefined,
+      SETTINGS,
+    );
+    expect(outcome).toEqual({
+      flags: [],
+      noClearConvention: [],
+      tooFewDocs: [],
+    });
+  });
+
+  it("does not list a report-only dimension as undecided", () => {
+    const outcome = checkObservations(
+      [observe("code.lang-tag", "missing"), observe("h.case", "a")],
+      counts(
+        scope(30, [
+          ["code.lang-tag", 20, SPLIT],
+          ["h.case", 20, SPLIT],
+        ]),
+      ),
+      undefined,
+      SETTINGS,
+    );
+    expect(
+      outcome.noClearConvention.map((entry) => entry.verdict.dimension),
+    ).toEqual(["h.case"]);
+
+    const few = checkObservations(
+      [observe("code.lang-tag", "missing")],
+      counts(scope(30, [["code.lang-tag", 2, [["present", 2, 2]]]])),
+      undefined,
+      SETTINGS,
+    );
+    expect(few.tooFewDocs).toEqual([]);
+  });
+});

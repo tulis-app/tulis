@@ -34,6 +34,7 @@
       {
         "dimension": "admonition.label-format",
         "status": "convention",
+        "reportOnly": false,
         "winner": "title-case-colon",
         "totalObservations": 7,
         "docs": 7,
@@ -73,6 +74,7 @@
       {
         "dimension": "admonition.syntax",
         "status": "convention",
+        "reportOnly": false,
         "winner": "blockquote-label",
         "totalObservations": 7,
         "docs": 7,
@@ -112,6 +114,7 @@
       {
         "dimension": "code.fence",
         "status": "convention",
+        "reportOnly": false,
         "winner": "backticks",
         "totalObservations": 12,
         "docs": 12,
@@ -151,6 +154,7 @@
       {
         "dimension": "code.lang-name.shell",
         "status": "convention",
+        "reportOnly": false,
         "winner": "bash",
         "totalObservations": 7,
         "docs": 7,
@@ -190,6 +194,7 @@
       {
         "dimension": "code.lang-tag",
         "status": "convention",
+        "reportOnly": true,
         "winner": "present",
         "totalObservations": 12,
         "docs": 12,
@@ -229,6 +234,7 @@
       {
         "dimension": "code.shell-prompt",
         "status": "convention",
+        "reportOnly": false,
         "winner": "none",
         "totalObservations": 7,
         "docs": 7,
@@ -268,6 +274,7 @@
       {
         "dimension": "heading.case.h1",
         "status": "no-clear-convention",
+        "reportOnly": false,
         "winner": null,
         "totalObservations": 12,
         "docs": 12,
@@ -335,6 +342,7 @@
       {
         "dimension": "heading.case.h2plus",
         "status": "convention",
+        "reportOnly": false,
         "winner": "sentence",
         "totalObservations": 7,
         "docs": 7,
@@ -374,6 +382,7 @@
       {
         "dimension": "heading.end-punct",
         "status": "convention",
+        "reportOnly": false,
         "winner": "none",
         "totalObservations": 31,
         "docs": 12,
@@ -413,6 +422,7 @@
       {
         "dimension": "phrasing.purpose-clause",
         "status": "too-few-docs",
+        "reportOnly": false,
         "winner": null,
         "totalObservations": 3,
         "docs": 3,
@@ -431,6 +441,7 @@
       {
         "dimension": "procedure.intro",
         "status": "convention",
+        "reportOnly": false,
         "winner": "heading",
         "totalObservations": 7,
         "docs": 7,
@@ -470,6 +481,7 @@
       {
         "dimension": "procedure.numbering",
         "status": "convention",
+        "reportOnly": false,
         "winner": "sequential",
         "totalObservations": 7,
         "docs": 7,
@@ -509,6 +521,7 @@
       {
         "dimension": "procedure.step-end-punct",
         "status": "convention",
+        "reportOnly": false,
         "winner": "period",
         "totalObservations": 14,
         "docs": 7,
@@ -548,6 +561,7 @@
       {
         "dimension": "procedure.step-start",
         "status": "convention",
+        "reportOnly": false,
         "winner": "imperative",
         "totalObservations": 14,
         "docs": 7,
@@ -587,6 +601,7 @@
       {
         "dimension": "shape.heading-skip",
         "status": "convention",
+        "reportOnly": false,
         "winner": "none",
         "totalObservations": 12,
         "docs": 12,
@@ -626,6 +641,7 @@
       {
         "dimension": "shape.intro",
         "status": "convention",
+        "reportOnly": false,
         "winner": "no",
         "totalObservations": 12,
         "docs": 12,
@@ -665,6 +681,7 @@
       {
         "dimension": "term.sign-in",
         "status": "no-clear-convention",
+        "reportOnly": false,
         "winner": null,
         "totalObservations": 12,
         "docs": 12,
@@ -732,6 +749,7 @@
       {
         "dimension": "ui.format",
         "status": "convention",
+        "reportOnly": false,
         "winner": "bold",
         "totalObservations": 7,
         "docs": 7,
@@ -804,6 +822,7 @@
         {
           "dimension": "heading.case.h1",
           "status": "convention",
+          "reportOnly": false,
           "winner": "sentence",
           "totalObservations": 6,
           "docs": 6,
@@ -843,6 +862,7 @@
         {
           "dimension": "term.sign-in",
           "status": "convention",
+          "reportOnly": false,
           "winner": "log in",
           "totalObservations": 6,
           "docs": 6,
@@ -915,6 +935,7 @@
         {
           "dimension": "heading.case.h1",
           "status": "convention",
+          "reportOnly": false,
           "winner": "title",
           "totalObservations": 5,
           "docs": 5,

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { renderReportMarkdown } from "./render-markdown.js";
+import {
+  REPORT_ONLY_SENTENCES,
+  renderReportMarkdown,
+} from "./render-markdown.js";
+import { REPORT_ONLY_CHECKS } from "./report-model.js";
 import type {
   CommonSection,
   HouseStyleReport,
@@ -327,6 +331,8 @@ describe("renderReportMarkdown", () => {
         | Language name for \`shell\` | \`bash\` | 90% | 90 of 100 | 40 |  |
         | Language name for \`text\` | \`none\` | 100% | 100 of 100 | 40 |  |
         | Language tag on code blocks | Present | 100% | 10 of 10 | 5 | [docs/my guide/a \\(1\\).md line 7](docs/my%20guide/a%20%281%29.md#L7) |
+
+        Tulis shows the language tag habit but never flags a block without a tag: leaving the tag off is often a fair choice for that block, and Tulis can't tell it from a slip.
 
         ## UI labels
 
@@ -958,5 +964,73 @@ describe("renderReportMarkdown plain wording", () => {
     expect(text).toContain("- 2 files over the size limit");
     expect(text).toContain("- 1 file missing from this copy of the repo");
     expect(text).toContain("- 2 docs Tulis couldn't use for examples");
+  });
+});
+
+describe("renderReportMarkdown report-only checks", () => {
+  const SENTENCE =
+    "Tulis shows the language tag habit but never flags a block without a tag: leaving the tag off is often a fair choice for that block, and Tulis can't tell it from a slip.";
+  const tag = (status: ReportDimension["status"]): ReportDimension =>
+    dimension(
+      "code.lang-tag",
+      status,
+      status === "convention" ? "present" : undefined,
+      10,
+      [value("present", 10, 5, 1)],
+    );
+  const fence = dimension("code.fence", "convention", "backtick", 10, [
+    value("backtick", 10, 5, 1),
+  ]);
+  function render(
+    dimensions: ReportDimension[],
+    docTypes: ReportDocType[] = [],
+  ): string[] {
+    return renderReportMarkdown(
+      baseReport({
+        repo: { docs: 10, dimensions, commonSections: [] },
+        docTypes,
+      }),
+      { now: NOW },
+    ).split("\n");
+  }
+
+  it("writes the sentence once, right after the Code blocks table", () => {
+    const lines = render([fence, tag("convention")]);
+    expect(lines.filter((l) => l === SENTENCE)).toHaveLength(1);
+    const at = lines.indexOf(SENTENCE);
+    expect(lines[at - 1]).toBe("");
+    expect(lines[at - 2]).toMatch(/^\| Language tag on code blocks \|/);
+    expect(lines[at + 1]).toBe("");
+  });
+
+  it("shows the sentence for a decided row that has no clear style", () => {
+    const lines = render([tag("no-clear-convention")]);
+    expect(lines.filter((l) => l === SENTENCE)).toHaveLength(1);
+  });
+
+  it("leaves the sentence out when the row is too-few-docs or absent", () => {
+    expect(render([fence, tag("too-few-docs")])).not.toContain(SENTENCE);
+    expect(render([fence])).not.toContain(SENTENCE);
+  });
+
+  it("never writes the sentence in the doc type sections", () => {
+    const type = docType({
+      type: "guide",
+      docs: 10,
+      ownCounts: true,
+      differences: [tag("convention")],
+    });
+    const lines = render([fence], [type]);
+    expect(lines).not.toContain(SENTENCE);
+    expect(
+      lines.some((l) => l.startsWith("| Language tag on code blocks |")),
+    ).toBe(true);
+  });
+
+  it("has a sentence for every report-only check", () => {
+    for (const check of REPORT_ONLY_CHECKS) {
+      expect(REPORT_ONLY_SENTENCES.get(check)).toBeTruthy();
+    }
+    expect(REPORT_ONLY_SENTENCES.get("code.lang-tag")).toBe(SENTENCE);
   });
 });

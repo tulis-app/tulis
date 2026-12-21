@@ -21,6 +21,19 @@ export const MIN_SECTION_SHARE = 0.1;
 /** The dimension shown as common sections instead of as a convention. */
 export const SECTIONS_DIMENSION = "shape.sections";
 
+/**
+ * Checks Tulis shows in the report but never flags on a page, and never
+ * lists as undecided. The counts are still recorded.
+ */
+export const REPORT_ONLY_CHECKS: ReadonlySet<string> = new Set([
+  "code.lang-tag",
+]);
+
+/** True when the dimension is shown in the report only (exact match). */
+export function isReportOnly(dimension: string): boolean {
+  return REPORT_ONLY_CHECKS.has(dimension);
+}
+
 /** One place in prod that shows a value. */
 export interface EvidencePointer {
   /** Repo-relative path with `/` separators. */

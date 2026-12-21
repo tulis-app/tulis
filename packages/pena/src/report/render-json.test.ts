@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderReportJson } from "./render-json.js";
-import type { HouseStyleReport } from "./report-model.js";
+import type { HouseStyleReport, ReportDimension } from "./report-model.js";
 
 function report(): HouseStyleReport {
   return {
@@ -134,6 +134,32 @@ describe("renderReportJson", () => {
     }
   });
 
+  it("writes a boolean reportOnly right after status on every dimension", () => {
+    const base = report();
+    const lang = {
+      ...base.repo.dimensions[0],
+      dimension: "code.lang-tag",
+    } as ReportDimension;
+    const withLang: HouseStyleReport = {
+      ...base,
+      repo: { ...base.repo, dimensions: [...base.repo.dimensions, lang] },
+    };
+    const parsed = JSON.parse(
+      renderReportJson(withLang, { tulisVersion: "1" }),
+    ) as { repo: { dimensions: Record<string, unknown>[] } };
+    const dimensions = parsed.repo.dimensions;
+    expect(dimensions.length).toBeGreaterThan(1);
+    for (const dimension of dimensions) {
+      const keys = Object.keys(dimension);
+      expect(keys[keys.indexOf("status") + 1]).toBe("reportOnly");
+      expect(dimension["reportOnly"]).toBe(
+        dimension["dimension"] === "code.lang-tag",
+      );
+    }
+    expect(dimensions.some((d) => d["reportOnly"] === true)).toBe(true);
+    expect(dimensions.some((d) => d["reportOnly"] === false)).toBe(true);
+  });
+
   it("keeps schemaVersion 1", () => {
     const parsed = JSON.parse(
       renderReportJson(report(), { tulisVersion: "1" }),
@@ -181,6 +207,7 @@ describe("renderReportJson", () => {
               {
                 "dimension": "heading.case.h1",
                 "status": "convention",
+                "reportOnly": false,
                 "winner": "sentence",
                 "totalObservations": 3,
                 "docs": 7,
@@ -211,6 +238,7 @@ describe("renderReportJson", () => {
               {
                 "dimension": "shape.intro",
                 "status": "too-few-docs",
+                "reportOnly": false,
                 "winner": null,
                 "totalObservations": 0,
                 "docs": 0,

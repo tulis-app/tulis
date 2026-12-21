@@ -4,6 +4,7 @@
  */
 import {
   REPORT_SCHEMA_VERSION,
+  isReportOnly,
   type CommonSection,
   type HouseStyleReport,
   type ReportDimension,
@@ -36,6 +37,7 @@ function jsonDimension(dimension: ReportDimension): object {
   return {
     dimension: dimension.dimension,
     status: dimension.status,
+    reportOnly: isReportOnly(dimension.dimension),
     winner: dimension.winner ?? null,
     totalObservations: dimension.totalObservations,
     docs: dimension.docs,

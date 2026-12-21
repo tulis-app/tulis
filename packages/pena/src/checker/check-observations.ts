@@ -1,6 +1,6 @@
 import type { Observation } from "../extract/observation.js";
 import type { ConventionSettings } from "../report/build-report.js";
-import { SECTIONS_DIMENSION } from "../report/report-model.js";
+import { SECTIONS_DIMENSION, isReportOnly } from "../report/report-model.js";
 import type { IndexCounts } from "../indexer/aggregate.js";
 import { chooseVerdict } from "./choose-verdict.js";
 import { scoreVerdict, type ConfidenceContext } from "./confidence.js";
@@ -42,6 +42,7 @@ export function checkObservations(
   const groups = new Map<string, DimensionGroup>();
   for (const observation of observations) {
     if (observation.dimension === SECTIONS_DIMENSION) continue;
+    if (isReportOnly(observation.dimension)) continue;
     let group = groups.get(observation.dimension);
     if (group === undefined) {
       group = {

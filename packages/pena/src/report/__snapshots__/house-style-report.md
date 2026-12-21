@@ -47,6 +47,8 @@ A convention is a style your docs use at least 80% of the time, in at least 5 do
 | Language tag on code blocks | Present | 100% | 12 of 12 | 12 | [guides/backup.md line 12](guides/backup.md#L12), [reference/api.md line 8](reference/api.md#L8), [tutorials/first.md line 12](tutorials/first.md#L12) |
 | Shell prompt | No prompt | 100% | 7 of 7 | 7 | [guides/backup.md line 12](guides/backup.md#L12), [tutorials/first.md line 12](tutorials/first.md#L12), [guides/configure.md line 12](guides/configure.md#L12) |
 
+Tulis shows the language tag habit but never flags a block without a tag: leaving the tag off is often a fair choice for that block, and Tulis can't tell it from a slip.
+
 ## UI labels
 
 | What | Your house style | Share | Uses | Docs | Examples |
