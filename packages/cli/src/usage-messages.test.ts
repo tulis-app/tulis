@@ -102,6 +102,17 @@ describe("usageErrorMessage", () => {
     );
   });
 
+  it("words a missing page for fix", () => {
+    expect(
+      usageErrorMessage("error: missing required argument 'file'\n", {
+        commandPath: "tulis fix",
+        choices: {},
+      }),
+    ).toBe(
+      "Tell Tulis which page to fix, for example: tulis fix docs/index.md\n",
+    );
+  });
+
   it("words a missing folder for discover", () => {
     expect(
       usageErrorMessage("error: missing required argument 'folders'\n", {
@@ -152,6 +163,15 @@ describe("usageErrorMessage", () => {
         CHECK,
       ),
     ).toBe(`tulis check checks one page at a time, but got "a.md b.md".\n`);
+    expect(
+      usageErrorMessage(
+        "error: too many arguments for 'fix'. Expected 1 argument but got 2: a.md, b.md.\n",
+        {
+          commandPath: "tulis fix",
+          choices: { "--scope": ["changed", "file"] },
+        },
+      ),
+    ).toBe(`tulis fix fixes one page at a time, but got "a.md b.md".\n`);
   });
 
   it("drops the prefix and capitalises any other message", () => {

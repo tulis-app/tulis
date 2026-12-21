@@ -533,6 +533,15 @@ export type {
 } from "./checker/check-model.js";
 export { TEMPLATE_REWRITE_CHECK } from "./checker/check-model.js";
 export { readPageFile } from "./checker/read-page-file.js";
+export { writePageFile } from "./checker/write-page-file.js";
+export type {
+  PageFileWrite,
+  WritePageFileOptions,
+} from "./checker/write-page-file.js";
+export type { FixEdit, FixHunk, PageFixPlan } from "./fix/fix-model.js";
+export { planPageFixes } from "./fix/plan-page-fixes.js";
+export { applyFixEdits } from "./fix/apply-fix-edits.js";
+export { fixDiffHunks } from "./fix/fix-diff.js";
 export { createPageLocator } from "./checker/page-locator.js";
 export type {
   PageFileRead,

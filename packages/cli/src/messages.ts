@@ -39,10 +39,10 @@ import {
   shortRef,
 } from "./format.js";
 
-const REF_OPTIONS = { maxLength: 300 };
+export const REF_OPTIONS = { maxLength: 300 };
 
 /** A repo path, safe for a terminal. */
-function safePath(path: string): string {
+export function safePath(path: string): string {
   return toSafeText(path, REF_OPTIONS);
 }
 
@@ -198,7 +198,7 @@ export function progressMessage(progress: IndexProgress): string {
 }
 
 /** "Took 1.2 s (commit dbf97d4)", with the ref too when it isn't the branch. */
-function tookSentence(
+export function tookSentence(
   prod: { readonly branch: string; readonly ref: string; commit: string },
   elapsedMs: number,
 ): string {
