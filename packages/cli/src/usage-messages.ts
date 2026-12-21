@@ -170,6 +170,9 @@ function excessArguments(
   if (context.commandPath === "tulis dismiss") {
     return `${context.commandPath} dismisses one check at a time, ${got}`;
   }
+  if (context.commandPath === "tulis fix") {
+    return `${context.commandPath} fixes one page at a time, ${got}`;
+  }
   return `${context.commandPath} checks one page at a time, ${got}`;
 }
 
@@ -179,6 +182,9 @@ function missingArgument(context: UsageContext): string {
   }
   if (context.commandPath === "tulis dismiss") {
     return "Tell Tulis which check to dismiss, for example: tulis dismiss term.sign-in";
+  }
+  if (context.commandPath === "tulis fix") {
+    return "Tell Tulis which page to fix, for example: tulis fix docs/index.md";
   }
   return "Tell Tulis which page to check, for example: tulis check docs/index.md";
 }

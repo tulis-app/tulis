@@ -7,6 +7,7 @@ import {
 import type { CliIo } from "./cli-io.js";
 import { runCheckCommand } from "./commands/check-command.js";
 import type { CheckFormat, CheckScopeOption } from "./commands/check-result.js";
+import { runFixCommand } from "./commands/fix-command.js";
 import { runDismissCommand } from "./commands/dismiss-command.js";
 import { runDiscoverCommand } from "./commands/discover-command.js";
 import { runIndexCommand } from "./commands/index-command.js";
@@ -163,6 +164,34 @@ function buildProgram(
     const scope: CheckScopeOption = opts.scope === "file" ? "file" : "changed";
     const format: CheckFormat = opts.format === "json" ? "json" : "text";
     await guarded(() => runCheckCommand(input, { file, scope, format }));
+  });
+
+  const fix = program
+    .command("fix")
+    .description("Fix the places in one page that Tulis can fix on its own.")
+    .helpOption("-h, --help", "Show this help.")
+    .configureOutput(outputFor(io, "tulis fix", { "--scope": CHECK_SCOPES }))
+    .argument("<file>", "The Markdown page to fix.")
+    .addOption(
+      new Option(
+        "--scope <scope>",
+        "Which lines to fix: changed (only the lines you changed, the default) or file (the whole page).",
+      )
+        .choices(CHECK_SCOPES)
+        .default("changed"),
+    )
+    .addOption(
+      new Option(
+        "--write",
+        "Save the fixes to the page. Without it, Tulis only shows them.",
+      ),
+    );
+  fix.action(async (file: string) => {
+    const input = start();
+    const opts = fix.opts<{ scope?: string; write?: boolean }>();
+    const scope: CheckScopeOption = opts.scope === "file" ? "file" : "changed";
+    const write = opts.write === true;
+    await guarded(() => runFixCommand(input, { file, scope, write }));
   });
 
   program

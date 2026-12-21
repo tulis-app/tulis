@@ -111,3 +111,27 @@ export function savePendingList(repo: TestRepo, text: string): void {
   mkdirSync(join(repo.dir, ".git", "tulis"), { recursive: true });
   writeFileSync(pendingListPath(repo), text);
 }
+
+/** The page `repoForFix` adds on the work branch. */
+export const FIX_PAGE = "docs/guides/fresh.md";
+
+/**
+ * `repoForCheck` plus a new page on the work branch with two "login" words
+ * (each has a fix) and a title-case heading (flagged, but no fix).
+ */
+export async function repoForFix(): Promise<TestRepo> {
+  const repo = await repoForCheck();
+  await repo.commit({
+    message: "new page",
+    files: {
+      [FIX_PAGE]: checkPageText("login", [
+        "Then login again.",
+        "",
+        "## Next Steps",
+        "",
+      ]),
+    },
+    date: new Date("2026-01-02T12:00:00Z"),
+  });
+  return repo;
+}
