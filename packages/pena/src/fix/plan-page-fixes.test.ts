@@ -33,6 +33,7 @@ describe("planPageFixes", () => {
         },
       ],
       fixed: 1,
+      fixedByCheck: new Map([["term.sign-in", 1]]),
       left: 0,
     });
   });
@@ -78,6 +79,7 @@ describe("planPageFixes", () => {
         },
       ],
       fixed: 1,
+      fixedByCheck: new Map([[TEMPLATE_REWRITE_CHECK, 1]]),
       left: 0,
     });
   });
@@ -96,7 +98,30 @@ describe("planPageFixes", () => {
     expect(plan.edits).toHaveLength(1);
     expect(plan.edits[0]?.checkId).toBe(TEMPLATE_REWRITE_CHECK);
     expect(plan.fixed).toBe(1);
+    expect(plan.fixedByCheck).toEqual(new Map([[TEMPLATE_REWRITE_CHECK, 1]]));
     expect(plan.left).toBe(0);
+  });
+
+  it("counts fixes by check name, adding up flags of one check", () => {
+    const text = "log in, log in, then log on.\n";
+    const plan = planPageFixes(
+      {
+        outcome: outcomeOf([
+          wordFlag(0, 6, "sign in"),
+          wordFlag(8, 14, "sign in"),
+          wordFlag(21, 27, "sign on", "term.sign-on"),
+        ]),
+        rewrites: [],
+      },
+      text,
+    );
+    expect(plan.fixedByCheck).toEqual(
+      new Map([
+        ["term.sign-in", 2],
+        ["term.sign-on", 1],
+      ]),
+    );
+    expect(plan.fixed).toBe(3);
   });
 
   it("leaves a word flag that partly overlaps a rewrite", () => {
@@ -139,7 +164,12 @@ describe("planPageFixes", () => {
       },
       text,
     );
-    expect(plan).toEqual({ edits: [], fixed: 0, left: 1 });
+    expect(plan).toEqual({
+      edits: [],
+      fixed: 0,
+      fixedByCheck: new Map(),
+      left: 1,
+    });
   });
 
   it("leaves a rewrite whose text does not match the source", () => {
@@ -151,7 +181,12 @@ describe("planPageFixes", () => {
       },
       text,
     );
-    expect(plan).toEqual({ edits: [], fixed: 0, left: 1 });
+    expect(plan).toEqual({
+      edits: [],
+      fixed: 0,
+      fixedByCheck: new Map(),
+      left: 1,
+    });
   });
 
   it("leaves a rewrite that overlaps an earlier accepted rewrite", () => {
@@ -179,7 +214,12 @@ describe("planPageFixes", () => {
       },
       text,
     );
-    expect(plan).toEqual({ edits: [], fixed: 0, left: 1 });
+    expect(plan).toEqual({
+      edits: [],
+      fixed: 0,
+      fixedByCheck: new Map(),
+      left: 1,
+    });
   });
 
   it("leaves a suggestion equal to the source text", () => {
@@ -188,7 +228,12 @@ describe("planPageFixes", () => {
       { outcome: outcomeOf([wordFlag(0, 7, "sign in")]), rewrites: [] },
       text,
     );
-    expect(plan).toEqual({ edits: [], fixed: 0, left: 1 });
+    expect(plan).toEqual({
+      edits: [],
+      fixed: 0,
+      fixedByCheck: new Map(),
+      left: 1,
+    });
   });
 
   it("reads offsets after a byte order mark", () => {
@@ -197,7 +242,12 @@ describe("planPageFixes", () => {
       { outcome: outcomeOf([wordFlag(7, 13, "log in")]), rewrites: [] },
       text,
     );
-    expect(same).toEqual({ edits: [], fixed: 0, left: 1 });
+    expect(same).toEqual({
+      edits: [],
+      fixed: 0,
+      fixedByCheck: new Map(),
+      left: 1,
+    });
     const other = planPageFixes(
       { outcome: outcomeOf([wordFlag(7, 13, "sign in")]), rewrites: [] },
       text,
@@ -258,7 +308,12 @@ describe("planPageFixes", () => {
       },
       text,
     );
-    expect(plan).toEqual({ edits: [], fixed: 0, left: 6 });
+    expect(plan).toEqual({
+      edits: [],
+      fixed: 0,
+      fixedByCheck: new Map(),
+      left: 6,
+    });
   });
 
   it("leaves a rewrite whose sentence has a lone carriage return", () => {
@@ -270,7 +325,12 @@ describe("planPageFixes", () => {
       },
       text,
     );
-    expect(plan).toEqual({ edits: [], fixed: 0, left: 1 });
+    expect(plan).toEqual({
+      edits: [],
+      fixed: 0,
+      fixedByCheck: new Map(),
+      left: 1,
+    });
   });
 
   it("fixes a rewrite that starts where the one before it ends", () => {
@@ -399,6 +459,7 @@ describe("planPageFixes", () => {
       );
       expect(plan.edits).toHaveLength(3);
       expect(plan.fixed).toBe(1);
+      expect(plan.fixedByCheck).toEqual(new Map([[PROMPT, 1]]));
       expect(plan.left).toBe(0);
     });
 
@@ -420,6 +481,8 @@ describe("planPageFixes", () => {
       expect(starts).toEqual([...starts].sort((a, b) => a - b));
       expect(plan.edits).toHaveLength(3);
       expect(plan.fixed).toBe(2);
+      // The flag that took two edits counts once.
+      expect([...plan.fixedByCheck.values()].reduce((a, b) => a + b)).toBe(2);
     });
 
     it("leaves a flag that no fix handles and counts it", () => {
@@ -431,7 +494,12 @@ describe("planPageFixes", () => {
         },
         BLOCK,
       );
-      expect(plan).toEqual({ edits: [], fixed: 0, left: 1 });
+      expect(plan).toEqual({
+        edits: [],
+        fixed: 0,
+        fixedByCheck: new Map(),
+        left: 1,
+      });
     });
 
     it("leaves a flag whose range is outside the page", () => {
@@ -442,7 +510,12 @@ describe("planPageFixes", () => {
         },
         BLOCK,
       );
-      expect(plan).toEqual({ edits: [], fixed: 0, left: 1 });
+      expect(plan).toEqual({
+        edits: [],
+        fixed: 0,
+        fixedByCheck: new Map(),
+        left: 1,
+      });
     });
 
     it("leaves a small fix that overlaps a rewrite", () => {
@@ -748,7 +821,12 @@ describe("planPageFixes", () => {
         },
         text,
       );
-      expect(result).toEqual({ edits: [], fixed: 0, left: 1 });
+      expect(result).toEqual({
+        edits: [],
+        fixed: 0,
+        fixedByCheck: new Map(),
+        left: 1,
+      });
     });
 
     it("accepts exactly the flags that a plain overlap check accepts", async () => {
@@ -814,7 +892,12 @@ describe("planPageFixes", () => {
         },
         text,
       );
-      expect(result).toEqual({ edits: [], fixed: 0, left: 1 });
+      expect(result).toEqual({
+        edits: [],
+        fixed: 0,
+        fixedByCheck: new Map(),
+        left: 1,
+      });
     });
   });
 });

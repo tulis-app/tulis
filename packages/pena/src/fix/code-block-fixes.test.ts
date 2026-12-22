@@ -419,7 +419,12 @@ describe("code fence style", () => {
         },
         text,
       );
-      expect(plan).toEqual({ edits: [], fixed: 0, left: 1 });
+      expect(plan).toEqual({
+        edits: [],
+        fixed: 0,
+        fixedByCheck: new Map(),
+        left: 1,
+      });
     });
   });
 });

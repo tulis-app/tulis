@@ -10,6 +10,7 @@ import {
   type PendingGroups,
   type TeamFileEditOutcome,
 } from "@tulis/pena";
+import { recordUsage } from "../record-usage.js";
 import { openRepo, type RepoContext } from "../repo-context.js";
 import {
   variantsAcceptedLines,
@@ -98,6 +99,7 @@ export async function runVariantsAcceptCommand(
   }
   io.stdout.write(`${variantsAcceptedLines(found, switchedOff).join("\n")}\n`);
   writeLines(io, repo.notes);
+  await recordUsage(input, repo, { kind: "pair-accepted" });
   return 0;
 }
 
@@ -121,5 +123,8 @@ export async function runVariantsRejectCommand(
       : variantsRejectedLines(found);
   io.stdout.write(`${lines.join("\n")}\n`);
   writeLines(io, repo.notes);
+  if (outcome.status === "written") {
+    await recordUsage(input, repo, { kind: "pair-rejected" });
+  }
   return 0;
 }

@@ -770,3 +770,10 @@ export type {
   TemplateVariantPair,
   TemplateVariantResult,
 } from "./discovery/pending-types.js";
+export { readStats, recordStats } from "./stats/stats-file.js";
+export type { StatsRead } from "./stats/stats-file.js";
+export type {
+  LocalStats,
+  CheckStats,
+  StatsEvent,
+} from "./stats/stats-model.js";

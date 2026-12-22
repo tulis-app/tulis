@@ -2,9 +2,12 @@ import {
   collectCheckEvidence,
   createPageLocator,
   evidenceRequestsFor,
+  TEMPLATE_REWRITE_CHECK,
   type CheckEvidence,
+  type StatsEvent,
 } from "@tulis/pena";
 import { evidenceHistoryMessage, shallowCloneMessage } from "../messages.js";
+import { recordUsage } from "../record-usage.js";
 import { readCliVersion } from "../version.js";
 import {
   breakLogCommands,
@@ -13,6 +16,7 @@ import {
 } from "../workflow-log.js";
 import { githubStderrLines, renderCheckGithub } from "./check-github.js";
 import {
+  flagLevel,
   meetsFailLevel,
   orderReportedFlags,
   type CheckFormat,
@@ -163,6 +167,26 @@ function printReport(
   }
 }
 
+/** The shown flags of each page that was checked, for the local stats. */
+function checkEvent(pages: readonly PageResult[]): StatsEvent {
+  return {
+    kind: "check",
+    pages: pages.flatMap(({ result }) =>
+      result.kind === "checked"
+        ? [
+            result.flags.map((reported) => ({
+              check:
+                reported.kind === "check"
+                  ? reported.flag.verdict.dimension
+                  : TEMPLATE_REWRITE_CHECK,
+              level: flagLevel(reported),
+            })),
+          ]
+        : [],
+    ),
+  };
+}
+
 /** `tulis check <files...>`: checks pages against the house style of prod. */
 export async function runCheckCommand(
   input: CommandInput,
@@ -193,5 +217,6 @@ export async function runCheckCommand(
     },
     options.format,
   );
+  await recordUsage(input, session.repo, checkEvent(results));
   return failed ? 1 : 0;
 }
