@@ -92,13 +92,15 @@ export async function readCacheJson(
 
 /**
  * Writes one text file below the cache, creating folders. Nothing is written
- * when the text is over maxBytes (CacheError("too-large")).
+ * when the text is over maxBytes (CacheError("too-large")). `durable` flushes
+ * the file to disk, for data that can't be rebuilt.
  */
 export async function writeCacheText(
-  cache: OpenCache,
+  cache: Pick<OpenCache, "location">,
   path: RelativePath,
   text: string,
   maxBytes: number,
+  options?: { readonly durable?: boolean },
 ): Promise<void> {
   if (Buffer.byteLength(text, "utf8") > maxBytes) {
     throw new CacheError("too-large");
@@ -109,8 +111,9 @@ export async function writeCacheText(
     const folder = await createFolders(plan);
     // The cache is disposable: skipping fsync is 25 times faster, and a torn
     // file after a power cut reads back as "bad", so Tulis just re-reads it.
+    // Only a caller whose data can't be rebuilt asks for a durable write.
     await writeFileAtomic(folder, plan.fileName, text, 0o644, {
-      durable: false,
+      durable: options?.durable ?? false,
     });
   }).catch((error: unknown) => {
     throw toCacheError(error);

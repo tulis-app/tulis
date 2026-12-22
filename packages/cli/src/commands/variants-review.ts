@@ -6,6 +6,7 @@ import {
   type PendingGroup,
   type TeamVariants,
 } from "@tulis/pena";
+import { recordUsage } from "../record-usage.js";
 import { openRepo } from "../repo-context.js";
 import {
   variantsAddedLines,
@@ -143,6 +144,7 @@ async function review(
       groups: [...team.groups, { ...confirmed, source: "discovered" }],
     };
     say(variantsAddedLines(group, switchedOff));
+    await recordUsage(input, repo, { kind: "pair-accepted" });
     return "added";
   }
 
@@ -159,6 +161,7 @@ async function review(
       return "present";
     }
     say([variantsReviewRejectedMessage(group)]);
+    await recordUsage(input, repo, { kind: "pair-rejected" });
     return "rejected";
   }
 }

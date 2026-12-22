@@ -15,6 +15,7 @@ import {
   pendingFailedMessage,
   prunedMessage,
 } from "../messages.js";
+import { recordUsage } from "../record-usage.js";
 import { createProgress, showHistoryStatus } from "../progress.js";
 import { writeLines, type CommandInput } from "./command-input.js";
 import { warningLines } from "./index-notes.js";
@@ -42,11 +43,12 @@ export async function runIndexCommand(input: CommandInput): Promise<number> {
   }
 
   const committedAt = await readCommitDate(repo.runner, index.prod.commit);
+  const elapsedMs = performance.now() - startedAt;
   const summary = indexSummaryMessage({
     prod: index.prod,
     prodAge: describeCommitAge(committedAt, now()),
     stats: index.stats,
-    elapsedMs: performance.now() - startedAt,
+    elapsedMs,
   });
 
   writeLines(io, [
@@ -70,8 +72,8 @@ export async function runIndexCommand(input: CommandInput): Promise<number> {
     if (result.kind === "skipped") {
       writeLines(io, [historySkippedMessage(result.reason)]);
     } else {
-      const elapsedMs = performance.now() - historyStartedAt;
-      io.stdout.write(`${historyReadMessage(result, elapsedMs)}\n`);
+      const historyMs = performance.now() - historyStartedAt;
+      io.stdout.write(`${historyReadMessage(result, historyMs)}\n`);
     }
   } catch (error) {
     clearStatus();
@@ -91,5 +93,10 @@ export async function runIndexCommand(input: CommandInput): Promise<number> {
   } catch (error) {
     writeLines(io, [pendingFailedMessage(error)]);
   }
+  await recordUsage(input, repo, {
+    kind: "index",
+    elapsedMs,
+    docs: index.stats.docs,
+  });
   return 0;
 }

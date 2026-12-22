@@ -12,19 +12,12 @@ import {
   dismissTeamChoiceMessage,
   dismissUnknownNameMessage,
 } from "../dismiss-messages.js";
+import { localDay } from "../local-day.js";
+import { recordUsage } from "../record-usage.js";
 import { openRepo } from "../repo-context.js";
 import { writeLines, type CommandInput } from "./command-input.js";
 
 const FAILED_EXIT_CODE = 2;
-
-function twoDigits(n: number): string {
-  return String(n).padStart(2, "0");
-}
-
-/** The writer's local day as "YYYY-MM-DD". */
-function localDay(date: Date): string {
-  return `${String(date.getFullYear()).padStart(4, "0")}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`;
-}
 
 /** `tulis dismiss <check name>`: records one dismissal under the writer's git user name. */
 export async function runDismissCommand(
@@ -70,6 +63,7 @@ export async function runDismissCommand(
       for (const line of dismissSavedMessages(name, total, outcome.fileName)) {
         io.stdout.write(`${line}\n`);
       }
+      await recordUsage(input, repo, { kind: "dismiss", check: name });
       return 0;
     }
   }

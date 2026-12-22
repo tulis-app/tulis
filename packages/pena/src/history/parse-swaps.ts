@@ -1,3 +1,4 @@
+import { fieldsOf, isCount, type Fields } from "../cache/stored-json.js";
 import { MAX_ID_LENGTH } from "../config/check-variants.js";
 import { isObjectId } from "../git/ref-name.js";
 import {
@@ -15,31 +16,6 @@ const MAX_GROUPS = 10_000;
 const MAX_WORD_LENGTH = 200;
 const MAX_DIRECTIONS = 1_000;
 const MAX_PATH_LENGTH = 4_096;
-
-type Fields = Readonly<Record<string, unknown>>;
-
-/** The own fields of a plain object with exactly these keys, or undefined. */
-function fieldsOf(value: unknown, keys: readonly string[]): Fields | undefined {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return undefined;
-  }
-  const entries: [string, unknown][] = Object.entries(value);
-  if (entries.length !== keys.length) {
-    return undefined;
-  }
-  const fields: Record<string, unknown> = {};
-  for (const [name, item] of entries) {
-    if (!keys.includes(name)) {
-      return undefined;
-    }
-    fields[name] = item;
-  }
-  return fields;
-}
-
-function isCount(value: unknown, least: number): value is number {
-  return Number.isSafeInteger(value) && (value as number) >= least;
-}
 
 function isText(value: unknown, longest: number): value is string {
   return (

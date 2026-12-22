@@ -16,6 +16,8 @@ export interface PageFixPlan {
   readonly edits: readonly FixEdit[];
   /** Shown flags and rewrites that the edits fix; one flag may need several edits. */
   readonly fixed: number;
+  /** The fixed flags and rewrites by check name; the values add up to `fixed`. */
+  readonly fixedByCheck: ReadonlyMap<string, number>;
   /** Shown flags and rewrites that no edit fixes. */
   readonly left: number;
 }

@@ -16,6 +16,7 @@ import {
   fixTookMessage,
 } from "../fix-messages.js";
 import { notCheckedMessages } from "../messages.js";
+import { recordUsage } from "../record-usage.js";
 import { checkWarningLines } from "./check-output.js";
 import {
   CheckFileError,
@@ -94,6 +95,7 @@ export async function runFixCommand(
       ...fixHowToSaveLines(options.file, scopeIsFile),
       ...tail(),
     ]);
+    await recordUsage(input, run.repo, { kind: "fix-preview" });
     return 0;
   }
 
@@ -106,6 +108,10 @@ export async function runFixCommand(
   switch (saved.kind) {
     case "written":
       print([fixDoneMessage(count, read.path), ...tail()]);
+      await recordUsage(input, run.repo, {
+        kind: "fix-saved",
+        fixedByCheck: plan.fixedByCheck,
+      });
       return 0;
     case "changed":
       writeLines(io, [fixChangedMessage(read.path)]);

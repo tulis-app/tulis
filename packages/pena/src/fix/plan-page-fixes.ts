@@ -121,7 +121,13 @@ export function planPageFixes(
 
   const accepted = new AcceptedEdits();
   accepted.add(rewrites.map((r) => r.edit));
-  let fixed = rewrites.length;
+  let fixed = 0;
+  const fixedByCheck = new Map<string, number>();
+  const countFixed = (checkId: string): void => {
+    fixed += 1;
+    fixedByCheck.set(checkId, (fixedByCheck.get(checkId) ?? 0) + 1);
+  };
+  for (const rewrite of rewrites) countFixed(rewrite.edit.checkId);
 
   // Word flags, in page order.
   const words = check.outcome.flags
@@ -145,7 +151,7 @@ export function planPageFixes(
     accepted.add([
       { range, text: flag.suggestion, checkId: flag.observation.dimension },
     ]);
-    fixed += 1;
+    countFixed(flag.observation.dimension);
   }
 
   // Every other shown flag, in page order, with the fixes that change only
@@ -164,12 +170,13 @@ export function planPageFixes(
     if (edits === undefined || edits.length === 0) continue;
     if (edits.some((edit) => accepted.clashes(edit.range))) continue;
     accepted.add(edits);
-    fixed += 1;
+    countFixed(flag.observation.dimension);
   }
 
   return {
     edits: accepted.all(),
     fixed,
+    fixedByCheck,
     left: total - fixed - absorbed,
   };
 }

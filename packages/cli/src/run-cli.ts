@@ -15,6 +15,7 @@ import { runFixCommand } from "./commands/fix-command.js";
 import { runDismissCommand } from "./commands/dismiss-command.js";
 import { runDiscoverCommand } from "./commands/discover-command.js";
 import { runIndexCommand } from "./commands/index-command.js";
+import { runStatsCommand } from "./commands/stats-command.js";
 import { runVariantsReviewCommand } from "./commands/variants-review.js";
 import {
   runVariantsAcceptCommand,
@@ -304,6 +305,18 @@ function buildProgram(
     .action(async (id: string) => {
       const input = start();
       await guarded(() => runVariantsRejectCommand(input, id));
+    });
+
+  program
+    .command("stats")
+    .description(
+      "Show how you've used Tulis in this repo, as counts kept on this computer.",
+    )
+    .helpOption("-h, --help", "Show this help.")
+    .configureOutput(outputFor(io, "tulis stats", {}))
+    .action(async () => {
+      const input = start();
+      await guarded(() => runStatsCommand(input));
     });
 
   return program;

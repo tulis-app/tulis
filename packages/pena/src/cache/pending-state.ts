@@ -12,6 +12,7 @@ import { parseSwapEvidence } from "../history/parse-swaps.js";
 import { readCacheJson, toJsonText, writeCacheText } from "./cache-file.js";
 import { type CacheLocation } from "./cache-location.js";
 import type { OpenCache } from "./open-cache.js";
+import { fieldsOf, isCount } from "./stored-json.js";
 
 /** The largest pending file, 8 MiB. */
 const MAX_PENDING_BYTES = 8 * 1024 * 1024;
@@ -25,31 +26,6 @@ export const PENDING_PATH: readonly string[] = ["tulis", "pending.json"];
 
 const MAX_WORD_LENGTH = 200;
 const MAX_TEMPLATE_TEXT_LENGTH = 500;
-
-type Fields = Readonly<Record<string, unknown>>;
-
-/** The own fields of a plain object with exactly these keys, or undefined. */
-function fieldsOf(value: unknown, keys: readonly string[]): Fields | undefined {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    return undefined;
-  }
-  const entries: [string, unknown][] = Object.entries(value);
-  if (entries.length !== keys.length) {
-    return undefined;
-  }
-  const fields: Record<string, unknown> = {};
-  for (const [name, item] of entries) {
-    if (!keys.includes(name)) {
-      return undefined;
-    }
-    fields[name] = item;
-  }
-  return fields;
-}
-
-function isCount(value: unknown, least: number): value is number {
-  return Number.isSafeInteger(value) && (value as number) >= least;
-}
 
 function isText(value: unknown, longest: number): value is string {
   return (
