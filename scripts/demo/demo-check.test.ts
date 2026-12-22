@@ -24,7 +24,9 @@ function rewriteFlag(overrides: Record<string, unknown> = {}): unknown {
 
 describe("checkDemo", () => {
   it("passes with flags that have counts and examples, and one good rewrite", () => {
-    expect(checkDemo({ flags: [wordFlag(), rewriteFlag()] })).toEqual({
+    expect(
+      checkDemo({ pages: [{ flags: [wordFlag(), rewriteFlag()] }] }),
+    ).toEqual({
       passed: true,
       flags: 2,
       rewrites: 1,
@@ -33,7 +35,7 @@ describe("checkDemo", () => {
   });
 
   it("fails when there are no flags", () => {
-    const result = checkDemo({ flags: [] });
+    const result = checkDemo({ pages: [{ flags: [] }] });
     expect(result.passed).toBe(false);
     expect(result.flags).toBe(0);
     expect(result.problems).toContain("No place was flagged on the demo page.");
@@ -41,7 +43,7 @@ describe("checkDemo", () => {
 
   it("fails when a flag has empty counts", () => {
     const result = checkDemo({
-      flags: [wordFlag({ counts: {} }), rewriteFlag()],
+      pages: [{ flags: [wordFlag({ counts: {} }), rewriteFlag()] }],
     });
     expect(result.passed).toBe(false);
     expect(result.problems).toEqual(["A flag has no counts from the docs."]);
@@ -49,14 +51,14 @@ describe("checkDemo", () => {
 
   it("fails when a flag has no counts at all", () => {
     const result = checkDemo({
-      flags: [wordFlag({ counts: undefined }), rewriteFlag()],
+      pages: [{ flags: [wordFlag({ counts: undefined }), rewriteFlag()] }],
     });
     expect(result.problems).toEqual(["A flag has no counts from the docs."]);
   });
 
   it("fails when a flag has no evidence", () => {
     const result = checkDemo({
-      flags: [wordFlag({ evidence: [] }), rewriteFlag()],
+      pages: [{ flags: [wordFlag({ evidence: [] }), rewriteFlag()] }],
     });
     expect(result.passed).toBe(false);
     expect(result.problems).toEqual([
@@ -65,7 +67,7 @@ describe("checkDemo", () => {
   });
 
   it("fails when there is no rewrite flag", () => {
-    const result = checkDemo({ flags: [wordFlag()] });
+    const result = checkDemo({ pages: [{ flags: [wordFlag()] }] });
     expect(result.passed).toBe(false);
     expect(result.rewrites).toBe(0);
     expect(result.problems).toHaveLength(1);
@@ -75,7 +77,7 @@ describe("checkDemo", () => {
   it("fails when the rewrite has an empty suggestion", () => {
     for (const suggestion of ["", "   ", undefined, 7]) {
       const result = checkDemo({
-        flags: [wordFlag(), rewriteFlag({ suggestion })],
+        pages: [{ flags: [wordFlag(), rewriteFlag({ suggestion })] }],
       });
       expect(result.passed).toBe(false);
       expect(result.rewrites).toBe(1);
@@ -84,14 +86,14 @@ describe("checkDemo", () => {
 
   it("fails when the rewrite has no evidence", () => {
     const result = checkDemo({
-      flags: [wordFlag(), rewriteFlag({ evidence: [] })],
+      pages: [{ flags: [wordFlag(), rewriteFlag({ evidence: [] })] }],
     });
     expect(result.passed).toBe(false);
   });
 
   it("passes when one of two rewrites is good", () => {
     const result = checkDemo({
-      flags: [rewriteFlag({ suggestion: "" }), rewriteFlag()],
+      pages: [{ flags: [rewriteFlag({ suggestion: "" }), rewriteFlag()] }],
     });
     expect(result.passed).toBe(true);
     expect(result.rewrites).toBe(2);
@@ -99,7 +101,7 @@ describe("checkDemo", () => {
 
   it("adds one problem line per failed rule", () => {
     const result = checkDemo({
-      flags: [{ checkId: "term.x", counts: {}, evidence: [] }],
+      pages: [{ flags: [{ checkId: "term.x", counts: {}, evidence: [] }] }],
     });
     expect(result.problems).toHaveLength(3);
   });
@@ -122,11 +124,15 @@ describe("checkDemo", () => {
 
   it("does not throw when counts or evidence have the wrong shape", () => {
     const result = checkDemo({
-      flags: [
-        wordFlag({ counts: ["a"], evidence: "text" }),
-        null,
-        "flag",
-        rewriteFlag({ counts: null, evidence: { length: 3 } }),
+      pages: [
+        {
+          flags: [
+            wordFlag({ counts: ["a"], evidence: "text" }),
+            null,
+            "flag",
+            rewriteFlag({ counts: null, evidence: { length: 3 } }),
+          ],
+        },
       ],
     });
     expect(result.passed).toBe(false);

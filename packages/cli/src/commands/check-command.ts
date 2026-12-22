@@ -2,71 +2,68 @@ import {
   collectCheckEvidence,
   createPageLocator,
   evidenceRequestsFor,
+  type CheckEvidence,
 } from "@tulis/pena";
+import { evidenceHistoryMessage, shallowCloneMessage } from "../messages.js";
 import { readCliVersion } from "../version.js";
 import {
+  breakLogCommands,
+  escapeLogCommandsInJson,
+  inGitHubActions,
+} from "../workflow-log.js";
+import { githubStderrLines, renderCheckGithub } from "./check-github.js";
+import {
+  meetsFailLevel,
   orderReportedFlags,
   type CheckFormat,
-  type CheckResult,
-  type CheckRun,
+  type CheckReport,
   type CheckScopeOption,
   type CheckWarning,
+  type FailOn,
+  type PageResult,
   type ReportedFlag,
 } from "./check-result.js";
 import {
-  checkWarningLines,
+  checkReportWarningLines,
   renderCheckJson,
-  renderCheckText,
+  renderCheckReportText,
 } from "./check-output.js";
 import { writeLines, type CommandInput } from "./command-input.js";
-import { runPageCheck } from "./page-check-run.js";
+import {
+  checkReadPage,
+  startPageChecks,
+  type CheckSession,
+  type PageCheckRun,
+} from "./page-check-run.js";
 
 export interface CheckCommandOptions {
-  /** The page as the writer typed it. */
-  readonly file: string;
+  /** The pages as the writer typed them. */
+  readonly files: readonly string[];
   readonly scope: CheckScopeOption;
+  /** The commit or branch given with --base, as typed. */
+  readonly base: string | undefined;
   readonly format: CheckFormat;
+  readonly failOn: FailOn;
 }
 
-function printRun(input: CommandInput, run: CheckRun, format: CheckFormat) {
-  const { io } = input;
-  if (format === "json") {
-    io.stdout.write(renderCheckJson(run, { tulisVersion: readCliVersion() }));
-    return;
-  }
-  io.stdout.write(renderCheckText(run));
-  writeLines(io, checkWarningLines(run));
-}
+/** How far the prod history could be read to find the newest examples. */
+type HistoryStatus = CheckEvidence["datesStatus"];
 
-/** `tulis check <file>`: checks one page against the house style of prod. */
-export async function runCheckCommand(
-  input: CommandInput,
-  options: CheckCommandOptions,
-): Promise<number> {
-  const run = await runPageCheck(input, {
-    file: options.file,
-    scope: options.scope,
-  });
+/** What to report for one page: its flags with their places and examples. */
+async function pageResult(
+  run: PageCheckRun,
+): Promise<{ page: PageResult; historyStatus: HistoryStatus }> {
   if (run.kind === "not-checked") {
-    printRun(
-      input,
-      {
-        ...run.base,
+    return {
+      page: {
+        file: run.base.file,
         warnings: [],
         result: { kind: "not-checked", reason: run.reason },
       },
-      options.format,
-    );
-    return 0;
+      historyStatus: "complete",
+    };
   }
   const { base, repo, index, read, page, linesChecked } = run;
-  const finish = (
-    result: CheckResult,
-    warnings: readonly CheckWarning[],
-  ): number => {
-    printRun(input, { ...base, warnings, result }, options.format);
-    return 0;
-  };
   const warnings: CheckWarning[] = [...run.warnings];
 
   const requests = evidenceRequestsFor(page.outcome);
@@ -81,16 +78,11 @@ export async function runCheckCommand(
     requests,
     templates: { hashes: templateHashes, maxFileSize: repo.config.maxFileSize },
   });
-  if (requests.length > 0 || templateHashes.length > 0) {
-    if (evidence.datesStatus !== "complete") {
-      warnings.push({ kind: "evidence-history", status: evidence.datesStatus });
-    }
-    if (evidence.unavailableDocs > 0) {
-      warnings.push({
-        kind: "evidence-docs-unavailable",
-        count: evidence.unavailableDocs,
-      });
-    }
+  if (evidence.unavailableDocs > 0) {
+    warnings.push({
+      kind: "evidence-docs-unavailable",
+      count: evidence.unavailableDocs,
+    });
   }
   warnings.push(...run.ignoreWarnings);
 
@@ -112,14 +104,94 @@ export async function runCheckCommand(
     evidence: evidence.getTemplate(rewrite.match.hash),
   }));
   const flags = orderReportedFlags([...checkFlags, ...rewriteFlags]);
-  return finish(
-    {
-      kind: "checked",
-      linesChecked,
-      docType: page.docType.from === "none" ? undefined : page.docType.type,
-      flags,
-      noClearConvention: page.outcome.noClearConvention,
+  return {
+    page: {
+      file: base.file,
+      warnings,
+      result: {
+        kind: "checked",
+        linesChecked,
+        docType: page.docType.from === "none" ? undefined : page.docType.type,
+        flags,
+        noClearConvention: page.outcome.noClearConvention,
+      },
     },
-    warnings,
+    historyStatus: evidence.datesStatus,
+  };
+}
+
+/** The lines about the whole run, each said once however many pages it touches. */
+function runNotes(
+  session: CheckSession,
+  historyStatuses: ReadonlySet<HistoryStatus>,
+): string[] {
+  const { info, shallow } = session;
+  const notes = [...info.notes];
+  if (shallow) {
+    notes.push(shallowCloneMessage());
+  }
+  for (const status of ["limited", "unavailable"] as const) {
+    if (historyStatuses.has(status)) {
+      notes.push(evidenceHistoryMessage(status, info.prodBranch));
+    }
+  }
+  return notes;
+}
+
+function printReport(
+  input: CommandInput,
+  report: CheckReport,
+  format: CheckFormat,
+): void {
+  const { io } = input;
+  const inActions = inGitHubActions(io.env);
+  switch (format) {
+    case "json": {
+      const json = renderCheckJson(report, { tulisVersion: readCliVersion() });
+      io.stdout.write(inActions ? escapeLogCommandsInJson(json) : json);
+      return;
+    }
+    case "github":
+      io.stdout.write(renderCheckGithub(report, { inActions }));
+      writeLines(io, githubStderrLines(report));
+      return;
+    case "text": {
+      const text = renderCheckReportText(report);
+      io.stdout.write(inActions ? breakLogCommands(text) : text);
+      writeLines(io, checkReportWarningLines(report));
+    }
+  }
+}
+
+/** `tulis check <files...>`: checks pages against the house style of prod. */
+export async function runCheckCommand(
+  input: CommandInput,
+  options: CheckCommandOptions,
+): Promise<number> {
+  const { session, pages } = await startPageChecks(input, {
+    files: options.files,
+    scope: options.scope,
+    base: options.base,
+  });
+  const results: PageResult[] = [];
+  const historyStatuses = new Set<HistoryStatus>();
+  for (const read of pages) {
+    const { page, historyStatus } = await pageResult(
+      await checkReadPage(session, read),
+    );
+    results.push(page);
+    historyStatuses.add(historyStatus);
+  }
+  const failed = meetsFailLevel(options.failOn, results);
+  printReport(
+    input,
+    {
+      run: { ...session.info, notes: runNotes(session, historyStatuses) },
+      pages: results,
+      failOn: options.failOn,
+      failed,
+    },
+    options.format,
   );
+  return failed ? 1 : 0;
 }

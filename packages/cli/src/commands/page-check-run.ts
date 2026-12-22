@@ -11,11 +11,13 @@ import {
   openCache,
   readHistoryState,
   readPageFile,
+  resolveBaseCommit,
   sumDismissals,
   syntaxForPath,
   usableHistoryState,
   type BuiltIndex,
   type ChangedLines,
+  type HistoryState,
   type PageCheck,
   type ProdCopy,
 } from "@tulis/pena";
@@ -28,13 +30,14 @@ import {
   type CheckWarning,
   type LinesChecked,
   type NotCheckedReason,
+  type RunInfo,
 } from "./check-result.js";
 import type { CommandInput } from "./command-input.js";
 
 /** The parts of a run that do not depend on what the check found. */
 export type RunBase = Omit<CheckRun, "warnings" | "result">;
 
-/** What `tulis check` and `tulis fix` both learn before they look at the flags. */
+/** What `tulis check` and `tulis fix` both learn about a page before they look at the flags. */
 export type PageCheckRun =
   /** The page was not checked. Never an error: the exit code stays 0. */
   | {
@@ -88,21 +91,36 @@ function countAnalysed(index: BuiltIndex): number {
   return index.docs.filter((doc) => doc.outcome === "analysed").length;
 }
 
-/**
- * Opens the repo, reads the page and checks it against prod: the part of
- * `tulis check` that `tulis fix` repeats exactly.
- *
- * @throws CheckFileError when the page cannot be used at all.
- */
-export async function runPageCheck(
-  input: CommandInput,
-  options: { readonly file: string; readonly scope: CheckScopeOption },
-): Promise<PageCheckRun> {
-  const { io } = input;
-  const repo = await openRepo(io);
+/** What one run opens once and uses for every page. */
+export interface CheckSession {
+  readonly repo: RepoContext;
+  readonly index: BuiltIndex;
+  readonly cache: Awaited<ReturnType<typeof openCache>>;
+  /** Full ID of the commit --base named; undefined without --base. */
+  readonly baseCommit: string | undefined;
+  /** Past edits; undefined when there are none to use. */
+  readonly history: HistoryState | undefined;
+  readonly dismissals: ReturnType<typeof sumDismissals>;
+  /** True when the clone is too shallow to use past edits or tell docs apart by age. */
+  readonly shallow: boolean;
+  readonly info: RunInfo;
+}
+
+/** A page that was read and can be looked at. */
+export type ReadPage = Extract<
+  Awaited<ReturnType<typeof readPageFile>>,
+  { kind: "read" | "too-large" }
+>;
+
+/** @throws CheckFileError when the page cannot be used at all. */
+async function readPage(
+  repo: RepoContext,
+  cwd: string,
+  typed: string,
+): Promise<ReadPage> {
   const read = await readPageFile({
     repoRoot: repo.root,
-    absolutePath: resolve(io.cwd, options.file),
+    absolutePath: resolve(cwd, typed),
     maxFileSize: repo.config.maxFileSize,
   });
   switch (read.kind) {
@@ -111,24 +129,102 @@ export async function runPageCheck(
     case "link":
     case "outside-repo":
     case "bad-name":
-      throw new CheckFileError(read.kind, options.file);
+      throw new CheckFileError(read.kind, typed);
     case "read":
     case "too-large":
-      break;
+      return read;
   }
+}
 
+/** Every page in the order typed, each repo path once. */
+async function readPages(
+  repo: RepoContext,
+  cwd: string,
+  files: readonly string[],
+): Promise<ReadPage[]> {
+  const pages = new Map<string, ReadPage>();
+  for (const typed of files) {
+    const page = await readPage(repo, cwd, typed);
+    pages.set(page.path, page);
+  }
+  return [...pages.values()];
+}
+
+async function openSession(
+  input: CommandInput,
+  repo: RepoContext,
+  scope: CheckScopeOption,
+  baseCommit: string | undefined,
+): Promise<CheckSession> {
   const decisions = await loadDecisions(repo.root);
-  const notes = [...repo.notes, ...decisions.warnings];
   const index = await buildProdIndex(repo, input);
-  const base: RunBase = {
-    file: read.path,
-    scopeOption: options.scope,
-    prodBranch: index.prod.branch,
-    prodRef: index.prod.ref,
-    prodCommit: index.prod.commit,
-    prodDocs: countAnalysed(index),
-    notes,
+  const cache = await openCache(
+    await findCacheLocation(repo.runner),
+    createCacheKey(repo.groups),
+  );
+  // Only reads what `tulis index` stored. A shallow clone never uses it.
+  const shallow =
+    index.recency.kind === "equal" && index.recency.reason === "shallow-clone";
+  const history = shallow
+    ? undefined
+    : usableHistoryState(await readHistoryState(cache), repo.config);
+  return {
+    repo,
+    index,
+    cache,
+    baseCommit,
+    history,
+    dismissals: sumDismissals(decisions.writers),
+    shallow,
+    info: {
+      scopeOption: scope,
+      prodBranch: index.prod.branch,
+      prodRef: index.prod.ref,
+      prodCommit: index.prod.commit,
+      ...(baseCommit === undefined ? {} : { baseCommit }),
+      prodDocs: countAnalysed(index),
+      notes: [...repo.notes, ...decisions.warnings],
+    },
   };
+}
+
+/**
+ * The part of a run done once: opens the repo, reads every page, then learns
+ * the house style from prod.
+ *
+ * @throws CheckFileError when any page cannot be used at all, before anything
+ * slow is done.
+ */
+export async function startPageChecks(
+  input: CommandInput,
+  options: {
+    readonly files: readonly string[];
+    readonly scope: CheckScopeOption;
+    /** The commit or branch given with --base, as typed. */
+    readonly base?: string | undefined;
+  },
+): Promise<{
+  readonly session: CheckSession;
+  readonly pages: readonly ReadPage[];
+}> {
+  const repo = await openRepo(input.io);
+  // Before anything slow, so a mistyped name always stops the run.
+  const baseCommit =
+    options.base === undefined
+      ? undefined
+      : await resolveBaseCommit(repo.runner, options.base);
+  const pages = await readPages(repo, input.io.cwd, options.files);
+  const session = await openSession(input, repo, options.scope, baseCommit);
+  return { session, pages };
+}
+
+/** The part of a run done for each page: checks it against prod. */
+export async function checkReadPage(
+  session: CheckSession,
+  read: ReadPage,
+): Promise<PageCheckRun> {
+  const { repo, index, cache, baseCommit, history } = session;
+  const base: RunBase = { ...session.info, file: read.path };
   const notChecked = (reason: NotCheckedReason): PageCheckRun => ({
     kind: "not-checked",
     base,
@@ -151,10 +247,6 @@ export async function runPageCheck(
   }
 
   const warnings: CheckWarning[] = [];
-  const cache = await openCache(
-    await findCacheLocation(repo.runner),
-    createCacheKey(repo.groups),
-  );
   const prodCopyResult = await loadProdCopy({
     index,
     cache,
@@ -175,23 +267,17 @@ export async function runPageCheck(
 
   let linesChecked: LinesChecked = { kind: "whole-page" };
   let changedLines: ChangedLines | undefined;
-  if (options.scope === "changed") {
+  if (base.scopeOption === "changed") {
     changedLines = await findChangedLines({
       runner: repo.runner,
       prodCommit: index.prod.commit,
+      ...(baseCommit === undefined ? {} : { base: baseCommit }),
       path: read.path,
       text: read.text,
       maxFileSize: repo.config.maxFileSize,
     });
     linesChecked = toLinesChecked(changedLines);
   }
-
-  // Only reads what `tulis index` stored. A shallow clone never uses it.
-  const shallow =
-    index.recency.kind === "equal" && index.recency.reason === "shallow-clone";
-  const history = shallow
-    ? undefined
-    : usableHistoryState(await readHistoryState(cache), repo.config);
 
   const page = checkPage({
     index,
@@ -203,7 +289,7 @@ export async function runPageCheck(
     ...(prodCopy === undefined ? {} : { prodCopy }),
     ...(changedLines === undefined ? {} : { changedLines }),
     ...(history === undefined ? {} : { groupSwaps: history.swaps.groups }),
-    dismissals: sumDismissals(decisions.writers),
+    dismissals: session.dismissals,
   });
   if (page.kind === "too-large") {
     return notChecked({
@@ -236,4 +322,25 @@ export async function runPageCheck(
     warnings,
     ignoreWarnings,
   };
+}
+
+/**
+ * Opens the repo, reads one page and checks it: what `tulis fix` does before
+ * it looks at the flags.
+ *
+ * @throws CheckFileError when the page cannot be used at all.
+ */
+export async function runPageCheck(
+  input: CommandInput,
+  options: { readonly file: string; readonly scope: CheckScopeOption },
+): Promise<PageCheckRun> {
+  const { session, pages } = await startPageChecks(input, {
+    files: [options.file],
+    scope: options.scope,
+  });
+  const [page] = pages;
+  if (page === undefined) {
+    throw new Error("No page was read");
+  }
+  return checkReadPage(session, page);
 }

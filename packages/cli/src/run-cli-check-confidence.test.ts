@@ -14,7 +14,12 @@ import { pathToFileURL } from "node:url";
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import { afterEach, describe, expect, it } from "vitest";
 import { runCli } from "./run-cli.js";
-import { capture, checkPageText, repoForCheck } from "./test-support.js";
+import {
+  firstPage,
+  capture,
+  checkPageText,
+  repoForCheck,
+} from "./test-support.js";
 
 const repos: TestRepo[] = [];
 const folders: string[] = [];
@@ -98,8 +103,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function firstFlag(text: string): Record<string, unknown> {
-  const parsed: unknown = JSON.parse(text);
-  if (!isRecord(parsed) || !Array.isArray(parsed["flags"])) {
+  const parsed = firstPage(text);
+  if (!Array.isArray(parsed["flags"])) {
     throw new Error("expected flags");
   }
   const flag: unknown = parsed["flags"][0];

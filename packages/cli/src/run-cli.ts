@@ -6,7 +6,11 @@ import {
 } from "commander";
 import type { CliIo } from "./cli-io.js";
 import { runCheckCommand } from "./commands/check-command.js";
-import type { CheckFormat, CheckScopeOption } from "./commands/check-result.js";
+import type {
+  CheckFormat,
+  CheckScopeOption,
+  FailOn,
+} from "./commands/check-result.js";
 import { runFixCommand } from "./commands/fix-command.js";
 import { runDismissCommand } from "./commands/dismiss-command.js";
 import { runDiscoverCommand } from "./commands/discover-command.js";
@@ -25,6 +29,7 @@ import {
 import { errorMessage } from "./error-message.js";
 import { usageErrorMessage } from "./usage-messages.js";
 import { readCliVersion } from "./version.js";
+import { withSafeStderr } from "./workflow-log.js";
 
 const USAGE_ERROR_EXIT_CODE = 2;
 
@@ -44,7 +49,16 @@ function toFormat(value: string | undefined): ReportFormat {
 
 const REPORT_FORMATS = ["markdown", "json"] as const;
 const CHECK_SCOPES = ["changed", "file"] as const;
-const CHECK_FORMATS = ["text", "json"] as const;
+const CHECK_FORMATS = ["text", "json", "github"] as const;
+const FAIL_LEVELS = ["none", "strong", "hint"] as const;
+
+function toCheckFormat(value: string | undefined): CheckFormat {
+  return value === "json" || value === "github" ? value : "text";
+}
+
+function toFailOn(value: string | undefined): FailOn {
+  return value === "strong" || value === "hint" ? value : "none";
+}
 
 /** Writes commander's help and errors to our streams, with errors in plain words. */
 function outputFor(
@@ -133,15 +147,16 @@ function buildProgram(
 
   const check = program
     .command("check")
-    .description("Check one page against your house style.")
+    .description("Check one or more pages against your house style.")
     .helpOption("-h, --help", "Show this help.")
     .configureOutput(
       outputFor(io, "tulis check", {
         "--scope": CHECK_SCOPES,
         "--format": CHECK_FORMATS,
+        "--fail-on": FAIL_LEVELS,
       }),
     )
-    .argument("<file>", "The Markdown page to check.")
+    .argument("<files...>", "The Markdown pages to check.")
     .addOption(
       new Option(
         "--scope <scope>",
@@ -152,18 +167,41 @@ function buildProgram(
     )
     .addOption(
       new Option(
+        "--base <commit>",
+        "The commit or branch to compare the page with. Default: where your branch split off from your prod branch.",
+      ),
+    )
+    .addOption(
+      new Option(
+        "--fail-on <level>",
+        "When to exit with code 1: none (never, the default), strong (a Strong flag) or hint (any flag).",
+      )
+        .choices(FAIL_LEVELS)
+        .default("none"),
+    )
+    .addOption(
+      new Option(
         "--format <format>",
-        "Output format: text (the default) or json.",
+        "Output format: text (the default), json, or github (notes on a GitHub pull request).",
       )
         .choices(CHECK_FORMATS)
         .default("text"),
     );
-  check.action(async (file: string) => {
+  check.action(async (files: string[]) => {
     const input = start();
-    const opts = check.opts<{ scope?: string; format?: string }>();
+    const opts = check.opts<{
+      scope?: string;
+      base?: string;
+      format?: string;
+      failOn?: string;
+    }>();
     const scope: CheckScopeOption = opts.scope === "file" ? "file" : "changed";
-    const format: CheckFormat = opts.format === "json" ? "json" : "text";
-    await guarded(() => runCheckCommand(input, { file, scope, format }));
+    const format = toCheckFormat(opts.format);
+    const { base } = opts;
+    const failOn = toFailOn(opts.failOn);
+    await guarded(() =>
+      runCheckCommand(input, { files, scope, base, format, failOn }),
+    );
   });
 
   const fix = program
@@ -271,14 +309,19 @@ function buildProgram(
   return program;
 }
 
-/** Runs the tulis command. Resolves with the exit code: 0, or 2 when it could not run. */
+/**
+ * Runs the tulis command. Resolves with the exit code: 0; 1 when `tulis check`
+ * found a flag that meets --fail-on; or 2 when it could not run.
+ */
 export async function runCli(
   args: readonly string[],
   io: CliIo,
 ): Promise<number> {
   let exitCode = 0;
+  // Covers errors and usage messages too: they can repeat what was typed.
+  const safeIo = withSafeStderr(io);
   try {
-    const program = buildProgram(io, readCliVersion(), (code) => {
+    const program = buildProgram(safeIo, readCliVersion(), (code) => {
       exitCode = code;
     });
     if (args.length === 0) {
@@ -291,6 +334,6 @@ export async function runCli(
     if (error instanceof CommanderError) {
       return error.exitCode === 0 ? 0 : USAGE_ERROR_EXIT_CODE;
     }
-    return fail(io, error);
+    return fail(safeIo, error);
   }
 }

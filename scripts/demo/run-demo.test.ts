@@ -93,8 +93,10 @@ describe("runDemo, json format", () => {
   it("prints only the CLI's JSON on stdout and the summary on stderr", async () => {
     const { code, out } = await demo("json", REWRITE_PAGE_TEXT);
     expect(code).toBe(0);
-    const parsed = JSON.parse(out.stdout) as { flags: { checkId: string }[] };
-    expect(parsed.flags.map((flag) => flag.checkId)).toContain(
+    const parsed = JSON.parse(out.stdout) as {
+      pages: { flags: { checkId: string }[] }[];
+    };
+    expect(parsed.pages[0]?.flags.map((flag) => flag.checkId)).toContain(
       "template.rewrite",
     );
     expect(out.stdout).not.toContain("Demo check");

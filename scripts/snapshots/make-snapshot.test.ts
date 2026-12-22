@@ -126,8 +126,8 @@ describe("makeCorpusSnapshot", () => {
     const snapshot = await makeCorpusSnapshot({ corpus, corporaDir });
     const odd = snapshot.checks.find((check) => check.file === "docs/odd.md");
     expect(odd).toBeDefined();
-    const result = odd?.result as { flags: unknown[] };
-    expect(result.flags.length).toBeGreaterThan(0);
+    const result = odd?.result as { pages: { flags: unknown[] }[] };
+    expect(result.pages[0]?.flags.length).toBeGreaterThan(0);
   });
 
   it("gives equal snapshots on two runs", async () => {

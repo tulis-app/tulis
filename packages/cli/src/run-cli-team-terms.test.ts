@@ -4,7 +4,7 @@ import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { cacheRebuiltMessage } from "./messages.js";
 import { runCli } from "./run-cli.js";
-import { capture, type Captured } from "./test-support.js";
+import { firstPage, capture, type Captured } from "./test-support.js";
 
 /** Indexing a new repo takes longer than the default limit on a busy machine. */
 const SLOW = { timeout: 30_000 };
@@ -99,7 +99,7 @@ async function flags(
 ): Promise<Flag[]> {
   const { code, run } = await tulis(repo, "check", page, "--format", "json");
   expect(code).toBe(0);
-  const list = field(JSON.parse(run.stdout()), "flags");
+  const list = firstPage(run.stdout())["flags"];
   if (!Array.isArray(list)) throw new Error("expected a list");
   return list
     .map((entry: unknown) => ({

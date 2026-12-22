@@ -11,7 +11,7 @@ import type {
 import { describe, expect, it } from "vitest";
 import {
   checkWarningLines,
-  renderCheckJson,
+  renderCheckJson as renderReportJson,
   renderCheckText,
 } from "./check-output.js";
 import type {
@@ -23,6 +23,25 @@ import type {
   ReportedFlag,
 } from "./check-result.js";
 import { orderReportedFlags } from "./check-result.js";
+
+/** The JSON of a run of one page. */
+function renderCheckJson(
+  value: CheckRun,
+  options: { readonly tulisVersion: string },
+): string {
+  return renderReportJson(
+    { run: value, pages: [value], failOn: "none", failed: false },
+    options,
+  );
+}
+
+/** The flags of the only page in the JSON. */
+function flagsOf(json: string): Record<string, unknown>[] {
+  const parsed = JSON.parse(json) as {
+    pages: { flags: Record<string, unknown>[] }[];
+  };
+  return parsed.pages[0]?.flags ?? [];
+}
 
 /** A flag's confidence when a test does not care about it. */
 const HINT: Confidence = { score: 0.5, level: "hint", inputs: [] };
@@ -560,7 +579,7 @@ describe("checkWarningLines", () => {
     ]);
   });
 
-  it("words the prod copy, history and cache warnings", () => {
+  it("words the prod copy and cache warnings", () => {
     const base =
       "Tulis couldn't read the main version of docs/guides/sso.md again, so that version still counts toward your house style.";
     expect(
@@ -568,8 +587,6 @@ describe("checkWarningLines", () => {
         { kind: "prod-copy-unavailable", problem: "missing-object" },
         { kind: "prod-copy-unavailable", problem: "too-large" },
         { kind: "prod-copy-unavailable", problem: "skipped" },
-        { kind: "evidence-history", status: "limited" },
-        { kind: "evidence-history", status: "unavailable" },
         { kind: "evidence-docs-unavailable", count: 1 },
         { kind: "evidence-docs-unavailable", count: 1234 },
         { kind: "more-ignore-comments", count: 1 },
@@ -579,8 +596,6 @@ describe("checkWarningLines", () => {
       `${base} This clone doesn't have it.`,
       `${base} It's over the size limit.`,
       `${base} Tulis skipped it when reading it.`,
-      "Tulis ran out of time reading the history of main, so some examples may not come from your newest docs.",
-      "Tulis couldn't read the history of main, so the examples are picked by folder, not by how recent they are.",
       "Tulis couldn't read 1 doc from its cache, so some examples may be missing. Running tulis index may fix this.",
       "Tulis couldn't read 1,234 docs from its cache, so some examples may be missing. Running tulis index may fix this.",
       "...and 1 more problem with ignore comments on this page.",
@@ -630,14 +645,14 @@ describe("checkWarningLines", () => {
       checkWarningLines(
         run(result, {
           notes: ["Note one.", "Note two."],
-          warnings: [{ kind: "evidence-history", status: "limited" }],
+          warnings: [{ kind: "evidence-docs-unavailable", count: 1 }],
         }),
       ),
     ).toEqual([
       "Note one.",
       "Note two.",
       "Your branch has no commits yet, so Tulis checked the whole page.",
-      "Tulis ran out of time reading the history of main, so some examples may not come from your newest docs.",
+      "Tulis couldn't read 1 doc from its cache, so some examples may be missing. Running tulis index may fix this.",
     ]);
   });
 
@@ -663,7 +678,7 @@ describe("renderCheckJson", () => {
             ),
           ],
         }),
-        { warnings: [{ kind: "evidence-history", status: "limited" }] },
+        { warnings: [{ kind: "evidence-docs-unavailable", count: 1 }] },
       ),
       { tulisVersion: "1.2.3" },
     );
@@ -674,52 +689,59 @@ describe("renderCheckJson", () => {
       "tulisVersion",
       "prodRef",
       "prodCommit",
-      "file",
+      "base",
       "scope",
-      "checked",
-      "linesChecked",
+      "failOn",
+      "failed",
       "warnings",
-      "flags",
-      "noClearConvention",
+      "pages",
     ]);
     expect(JSON.parse(output)).toEqual({
       schemaVersion: 1,
       tulisVersion: "1.2.3",
       prodRef: "origin/main",
       prodCommit: "0123456789abcdef0123456789abcdef01234567",
-      file: "docs/guides/sso.md",
+      base: null,
       scope: "changed",
-      checked: true,
-      linesChecked: "changed",
-      warnings: [
-        "Tulis ran out of time reading the history of main, so some examples may not come from your newest docs.",
-      ],
-      flags: [
+      failOn: "none",
+      failed: false,
+      warnings: [],
+      pages: [
         {
           file: "docs/guides/sso.md",
-          range: {
-            start: { line: 40, col: 9 },
-            end: { line: 40, col: 14 },
-          },
-          checkId: "term.sign-in",
-          name: "Wording: Sign in",
-          found: "login",
-          expected: "log in",
-          teamChoice: null,
-          confidence: 0.5,
-          level: "hint",
-          dismissals: 0,
-          counts: { "log in": 34, login: 6 },
-          countsFrom: { kind: "doc-type", docType: "guides" },
-          evidence: TWO_EXAMPLES,
-        },
-      ],
-      noClearConvention: [
-        {
-          checkId: "heading.case.h2plus",
-          name: "Lower heading case",
-          lines: [12, 30],
-          counts: { sentence: 12, title: 10 },
+          checked: true,
+          linesChecked: "changed",
+          warnings: [
+            "Tulis couldn't read 1 doc from its cache, so some examples may be missing. Running tulis index may fix this.",
+          ],
+          flags: [
+            {
+              file: "docs/guides/sso.md",
+              range: {
+                start: { line: 40, col: 9 },
+                end: { line: 40, col: 14 },
+              },
+              checkId: "term.sign-in",
+              name: "Wording: Sign in",
+              found: "login",
+              expected: "log in",
+              teamChoice: null,
+              confidence: 0.5,
+              level: "hint",
+              dismissals: 0,
+              counts: { "log in": 34, login: 6 },
+              countsFrom: { kind: "doc-type", docType: "guides" },
+              evidence: TWO_EXAMPLES,
+            },
+          ],
+          noClearConvention: [
+            {
+              checkId: "heading.case.h2plus",
+              name: "Lower heading case",
+              lines: [12, 30],
+              counts: { sentence: 12, title: 10 },
+            },
+          ],
         },
       ],
     });
@@ -736,17 +758,22 @@ describe("renderCheckJson", () => {
       ),
     ) as {
       scope: string;
-      linesChecked: string;
-      flags: { countsFrom: unknown }[];
-      warnings: string[];
+      pages: {
+        linesChecked: string;
+        wholePageReason: string;
+        flags: { countsFrom: unknown }[];
+        warnings: string[];
+      }[];
     };
     expect(parsed.scope).toBe("file");
-    expect(parsed.linesChecked).toBe("whole-page");
-    expect(parsed.flags[0]?.countsFrom).toEqual({
+    const [page] = parsed.pages;
+    expect(page?.linesChecked).toBe("whole-page");
+    expect(page?.wholePageReason).toBe("no-head");
+    expect(page?.flags[0]?.countsFrom).toEqual({
       kind: "repo",
       reason: "no-doc-type",
     });
-    expect(parsed.warnings).toEqual([
+    expect(page?.warnings).toEqual([
       "Your branch has no commits yet, so Tulis checked the whole page.",
     ]);
   });
@@ -774,28 +801,37 @@ describe("renderCheckJson", () => {
       tulisVersion: "1.2.3",
       prodRef: "origin/main",
       prodCommit: "0123456789abcdef0123456789abcdef01234567",
-      file: "docs/guides/sso.md",
+      base: null,
       scope: "changed",
-      checked: false,
-      notChecked: {
-        reason: "skipped",
-        message:
-          "Tulis couldn't read docs/guides/sso.md because of an MDX error on line 3, so it didn't check it. The MDX reader said: Bad tag",
-      },
+      failOn: "none",
+      failed: false,
       warnings: [],
-      flags: [],
-      noClearConvention: [],
+      pages: [
+        {
+          file: "docs/guides/sso.md",
+          checked: false,
+          notChecked: {
+            reason: "skipped",
+            message:
+              "Tulis couldn't read docs/guides/sso.md because of an MDX error on line 3, so it didn't check it. The MDX reader said: Bad tag",
+          },
+          warnings: [],
+          flags: [],
+          noClearConvention: [],
+        },
+      ],
     });
     expect(output).not.toContain("linesChecked");
+    expect(output).not.toContain("wholePageReason");
   });
 
   it("names the other not-checked reasons", () => {
     const reasonOf = (reason: NotCheckedReason): unknown =>
       (
         render(run({ kind: "not-checked", reason })) as {
-          notChecked: { reason: string };
+          pages: { notChecked: { reason: string } }[];
         }
-      ).notChecked.reason;
+      ).pages[0]?.notChecked.reason;
     expect(reasonOf({ kind: "not-markdown" })).toBe("not-markdown");
     expect(reasonOf({ kind: "not-in-docs-set" })).toBe("not-in-docs-set");
     expect(reasonOf({ kind: "too-large", size: 5, limit: 4 })).toBe(
@@ -825,9 +861,9 @@ describe("renderCheckJson", () => {
     expect(parsedText).toContain('"__proto__": 2');
     expect(parsedText).toContain('"constructor": 5');
     const parsed = JSON.parse(parsedText) as {
-      flags: { counts: Record<string, number> }[];
+      pages: { flags: { counts: Record<string, number> }[] }[];
     };
-    const counts = parsed.flags[0]?.counts ?? {};
+    const counts = parsed.pages[0]?.flags[0]?.counts ?? {};
     expect(Object.keys(counts)).toEqual(["constructor", "__proto__"]);
     expect(Object.getOwnPropertyNames(counts)).toContain("__proto__");
   });
@@ -990,13 +1026,17 @@ describe("orderReportedFlags", () => {
 });
 
 describe("renderCheckJson for a rewrite", () => {
-  const render = (flags: readonly ReportedFlag[]): { flags: unknown[] } =>
-    JSON.parse(
-      renderCheckJson(run(checked({ flags })), { tulisVersion: "1.2.3" }),
-    ) as { flags: unknown[] };
+  const render = (
+    flags: readonly ReportedFlag[],
+  ): { flags: unknown[] } | undefined =>
+    (
+      JSON.parse(
+        renderCheckJson(run(checked({ flags })), { tulisVersion: "1.2.3" }),
+      ) as { pages: { flags: unknown[] }[] }
+    ).pages[0];
 
   it("gives the fields of a rewrite", () => {
-    expect(render([rewriteFlag({ evidence: [OKTA_EXAMPLE] })]).flags).toEqual([
+    expect(render([rewriteFlag({ evidence: [OKTA_EXAMPLE] })])?.flags).toEqual([
       {
         file: "docs/guides/sso.md",
         range: {
@@ -1020,7 +1060,7 @@ describe("renderCheckJson for a rewrite", () => {
   });
 
   it("keeps the key order of the existing flags, with suggestion after expected", () => {
-    const [entry] = render([rewriteFlag()]).flags;
+    const [entry] = render([rewriteFlag()])?.flags ?? [];
     expect(Object.keys(entry as object)).toEqual([
       "file",
       "range",
@@ -1048,7 +1088,7 @@ describe("renderCheckJson for a rewrite", () => {
       ...plain,
       flag: { ...plain.flag, suggestion: "log in" },
     };
-    const [withSuggestion, without] = render([suggested, plain]).flags;
+    const [withSuggestion, without] = render([suggested, plain])?.flags ?? [];
     expect(withSuggestion).toMatchObject({ suggestion: "log in" });
     expect(without).not.toHaveProperty("suggestion");
   });
@@ -1113,8 +1153,7 @@ describe("how sure in the output", () => {
       run(checked({ flags: [signIn(strong), rewriteFlag()] })),
       { tulisVersion: "1.2.3" },
     );
-    const parsed = JSON.parse(json) as { flags: Record<string, unknown>[] };
-    const [word, rewrite] = parsed.flags;
+    const [word, rewrite] = flagsOf(json);
     expect(word?.["confidence"]).toBe(0.88);
     expect(word?.["level"]).toBe("strong");
     expect(rewrite?.["confidence"]).toBe(0.5);
@@ -1146,9 +1185,9 @@ describe("how sure in the output", () => {
       ),
       { tulisVersion: "1.2.3" },
     );
-    const parsed = JSON.parse(json) as { flags: Record<string, unknown>[] };
-    expect(parsed.flags.map((flag) => flag["dismissals"])).toEqual([3, 0, 3]);
-    for (const entry of parsed.flags) {
+    const flags = flagsOf(json);
+    expect(flags.map((flag) => flag["dismissals"])).toEqual([3, 0, 3]);
+    for (const entry of flags) {
       const keys = Object.keys(entry);
       expect(keys[keys.indexOf("level") + 1]).toBe("dismissals");
     }

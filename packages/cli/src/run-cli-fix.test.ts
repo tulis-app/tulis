@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import type { TestRepo } from "@tulis/testkit";
 import { runCli } from "./run-cli.js";
 import {
+  firstPage,
   FIX_PAGE,
   capture,
   checkPageText,
@@ -43,11 +44,7 @@ function withoutTook(out: string): string {
 }
 
 function checkFlagIds(stdout: string): string[] {
-  const data: unknown = JSON.parse(stdout);
-  if (typeof data !== "object" || data === null || !("flags" in data)) {
-    return [];
-  }
-  const flags = data.flags;
+  const flags = firstPage(stdout)["flags"];
   if (!Array.isArray(flags)) return [];
   return flags.map((flag: unknown) =>
     typeof flag === "object" && flag !== null && "checkId" in flag

@@ -1,7 +1,7 @@
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import { afterEach, describe, expect, it } from "vitest";
 import { runCli } from "./run-cli.js";
-import { capture, COMMIT_DATE } from "./test-support.js";
+import { firstPage, capture, COMMIT_DATE } from "./test-support.js";
 
 // Each test indexes a real repo; give each 30 seconds.
 const T = 30_000;
@@ -71,8 +71,7 @@ describe("a report-only check", () => {
         0,
       );
       expect(json.stdout()).not.toContain("code.lang-tag");
-      const parsed = JSON.parse(json.stdout()) as { flags: unknown[] };
-      expect(parsed.flags).toEqual([]);
+      expect(firstPage(json.stdout())["flags"]).toEqual([]);
     },
   );
 

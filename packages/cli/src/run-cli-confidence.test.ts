@@ -1,7 +1,7 @@
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import { afterEach, describe, expect, it } from "vitest";
 import { runCli } from "./run-cli.js";
-import { capture, checkPageText } from "./test-support.js";
+import { firstPage, capture, checkPageText } from "./test-support.js";
 
 const repos: TestRepo[] = [];
 afterEach(() => {
@@ -61,11 +61,7 @@ async function flagFor(
 
   const run = capture(repo.dir);
   expect(await runCli(["check", PAGE, "--format", "json"], run.io)).toBe(0);
-  const parsed: unknown = JSON.parse(run.stdout());
-  const flags =
-    typeof parsed === "object" && parsed !== null && "flags" in parsed
-      ? parsed.flags
-      : undefined;
+  const flags = firstPage(run.stdout())["flags"];
   if (!Array.isArray(flags)) {
     throw new Error("expected flags");
   }

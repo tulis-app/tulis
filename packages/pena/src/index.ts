@@ -43,6 +43,8 @@ export {
   checkObjectId,
   parseSingleCommitId,
 } from "./git/ref-name.js";
+export { resolveBaseCommit, BaseCommitError } from "./git/base-commit.js";
+export type { BaseCommitProblem } from "./git/base-commit.js";
 export {
   resolveProdRef,
   prodRefCandidates,

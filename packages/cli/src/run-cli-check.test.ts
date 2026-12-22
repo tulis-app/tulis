@@ -11,7 +11,12 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import { runCli } from "./run-cli.js";
-import { capture, checkPageText, repoForCheck } from "./test-support.js";
+import {
+  firstPage,
+  capture,
+  checkPageText,
+  repoForCheck,
+} from "./test-support.js";
 
 const repos: TestRepo[] = [];
 const folders: string[] = [];
@@ -94,7 +99,7 @@ function parseJson(text: string): Record<string, unknown> {
 }
 
 function jsonFlags(text: string): Record<string, unknown>[] {
-  return asList(parseJson(text)["flags"]).map(asRecord);
+  return asList(firstPage(text)["flags"]).map(asRecord);
 }
 
 function flagLine(flag: Record<string, unknown>): unknown {
@@ -199,8 +204,9 @@ describe("tulis check: flags", () => {
     const json = capture(repo.dir);
     expect(await runCli(["check", GUIDE, "--format", "json"], json.io)).toBe(0);
     expect(json.stderr()).toBe("");
-    const parsed = parseJson(json.stdout());
+    const parsed = firstPage(json.stdout());
     expect(parsed["linesChecked"]).toBe("whole-page");
+    expect(parsed["wholePageReason"]).toBe("no-merge-base");
     expect(JSON.stringify(parsed["warnings"])).toContain(
       "find where your branch split off",
     );
@@ -338,7 +344,7 @@ describe("tulis check: where it runs from", () => {
           run.io,
         ),
       ).toBe(0);
-      const parsed = parseJson(run.stdout());
+      const parsed = firstPage(run.stdout());
       expect(parsed["file"]).toBe(GUIDE);
       // Seven, not eight: the page's own prod copy was taken out of the counts.
       expect(asRecord(jsonFlags(run.stdout())[0])["counts"]).toEqual({

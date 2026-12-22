@@ -43,8 +43,18 @@ function isGoodRewrite(flag: Record<string, unknown>): boolean {
   );
 }
 
+/** The entry for the one page the demo checks. */
+function demoPage(json: unknown): unknown {
+  if (!isRecord(json) || !Array.isArray(json["pages"])) {
+    return undefined;
+  }
+  const pages: unknown[] = json["pages"];
+  return pages[0];
+}
+
 export function checkDemo(json: unknown): DemoCheckResult {
-  if (!isRecord(json) || !Array.isArray(json["flags"])) {
+  const page = demoPage(json);
+  if (!isRecord(page) || !Array.isArray(page["flags"])) {
     return {
       passed: false,
       flags: 0,
@@ -52,7 +62,7 @@ export function checkDemo(json: unknown): DemoCheckResult {
       problems: ["The result has no list of flags."],
     };
   }
-  const entries: unknown[] = json["flags"];
+  const entries: unknown[] = page["flags"];
   const flags = entries.filter(isRecord);
   const problems: string[] = [];
 

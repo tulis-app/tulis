@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import { runCli } from "./run-cli.js";
-import { capture } from "./test-support.js";
+import { firstPage, capture } from "./test-support.js";
 
 const BOM = String.fromCodePoint(0xfeff);
 const PAGE = "docs/guides/new.md";
@@ -153,11 +153,7 @@ describe("tulis fix end to end", () => {
         "json",
         PAGE,
       ]);
-      const data: unknown = JSON.parse(check.stdout);
-      const flags =
-        typeof data === "object" && data !== null && "flags" in data
-          ? data.flags
-          : undefined;
+      const flags = firstPage(check.stdout)["flags"];
       const ids = Array.isArray(flags)
         ? flags.map((flag: unknown) =>
             typeof flag === "object" && flag !== null && "checkId" in flag
@@ -418,11 +414,7 @@ async function flaggedChecks(repo: TestRepo): Promise<string[]> {
     "json",
     PAGE,
   ]);
-  const data: unknown = JSON.parse(check.stdout);
-  const flags =
-    typeof data === "object" && data !== null && "flags" in data
-      ? data.flags
-      : undefined;
+  const flags = firstPage(check.stdout)["flags"];
   return Array.isArray(flags)
     ? flags.map((flag: unknown) =>
         typeof flag === "object" && flag !== null && "checkId" in flag
