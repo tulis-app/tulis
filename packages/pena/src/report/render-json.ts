@@ -10,6 +10,7 @@ import {
   type ReportDimension,
   type ReportDocType,
   type ReportValue,
+  type TeamTerm,
 } from "./report-model.js";
 
 export interface JsonReportMeta {
@@ -39,11 +40,25 @@ function jsonDimension(dimension: ReportDimension): object {
     status: dimension.status,
     reportOnly: isReportOnly(dimension.dimension),
     winner: dimension.winner ?? null,
+    teamChoice: dimension.teamChoice ?? null,
     totalObservations: dimension.totalObservations,
     docs: dimension.docs,
     values: dimension.values.map(jsonValue),
     otherValues: dimension.otherValues,
     otherObservations: dimension.otherObservations,
+  };
+}
+
+function jsonTeamTerm(term: TeamTerm): object {
+  return {
+    groupId: term.groupId,
+    term: term.term,
+    settled: term.settled,
+    places: term.places.map((place) => ({
+      dimension: place.dimension,
+      termDocs: place.termDocs,
+      docs: place.docs,
+    })),
   };
 }
 
@@ -119,6 +134,7 @@ export function renderReportJson(
           },
     conventionCount: report.conventionCount,
     evidenceUnavailableDocs: report.evidenceUnavailableDocs,
+    teamTerms: report.teamTerms.map(jsonTeamTerm),
     repo: {
       docs: report.repo.docs,
       dimensions: report.repo.dimensions.map(jsonDimension),

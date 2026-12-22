@@ -193,6 +193,10 @@ export function unmatchedDisabledMessage(id: string): string {
   return `.tulis/variants.yaml turns off a word group called "${toSafeText(id)}", but Tulis has no group with that name, so that line does nothing. Check the spelling against Tulis's built-in word groups.`;
 }
 
+export function unusedPreferenceMessage(id: string): string {
+  return `.tulis/variants.yaml chooses a term for a built-in word group called "${toSafeText(id)}", but Tulis isn't using a built-in group with that name, so that line does nothing. Check the spelling, or set "preferred" on your own group.`;
+}
+
 export function progressMessage(progress: IndexProgress): string {
   return `Reading your docs: ${formatCount(progress.done)} of ${formatCount(progress.total)}`;
 }
@@ -291,8 +295,11 @@ export interface ReportSummaryInput {
 
 export function reportSummaryMessage(input: ReportSummaryInput): string {
   const { report, prodAge, elapsedMs } = input;
+  // A chosen term decides the check, so it is not split.
   const noClear = report.repo.dimensions.filter(
-    (dimension) => dimension.status === "no-clear-convention",
+    (dimension) =>
+      dimension.status === "no-clear-convention" &&
+      dimension.teamChoice === undefined,
   ).length;
   const branch = toSafeText(report.prod.branch, REF_OPTIONS);
   const sentences = [
@@ -447,13 +454,19 @@ export function checkRewriteWhyMessage(docs: number): string {
 
 const WHY_CONTINUATION_INDENT = " ".repeat(17);
 
-/** The "Why:" line, plus a second line when the counts came from all docs. */
+/**
+ * The "Why:" line, plus a second line when the counts came from all docs. A
+ * term the team chose needs no counts to explain it.
+ */
 export function checkWhyMessages(
   verdict: CheckVerdict,
   winner: string,
   pageDocType: string | undefined,
   prodBranch: string,
 ): string[] {
+  if (verdict.teamChoice !== undefined) {
+    return ["   Why:          Your team chose this term."];
+  }
   const { decision, scope } = verdict;
   const winnerDocs =
     decision.values.find((entry) => entry.value === winner)?.docs ?? 0;

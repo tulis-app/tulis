@@ -92,7 +92,19 @@ export function parseSeedGroups(text: string): readonly VariantGroup[] {
       message: "The seed list can't have disabled entries.",
     });
   }
+  const choice = "The seed list can't choose a preferred term.";
+  for (const { key, line } of check.variants.seedPreferences) {
+    problems.push({ key, line, message: choice });
+  }
   check.variants.groups.forEach((group, index) => {
+    if (group.kind === "synonym" && group.preferred !== undefined) {
+      const path = ["groups", index, "preferred"];
+      problems.push({
+        key: formatKey(path),
+        line: parsed.lineOf(path),
+        message: choice,
+      });
+    }
     if (group.source !== "team") {
       const path = ["groups", index];
       problems.push({

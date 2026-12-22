@@ -120,6 +120,16 @@ describe("createHouseStyleReport", () => {
     expect(report.prod.committedAt).toBe(expected);
   });
 
+  it("passes a chosen term on to the report", { timeout: T }, async () => {
+    const report = await createHouseStyleReport({
+      runner,
+      groups: GROUPS.map((group) => ({ ...group, preferred: "login" })),
+      index,
+      config: CONFIG,
+    });
+    expect(report.teamTerms.map((term) => term.term)).toEqual(["login"]);
+  });
+
   it("matches the Markdown and JSON snapshots", { timeout: T }, async () => {
     const built = await createHouseStyleReport({
       runner,

@@ -28,6 +28,7 @@ function report(): HouseStyleReport {
     },
     tooFewDocs: undefined,
     conventionCount: 2,
+    teamTerms: [],
     evidenceUnavailableDocs: 4,
     repo: {
       docs: 948,
@@ -201,6 +202,7 @@ describe("renderReportJson", () => {
           "tooFewDocs": null,
           "conventionCount": 2,
           "evidenceUnavailableDocs": 4,
+          "teamTerms": [],
           "repo": {
             "docs": 948,
             "dimensions": [
@@ -209,6 +211,7 @@ describe("renderReportJson", () => {
                 "status": "convention",
                 "reportOnly": false,
                 "winner": "sentence",
+                "teamChoice": null,
                 "totalObservations": 3,
                 "docs": 7,
                 "values": [
@@ -240,6 +243,7 @@ describe("renderReportJson", () => {
                 "status": "too-few-docs",
                 "reportOnly": false,
                 "winner": null,
+                "teamChoice": null,
                 "totalObservations": 0,
                 "docs": 0,
                 "values": [],
@@ -319,5 +323,55 @@ describe("renderReportJson", () => {
       renderReportJson(hostile, { tulisVersion: "1" }),
     ) as { prodBranch: string };
     expect(parsed.prodBranch).toBe("<b>|x</b>\n# H");
+  });
+});
+
+describe("renderReportJson with chosen terms", () => {
+  const render = (value: HouseStyleReport): unknown =>
+    JSON.parse(renderReportJson(value, { tulisVersion: "1" }));
+
+  it("gives null and an empty list without a choice", () => {
+    expect(render(report())).toMatchObject({
+      teamTerms: [],
+      repo: { dimensions: [{ teamChoice: null }, { teamChoice: null }] },
+    });
+  });
+
+  it("gives the choice beside what the counts say, and the terms", () => {
+    const base = report();
+    const teamTerms = [
+      {
+        groupId: "x",
+        term: "title",
+        places: [{ dimension: "term.x", termDocs: 1, docs: 3 }],
+        settled: true,
+      },
+    ];
+    const json = renderReportJson(
+      {
+        ...base,
+        teamTerms,
+        repo: {
+          ...base.repo,
+          dimensions: base.repo.dimensions.map((d) => ({
+            ...d,
+            teamChoice: "title",
+          })),
+        },
+      },
+      { tulisVersion: "1" },
+    );
+    expect(JSON.parse(json)).toMatchObject({
+      teamTerms,
+      repo: {
+        dimensions: [
+          { winner: "sentence", status: "convention", teamChoice: "title" },
+          { winner: null, teamChoice: "title" },
+        ],
+      },
+      schemaVersion: 1,
+    });
+    expect(json.indexOf('"teamTerms"')).toBeLessThan(json.indexOf('"repo"'));
+    expect(json).toMatch(/"winner": "sentence",\s+"teamChoice": "title",/);
   });
 });

@@ -3,6 +3,7 @@ import {
   dismissNoWriterNameMessage,
   dismissRefusedMessage,
   dismissSavedMessages,
+  dismissTeamChoiceMessage,
   dismissUnknownNameMessage,
 } from "./dismiss-messages.js";
 
@@ -76,5 +77,23 @@ describe("the other dismiss messages", () => {
       "Tulis can't save to .tulis/decisions/ada.yaml because the file has problems (listed above). Fix them and dismiss again.",
     );
     expect(dismissRefusedMessage(`a${ESC}b.yaml`)).not.toContain(ESC);
+  });
+});
+
+describe("dismissTeamChoiceMessage", () => {
+  it("names the term and the ignore comment", () => {
+    expect(dismissTeamChoiceMessage("term.project", "project")).toBe(
+      'Your team chose "project" for this check, so dismissing it won\'t hide its flags. To change that, edit the "preferred" line in .tulis/variants.yaml. To skip one place on a page, put <!-- tulis-ignore term.project --> above it.',
+    );
+  });
+
+  it("makes the term and the name safe", () => {
+    const hostile = `a${ESC}[31m\nb${BIDI}c`;
+    const message = dismissTeamChoiceMessage(hostile, hostile);
+    expect(message).toContain('chose "a?[31m?b?c"');
+    expect(message).toContain("tulis-ignore a?[31m?b?c -->");
+    for (const unsafe of [ESC, BIDI, "\n"]) {
+      expect(message).not.toContain(unsafe);
+    }
   });
 });

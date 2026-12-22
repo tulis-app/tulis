@@ -31,6 +31,7 @@
     "tooFewDocs": null,
     "conventionCount": 157,
     "evidenceUnavailableDocs": 0,
+    "teamTerms": [],
     "repo": {
       "docs": 1727,
       "dimensions": [
@@ -39,6 +40,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "hugo-shortcode",
+          "teamChoice": null,
           "totalObservations": 1124,
           "docs": 356,
           "values": [
@@ -79,6 +81,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "backticks",
+          "teamChoice": null,
           "totalObservations": 5373,
           "docs": 669,
           "values": [
@@ -126,6 +129,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -145,6 +149,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -171,6 +176,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -190,6 +196,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "go",
+          "teamChoice": null,
           "totalObservations": 68,
           "docs": 11,
           "values": [
@@ -237,6 +244,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -256,6 +264,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 11,
           "docs": 3,
           "values": [
@@ -275,6 +284,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "powershell",
+          "teamChoice": null,
           "totalObservations": 47,
           "docs": 12,
           "values": [
@@ -315,6 +325,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 4,
           "docs": 2,
           "values": [
@@ -341,6 +352,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -360,6 +372,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "shell",
+          "teamChoice": null,
           "totalObservations": 2697,
           "docs": 301,
           "values": [
@@ -428,6 +441,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "none",
+          "teamChoice": null,
           "totalObservations": 164,
           "docs": 51,
           "values": [
@@ -475,6 +489,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "yaml",
+          "teamChoice": null,
           "totalObservations": 834,
           "docs": 221,
           "values": [
@@ -515,6 +530,7 @@
           "status": "convention",
           "reportOnly": true,
           "winner": "present",
+          "teamChoice": null,
           "totalObservations": 4248,
           "docs": 657,
           "values": [
@@ -562,6 +578,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "none",
+          "teamChoice": null,
           "totalObservations": 2572,
           "docs": 299,
           "values": [
@@ -602,6 +619,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 720,
           "docs": 712,
           "values": [
@@ -670,6 +688,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 6434,
           "docs": 760,
           "values": [
@@ -738,6 +757,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "none",
+          "teamChoice": null,
           "totalObservations": 14196,
           "docs": 1726,
           "values": [
@@ -792,6 +812,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1460,
           "docs": 425,
           "values": [
@@ -860,6 +881,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 167,
           "docs": 108,
           "values": [
@@ -928,6 +950,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 295,
           "docs": 148,
           "values": [
@@ -996,6 +1019,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "period",
+          "teamChoice": null,
           "totalObservations": 567,
           "docs": 122,
           "values": [
@@ -1043,6 +1067,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "imperative",
+          "teamChoice": null,
           "totalObservations": 1003,
           "docs": 149,
           "values": [
@@ -1090,6 +1115,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "none",
+          "teamChoice": null,
           "totalObservations": 963,
           "docs": 963,
           "values": [
@@ -1137,6 +1163,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "yes",
+          "teamChoice": null,
           "totalObservations": 1522,
           "docs": 1522,
           "values": [
@@ -1184,6 +1211,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#3ff58133cb30",
+          "teamChoice": null,
           "totalObservations": 9,
           "docs": 8,
           "values": [
@@ -1224,6 +1252,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#bce56360af56",
+          "teamChoice": null,
           "totalObservations": 17,
           "docs": 10,
           "values": [
@@ -1264,6 +1293,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#bce56360af56",
+          "teamChoice": null,
           "totalObservations": 48,
           "docs": 33,
           "values": [
@@ -1304,6 +1334,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 126,
           "docs": 51,
           "values": [
@@ -1372,6 +1403,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 5,
           "values": [
@@ -1420,6 +1452,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 3,
           "values": [
@@ -1439,6 +1472,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 15,
           "docs": 6,
           "values": [
@@ -1494,6 +1528,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 13,
           "docs": 4,
           "values": [
@@ -1527,6 +1562,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#c79ddf2b5ad4",
+          "teamChoice": null,
           "totalObservations": 7,
           "docs": 6,
           "values": [
@@ -1567,6 +1603,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "anti-affinity",
+          "teamChoice": null,
           "totalObservations": 17,
           "docs": 7,
           "values": [
@@ -1614,6 +1651,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "anti-affinity",
+          "teamChoice": null,
           "totalObservations": 36,
           "docs": 11,
           "values": [
@@ -1661,6 +1699,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#65bc6abf717e",
+          "teamChoice": null,
           "totalObservations": 34,
           "docs": 31,
           "values": [
@@ -1701,6 +1740,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 20,
           "docs": 6,
           "values": [
@@ -1761,6 +1801,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#ec1a5408a588",
+          "teamChoice": null,
           "totalObservations": 40,
           "docs": 14,
           "values": [
@@ -1801,6 +1842,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -1820,6 +1862,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "autocompletion",
+          "teamChoice": null,
           "totalObservations": 22,
           "docs": 8,
           "values": [
@@ -1867,6 +1910,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 1,
           "values": [
@@ -1886,6 +1930,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#d794014ab308",
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 5,
           "values": [
@@ -1926,6 +1971,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 23,
           "docs": 13,
           "values": [
@@ -1997,6 +2043,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "autoscaling",
+          "teamChoice": null,
           "totalObservations": 88,
           "docs": 25,
           "values": [
@@ -2044,6 +2091,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "backend",
+          "teamChoice": null,
           "totalObservations": 83,
           "docs": 23,
           "values": [
@@ -2098,6 +2146,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "backend",
+          "teamChoice": null,
           "totalObservations": 118,
           "docs": 36,
           "values": [
@@ -2145,6 +2194,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "backoff",
+          "teamChoice": null,
           "totalObservations": 42,
           "docs": 13,
           "values": [
@@ -2192,6 +2242,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "backup",
+          "teamChoice": null,
           "totalObservations": 39,
           "docs": 17,
           "values": [
@@ -2239,6 +2290,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 19,
           "docs": 12,
           "values": [
@@ -2303,6 +2355,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 7,
           "docs": 6,
           "values": [
@@ -2359,6 +2412,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -2378,6 +2432,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "base64",
+          "teamChoice": null,
           "totalObservations": 47,
           "docs": 22,
           "values": [
@@ -2432,6 +2487,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 17,
           "docs": 11,
           "values": [
@@ -2500,6 +2556,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 9,
           "docs": 8,
           "values": [
@@ -2563,6 +2620,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 3,
           "values": [
@@ -2589,6 +2647,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#7a6282cf4423",
+          "teamChoice": null,
           "totalObservations": 41,
           "docs": 33,
           "values": [
@@ -2636,6 +2695,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "bidirectional",
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 6,
           "values": [
@@ -2683,6 +2743,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -2702,6 +2763,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 16,
           "docs": 2,
           "values": [
@@ -2721,6 +2783,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 3,
           "values": [
@@ -2740,6 +2803,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -2759,6 +2823,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -2778,6 +2843,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "built-in",
+          "teamChoice": null,
           "totalObservations": 186,
           "docs": 95,
           "values": [
@@ -2832,6 +2898,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "callout",
+          "teamChoice": null,
           "totalObservations": 13,
           "docs": 7,
           "values": [
@@ -2872,6 +2939,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#7de1bffb13df",
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 5,
           "values": [
@@ -2912,6 +2980,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 1,
           "values": [
@@ -2931,6 +3000,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -2950,6 +3020,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 9,
           "docs": 7,
           "values": [
@@ -3002,6 +3073,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "case-sensitive",
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 6,
           "values": [
@@ -3049,6 +3121,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -3068,6 +3141,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -3087,6 +3161,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#086977782914",
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 5,
           "values": [
@@ -3127,6 +3202,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 1,
           "values": [
@@ -3146,6 +3222,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#2cd723e88a7f",
+          "teamChoice": null,
           "totalObservations": 24,
           "docs": 18,
           "values": [
@@ -3186,6 +3263,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 4,
           "docs": 2,
           "values": [
@@ -3212,6 +3290,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 2,
           "values": [
@@ -3231,6 +3310,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "cleanup",
+          "teamChoice": null,
           "totalObservations": 49,
           "docs": 30,
           "values": [
@@ -3285,6 +3365,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#0ef8e24130d9",
+          "teamChoice": null,
           "totalObservations": 132,
           "docs": 75,
           "values": [
@@ -3339,6 +3420,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 12,
           "docs": 7,
           "values": [
@@ -3395,6 +3477,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -3414,6 +3497,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "client-side",
+          "teamChoice": null,
           "totalObservations": 20,
           "docs": 10,
           "values": [
@@ -3461,6 +3545,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 13,
           "docs": 4,
           "values": [
@@ -3487,6 +3572,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#7c50499b3dcc",
+          "teamChoice": null,
           "totalObservations": 31,
           "docs": 16,
           "values": [
@@ -3534,6 +3620,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 2,
           "values": [
@@ -3553,6 +3640,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 12,
           "docs": 8,
           "values": [
@@ -3609,6 +3697,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "co-locate",
+          "teamChoice": null,
           "totalObservations": 31,
           "docs": 14,
           "values": [
@@ -3656,6 +3745,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 34,
           "docs": 19,
           "values": [
@@ -3724,6 +3814,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -3743,6 +3834,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#f1ee16e64e83",
+          "teamChoice": null,
           "totalObservations": 7,
           "docs": 7,
           "values": [
@@ -3783,6 +3875,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#f1ee16e64e83",
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 6,
           "values": [
@@ -3823,6 +3916,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "coordinate",
+          "teamChoice": null,
           "totalObservations": 41,
           "docs": 26,
           "values": [
@@ -3870,6 +3964,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 10,
           "docs": 8,
           "values": [
@@ -3930,6 +4025,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 5,
           "values": [
@@ -3956,6 +4052,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#44f8c4465e4a",
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 6,
           "values": [
@@ -3996,6 +4093,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 1,
           "values": [
@@ -4022,6 +4120,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#7225a08be0c6",
+          "teamChoice": null,
           "totalObservations": 9,
           "docs": 5,
           "values": [
@@ -4069,6 +4168,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -4088,6 +4188,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 3,
           "values": [
@@ -4107,6 +4208,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#40c265bedde3",
+          "teamChoice": null,
           "totalObservations": 26,
           "docs": 8,
           "values": [
@@ -4154,6 +4256,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 11,
           "docs": 6,
           "values": [
@@ -4180,6 +4283,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 4,
           "docs": 3,
           "values": [
@@ -4199,6 +4303,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -4218,6 +4323,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -4237,6 +4343,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -4256,6 +4363,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#1f6b8212fdab",
+          "teamChoice": null,
           "totalObservations": 12,
           "docs": 8,
           "values": [
@@ -4296,6 +4404,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -4315,6 +4424,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -4334,6 +4444,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 2,
           "values": [
@@ -4353,6 +4464,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -4372,6 +4484,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 2,
           "values": [
@@ -4398,6 +4511,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 7,
           "docs": 5,
           "values": [
@@ -4449,6 +4563,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 15,
           "docs": 5,
           "values": [
@@ -4501,6 +4616,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "dry-run",
+          "teamChoice": null,
           "totalObservations": 9,
           "docs": 5,
           "values": [
@@ -4548,6 +4664,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -4567,6 +4684,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 3,
           "values": [
@@ -4586,6 +4704,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "email",
+          "teamChoice": null,
           "totalObservations": 19,
           "docs": 13,
           "values": [
@@ -4626,6 +4745,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 12,
           "docs": 9,
           "values": [
@@ -4690,6 +4810,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 22,
           "docs": 18,
           "values": [
@@ -4754,6 +4875,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 12,
           "docs": 8,
           "values": [
@@ -4814,6 +4936,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -4833,6 +4956,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -4859,6 +4983,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "fallback",
+          "teamChoice": null,
           "totalObservations": 15,
           "docs": 14,
           "values": [
@@ -4899,6 +5024,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#d15d1c46d351",
+          "teamChoice": null,
           "totalObservations": 51,
           "docs": 38,
           "values": [
@@ -4946,6 +5072,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 1,
           "values": [
@@ -4965,6 +5092,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#fe888396877c",
+          "teamChoice": null,
           "totalObservations": 23,
           "docs": 16,
           "values": [
@@ -5005,6 +5133,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 55,
           "docs": 26,
           "values": [
@@ -5073,6 +5202,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#3621eec234ac",
+          "teamChoice": null,
           "totalObservations": 13,
           "docs": 13,
           "values": [
@@ -5113,6 +5243,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "filesystem",
+          "teamChoice": null,
           "totalObservations": 235,
           "docs": 79,
           "values": [
@@ -5160,6 +5291,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "fine-grained",
+          "teamChoice": null,
           "totalObservations": 32,
           "docs": 25,
           "values": [
@@ -5200,6 +5332,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -5219,6 +5352,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "frontend",
+          "teamChoice": null,
           "totalObservations": 44,
           "docs": 11,
           "values": [
@@ -5266,6 +5400,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "frontend",
+          "teamChoice": null,
           "totalObservations": 29,
           "docs": 18,
           "values": [
@@ -5320,6 +5455,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -5346,6 +5482,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#b110833a6a3e",
+          "teamChoice": null,
           "totalObservations": 35,
           "docs": 13,
           "values": [
@@ -5393,6 +5530,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 22,
           "docs": 12,
           "values": [
@@ -5453,6 +5591,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 2,
           "values": [
@@ -5479,6 +5618,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 3,
           "values": [
@@ -5498,6 +5638,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -5517,6 +5658,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#a8f6a07cc7cf",
+          "teamChoice": null,
           "totalObservations": 18,
           "docs": 6,
           "values": [
@@ -5557,6 +5699,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -5576,6 +5719,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -5595,6 +5739,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 4,
           "docs": 4,
           "values": [
@@ -5621,6 +5766,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 4,
           "docs": 4,
           "values": [
@@ -5654,6 +5800,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#753ed007e6df",
+          "teamChoice": null,
           "totalObservations": 27,
           "docs": 14,
           "values": [
@@ -5708,6 +5855,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 46,
           "docs": 19,
           "values": [
@@ -5772,6 +5920,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 14,
           "docs": 11,
           "values": [
@@ -5836,6 +5985,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#df6d8e17792d",
+          "teamChoice": null,
           "totalObservations": 15,
           "docs": 12,
           "values": [
@@ -5883,6 +6033,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -5902,6 +6053,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 16,
           "docs": 12,
           "values": [
@@ -5970,6 +6122,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -5989,6 +6142,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 16,
           "docs": 15,
           "values": [
@@ -6057,6 +6211,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#15ecadd4df25",
+          "teamChoice": null,
           "totalObservations": 8,
           "docs": 8,
           "values": [
@@ -6097,6 +6252,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#8c27d16727d6",
+          "teamChoice": null,
           "totalObservations": 22,
           "docs": 12,
           "values": [
@@ -6144,6 +6300,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#8c27d16727d6",
+          "teamChoice": null,
           "totalObservations": 7,
           "docs": 6,
           "values": [
@@ -6191,6 +6348,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 5,
           "values": [
@@ -6217,6 +6375,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -6236,6 +6395,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -6255,6 +6415,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -6274,6 +6435,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -6293,6 +6455,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "hostname",
+          "teamChoice": null,
           "totalObservations": 146,
           "docs": 52,
           "values": [
@@ -6340,6 +6503,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#11e316cbc95e",
+          "teamChoice": null,
           "totalObservations": 569,
           "docs": 327,
           "values": [
@@ -6380,6 +6544,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 9,
           "docs": 8,
           "values": [
@@ -6436,6 +6601,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 5,
           "values": [
@@ -6462,6 +6628,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 5,
           "values": [
@@ -6488,6 +6655,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -6507,6 +6675,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 4,
           "values": [
@@ -6533,6 +6702,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#2b6b853c9e59",
+          "teamChoice": null,
           "totalObservations": 10,
           "docs": 10,
           "values": [
@@ -6573,6 +6743,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 2,
           "values": [
@@ -6592,6 +6763,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 16,
           "docs": 12,
           "values": [
@@ -6656,6 +6828,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#64c6c17ec05d",
+          "teamChoice": null,
           "totalObservations": 42,
           "docs": 35,
           "values": [
@@ -6703,6 +6876,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 1,
           "values": [
@@ -6722,6 +6896,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#49fa4f610a5b",
+          "teamChoice": null,
           "totalObservations": 10,
           "docs": 8,
           "values": [
@@ -6776,6 +6951,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 4,
           "docs": 3,
           "values": [
@@ -6795,6 +6971,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#9c4aaf060bce",
+          "teamChoice": null,
           "totalObservations": 14,
           "docs": 7,
           "values": [
@@ -6842,6 +7019,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "key-value",
+          "teamChoice": null,
           "totalObservations": 38,
           "docs": 22,
           "values": [
@@ -6889,6 +7067,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -6908,6 +7087,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -6927,6 +7107,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "layout",
+          "teamChoice": null,
           "totalObservations": 17,
           "docs": 8,
           "values": [
@@ -6967,6 +7148,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -6986,6 +7168,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 9,
           "docs": 7,
           "values": [
@@ -7042,6 +7225,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#5b9cc3a4da68",
+          "teamChoice": null,
           "totalObservations": 9,
           "docs": 8,
           "values": [
@@ -7082,6 +7266,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -7101,6 +7286,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "lifecycle",
+          "teamChoice": null,
           "totalObservations": 190,
           "docs": 82,
           "values": [
@@ -7148,6 +7334,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "lightweight",
+          "teamChoice": null,
           "totalObservations": 16,
           "docs": 14,
           "values": [
@@ -7188,6 +7375,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#7a34bf90b5e9",
+          "teamChoice": null,
           "totalObservations": 90,
           "docs": 19,
           "values": [
@@ -7242,6 +7430,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#7a34bf90b5e9",
+          "teamChoice": null,
           "totalObservations": 169,
           "docs": 51,
           "values": [
@@ -7296,6 +7485,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#fb6e3b94cf5e",
+          "teamChoice": null,
           "totalObservations": 45,
           "docs": 15,
           "values": [
@@ -7343,6 +7533,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 24,
           "docs": 19,
           "values": [
@@ -7410,6 +7601,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "localhost",
+          "teamChoice": null,
           "totalObservations": 25,
           "docs": 15,
           "values": [
@@ -7457,6 +7649,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 1,
           "values": [
@@ -7476,6 +7669,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "login",
+          "teamChoice": null,
           "totalObservations": 9,
           "docs": 6,
           "values": [
@@ -7523,6 +7717,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#7f0348c1e2dd",
+          "teamChoice": null,
           "totalObservations": 7,
           "docs": 6,
           "values": [
@@ -7563,6 +7758,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -7582,6 +7778,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -7601,6 +7798,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -7620,6 +7818,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "long-running",
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 6,
           "values": [
@@ -7667,6 +7866,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -7686,6 +7886,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -7705,6 +7906,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 10,
           "docs": 8,
           "values": [
@@ -7768,6 +7970,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -7787,6 +7990,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "lookup",
+          "teamChoice": null,
           "totalObservations": 25,
           "docs": 18,
           "values": [
@@ -7827,6 +8031,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#a973a2796d13",
+          "teamChoice": null,
           "totalObservations": 22,
           "docs": 19,
           "values": [
@@ -7874,6 +8079,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "lowercase",
+          "teamChoice": null,
           "totalObservations": 13,
           "docs": 7,
           "values": [
@@ -7921,6 +8127,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 5,
           "values": [
@@ -7947,6 +8154,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 3,
           "values": [
@@ -7973,6 +8181,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -7992,6 +8201,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 5,
           "values": [
@@ -8018,6 +8228,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -8037,6 +8248,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -8056,6 +8268,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -8075,6 +8288,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 5,
           "values": [
@@ -8123,6 +8337,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -8142,6 +8357,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#481df0ab8e0c",
+          "teamChoice": null,
           "totalObservations": 13,
           "docs": 13,
           "values": [
@@ -8182,6 +8398,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -8201,6 +8418,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "metadata",
+          "teamChoice": null,
           "totalObservations": 45,
           "docs": 18,
           "values": [
@@ -8241,6 +8459,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "metadata",
+          "teamChoice": null,
           "totalObservations": 102,
           "docs": 45,
           "values": [
@@ -8288,6 +8507,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#00824c35dba2",
+          "teamChoice": null,
           "totalObservations": 8,
           "docs": 8,
           "values": [
@@ -8328,6 +8548,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -8347,6 +8568,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 4,
           "values": [
@@ -8366,6 +8588,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -8385,6 +8608,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "multi-tenant",
+          "teamChoice": null,
           "totalObservations": 15,
           "docs": 7,
           "values": [
@@ -8432,6 +8656,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -8451,6 +8676,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 10,
           "docs": 3,
           "values": [
@@ -8477,6 +8703,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 4,
           "values": [
@@ -8496,6 +8723,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#2afa42c19773",
+          "teamChoice": null,
           "totalObservations": 26,
           "docs": 21,
           "values": [
@@ -8543,6 +8771,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -8562,6 +8791,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "non-empty",
+          "teamChoice": null,
           "totalObservations": 22,
           "docs": 15,
           "values": [
@@ -8609,6 +8839,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 4,
           "values": [
@@ -8635,6 +8866,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "non-zero",
+          "teamChoice": null,
           "totalObservations": 25,
           "docs": 16,
           "values": [
@@ -8682,6 +8914,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -8701,6 +8934,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -8720,6 +8954,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 7,
           "docs": 7,
           "values": [
@@ -8776,6 +9011,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 10,
           "docs": 10,
           "values": [
@@ -8836,6 +9072,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 24,
           "docs": 21,
           "values": [
@@ -8904,6 +9141,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#1ae64990e804",
+          "teamChoice": null,
           "totalObservations": 8,
           "docs": 6,
           "values": [
@@ -8951,6 +9189,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -8970,6 +9209,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 12,
           "docs": 9,
           "values": [
@@ -9034,6 +9274,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -9053,6 +9294,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 19,
           "docs": 14,
           "values": [
@@ -9121,6 +9363,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 7,
           "docs": 6,
           "values": [
@@ -9173,6 +9416,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 3,
           "values": [
@@ -9199,6 +9443,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 4,
           "docs": 2,
           "values": [
@@ -9218,6 +9463,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -9237,6 +9483,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -9256,6 +9503,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -9275,6 +9523,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -9294,6 +9543,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 4,
           "docs": 3,
           "values": [
@@ -9313,6 +9563,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -9332,6 +9583,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -9351,6 +9603,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -9370,6 +9623,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#b771b19589eb",
+          "teamChoice": null,
           "totalObservations": 16,
           "docs": 13,
           "values": [
@@ -9417,6 +9671,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 15,
           "docs": 8,
           "values": [
@@ -9480,6 +9735,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 9,
           "docs": 7,
           "values": [
@@ -9540,6 +9796,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "pod-level",
+          "teamChoice": null,
           "totalObservations": 168,
           "docs": 46,
           "values": [
@@ -9587,6 +9844,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 22,
           "docs": 14,
           "values": [
@@ -9647,6 +9905,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -9666,6 +9925,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -9692,6 +9952,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "predefined",
+          "teamChoice": null,
           "totalObservations": 11,
           "docs": 10,
           "values": [
@@ -9739,6 +10000,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 4,
           "values": [
@@ -9758,6 +10020,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 2,
           "values": [
@@ -9784,6 +10047,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 29,
           "docs": 11,
           "values": [
@@ -9852,6 +10116,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -9871,6 +10136,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "prerequisite",
+          "teamChoice": null,
           "totalObservations": 32,
           "docs": 24,
           "values": [
@@ -9911,6 +10177,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 4,
           "docs": 3,
           "values": [
@@ -9930,6 +10197,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -9949,6 +10217,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#f569a86d3c2c",
+          "teamChoice": null,
           "totalObservations": 12,
           "docs": 10,
           "values": [
@@ -9996,6 +10265,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#f569a86d3c2c",
+          "teamChoice": null,
           "totalObservations": 16,
           "docs": 8,
           "values": [
@@ -10036,6 +10306,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 12,
           "docs": 10,
           "values": [
@@ -10096,6 +10367,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -10115,6 +10387,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -10134,6 +10407,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 3,
           "values": [
@@ -10153,6 +10427,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "read-only",
+          "teamChoice": null,
           "totalObservations": 49,
           "docs": 29,
           "values": [
@@ -10200,6 +10475,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "read-only",
+          "teamChoice": null,
           "totalObservations": 32,
           "docs": 15,
           "values": [
@@ -10254,6 +10530,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 5,
           "values": [
@@ -10280,6 +10557,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 7,
           "docs": 6,
           "values": [
@@ -10332,6 +10610,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -10358,6 +10637,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 4,
           "docs": 4,
           "values": [
@@ -10377,6 +10657,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 4,
           "docs": 4,
           "values": [
@@ -10396,6 +10677,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "recreate",
+          "teamChoice": null,
           "totalObservations": 111,
           "docs": 63,
           "values": [
@@ -10443,6 +10725,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -10462,6 +10745,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -10481,6 +10765,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -10500,6 +10785,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -10519,6 +10805,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 2,
           "values": [
@@ -10538,6 +10825,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "reorder",
+          "teamChoice": null,
           "totalObservations": 8,
           "docs": 6,
           "values": [
@@ -10585,6 +10873,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "re-run",
+          "teamChoice": null,
           "totalObservations": 11,
           "docs": 11,
           "values": [
@@ -10632,6 +10921,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#35e1c63be11a",
+          "teamChoice": null,
           "totalObservations": 12,
           "docs": 9,
           "values": [
@@ -10672,6 +10962,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#35e1c63be11a",
+          "teamChoice": null,
           "totalObservations": 113,
           "docs": 56,
           "values": [
@@ -10712,6 +11003,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 3,
           "values": [
@@ -10738,6 +11030,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "reusable",
+          "teamChoice": null,
           "totalObservations": 11,
           "docs": 9,
           "values": [
@@ -10778,6 +11071,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "reuse",
+          "teamChoice": null,
           "totalObservations": 39,
           "docs": 33,
           "values": [
@@ -10825,6 +11119,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "rewrite",
+          "teamChoice": null,
           "totalObservations": 19,
           "docs": 9,
           "values": [
@@ -10872,6 +11167,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -10891,6 +11187,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "rollback",
+          "teamChoice": null,
           "totalObservations": 33,
           "docs": 16,
           "values": [
@@ -10931,6 +11228,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 48,
           "docs": 18,
           "values": [
@@ -10995,6 +11293,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "rollout",
+          "teamChoice": null,
           "totalObservations": 149,
           "docs": 31,
           "values": [
@@ -11042,6 +11341,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 26,
           "docs": 14,
           "values": [
@@ -11102,6 +11402,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -11121,6 +11422,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -11140,6 +11442,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -11159,6 +11462,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 3,
           "values": [
@@ -11178,6 +11482,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "runtime",
+          "teamChoice": null,
           "totalObservations": 184,
           "docs": 89,
           "values": [
@@ -11218,6 +11523,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "runtime",
+          "teamChoice": null,
           "totalObservations": 379,
           "docs": 132,
           "values": [
@@ -11265,6 +11571,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 8,
           "docs": 5,
           "values": [
@@ -11320,6 +11627,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#eb43c94b3db2",
+          "teamChoice": null,
           "totalObservations": 52,
           "docs": 20,
           "values": [
@@ -11360,6 +11668,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 2,
           "values": [
@@ -11386,6 +11695,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#5fbf7a9d604e",
+          "teamChoice": null,
           "totalObservations": 36,
           "docs": 16,
           "values": [
@@ -11426,6 +11736,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 2,
           "values": [
@@ -11445,6 +11756,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "self-signed",
+          "teamChoice": null,
           "totalObservations": 14,
           "docs": 12,
           "values": [
@@ -11492,6 +11804,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 4,
           "values": [
@@ -11518,6 +11831,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "server-side",
+          "teamChoice": null,
           "totalObservations": 82,
           "docs": 21,
           "values": [
@@ -11565,6 +11879,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "server-side",
+          "teamChoice": null,
           "totalObservations": 22,
           "docs": 12,
           "values": [
@@ -11612,6 +11927,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -11631,6 +11947,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "setup",
+          "teamChoice": null,
           "totalObservations": 67,
           "docs": 48,
           "values": [
@@ -11685,6 +12002,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#ec153694483b",
+          "teamChoice": null,
           "totalObservations": 207,
           "docs": 111,
           "values": [
@@ -11739,6 +12057,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 1,
           "values": [
@@ -11758,6 +12077,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 5,
           "values": [
@@ -11810,6 +12130,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "short-lived",
+          "teamChoice": null,
           "totalObservations": 15,
           "docs": 9,
           "values": [
@@ -11857,6 +12178,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "short-lived",
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 6,
           "values": [
@@ -11897,6 +12219,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "shutdown",
+          "teamChoice": null,
           "totalObservations": 118,
           "docs": 21,
           "values": [
@@ -11944,6 +12267,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#53a25cb61867",
+          "teamChoice": null,
           "totalObservations": 52,
           "docs": 25,
           "values": [
@@ -11991,6 +12315,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 8,
           "docs": 3,
           "values": [
@@ -12017,6 +12342,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -12036,6 +12362,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#7106fc2760fb",
+          "teamChoice": null,
           "totalObservations": 37,
           "docs": 12,
           "values": [
@@ -12083,6 +12410,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 2,
           "values": [
@@ -12102,6 +12430,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 1,
           "values": [
@@ -12121,6 +12450,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -12140,6 +12470,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 1,
           "values": [
@@ -12159,6 +12490,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "single-instance",
+          "teamChoice": null,
           "totalObservations": 8,
           "docs": 5,
           "values": [
@@ -12206,6 +12538,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#0487cb3528a1",
+          "teamChoice": null,
           "totalObservations": 8,
           "docs": 7,
           "values": [
@@ -12246,6 +12579,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -12265,6 +12599,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 3,
           "values": [
@@ -12284,6 +12619,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 3,
           "values": [
@@ -12310,6 +12646,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 4,
           "values": [
@@ -12329,6 +12666,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 4,
           "docs": 1,
           "values": [
@@ -12348,6 +12686,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -12367,6 +12706,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 3,
           "values": [
@@ -12386,6 +12726,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 1,
           "values": [
@@ -12405,6 +12746,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#9d4039fa86f7",
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 5,
           "values": [
@@ -12445,6 +12787,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 3,
           "values": [
@@ -12464,6 +12807,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -12483,6 +12827,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "startup",
+          "teamChoice": null,
           "totalObservations": 130,
           "docs": 61,
           "values": [
@@ -12530,6 +12875,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#3c2962a230ed",
+          "teamChoice": null,
           "totalObservations": 24,
           "docs": 21,
           "values": [
@@ -12570,6 +12916,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#990a45a967bf",
+          "teamChoice": null,
           "totalObservations": 16,
           "docs": 12,
           "values": [
@@ -12610,6 +12957,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "subcommand",
+          "teamChoice": null,
           "totalObservations": 89,
           "docs": 42,
           "values": [
@@ -12657,6 +13005,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "subdirectory",
+          "teamChoice": null,
           "totalObservations": 35,
           "docs": 15,
           "values": [
@@ -12711,6 +13060,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 15,
           "docs": 5,
           "values": [
@@ -12770,6 +13120,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -12789,6 +13140,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 4,
           "docs": 2,
           "values": [
@@ -12815,6 +13167,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 1,
           "values": [
@@ -12834,6 +13187,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 9,
           "docs": 9,
           "values": [
@@ -12893,6 +13247,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 3,
           "values": [
@@ -12919,6 +13274,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "subresource",
+          "teamChoice": null,
           "totalObservations": 153,
           "docs": 48,
           "values": [
@@ -12966,6 +13322,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "subsection",
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 5,
           "values": [
@@ -13006,6 +13363,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "subset",
+          "teamChoice": null,
           "totalObservations": 50,
           "docs": 39,
           "values": [
@@ -13046,6 +13404,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -13065,6 +13424,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 3,
           "values": [
@@ -13084,6 +13444,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 17,
           "docs": 10,
           "values": [
@@ -13147,6 +13508,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 4,
           "docs": 3,
           "values": [
@@ -13173,6 +13535,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -13192,6 +13555,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 4,
           "docs": 2,
           "values": [
@@ -13211,6 +13575,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 2,
           "values": [
@@ -13230,6 +13595,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -13249,6 +13615,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#a38f91217547",
+          "teamChoice": null,
           "totalObservations": 10,
           "docs": 10,
           "values": [
@@ -13289,6 +13656,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 3,
           "values": [
@@ -13308,6 +13676,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -13327,6 +13696,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -13346,6 +13716,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "timeout",
+          "teamChoice": null,
           "totalObservations": 67,
           "docs": 32,
           "values": [
@@ -13386,6 +13757,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#371c45cf5115",
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 6,
           "values": [
@@ -13433,6 +13805,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "timestamp",
+          "teamChoice": null,
           "totalObservations": 48,
           "docs": 28,
           "values": [
@@ -13480,6 +13853,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 15,
           "docs": 3,
           "values": [
@@ -13506,6 +13880,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -13525,6 +13900,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -13544,6 +13920,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 15,
           "docs": 10,
           "values": [
@@ -13615,6 +13992,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -13634,6 +14012,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 13,
           "docs": 4,
           "values": [
@@ -13653,6 +14032,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -13679,6 +14059,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -13698,6 +14079,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 4,
           "docs": 4,
           "values": [
@@ -13717,6 +14099,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#f69a8ec77525",
+          "teamChoice": null,
           "totalObservations": 102,
           "docs": 68,
           "values": [
@@ -13764,6 +14147,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "user-defined",
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 6,
           "values": [
@@ -13804,6 +14188,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -13823,6 +14208,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -13842,6 +14228,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#0ccfb347f0f7",
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 5,
           "values": [
@@ -13882,6 +14269,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "user-facing",
+          "teamChoice": null,
           "totalObservations": 12,
           "docs": 9,
           "values": [
@@ -13929,6 +14317,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#9b55b418959c",
+          "teamChoice": null,
           "totalObservations": 9,
           "docs": 5,
           "values": [
@@ -13969,6 +14358,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "username",
+          "teamChoice": null,
           "totalObservations": 107,
           "docs": 35,
           "values": [
@@ -14016,6 +14406,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 4,
           "values": [
@@ -14042,6 +14433,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -14061,6 +14453,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 2,
           "values": [
@@ -14080,6 +14473,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 3,
           "values": [
@@ -14099,6 +14493,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -14118,6 +14513,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "walkthrough",
+          "teamChoice": null,
           "totalObservations": 24,
           "docs": 16,
           "values": [
@@ -14165,6 +14561,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#62723f393e3b",
+          "teamChoice": null,
           "totalObservations": 7,
           "docs": 7,
           "values": [
@@ -14212,6 +14609,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "webhook",
+          "teamChoice": null,
           "totalObservations": 666,
           "docs": 67,
           "values": [
@@ -14252,6 +14650,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 2,
           "docs": 2,
           "values": [
@@ -14271,6 +14670,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "#f16d75445484",
+          "teamChoice": null,
           "totalObservations": 12,
           "docs": 7,
           "values": [
@@ -14318,6 +14718,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 30,
           "docs": 19,
           "values": [
@@ -14386,6 +14787,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "website",
+          "teamChoice": null,
           "totalObservations": 74,
           "docs": 36,
           "values": [
@@ -14433,6 +14835,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 7,
           "docs": 7,
           "values": [
@@ -14489,6 +14892,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -14508,6 +14912,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -14527,6 +14932,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 4,
           "values": [
@@ -14546,6 +14952,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 1,
           "docs": 1,
           "values": [
@@ -14565,6 +14972,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "workaround",
+          "teamChoice": null,
           "totalObservations": 17,
           "docs": 8,
           "values": [
@@ -14612,6 +15020,7 @@
           "status": "no-clear-convention",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 13,
           "docs": 9,
           "values": [
@@ -14680,6 +15089,7 @@
           "status": "too-few-docs",
           "reportOnly": false,
           "winner": null,
+          "teamChoice": null,
           "totalObservations": 3,
           "docs": 1,
           "values": [
@@ -14699,6 +15109,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "bold",
+          "teamChoice": null,
           "totalObservations": 28,
           "docs": 8,
           "values": [
@@ -14780,6 +15191,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "end",
+            "teamChoice": null,
             "totalObservations": 5,
             "docs": 5,
             "values": [
@@ -14833,6 +15245,7 @@
             "status": "no-clear-convention",
             "reportOnly": true,
             "winner": null,
+            "teamChoice": null,
             "totalObservations": 252,
             "docs": 148,
             "values": [
@@ -14901,6 +15314,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "sentence",
+            "teamChoice": null,
             "totalObservations": 270,
             "docs": 162,
             "values": [
@@ -14948,6 +15362,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "addon",
+            "teamChoice": null,
             "totalObservations": 16,
             "docs": 14,
             "values": [
@@ -14995,6 +15410,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "codebase",
+            "teamChoice": null,
             "totalObservations": 8,
             "docs": 5,
             "values": [
@@ -15035,6 +15451,7 @@
             "status": "no-clear-convention",
             "reportOnly": false,
             "winner": null,
+            "teamChoice": null,
             "totalObservations": 7,
             "docs": 5,
             "values": [
@@ -15087,6 +15504,7 @@
             "status": "no-clear-convention",
             "reportOnly": false,
             "winner": null,
+            "teamChoice": null,
             "totalObservations": 12,
             "docs": 7,
             "values": [
@@ -15160,6 +15578,7 @@
             "status": "no-clear-convention",
             "reportOnly": false,
             "winner": null,
+            "teamChoice": null,
             "totalObservations": 468,
             "docs": 87,
             "values": [
@@ -15242,6 +15661,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "sentence",
+            "teamChoice": null,
             "totalObservations": 2332,
             "docs": 274,
             "values": [
@@ -15289,6 +15709,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "colon",
+            "teamChoice": null,
             "totalObservations": 73,
             "docs": 44,
             "values": [
@@ -15336,6 +15757,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "autoscaling",
+            "teamChoice": null,
             "totalObservations": 17,
             "docs": 9,
             "values": [
@@ -15383,6 +15805,7 @@
             "status": "no-clear-convention",
             "reportOnly": false,
             "winner": null,
+            "teamChoice": null,
             "totalObservations": 29,
             "docs": 15,
             "values": [
@@ -15451,6 +15874,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "#45c771b692c0",
+            "teamChoice": null,
             "totalObservations": 15,
             "docs": 13,
             "values": [
@@ -15498,6 +15922,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "#4e473a3b6f38",
+            "teamChoice": null,
             "totalObservations": 16,
             "docs": 7,
             "values": [
@@ -15545,6 +15970,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "#753ed007e6df",
+            "teamChoice": null,
             "totalObservations": 18,
             "docs": 8,
             "values": [
@@ -15592,6 +16018,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "#fb6e3b94cf5e",
+            "teamChoice": null,
             "totalObservations": 13,
             "docs": 10,
             "values": [
@@ -15639,6 +16066,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "long-term",
+            "teamChoice": null,
             "totalObservations": 5,
             "docs": 5,
             "values": [
@@ -15679,6 +16107,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "ongoing",
+            "teamChoice": null,
             "totalObservations": 6,
             "docs": 6,
             "values": [
@@ -15726,6 +16155,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "#fa1105a29178",
+            "teamChoice": null,
             "totalObservations": 7,
             "docs": 6,
             "values": [
@@ -15773,6 +16203,7 @@
             "status": "no-clear-convention",
             "reportOnly": false,
             "winner": null,
+            "teamChoice": null,
             "totalObservations": 7,
             "docs": 6,
             "values": [
@@ -15825,6 +16256,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "#0073ee070807",
+            "teamChoice": null,
             "totalObservations": 11,
             "docs": 9,
             "values": [
@@ -15872,6 +16304,7 @@
             "status": "no-clear-convention",
             "reportOnly": false,
             "winner": null,
+            "teamChoice": null,
             "totalObservations": 24,
             "docs": 13,
             "values": [
@@ -15936,6 +16369,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "subpath",
+            "teamChoice": null,
             "totalObservations": 6,
             "docs": 6,
             "values": [
@@ -16003,6 +16437,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "sentence",
+            "teamChoice": null,
             "totalObservations": 1181,
             "docs": 184,
             "values": [
@@ -16050,6 +16485,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "#1cd0a91b4f07",
+            "teamChoice": null,
             "totalObservations": 12,
             "docs": 6,
             "values": [
@@ -16097,6 +16533,7 @@
             "status": "no-clear-convention",
             "reportOnly": false,
             "winner": null,
+            "teamChoice": null,
             "totalObservations": 5,
             "docs": 5,
             "values": [
@@ -16148,6 +16585,7 @@
             "status": "no-clear-convention",
             "reportOnly": false,
             "winner": null,
+            "teamChoice": null,
             "totalObservations": 7,
             "docs": 5,
             "values": [
@@ -16196,6 +16634,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "quickstart",
+            "teamChoice": null,
             "totalObservations": 10,
             "docs": 8,
             "values": [
@@ -16243,6 +16682,7 @@
             "status": "no-clear-convention",
             "reportOnly": false,
             "winner": null,
+            "teamChoice": null,
             "totalObservations": 8,
             "docs": 5,
             "values": [
@@ -16291,6 +16731,7 @@
             "status": "no-clear-convention",
             "reportOnly": false,
             "winner": null,
+            "teamChoice": null,
             "totalObservations": 19,
             "docs": 9,
             "values": [
@@ -16375,6 +16816,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "title",
+            "teamChoice": null,
             "totalObservations": 2369,
             "docs": 72,
             "values": [
@@ -16435,6 +16877,7 @@
             "status": "convention",
             "reportOnly": true,
             "winner": "missing",
+            "teamChoice": null,
             "totalObservations": 217,
             "docs": 116,
             "values": [
@@ -16482,6 +16925,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "sentence",
+            "teamChoice": null,
             "totalObservations": 132,
             "docs": 132,
             "values": [
@@ -16529,6 +16973,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "title",
+            "teamChoice": null,
             "totalObservations": 27,
             "docs": 27,
             "values": [
@@ -16569,6 +17014,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "no",
+            "teamChoice": null,
             "totalObservations": 143,
             "docs": 143,
             "values": [
@@ -16609,6 +17055,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "#57a4e6f71688",
+            "teamChoice": null,
             "totalObservations": 5,
             "docs": 5,
             "values": [
@@ -16649,6 +17096,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "#879d92bdd5bb",
+            "teamChoice": null,
             "totalObservations": 16,
             "docs": 10,
             "values": [
@@ -16746,6 +17194,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "title",
+            "teamChoice": null,
             "totalObservations": 43,
             "docs": 43,
             "values": [
@@ -16793,6 +17242,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "sentence",
+            "teamChoice": null,
             "totalObservations": 223,
             "docs": 36,
             "values": [
@@ -16840,6 +17290,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "all-ones",
+            "teamChoice": null,
             "totalObservations": 45,
             "docs": 16,
             "values": [
@@ -16887,6 +17338,7 @@
             "status": "no-clear-convention",
             "reportOnly": false,
             "winner": null,
+            "teamChoice": null,
             "totalObservations": 46,
             "docs": 12,
             "values": [
@@ -16985,6 +17437,7 @@
             "status": "convention",
             "reportOnly": false,
             "winner": "sentence",
+            "teamChoice": null,
             "totalObservations": 7,
             "docs": 7,
             "values": [
@@ -17098,6 +17551,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.63,
             "level": "hint",
             "dismissals": 0,
@@ -17153,6 +17607,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.63,
             "level": "hint",
             "dismissals": 0,
@@ -17208,6 +17663,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.63,
             "level": "hint",
             "dismissals": 0,
@@ -17342,6 +17798,7 @@
             "name": "Wording: Podlevel (before a noun)",
             "found": "#fa1105a29178",
             "expected": "pod-level",
+            "teamChoice": null,
             "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
@@ -17466,6 +17923,7 @@
             "name": "Heading level jumps",
             "found": "jump",
             "expected": "none",
+            "teamChoice": null,
             "confidence": 0.79,
             "level": "strong",
             "dismissals": 0,
@@ -17521,6 +17979,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.63,
             "level": "hint",
             "dismissals": 0,
@@ -17576,6 +18035,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.63,
             "level": "hint",
             "dismissals": 0,
@@ -17631,6 +18091,7 @@
             "name": "Wording: Fallback (verb)",
             "found": "fallback",
             "expected": "#d15d1c46d351",
+            "teamChoice": null,
             "confidence": 0.31,
             "level": "hint",
             "dismissals": 0,
@@ -17687,6 +18148,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.63,
             "level": "hint",
             "dismissals": 0,
@@ -17809,6 +18271,7 @@
             "name": "Heading level jumps",
             "found": "jump",
             "expected": "none",
+            "teamChoice": null,
             "confidence": 0.79,
             "level": "strong",
             "dismissals": 0,
@@ -17933,6 +18396,7 @@
             "name": "Wording: Recreate",
             "found": "re-create",
             "expected": "recreate",
+            "teamChoice": null,
             "confidence": 0.35,
             "level": "hint",
             "dismissals": 0,
@@ -17989,6 +18453,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.63,
             "level": "hint",
             "dismissals": 0,
@@ -18044,6 +18509,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.63,
             "level": "hint",
             "dismissals": 0,
@@ -18099,6 +18565,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.63,
             "level": "hint",
             "dismissals": 0,
@@ -18154,6 +18621,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.63,
             "level": "hint",
             "dismissals": 0,
@@ -18209,6 +18677,7 @@
             "name": "Wording: Autoscaling (before a noun)",
             "found": "auto-scaling",
             "expected": "autoscaling",
+            "teamChoice": null,
             "confidence": 0.28,
             "level": "hint",
             "dismissals": 0,
@@ -18265,6 +18734,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.63,
             "level": "hint",
             "dismissals": 0,
@@ -18320,6 +18790,7 @@
             "name": "Wording: Autoscaling (elsewhere)",
             "found": "auto-scaling",
             "expected": "autoscaling",
+            "teamChoice": null,
             "confidence": 0.75,
             "level": "strong",
             "dismissals": 0,
@@ -18376,6 +18847,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.63,
             "level": "hint",
             "dismissals": 0,
@@ -18617,6 +19089,7 @@
             "name": "Wording: Timestamp",
             "found": "#097c6ba7ca43",
             "expected": "timestamp",
+            "teamChoice": null,
             "confidence": 0.53,
             "level": "hint",
             "dismissals": 0,
@@ -18690,6 +19163,7 @@
             "name": "UI label format",
             "found": "quotes",
             "expected": "bold",
+            "teamChoice": null,
             "confidence": 0.42,
             "level": "hint",
             "dismissals": 0,
@@ -18745,6 +19219,7 @@
             "name": "UI label format",
             "found": "quotes",
             "expected": "bold",
+            "teamChoice": null,
             "confidence": 0.42,
             "level": "hint",
             "dismissals": 0,
@@ -18800,6 +19275,7 @@
             "name": "Wording: Frontmatter (elsewhere)",
             "found": "front-matter",
             "expected": "#b110833a6a3e",
+            "teamChoice": null,
             "confidence": 0.22,
             "level": "hint",
             "dismissals": 0,
@@ -18856,6 +19332,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.63,
             "level": "hint",
             "dismissals": 0,
@@ -18911,6 +19388,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.63,
             "level": "hint",
             "dismissals": 0,
@@ -18966,6 +19444,7 @@
             "name": "Code fence style",
             "found": "indented",
             "expected": "backticks",
+            "teamChoice": null,
             "confidence": 0.95,
             "level": "strong",
             "dismissals": 0,
@@ -19021,6 +19500,7 @@
             "name": "Step end punctuation",
             "found": "none",
             "expected": "period",
+            "teamChoice": null,
             "confidence": 0.5,
             "level": "hint",
             "dismissals": 0,
@@ -19076,6 +19556,7 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "teamChoice": null,
             "confidence": 0.78,
             "level": "strong",
             "dismissals": 0,
@@ -19131,6 +19612,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.63,
             "level": "hint",
             "dismissals": 0,
@@ -19287,6 +19769,7 @@
             "name": "Wording: Enduser (elsewhere)",
             "found": "end-user",
             "expected": "#45c771b692c0",
+            "teamChoice": null,
             "confidence": 0.29,
             "level": "hint",
             "dismissals": 0,
@@ -19343,6 +19826,7 @@
             "name": "Wording: Sideeffect (elsewhere)",
             "found": "side-effect",
             "expected": "#7106fc2760fb",
+            "teamChoice": null,
             "confidence": 0.48,
             "level": "hint",
             "dismissals": 0,
@@ -19399,6 +19883,7 @@
             "name": "Wording: Multitenant",
             "found": "multitenant",
             "expected": "multi-tenant",
+            "teamChoice": null,
             "confidence": 0.69,
             "level": "hint",
             "dismissals": 0,
@@ -19454,6 +19939,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.63,
             "level": "hint",
             "dismissals": 0,
@@ -19509,6 +19995,7 @@
             "name": "Wording: Serverside (before a noun)",
             "found": "#d24328c9ee33",
             "expected": "server-side",
+            "teamChoice": null,
             "confidence": 0.2,
             "level": "hint",
             "dismissals": 0,
@@ -19565,6 +20052,7 @@
             "name": "Wording: Builtin",
             "found": "#33a7431aadae",
             "expected": "built-in",
+            "teamChoice": null,
             "confidence": 0.55,
             "level": "hint",
             "dismissals": 0,
@@ -19622,6 +20110,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.63,
             "level": "hint",
             "dismissals": 0,
@@ -19677,6 +20166,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.63,
             "level": "hint",
             "dismissals": 0,
@@ -20304,6 +20794,7 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.47,
             "level": "hint",
             "dismissals": 0,
@@ -20376,6 +20867,7 @@
             "name": "Page title case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.47,
             "level": "hint",
             "dismissals": 0,
@@ -20640,6 +21132,7 @@
             "name": "Code fence style",
             "found": "indented",
             "expected": "backticks",
+            "teamChoice": null,
             "confidence": 0.85,
             "level": "strong",
             "dismissals": 0,
@@ -20712,6 +21205,7 @@
             "name": "Wording: Loadbalancer (elsewhere)",
             "found": "loadbalancer",
             "expected": "#7a34bf90b5e9",
+            "teamChoice": null,
             "confidence": 0.69,
             "level": "hint",
             "dismissals": 0,
@@ -20802,6 +21296,7 @@
             "name": "Wording: Reuse",
             "found": "re-use",
             "expected": "reuse",
+            "teamChoice": null,
             "confidence": 0.46,
             "level": "hint",
             "dismissals": 0,
@@ -20858,6 +21353,7 @@
             "name": "Wording: Reuse",
             "found": "re-use",
             "expected": "reuse",
+            "teamChoice": null,
             "confidence": 0.46,
             "level": "hint",
             "dismissals": 0,
@@ -20987,6 +21483,7 @@
             "name": "Wording: Builtin",
             "found": "#33a7431aadae",
             "expected": "built-in",
+            "teamChoice": null,
             "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
@@ -21044,6 +21541,7 @@
             "name": "Wording: Builtin",
             "found": "#33a7431aadae",
             "expected": "built-in",
+            "teamChoice": null,
             "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
@@ -21101,6 +21599,7 @@
             "name": "Wording: Loadbalancer (before a noun)",
             "found": "loadbalancer",
             "expected": "#7a34bf90b5e9",
+            "teamChoice": null,
             "confidence": 0.59,
             "level": "hint",
             "dismissals": 0,
@@ -21158,6 +21657,7 @@
             "name": "Wording: Builtin",
             "found": "#33a7431aadae",
             "expected": "built-in",
+            "teamChoice": null,
             "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
@@ -21215,6 +21715,7 @@
             "name": "Wording: Builtin",
             "found": "#33a7431aadae",
             "expected": "built-in",
+            "teamChoice": null,
             "confidence": 0.62,
             "level": "hint",
             "dismissals": 0,
@@ -21433,6 +21934,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.78,
             "level": "strong",
             "dismissals": 0,
@@ -21738,6 +22240,7 @@
             "name": "Wording: Recreate",
             "found": "re-create",
             "expected": "recreate",
+            "teamChoice": null,
             "confidence": 0.35,
             "level": "hint",
             "dismissals": 0,
@@ -21888,6 +22391,7 @@
             "name": "Code fence style",
             "found": "indented",
             "expected": "backticks",
+            "teamChoice": null,
             "confidence": 0.96,
             "level": "strong",
             "dismissals": 0,
@@ -21943,6 +22447,7 @@
             "name": "Code fence style",
             "found": "indented",
             "expected": "backticks",
+            "teamChoice": null,
             "confidence": 0.96,
             "level": "strong",
             "dismissals": 0,
@@ -21998,6 +22503,7 @@
             "name": "Code fence style",
             "found": "indented",
             "expected": "backticks",
+            "teamChoice": null,
             "confidence": 0.96,
             "level": "strong",
             "dismissals": 0,
@@ -22053,6 +22559,7 @@
             "name": "Code fence style",
             "found": "indented",
             "expected": "backticks",
+            "teamChoice": null,
             "confidence": 0.96,
             "level": "strong",
             "dismissals": 0,
@@ -22108,6 +22615,7 @@
             "name": "Code fence style",
             "found": "indented",
             "expected": "backticks",
+            "teamChoice": null,
             "confidence": 0.96,
             "level": "strong",
             "dismissals": 0,
@@ -22163,6 +22671,7 @@
             "name": "Code fence style",
             "found": "indented",
             "expected": "backticks",
+            "teamChoice": null,
             "confidence": 0.96,
             "level": "strong",
             "dismissals": 0,
@@ -22218,6 +22727,7 @@
             "name": "Code fence style",
             "found": "indented",
             "expected": "backticks",
+            "teamChoice": null,
             "confidence": 0.96,
             "level": "strong",
             "dismissals": 0,
@@ -22392,6 +22902,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.68,
             "level": "hint",
             "dismissals": 0,
@@ -22447,6 +22958,7 @@
             "name": "Language name for shell",
             "found": "bash",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.46,
             "level": "hint",
             "dismissals": 0,
@@ -22505,6 +23017,7 @@
             "name": "Language name for shell",
             "found": "bash",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.46,
             "level": "hint",
             "dismissals": 0,
@@ -22563,6 +23076,7 @@
             "name": "Language name for shell",
             "found": "bash",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.46,
             "level": "hint",
             "dismissals": 0,
@@ -22692,6 +23206,7 @@
             "name": "Heading level jumps",
             "found": "jump",
             "expected": "none",
+            "teamChoice": null,
             "confidence": 0.91,
             "level": "strong",
             "dismissals": 0,
@@ -22747,6 +23262,7 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "teamChoice": null,
             "confidence": 0.79,
             "level": "strong",
             "dismissals": 0,
@@ -22802,6 +23318,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.68,
             "level": "hint",
             "dismissals": 0,
@@ -22911,6 +23428,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.68,
             "level": "hint",
             "dismissals": 0,
@@ -22966,6 +23484,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.68,
             "level": "hint",
             "dismissals": 0,
@@ -23105,6 +23624,7 @@
             "name": "Wording: Filesystem",
             "found": "#fda638bcc9d2",
             "expected": "filesystem",
+            "teamChoice": null,
             "confidence": 0.42,
             "level": "hint",
             "dismissals": 0,
@@ -23161,6 +23681,7 @@
             "name": "Wording: Reuse",
             "found": "re-use",
             "expected": "reuse",
+            "teamChoice": null,
             "confidence": 0.38,
             "level": "hint",
             "dismissals": 0,
@@ -23217,6 +23738,7 @@
             "name": "Wording: Filesystem",
             "found": "#fda638bcc9d2",
             "expected": "filesystem",
+            "teamChoice": null,
             "confidence": 0.42,
             "level": "hint",
             "dismissals": 0,
@@ -23273,6 +23795,7 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "teamChoice": null,
             "confidence": 0.8,
             "level": "strong",
             "dismissals": 0,
@@ -23328,6 +23851,7 @@
             "name": "Wording: Healthcheck (elsewhere)",
             "found": "healthcheck",
             "expected": "#753ed007e6df",
+            "teamChoice": null,
             "confidence": 0.36,
             "level": "hint",
             "dismissals": 0,
@@ -23384,6 +23908,7 @@
             "name": "Wording: Healthcheck (elsewhere)",
             "found": "healthcheck",
             "expected": "#753ed007e6df",
+            "teamChoice": null,
             "confidence": 0.36,
             "level": "hint",
             "dismissals": 0,
@@ -23440,6 +23965,7 @@
             "name": "Wording: Healthcheck (elsewhere)",
             "found": "healthcheck",
             "expected": "#753ed007e6df",
+            "teamChoice": null,
             "confidence": 0.36,
             "level": "hint",
             "dismissals": 0,
@@ -23496,6 +24022,7 @@
             "name": "Wording: Healthcheck (elsewhere)",
             "found": "healthcheck",
             "expected": "#753ed007e6df",
+            "teamChoice": null,
             "confidence": 0.36,
             "level": "hint",
             "dismissals": 0,
@@ -23552,6 +24079,7 @@
             "name": "Wording: Healthcheck (elsewhere)",
             "found": "healthcheck",
             "expected": "#753ed007e6df",
+            "teamChoice": null,
             "confidence": 0.36,
             "level": "hint",
             "dismissals": 0,
@@ -23608,6 +24136,7 @@
             "name": "Wording: Healthcheck (elsewhere)",
             "found": "healthcheck",
             "expected": "#753ed007e6df",
+            "teamChoice": null,
             "confidence": 0.36,
             "level": "hint",
             "dismissals": 0,
@@ -23664,6 +24193,7 @@
             "name": "Wording: Healthcheck (elsewhere)",
             "found": "healthcheck",
             "expected": "#753ed007e6df",
+            "teamChoice": null,
             "confidence": 0.36,
             "level": "hint",
             "dismissals": 0,
@@ -23720,6 +24250,7 @@
             "name": "Wording: Healthcheck (before a noun)",
             "found": "healthcheck",
             "expected": "#753ed007e6df",
+            "teamChoice": null,
             "confidence": 0.16,
             "level": "hint",
             "dismissals": 0,
@@ -23777,6 +24308,7 @@
             "name": "Wording: Healthcheck (elsewhere)",
             "found": "healthcheck",
             "expected": "#753ed007e6df",
+            "teamChoice": null,
             "confidence": 0.36,
             "level": "hint",
             "dismissals": 0,
@@ -23833,6 +24365,7 @@
             "name": "Wording: Serverside (before a noun)",
             "found": "#d24328c9ee33",
             "expected": "server-side",
+            "teamChoice": null,
             "confidence": 0.18,
             "level": "hint",
             "dismissals": 0,
@@ -24034,6 +24567,7 @@
             "name": "Wording: Subdirectory",
             "found": "#08955a584a5f",
             "expected": "subdirectory",
+            "teamChoice": null,
             "confidence": 0.5,
             "level": "hint",
             "dismissals": 0,
@@ -24090,6 +24624,7 @@
             "name": "Wording: Subdirectory",
             "found": "#08955a584a5f",
             "expected": "subdirectory",
+            "teamChoice": null,
             "confidence": 0.5,
             "level": "hint",
             "dismissals": 0,
@@ -24146,6 +24681,7 @@
             "name": "Language name for shell",
             "found": "console",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.46,
             "level": "hint",
             "dismissals": 0,
@@ -24204,6 +24740,7 @@
             "name": "Language name for shell",
             "found": "console",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.46,
             "level": "hint",
             "dismissals": 0,
@@ -24262,6 +24799,7 @@
             "name": "Wording: Leastprivilege (before a noun)",
             "found": "#5b9cc3a4da68",
             "expected": "least-privilege",
+            "teamChoice": null,
             "confidence": 0.25,
             "level": "hint",
             "dismissals": 0,
@@ -24318,6 +24856,7 @@
             "name": "Wording: Setup (verb)",
             "found": "setup",
             "expected": "#ec153694483b",
+            "teamChoice": null,
             "confidence": 0.72,
             "level": "hint",
             "dismissals": 0,
@@ -24375,6 +24914,7 @@
             "name": "Language name for shell",
             "found": "bash",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.46,
             "level": "hint",
             "dismissals": 0,
@@ -24433,6 +24973,7 @@
             "name": "Language name for shell",
             "found": "bash",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.46,
             "level": "hint",
             "dismissals": 0,
@@ -24491,6 +25032,7 @@
             "name": "Language name for shell",
             "found": "bash",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.46,
             "level": "hint",
             "dismissals": 0,
@@ -24679,6 +25221,7 @@
             "name": "Wording: Setup (verb)",
             "found": "setup",
             "expected": "#ec153694483b",
+            "teamChoice": null,
             "confidence": 0.72,
             "level": "hint",
             "dismissals": 0,
@@ -24833,6 +25376,7 @@
             "name": "Language name for shell",
             "found": "console",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.45,
             "level": "hint",
             "dismissals": 0,
@@ -24891,6 +25435,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.68,
             "level": "hint",
             "dismissals": 0,
@@ -24946,6 +25491,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.68,
             "level": "hint",
             "dismissals": 0,
@@ -25141,6 +25687,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.68,
             "level": "hint",
             "dismissals": 0,
@@ -25242,6 +25789,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -25300,6 +25848,7 @@
             "name": "Step opening",
             "found": "other",
             "expected": "imperative",
+            "teamChoice": null,
             "confidence": 0.8,
             "level": "strong",
             "dismissals": 0,
@@ -25355,6 +25904,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -25413,6 +25963,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -25471,6 +26022,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -25529,6 +26081,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -25587,6 +26140,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -25645,6 +26199,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -25703,6 +26258,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -25761,6 +26317,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -25819,6 +26376,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -25877,6 +26435,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -25935,6 +26494,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -25993,6 +26553,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -26051,6 +26612,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -26109,6 +26671,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -26167,6 +26730,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -26225,6 +26789,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -26283,6 +26848,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -26341,6 +26907,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -26399,6 +26966,7 @@
             "name": "Language name for shell",
             "found": "sh",
             "expected": "shell",
+            "teamChoice": null,
             "confidence": 0.49,
             "level": "hint",
             "dismissals": 0,
@@ -26582,6 +27150,7 @@
             "name": "Intro paragraph after the title",
             "found": "no",
             "expected": "yes",
+            "teamChoice": null,
             "confidence": 0.39,
             "level": "hint",
             "dismissals": 0,
@@ -26637,6 +27206,7 @@
             "name": "Wording: Frontend (before a noun)",
             "found": "front-end",
             "expected": "frontend",
+            "teamChoice": null,
             "confidence": 0.67,
             "level": "hint",
             "dismissals": 0,
@@ -26693,6 +27263,7 @@
             "name": "Lower heading case",
             "found": "title",
             "expected": "sentence",
+            "teamChoice": null,
             "confidence": 0.45,
             "level": "hint",
             "dismissals": 0,

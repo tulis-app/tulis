@@ -1,4 +1,5 @@
 import type { TulisConfig } from "../config/config-types.js";
+import type { VariantGroup } from "../config/variants-types.js";
 import type {
   DocTypeCounts,
   ScopeCounts,
@@ -13,6 +14,7 @@ import {
   MIN_SECTION_SHARE,
   SECTIONS_DIMENSION,
 } from "./report-model.js";
+import { buildTeamTerms } from "./team-terms.js";
 import type {
   CollectedEvidence,
   CommonSection,
@@ -235,6 +237,7 @@ function buildDocType(
   config: TulisConfig,
   settings: ConventionSettings,
   repoDimensions: ReadonlyMap<string, ReportDimension>,
+  chosen: ReadonlyMap<string, string>,
   forms: ReadonlyMap<string, string>,
 ): ReportDocType {
   const rules: DocTypeRuleAssignment[] = [];
@@ -249,8 +252,11 @@ function buildDocType(
 
   const ownCounts = counts.docs >= config.tuning.docTypeMinDocs;
   const differences = ownCounts
-    ? decideScope(counts, settings).filter((dimension) =>
-        isDifference(dimension, repoDimensions.get(dimension.dimension)),
+    ? decideScope(counts, settings).filter(
+        (dimension) =>
+          // A chosen term holds in every doc type.
+          !chosen.has(dimension.dimension) &&
+          isDifference(dimension, repoDimensions.get(dimension.dimension)),
       )
     : [];
 
@@ -273,6 +279,7 @@ export function buildHouseStyleReport(
   index: BuiltIndex,
   config: TulisConfig,
   committedAt: string,
+  groups: readonly VariantGroup[],
 ): HouseStyleReport {
   const settings: ConventionSettings = {
     threshold: config.threshold,
@@ -280,7 +287,20 @@ export function buildHouseStyleReport(
   };
   const { counts, stats } = index;
 
-  const repoDimensions = decideScope(counts.repo, settings);
+  const teamTerms = buildTeamTerms(counts, groups, settings);
+  const chosen = new Map<string, string>();
+  for (const { term, places } of teamTerms) {
+    for (const place of places) chosen.set(place.dimension, term);
+  }
+
+  const repoDimensions = decideScope(counts.repo, settings).map(
+    (dimension): ReportDimension => {
+      const teamChoice = chosen.get(dimension.dimension);
+      return teamChoice === undefined
+        ? dimension
+        : { ...dimension, teamChoice };
+    },
+  );
   const repo: ReportScope = {
     docs: counts.repo.docs,
     dimensions: repoDimensions,
@@ -305,6 +325,7 @@ export function buildHouseStyleReport(
       config,
       settings,
       repoByName,
+      chosen,
       index.properNounForms,
     ),
   );
@@ -338,8 +359,10 @@ export function buildHouseStyleReport(
         ? { found: analysedDocs, needed: config.minDocs }
         : undefined,
     conventionCount: repoDimensions.filter(
-      (dimension) => dimension.status === "convention",
+      (dimension) =>
+        dimension.status === "convention" && dimension.teamChoice === undefined,
     ).length,
+    teamTerms,
     repo,
     docTypes,
     evidenceUnavailableDocs: 0,

@@ -66,6 +66,7 @@ describe("loadVariants", () => {
       variants: EMPTY_TEAM_VARIANTS,
       source: "none",
       warnings: [],
+      fromNewerVersion: false,
     });
     expect(result.variants).toBe(EMPTY_TEAM_VARIANTS);
   });
@@ -79,6 +80,24 @@ describe("loadVariants", () => {
     expect(result.variants.groups).toHaveLength(1);
     expect(result.variants.disabled).toEqual(["login-form"]);
     expect(result.variants.rejected).toEqual([{ variants: ["open", "close"] }]);
+    expect(result.fromNewerVersion).toBe(false);
+  });
+
+  it("gives chosen terms for built-in groups with their lines", async () => {
+    const repo = makeRepo();
+    writeVariants(
+      repo,
+      'version: 1\ngroups:\n  - id: dropdown\n    preferred: "dropdown"\n',
+    );
+    const result = await loadVariants(repo);
+    expect(result.variants.seedPreferences).toEqual([
+      {
+        id: "dropdown",
+        preferred: "dropdown",
+        key: "groups[1].preferred",
+        line: 4,
+      },
+    ]);
   });
 
   it("an empty file loads with no warnings", async () => {
@@ -89,6 +108,7 @@ describe("loadVariants", () => {
       variants: EMPTY_TEAM_VARIANTS,
       source: "file",
       warnings: [],
+      fromNewerVersion: false,
     });
   });
 
@@ -143,6 +163,7 @@ describe("loadVariants", () => {
     const result = await loadVariants(repo);
     expect(result.source).toBe("file");
     expect(result.variants.groups).toHaveLength(1);
+    expect(result.fromNewerVersion).toBe(true);
     expect(result.warnings).toEqual([
       `${VARIANTS_FILE} line 2: This file was made by a newer version of Tulis (file version 2). Please upgrade Tulis. Entries this version can't use are skipped.`,
     ]);

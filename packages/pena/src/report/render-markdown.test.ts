@@ -10,6 +10,7 @@ import type {
   ReportDimension,
   ReportDocType,
   ReportValue,
+  TeamTerm,
 } from "./report-model.js";
 
 function value(
@@ -94,6 +95,7 @@ function baseReport(
     },
     tooFewDocs: undefined,
     conventionCount: 0,
+    teamTerms: [],
     repo: { docs: 0, dimensions: [], commonSections: [] },
     docTypes: [],
     evidenceUnavailableDocs: 0,
@@ -1032,5 +1034,141 @@ describe("renderReportMarkdown report-only checks", () => {
       expect(REPORT_ONLY_SENTENCES.get(check)).toBeTruthy();
     }
     expect(REPORT_ONLY_SENTENCES.get("code.lang-tag")).toBe(SENTENCE);
+  });
+});
+
+describe("renderReportMarkdown with chosen terms", () => {
+  const place = (termDocs: number, docs: number, suffix = "") => ({
+    dimension: `term.x${suffix}`,
+    termDocs,
+    docs,
+  });
+  const before = (termDocs: number, docs: number) =>
+    place(termDocs, docs, ".before-noun");
+  const after = (termDocs: number, docs: number) =>
+    place(termDocs, docs, ".elsewhere");
+  const term = (
+    name: string,
+    places: TeamTerm["places"],
+    settled = false,
+  ): TeamTerm => ({ groupId: "x", term: name, places, settled });
+
+  const render = (overrides: Partial<HouseStyleReport>): string =>
+    renderReportMarkdown(baseReport(overrides), { now: NOW });
+
+  function terminology(markdown: string): string {
+    const start = markdown.indexOf("## Terminology");
+    const end = markdown.indexOf("\n## ", start + 1);
+    return markdown.slice(start, end < 0 ? undefined : end).trimEnd();
+  }
+
+  it.each([
+    [
+      "one check",
+      term("project", [place(6, 40)]),
+      "- project: used in 6 of the 40 docs where this comes up.",
+    ],
+    [
+      "one doc, large counts",
+      term("project", [place(1, 1)]),
+      "- project: used in 1 of the 1 doc where this comes up.",
+    ],
+    [
+      "large counts",
+      term("project", [place(1200, 3400)]),
+      "- project: used in 1,200 of the 3,400 docs where this comes up.",
+    ],
+    [
+      "both places",
+      term("dropdown", [before(6, 40), after(3, 12)]),
+      "- dropdown: before a noun, used in 6 of the 40 docs where this comes up; elsewhere, used in 3 of 12.",
+    ],
+    [
+      "both places, large counts",
+      term("dropdown", [before(1200, 3400), after(1500, 2600)]),
+      "- dropdown: before a noun, used in 1,200 of the 3,400 docs where this comes up; elsewhere, used in 1,500 of 2,600.",
+    ],
+    [
+      "before a noun only",
+      term("real-time", [before(1, 9)]),
+      "- real-time (before a noun): used in 1 of the 9 docs where this comes up.",
+    ],
+    [
+      "one of two places with docs",
+      term("dropdown", [before(0, 0), after(3, 12)]),
+      "- dropdown (elsewhere): used in 3 of the 12 docs where this comes up.",
+    ],
+    [
+      "no docs",
+      term("frontend", [before(0, 0), after(0, 0)]),
+      "- frontend: none of your docs use this or the words it replaces yet.",
+    ],
+    [
+      "settled",
+      term("sign in", [place(40, 40)], true),
+      '- sign in: your docs follow this now. You can remove its "preferred" line from .tulis/variants.yaml.',
+    ],
+  ])("writes the line for %s", (_name, entry, line) => {
+    expect(terminology(render({ teamTerms: [entry] }))).toBe(
+      `## Terminology\n\nTerms your team chose:\n\n${line}`,
+    );
+  });
+
+  const covered = (name: string, status: ReportDimension["status"]) => ({
+    ...dimension(name, status, "workspace", 10, [
+      value("workspace", 10, 10, 1),
+    ]),
+    teamChoice: "project",
+  });
+  const other = dimension("term.other", "convention", "other", 10, [
+    value("other", 10, 10, 1),
+  ]);
+  const repo = (dimensions: ReportDimension[]) => ({
+    docs: 10,
+    dimensions,
+    commonSections: [],
+  });
+  const terms = [term("project", [place(1, 10)])];
+
+  it("keeps covered checks out of the table and the left out count", () => {
+    const markdown = render({
+      repo: repo([
+        covered("term.x", "convention"),
+        covered("term.y", "too-few-docs"),
+        other,
+      ]),
+      teamTerms: terms,
+    });
+    const section = terminology(markdown);
+    expect(section).toContain("| other |");
+    expect(section).not.toContain("workspace");
+    expect(section.indexOf("| other |")).toBeLessThan(
+      section.indexOf("Terms your team chose:"),
+    );
+    expect(markdown).not.toContain("left out");
+    expect(markdown).not.toContain("No wording checks yet");
+  });
+
+  it("lists the terms once, under Terminology only", () => {
+    const markdown = render({
+      repo: repo([
+        other,
+        dimension("heading.case.h1", "too-few-docs", "", 1, []),
+      ]),
+      teamTerms: terms,
+    });
+    expect(markdown.split("Terms your team chose:")).toHaveLength(2);
+    expect(terminology(markdown)).toContain("Terms your team chose:");
+  });
+
+  it("has no table when every word check is covered", () => {
+    const section = terminology(
+      render({
+        repo: repo([covered("term.x", "convention")]),
+        teamTerms: terms,
+      }),
+    );
+    expect(section).not.toContain("|");
+    expect(section).toContain("Terms your team chose:");
   });
 });

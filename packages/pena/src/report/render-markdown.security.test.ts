@@ -164,6 +164,7 @@ function hostileReport(h: string): HouseStyleReport {
     },
     tooFewDocs: undefined,
     conventionCount: 4,
+    teamTerms: [],
     evidenceUnavailableDocs: 0,
     repo: {
       docs: 9,
@@ -406,5 +407,54 @@ describe("renderReportMarkdown example link text", () => {
     expect(linkTexts).toHaveLength(1);
     expect(linkTexts[0]).toContain("a](http://e.x) `b` ");
     expect(linkTexts[0]).toMatch(/c\.md line 4$/);
+  });
+});
+
+describe("a hostile chosen term", () => {
+  it.each([
+    "](x) | <b>",
+    "- x",
+    "1. x",
+    "![i](http://e.x/a.png) **b**",
+    "www.e.x http://e.x a@e.x",
+  ])("keeps %j as plain text in one list item", (term) => {
+    const report: HouseStyleReport = {
+      ...hostileReport("plain"),
+      teamTerms: [
+        {
+          groupId: "x",
+          term,
+          places: [{ dimension: "term.x", termDocs: 1, docs: 2 }],
+          settled: false,
+        },
+      ],
+    };
+    const root = tree(renderReportMarkdown(report));
+    const bad: string[] = [];
+    const items: string[] = [];
+    visit(root, (node, _index, parent) => {
+      if (
+        node.type === "html" ||
+        node.type === "image" ||
+        node.type === "emphasis" ||
+        node.type === "strong" ||
+        (node.type === "list" && parent?.type === "listItem")
+      )
+        bad.push(node.type);
+      if (node.type === "listItem") {
+        visit(node, "link", (child) => {
+          bad.push(child.type);
+        });
+        let text = "";
+        visit(node, "text", (child) => {
+          text += child.value.replaceAll(String.fromCodePoint(0x200b), "");
+        });
+        items.push(text);
+      }
+    });
+    expect(bad).toEqual([]);
+    expect(items).toContain(
+      `${term}: used in 1 of the 2 docs where this comes up.`,
+    );
   });
 });

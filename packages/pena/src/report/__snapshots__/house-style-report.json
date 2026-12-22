@@ -28,6 +28,7 @@
   "tooFewDocs": null,
   "conventionCount": 15,
   "evidenceUnavailableDocs": 0,
+  "teamTerms": [],
   "repo": {
     "docs": 12,
     "dimensions": [
@@ -36,6 +37,7 @@
         "status": "convention",
         "reportOnly": false,
         "winner": "title-case-colon",
+        "teamChoice": null,
         "totalObservations": 7,
         "docs": 7,
         "values": [
@@ -76,6 +78,7 @@
         "status": "convention",
         "reportOnly": false,
         "winner": "blockquote-label",
+        "teamChoice": null,
         "totalObservations": 7,
         "docs": 7,
         "values": [
@@ -116,6 +119,7 @@
         "status": "convention",
         "reportOnly": false,
         "winner": "backticks",
+        "teamChoice": null,
         "totalObservations": 12,
         "docs": 12,
         "values": [
@@ -156,6 +160,7 @@
         "status": "convention",
         "reportOnly": false,
         "winner": "bash",
+        "teamChoice": null,
         "totalObservations": 7,
         "docs": 7,
         "values": [
@@ -196,6 +201,7 @@
         "status": "convention",
         "reportOnly": true,
         "winner": "present",
+        "teamChoice": null,
         "totalObservations": 12,
         "docs": 12,
         "values": [
@@ -236,6 +242,7 @@
         "status": "convention",
         "reportOnly": false,
         "winner": "none",
+        "teamChoice": null,
         "totalObservations": 7,
         "docs": 7,
         "values": [
@@ -276,6 +283,7 @@
         "status": "no-clear-convention",
         "reportOnly": false,
         "winner": null,
+        "teamChoice": null,
         "totalObservations": 12,
         "docs": 12,
         "values": [
@@ -344,6 +352,7 @@
         "status": "convention",
         "reportOnly": false,
         "winner": "sentence",
+        "teamChoice": null,
         "totalObservations": 7,
         "docs": 7,
         "values": [
@@ -384,6 +393,7 @@
         "status": "convention",
         "reportOnly": false,
         "winner": "none",
+        "teamChoice": null,
         "totalObservations": 31,
         "docs": 12,
         "values": [
@@ -424,6 +434,7 @@
         "status": "too-few-docs",
         "reportOnly": false,
         "winner": null,
+        "teamChoice": null,
         "totalObservations": 3,
         "docs": 3,
         "values": [
@@ -443,6 +454,7 @@
         "status": "convention",
         "reportOnly": false,
         "winner": "heading",
+        "teamChoice": null,
         "totalObservations": 7,
         "docs": 7,
         "values": [
@@ -483,6 +495,7 @@
         "status": "convention",
         "reportOnly": false,
         "winner": "sequential",
+        "teamChoice": null,
         "totalObservations": 7,
         "docs": 7,
         "values": [
@@ -523,6 +536,7 @@
         "status": "convention",
         "reportOnly": false,
         "winner": "period",
+        "teamChoice": null,
         "totalObservations": 14,
         "docs": 7,
         "values": [
@@ -563,6 +577,7 @@
         "status": "convention",
         "reportOnly": false,
         "winner": "imperative",
+        "teamChoice": null,
         "totalObservations": 14,
         "docs": 7,
         "values": [
@@ -603,6 +618,7 @@
         "status": "convention",
         "reportOnly": false,
         "winner": "none",
+        "teamChoice": null,
         "totalObservations": 12,
         "docs": 12,
         "values": [
@@ -643,6 +659,7 @@
         "status": "convention",
         "reportOnly": false,
         "winner": "no",
+        "teamChoice": null,
         "totalObservations": 12,
         "docs": 12,
         "values": [
@@ -683,6 +700,7 @@
         "status": "no-clear-convention",
         "reportOnly": false,
         "winner": null,
+        "teamChoice": null,
         "totalObservations": 12,
         "docs": 12,
         "values": [
@@ -751,6 +769,7 @@
         "status": "convention",
         "reportOnly": false,
         "winner": "bold",
+        "teamChoice": null,
         "totalObservations": 7,
         "docs": 7,
         "values": [
@@ -824,6 +843,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "sentence",
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 6,
           "values": [
@@ -864,6 +884,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "log in",
+          "teamChoice": null,
           "totalObservations": 6,
           "docs": 6,
           "values": [
@@ -937,6 +958,7 @@
           "status": "convention",
           "reportOnly": false,
           "winner": "title",
+          "teamChoice": null,
           "totalObservations": 5,
           "docs": 5,
           "values": [

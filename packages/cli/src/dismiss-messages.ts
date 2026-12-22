@@ -39,6 +39,11 @@ export function dismissUnknownNameMessage(name: string): string {
   return `Tulis doesn't know a check named "${safeName(name)}". Copy the name from the "Check name:" line of a flag in tulis check.`;
 }
 
+/** Why a check with a term the team chose can't be dismissed. */
+export function dismissTeamChoiceMessage(name: string, term: string): string {
+  return `Your team chose "${toSafeText(term, NAME_OPTIONS)}" for this check, so dismissing it won't hide its flags. To change that, edit the "preferred" line in .tulis/variants.yaml. To skip one place on a page, put <!-- tulis-ignore ${safeName(name)} --> above it.`;
+}
+
 export function dismissRefusedMessage(fileName: string): string {
   return `Tulis can't save to .tulis/decisions/${toSafeText(fileName, NAME_OPTIONS)} because the file has problems (listed above). Fix them and dismiss again.`;
 }
