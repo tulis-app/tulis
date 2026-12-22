@@ -80,7 +80,7 @@ const GOOD_FLAG = {
 };
 
 function result(flag: unknown): unknown {
-  return { checked: true, flags: [flag] };
+  return { pages: [{ checked: true, flags: [flag] }] };
 }
 
 function messageOf(json: unknown): string {
@@ -99,9 +99,10 @@ describe("malformed check JSON", () => {
   });
 
   it("gives no flags for a page that was not checked", () => {
-    expect(parseCheckResult("c", PAGE, { checked: false, flags: [] })).toEqual(
-      [],
-    );
+    const json = { pages: [{ checked: false, flags: [] }] };
+    expect(parseCheckResult("c", PAGE, json)).toEqual([]);
+    const noList = { pages: [{ checked: false }] };
+    expect(parseCheckResult("c", PAGE, noList)).toEqual([]);
   });
 
   it.each([
@@ -195,7 +196,11 @@ describe("malformed check JSON", () => {
   });
 
   it("refuses a result without a flags list or that is not an object", () => {
-    expect(messageOf({ checked: true })).toContain("the result.flags");
+    expect(messageOf({ checked: true })).toContain("the result.pages");
+    expect(messageOf({ pages: [] })).toContain("pages[0] is missing");
+    expect(messageOf({ pages: [{ checked: true }] })).toContain(
+      "pages[0].flags",
+    );
     expect(messageOf(`[${SECRET}]`)).toContain("the result is missing");
     expect(messageOf(null)).toContain("the result is missing");
     expect(messageOf(`[${SECRET}]`)).not.toContain(SECRET);

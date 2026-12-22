@@ -3,7 +3,7 @@ import { join } from "node:path";
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import { afterEach, describe, expect, it } from "vitest";
 import { runCli } from "./run-cli.js";
-import { capture } from "./test-support.js";
+import { firstPage, capture } from "./test-support.js";
 
 const repos: TestRepo[] = [];
 afterEach(() => {
@@ -77,8 +77,8 @@ async function jsonFlags(
       run.io,
     ),
   ).toBe(0);
-  const parsed: unknown = JSON.parse(run.stdout());
-  if (!isRecord(parsed) || !Array.isArray(parsed["flags"])) {
+  const parsed = firstPage(run.stdout());
+  if (!Array.isArray(parsed["flags"])) {
     throw new Error("expected flags");
   }
   const byCheck: Record<string, Record<string, unknown>> = {};

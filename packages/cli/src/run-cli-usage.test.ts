@@ -68,7 +68,7 @@ describe("usage errors", () => {
       '"x" isn\'t a choice for --format. Use markdown or json.\n',
     );
     expect(await usageError(["check", "a.md", "--format", "html"])).toBe(
-      '"html" isn\'t a choice for --format. Use text or json.\n',
+      '"html" isn\'t a choice for --format. Use text, json or github.\n',
     );
   });
 
@@ -87,6 +87,14 @@ describe("usage errors", () => {
     );
   });
 
+  it("asks for the pair ID of variants accept and reject", async () => {
+    for (const action of ["accept", "reject"]) {
+      expect(await usageError(["variants", action])).toBe(
+        `Tell Tulis which pair to ${action}, for example: tulis variants ${action} <id>. Run tulis variants to see the IDs.\n`,
+      );
+    }
+  });
+
   it("words extra arguments, one or several", async () => {
     expect(await usageError(["index", "extra"])).toBe(
       `tulis index doesn't take anything after it, but got "extra".\n`,
@@ -94,9 +102,11 @@ describe("usage errors", () => {
     expect(await usageError(["report", "a", "b"])).toBe(
       `tulis report doesn't take anything after it, but got "a b".\n`,
     );
-    expect(await usageError(["check", "a.md", "b.md"])).toBe(
-      `tulis check checks one page at a time, but got "a.md b.md".\n`,
-    );
+    for (const command of ["accept", "reject"]) {
+      expect(await usageError(["variants", command, "a", "b"])).toBe(
+        `tulis variants ${command} takes one ID at a time, but got "a b".\n`,
+      );
+    }
   });
 
   it("shows help on stderr and exits 2 with no command", async () => {
@@ -129,7 +139,7 @@ describe("help and version", () => {
     expect(text).toContain(
       "Show the house style Tulis learned from your docs.",
     );
-    expect(text).toContain("Check one page against your house style.");
+    expect(text).toContain("Check one or more pages against your house style.");
     expect(text).toContain(
       "Find words your docs spell more than one way, in one or more repos, and save them to a review file.",
     );
@@ -164,12 +174,17 @@ describe("help and version", () => {
 
   it("describes the check command and its options", async () => {
     const text = await helpText(["check", "--help"]);
-    expect(text).toContain("Check one page against your house style.");
-    expect(text).toContain("The Markdown page to check.");
+    expect(text).toContain("Check one or more pages against your house style.");
+    expect(text).toContain("The Markdown pages to check.");
+    expect(text).toContain(
+      "When to exit with code 1: none (never, the default), strong (a Strong flag) or hint (any flag).",
+    );
     expect(text).toContain(
       "Which lines to check: changed (only the lines you changed, the default) or file (the whole page).",
     );
-    expect(text).toContain("Output format: text (the default) or json.");
+    expect(text).toContain(
+      "Output format: text (the default), json, or github (notes on a GitHub pull request).",
+    );
     expect(text).toContain("Show this help.");
     expect(text).not.toContain("choices:");
     expect(text).not.toContain("default:");

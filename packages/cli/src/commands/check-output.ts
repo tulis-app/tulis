@@ -3,7 +3,12 @@
  * scripts. All wording lives in `messages.ts`; this file lays it out.
  */
 import type { Confidence, PageRange } from "@tulis/pena";
-import type { CheckRun, ReportedFlag } from "./check-result.js";
+import type {
+  CheckReport,
+  CheckRun,
+  PageResult,
+  ReportedFlag,
+} from "./check-result.js";
 import { CHECK_SCHEMA_VERSION } from "./check-result.js";
 import { TEMPLATE_REWRITE_CHECK } from "@tulis/pena";
 import { shortRef } from "../format.js";
@@ -20,17 +25,20 @@ import {
   checkRewriteWhyMessage,
   checkRewriteYouWroteMessage,
   checkScopeMessage,
+  checkSummaryMessage,
   checkWarningMessage,
   checkWhyMessages,
   checkYouWroteMessage,
   notCheckedMessages,
   notJudgedMessage,
   observationLines,
+  pageLineMessage,
   plainCheckName,
   wholePageFallbackMessage,
 } from "../messages.js";
 
 const SEPARATOR = "-".repeat(60);
+const PAGE_SEPARATOR = `\n${"=".repeat(60)}\n\n`;
 
 /**
  * Template counts always come from the whole repo, never one doc type, so
@@ -106,9 +114,41 @@ export function renderCheckText(run: CheckRun): string {
   return `${lines.join("\n")}\n`;
 }
 
-/** The warning lines: notes, the whole-page fallback, then each warning. */
-export function checkWarningLines(run: CheckRun): string[] {
-  const lines = [...run.notes];
+/** The numbers of the summary line. */
+export function countReport(report: CheckReport): {
+  readonly checked: number;
+  readonly places: number;
+  readonly notChecked: number;
+} {
+  const checked = report.pages.flatMap(({ result }) =>
+    result.kind === "checked" ? [result] : [],
+  );
+  return {
+    checked: checked.length,
+    places: checked.reduce((sum, result) => sum + result.flags.length, 0),
+    notChecked: report.pages.length - checked.length,
+  };
+}
+
+/**
+ * stdout for --format text for a whole run. One page reads as it does on its
+ * own; several pages end with a line counting them all.
+ */
+export function renderCheckReportText(report: CheckReport): string {
+  const blocks = report.pages.map((page) =>
+    renderCheckText({ ...report.run, ...page }),
+  );
+  if (blocks.length === 1) {
+    return blocks.join("");
+  }
+  const { checked, places, notChecked } = countReport(report);
+  const summary = checkSummaryMessage(checked, places, notChecked);
+  return [...blocks, `${summary}\n`].join(PAGE_SEPARATOR);
+}
+
+/** The warning lines about one page: the whole-page fallback, then each warning. */
+function pageWarningLines(run: CheckRun): string[] {
+  const lines: string[] = [];
   const { result } = run;
   if (
     result.kind === "checked" &&
@@ -119,6 +159,7 @@ export function checkWarningLines(run: CheckRun): string[] {
         result.linesChecked.reason,
         run.prodBranch,
         run.file,
+        run.baseCommit !== undefined,
       ),
     );
   }
@@ -126,6 +167,28 @@ export function checkWarningLines(run: CheckRun): string[] {
     lines.push(checkWarningMessage(warning, run.prodBranch, run.file));
   }
   return lines;
+}
+
+/** The lines about the run, then those about the page. */
+export function checkWarningLines(run: CheckRun): string[] {
+  return [...run.notes, ...pageWarningLines(run)];
+}
+
+/**
+ * The warning lines for a whole run: the run's lines once, then each page's.
+ * With several pages, each page's lines start with its path.
+ */
+export function checkReportWarningLines(report: CheckReport): string[] {
+  const several = report.pages.length > 1;
+  return [
+    ...report.run.notes,
+    ...report.pages.flatMap((page) => {
+      const lines = pageWarningLines({ ...report.run, ...page });
+      return several
+        ? lines.map((line) => pageLineMessage(page.file, line))
+        : lines;
+    }),
+  ];
 }
 
 /** Docs per listed value; a null-prototype-safe build so "__proto__" is a plain key. */
@@ -194,38 +257,33 @@ function jsonFlag(file: string, reported: ReportedFlag) {
   };
 }
 
-/** stdout for --format json: two-space indent and one line break. */
-export function renderCheckJson(
-  run: CheckRun,
-  options: { readonly tulisVersion: string },
-): string {
-  const { result } = run;
+/** One entry of `pages` in the JSON output. */
+function jsonPage(run: CheckRun, page: PageResult) {
+  const { result } = page;
   const checked = result.kind === "checked" ? result : undefined;
   const notChecked = result.kind === "not-checked" ? result : undefined;
-  const output = {
-    schemaVersion: CHECK_SCHEMA_VERSION,
-    tulisVersion: options.tulisVersion,
-    prodRef: shortRef(run.prodRef),
-    prodCommit: run.prodCommit,
-    file: run.file,
-    scope: run.scopeOption,
+  const linesChecked = checked?.linesChecked;
+  return {
+    file: page.file,
     checked: checked !== undefined,
     linesChecked:
-      checked === undefined
-        ? undefined
-        : checked.linesChecked.kind === "whole-page-fallback"
-          ? "whole-page"
-          : checked.linesChecked.kind,
+      linesChecked?.kind === "whole-page-fallback"
+        ? "whole-page"
+        : linesChecked?.kind,
+    wholePageReason:
+      linesChecked?.kind === "whole-page-fallback"
+        ? linesChecked.reason
+        : undefined,
     notChecked:
       notChecked === undefined
         ? undefined
         : {
             reason: notChecked.reason.kind,
-            message: notCheckedMessages(run.file, notChecked.reason).join(" "),
+            message: notCheckedMessages(page.file, notChecked.reason).join(" "),
           },
-    warnings: checkWarningLines(run),
+    warnings: pageWarningLines(run),
     flags: (checked?.flags ?? []).map((reported) =>
-      jsonFlag(run.file, reported),
+      jsonFlag(page.file, reported),
     ),
     noClearConvention: (checked?.noClearConvention ?? []).map((check) => ({
       checkId: check.verdict.dimension,
@@ -233,6 +291,26 @@ export function renderCheckJson(
       lines: observationLines(check.observations),
       counts: countsOf(check.verdict.decision.values),
     })),
+  };
+}
+
+/** stdout for --format json: two-space indent and one line break. */
+export function renderCheckJson(
+  report: CheckReport,
+  options: { readonly tulisVersion: string },
+): string {
+  const { run } = report;
+  const output = {
+    schemaVersion: CHECK_SCHEMA_VERSION,
+    tulisVersion: options.tulisVersion,
+    prodRef: shortRef(run.prodRef),
+    prodCommit: run.prodCommit,
+    base: run.baseCommit ?? null,
+    scope: run.scopeOption,
+    failOn: report.failOn,
+    failed: report.failed,
+    warnings: run.notes,
+    pages: report.pages.map((page) => jsonPage({ ...run, ...page }, page)),
   };
   return `${JSON.stringify(output, null, 2)}\n`;
 }

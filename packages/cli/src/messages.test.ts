@@ -1,4 +1,5 @@
 import {
+  BaseCommitError,
   GitSetupError,
   NoProdRefError,
   TeamFileUseError,
@@ -18,6 +19,7 @@ import { errorMessage } from "./error-message.js";
 import { CheckFileError } from "./commands/check-result.js";
 import { DiscoverReviewFileError } from "./commands/discover-errors.js";
 import {
+  baseCommitErrorMessage,
   cacheRebuiltMessage,
   checkFileErrorMessage,
   discoverFoundMessage,
@@ -29,10 +31,15 @@ import {
   checkRewriteWhyMessage,
   checkRewriteYouWroteMessage,
   checkHowSureMessage,
+  checkSummaryMessage,
   checkWhyMessages,
+  evidenceHistoryMessage,
+  pageLineMessage,
+  shallowCloneMessage,
   notJudgedMessage,
   observationLines,
   plainCheckName,
+  wholePageFallbackMessage,
   gitMissingMessage,
   historyFailedMessage,
   historyReadMessage,
@@ -1342,6 +1349,92 @@ describe("checkHowSureMessage", () => {
     expect(line).not.toContain("\n");
     expect(line).toBe(
       `   How sure:     Strong. Editors changed "${HOSTILE_SAFE}" to "x${HOSTILE_SAFE}" in 2 commits.`,
+    );
+  });
+});
+
+describe("messages about --base", () => {
+  it("says why the name can't be used", () => {
+    expect(baseCommitErrorMessage("bad-name", "a..b")).toBe(
+      `"a..b" isn't a commit or branch name Tulis accepts. Use a commit ID or a branch name, for example --base origin/main.`,
+    );
+    expect(baseCommitErrorMessage("not-found", "nope")).toBe(
+      `Tulis can't find the commit or branch "nope" in this clone. If the clone has only part of the history, fetch that commit first.`,
+    );
+    const longest = "a".repeat(255);
+    expect(baseCommitErrorMessage("not-found", longest)).toContain(longest);
+  });
+
+  it("keeps a typed name safe and on one line", () => {
+    const hostile = `a${String.fromCodePoint(0x1b)}\nb${String.fromCodePoint(0x202e)}`;
+    for (const reason of ["bad-name", "not-found"] as const) {
+      const text = errorMessage(new BaseCommitError(hostile, reason));
+      expect(text).toBe(baseCommitErrorMessage(reason, hostile));
+      expect(text).not.toContain("\n");
+      expect(text).not.toContain(String.fromCodePoint(0x1b));
+      expect(text).not.toContain(String.fromCodePoint(0x202e));
+    }
+  });
+
+  it("names no branch split for the compared version", () => {
+    const say = (
+      reason: Parameters<typeof wholePageFallbackMessage>[0],
+    ): string => wholePageFallbackMessage(reason, "main", "a.md", true);
+    expect(say("base-not-a-file")).toBe(
+      "In the version Tulis compared with, a.md wasn't a normal file, so Tulis checked the whole page.",
+    );
+    expect(say("base-too-large")).toBe(
+      "The version of a.md Tulis compared with is over the size limit, so Tulis checked the whole page.",
+    );
+    expect(say("base-missing-object")).toBe(
+      "This clone doesn't have the version of a.md to compare with, so Tulis checked the whole page. A partial clone may not have downloaded it.",
+    );
+    expect(say("too-many-changes")).toBe(
+      wholePageFallbackMessage("too-many-changes", "main", "a.md", false),
+    );
+  });
+});
+
+describe("messages about a run of several pages", () => {
+  it("counts the pages and the places", () => {
+    expect(checkSummaryMessage(2, 0, 0)).toBe(
+      "Tulis checked 2 pages and found nothing that differs from your house style.",
+    );
+    expect(checkSummaryMessage(1, 1, 1)).toBe(
+      "Tulis checked 1 page and found 1 place that differs from your house style. 1 page wasn't checked.",
+    );
+    expect(checkSummaryMessage(0, 0, 2)).toBe(
+      "Tulis checked no pages. 2 pages weren't checked.",
+    );
+    expect(checkSummaryMessage(0, 0, 1)).toBe(
+      "Tulis checked no pages. 1 page wasn't checked.",
+    );
+    expect(checkSummaryMessage(3, 4, 2)).toBe(
+      "Tulis checked 3 pages and found 4 places that differ from your house style. 2 pages weren't checked.",
+    );
+  });
+
+  it("starts a page's line with its path, made safe", () => {
+    const page = `a${String.fromCodePoint(0x1b)}\n.md`;
+    expect(pageLineMessage(page, "Line 1: x")).toBe("a??.md: Line 1: x");
+  });
+
+  it("says why examples may not be the newest, with a safe branch name", () => {
+    expect(evidenceHistoryMessage("limited", "main")).toBe(
+      "Tulis ran out of time reading the history of main, so some examples may not come from your newest docs.",
+    );
+    expect(evidenceHistoryMessage("unavailable", "main")).toBe(
+      "Tulis couldn't read the history of main, so the examples are picked by folder, not by how recent they are.",
+    );
+    const branch = `a${String.fromCodePoint(0x1b)}\nb`;
+    for (const status of ["limited", "unavailable"] as const) {
+      expect(evidenceHistoryMessage(status, branch)).toContain("of a??b,");
+    }
+  });
+
+  it("says what a shallow clone costs", () => {
+    expect(shallowCloneMessage()).toBe(
+      "This is a shallow clone, so Tulis couldn't use past edits or tell which docs are newer. Fetch the full history for surer results (fetch-depth: 0 in GitHub Actions).",
     );
   });
 });

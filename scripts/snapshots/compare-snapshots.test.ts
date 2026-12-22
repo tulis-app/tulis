@@ -7,7 +7,7 @@ function flag(checkId: string): Record<string, unknown> {
 }
 
 function page(file: string, flags: string[] = [], exitCode = 0): PageCheck {
-  return { file, exitCode, result: { flags: flags.map(flag) } };
+  return { file, exitCode, result: { pages: [{ flags: flags.map(flag) }] } };
 }
 
 function dimension(
@@ -224,6 +224,19 @@ describe("compareSnapshots", () => {
     ]);
   });
 
+  it("counts the flags of every page in one result", () => {
+    const both: PageCheck = {
+      file: "a.md",
+      exitCode: 0,
+      result: { pages: [{ flags: [flag("x.y")] }, { flags: [flag("x.y")] }] },
+    };
+    const before = makeSnapshot({}, [page("a.md", ["x.y"])]);
+    expect(lines(before, makeSnapshot({}, [both]))).toEqual([
+      "x.y: 1 to 2 flags",
+      "checks: 1 page has a different result.",
+    ]);
+  });
+
   it("reports changed exit codes", () => {
     const before = makeSnapshot({}, [page("a.md", [], 0)]);
     const after = makeSnapshot({}, [page("a.md", [], 1)]);
@@ -237,7 +250,7 @@ describe("compareSnapshots", () => {
     const moved: PageCheck = {
       file: "a.md",
       exitCode: 0,
-      result: { flags: [flag("x.y")], checked: 2 },
+      result: { pages: [{ flags: [flag("x.y")], checked: 2 }] },
     };
     expect(lines(before, makeSnapshot({}, [moved]))).toEqual([
       "checks: 1 page has a different result.",

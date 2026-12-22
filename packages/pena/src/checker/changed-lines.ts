@@ -56,25 +56,42 @@ export interface FindChangedLinesOptions {
   readonly text: string;
   /** Base copies larger than this are not read. */
   readonly maxFileSize: number;
+  /**
+   * A full commit ID to compare with in place of the prod commit. Where HEAD
+   * and this commit share no history, or HEAD has no commit, this commit
+   * itself is compared with.
+   */
+  readonly base?: string;
 }
 
-/** Finds the lines of the page the writer changed since the merge base of HEAD and the prod commit.
+/** The commit the page is compared with, or why there is none. */
+async function comparisonCommit(
+  options: FindChangedLinesOptions,
+): Promise<string | Extract<ChangedLines, { kind: "whole-file" }>> {
+  const { runner, prodCommit, base } = options;
+  const head = await resolveHead(runner);
+  if (head === undefined) {
+    return base ?? { kind: "whole-file", reason: "no-head" };
+  }
+  const mergeBase = await findMergeBase(runner, head, base ?? prodCommit);
+  if (mergeBase.kind === "found") {
+    return mergeBase.commit;
+  }
+  return base ?? { kind: "whole-file", reason: "no-merge-base" };
+}
+
+/** Finds the lines of the page the writer changed since the merge base of HEAD and the prod commit (or `base`, when given).
  * @throws SafePathError("bad-name") for an unclean path, before any git call. GitCommandError passes through. */
 export async function findChangedLines(
   options: FindChangedLinesOptions,
 ): Promise<ChangedLines> {
-  const { runner, prodCommit, path, text, maxFileSize } = options;
+  const { runner, path, text, maxFileSize } = options;
   checkRelativePath(path.split("/"));
 
-  const head = await resolveHead(runner);
-  if (head === undefined) {
-    return { kind: "whole-file", reason: "no-head" };
+  const base = await comparisonCommit(options);
+  if (typeof base !== "string") {
+    return base;
   }
-  const mergeBase = await findMergeBase(runner, head, prodCommit);
-  if (mergeBase.kind === "none") {
-    return { kind: "whole-file", reason: "no-merge-base" };
-  }
-  const base = mergeBase.commit;
   const file = await readFileAtCommit(runner, base, path, {
     maxBlobBytes: maxFileSize,
   });

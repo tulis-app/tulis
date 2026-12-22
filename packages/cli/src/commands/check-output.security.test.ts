@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { errorMessage } from "../error-message.js";
 import {
   checkWarningLines,
-  renderCheckJson,
+  renderCheckJson as renderReportJson,
   renderCheckText,
 } from "./check-output.js";
 import {
@@ -13,6 +13,17 @@ import {
   type CheckRun,
   type ReportedFlag,
 } from "./check-result.js";
+
+/** The JSON of a run of one page. */
+function renderCheckJson(
+  value: CheckRun,
+  options: { readonly tulisVersion: string },
+): string {
+  return renderReportJson(
+    { run: value, pages: [value], failOn: "none", failed: false },
+    options,
+  );
+}
 
 const ESC = String.fromCodePoint(0x1b);
 const BIDI = String.fromCodePoint(0x202e);
@@ -138,10 +149,7 @@ function hostileRun(): CheckRun {
     prodCommit: "0123456789abcdef0123456789abcdef01234567",
     prodDocs: 3,
     notes: [],
-    warnings: [
-      { kind: "prod-copy-unavailable", problem: "skipped" },
-      { kind: "evidence-history", status: "limited" },
-    ],
+    warnings: [{ kind: "prod-copy-unavailable", problem: "skipped" }],
     result,
   };
 }
@@ -286,7 +294,7 @@ describe("tulis check text output is safe for a terminal", () => {
     });
     expect(pageLines.join(NEWLINE)).toContain("docs/page?[31m??end");
     expect(unsafeCharacters(pageLines.join(NEWLINE))).toEqual([]);
-    expect(lines.length).toBe(3);
+    expect(lines.length).toBe(2);
     expect(lines.join(NEWLINE)).toContain("main?[31m??end");
     expect(unsafeCharacters(lines.join(NEWLINE))).toEqual([]);
   });
@@ -327,12 +335,15 @@ describe("tulis check JSON output", () => {
       [],
     );
     const parsed = JSON.parse(output) as {
-      file: string;
-      flags: { found: string; evidence: { text: string }[] }[];
+      pages: {
+        file: string;
+        flags: { found: string; evidence: { text: string }[] }[];
+      }[];
     };
-    expect(parsed.file).toBe(hostile("docs/page"));
-    expect(parsed.flags[0]?.found).toBe(hostile("found"));
-    expect(parsed.flags[0]?.evidence[0]?.text).toBe(hostile("evidence text"));
+    const [page] = parsed.pages;
+    expect(page?.file).toBe(hostile("docs/page"));
+    expect(page?.flags[0]?.found).toBe(hostile("found"));
+    expect(page?.flags[0]?.evidence[0]?.text).toBe(hostile("evidence text"));
   });
 });
 
@@ -396,15 +407,17 @@ describe("tulis check rewrite output is safe", () => {
       [],
     );
     const parsed = JSON.parse(output) as {
-      flags: {
-        found: string;
-        expected: string;
-        suggestion: string;
-        counts: Record<string, number>;
-        evidence: { file: string; text: string }[];
+      pages: {
+        flags: {
+          found: string;
+          expected: string;
+          suggestion: string;
+          counts: Record<string, number>;
+          evidence: { file: string; text: string }[];
+        }[];
       }[];
     };
-    const entry = parsed.flags[0];
+    const entry = parsed.pages[0]?.flags[0];
     expect(entry?.found).toBe(hostile("sentence"));
     expect(entry?.expected).toBe(hostile("rewrite"));
     expect(entry?.suggestion).toBe(hostile("rewrite"));
@@ -444,6 +457,8 @@ describe("a hostile chosen term", () => {
     const output: unknown = JSON.parse(
       renderCheckJson(result, { tulisVersion: "1" }),
     );
-    expect(output).toMatchObject({ flags: [{ teamChoice: chosen }] });
+    expect(output).toMatchObject({
+      pages: [{ flags: [{ teamChoice: chosen }] }],
+    });
   });
 });

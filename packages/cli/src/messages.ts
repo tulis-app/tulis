@@ -4,6 +4,7 @@ import {
   plainValueLabel,
   TEMPLATE_REWRITE_CHECK,
   toSafeText,
+  type BaseCommitProblem,
   type CheckVerdict,
   type EvidenceLine,
   type GitSetupError,
@@ -344,7 +345,7 @@ function safeCheckName(dimension: string): string {
 }
 
 /** A value as the writer reads it: a style name as is, the docs' own words in quotes. */
-function safeValueText(dimension: string, value: string): string {
+export function safeValueText(dimension: string, value: string): string {
   const label = plainValueLabel(dimension, value);
   const text = toSafeText(label.text);
   return label.quoted ? `"${text}"` : text;
@@ -621,9 +622,22 @@ export function wholePageFallbackMessage(
   reason: WholeFileReason,
   prodBranch: string,
   file: string,
+  baseGiven: boolean,
 ): string {
   const branch = toSafeText(prodBranch, REF_OPTIONS);
   const page = safePath(file);
+  if (baseGiven) {
+    switch (reason) {
+      case "base-not-a-file":
+        return `In the version Tulis compared with, ${page} wasn't a normal file, so Tulis checked the whole page.`;
+      case "base-too-large":
+        return `The version of ${page} Tulis compared with is over the size limit, so Tulis checked the whole page.`;
+      case "base-missing-object":
+        return `This clone doesn't have the version of ${page} to compare with, so Tulis checked the whole page. A partial clone may not have downloaded it.`;
+      default:
+        break;
+    }
+  }
   switch (reason) {
     case "no-head":
       return "Your branch has no commits yet, so Tulis checked the whole page.";
@@ -680,16 +694,62 @@ export function checkWarningMessage(
       }[warning.problem];
       return `Tulis couldn't read the ${branch} version of ${safePath(file)} again, so that version still counts toward your house style.${why}`;
     }
-    case "evidence-history":
-      return warning.status === "limited"
-        ? `Tulis ran out of time reading the history of ${branch}, so some examples may not come from your newest docs.`
-        : `Tulis couldn't read the history of ${branch}, so the examples are picked by folder, not by how recent they are.`;
     case "evidence-docs-unavailable":
       return `Tulis couldn't read ${formatPlural(warning.count, "doc")} from its cache, so some examples may be missing. Running tulis index may fix this.`;
     case "ignore-comment":
       return `Line ${formatCount(warning.warning.line)}: ${ignoreCommentText(warning.warning.code)}`;
     case "more-ignore-comments":
       return `...and ${formatPlural(warning.count, "more problem")} with ignore comments on this page.`;
+  }
+}
+
+/** The last line after several pages: how many were checked and what was found. */
+export function checkSummaryMessage(
+  checked: number,
+  places: number,
+  notChecked: number,
+): string {
+  const rest =
+    notChecked === 0
+      ? ""
+      : ` ${formatPlural(notChecked, "page")} ${notChecked === 1 ? "wasn't" : "weren't"} checked.`;
+  if (checked === 0) {
+    return `Tulis checked no pages.${rest}`;
+  }
+  return `Tulis checked ${formatPlural(checked, "page")} and found ${foundPhrase(places)}.${rest}`;
+}
+
+/** A warning line about one page, when the run has several. */
+export function pageLineMessage(file: string, line: string): string {
+  return `${safePath(file)}: ${line}`;
+}
+
+/** Why the examples may not come from the newest docs. True for the whole run. */
+export function evidenceHistoryMessage(
+  status: "limited" | "unavailable",
+  prodBranch: string,
+): string {
+  const branch = toSafeText(prodBranch, REF_OPTIONS);
+  return status === "limited"
+    ? `Tulis ran out of time reading the history of ${branch}, so some examples may not come from your newest docs.`
+    : `Tulis couldn't read the history of ${branch}, so the examples are picked by folder, not by how recent they are.`;
+}
+
+export function shallowCloneMessage(): string {
+  return "This is a shallow clone, so Tulis couldn't use past edits or tell which docs are newer. Fetch the full history for surer results (fetch-depth: 0 in GitHub Actions).";
+}
+
+/** Why the commit or branch given with --base can't be used. */
+export function baseCommitErrorMessage(
+  reason: BaseCommitProblem,
+  typed: string,
+): string {
+  const name = toSafeText(typed, REF_OPTIONS);
+  switch (reason) {
+    case "bad-name":
+      return `"${name}" isn't a commit or branch name Tulis accepts. Use a commit ID or a branch name, for example --base origin/main.`;
+    case "not-found":
+      return `Tulis can't find the commit or branch "${name}" in this clone. If the clone has only part of the history, fetch that commit first.`;
   }
 }
 

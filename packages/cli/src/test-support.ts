@@ -135,3 +135,17 @@ export async function repoForFix(): Promise<TestRepo> {
   });
   return repo;
 }
+
+/** The first entry of `pages` in what `tulis check --format json` printed. */
+export function firstPage(stdout: string): Record<string, unknown> {
+  const parsed: unknown = JSON.parse(stdout);
+  const pages: unknown =
+    typeof parsed === "object" && parsed !== null && "pages" in parsed
+      ? parsed.pages
+      : undefined;
+  const page: unknown = Array.isArray(pages) ? pages[0] : undefined;
+  if (typeof page !== "object" || page === null || Array.isArray(page)) {
+    throw new Error("expected a page in the JSON");
+  }
+  return Object.fromEntries(Object.entries(page));
+}

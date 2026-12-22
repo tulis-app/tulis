@@ -23,7 +23,7 @@ export const CHECK_SCHEMA_VERSION = 1;
 export type CheckScopeOption = "changed" | "file";
 
 /** The `--format` flag. */
-export type CheckFormat = "text" | "json";
+export type CheckFormat = "text" | "json" | "github";
 
 /** Which lines of the page were looked at. */
 export type LinesChecked =
@@ -79,11 +79,6 @@ export type CheckWarning =
       readonly kind: "prod-copy-unavailable";
       readonly problem: ProdCopyProblem;
     }
-  /** The history read stopped early or failed, so evidence order fell back to folders. */
-  | {
-      readonly kind: "evidence-history";
-      readonly status: "limited" | "unavailable";
-    }
   /** Evidence docs whose cache entry was missing or damaged. */
   | { readonly kind: "evidence-docs-unavailable"; readonly count: number }
   /** A problem with an ignore comment on the page. */
@@ -106,25 +101,77 @@ export type NotCheckedReason =
   /** Analysing the page skipped it (not English, MDX error, nested too deeply...). */
   | { readonly kind: "skipped"; readonly analysis: SkippedAnalysis };
 
-/** What one `tulis check` run produced. */
-export interface CheckRun {
-  /** The page, repo-relative with forward slashes. */
-  readonly file: string;
+/** What is the same for every page of one run. */
+export interface RunInfo {
   readonly scopeOption: CheckScopeOption;
   /** The prod branch as asked for and the ref used, for example "main" and "refs/remotes/origin/main". */
   readonly prodBranch: string;
   readonly prodRef: string;
   /** Full prod commit ID. */
   readonly prodCommit: string;
+  /** Full ID of the commit --base named; absent without --base. */
+  readonly baseCommit?: string;
   /** Analysed docs on prod the house style was learned from. */
   readonly prodDocs: number;
   /**
-   * Already-worded lines from the team files (config, variants, writer
-   * decisions), in the order to show them. Already safe for a terminal.
+   * Already-worded lines about the whole run (the team files: config,
+   * variants, writer decisions; the clone and its history), in the order to show them.
+   * Already safe for a terminal.
    */
   readonly notes: readonly string[];
+}
+
+/** What a run found for one page. */
+export interface PageResult {
+  /** The page, repo-relative with forward slashes. */
+  readonly file: string;
   readonly warnings: readonly CheckWarning[];
   readonly result: CheckResult;
+}
+
+/** One page together with the run it was checked in. */
+export interface CheckRun extends RunInfo, PageResult {}
+
+/** The `--fail-on` flag: which flags make the run exit with code 1. */
+export type FailOn = "none" | "strong" | "hint";
+
+/** What one `tulis check` run produced. */
+export interface CheckReport {
+  readonly run: RunInfo;
+  /** In the order typed, at least one. */
+  readonly pages: readonly PageResult[];
+  readonly failOn: FailOn;
+  /** True when the run exits with code 1. */
+  readonly failed: boolean;
+}
+
+/** The level shown for a flag. Hidden flags are never reported. */
+export function flagLevel(reported: ReportedFlag): "strong" | "hint" {
+  const { level } =
+    reported.kind === "check"
+      ? reported.flag.confidence
+      : reported.rewrite.confidence;
+  return level === "strong" ? "strong" : "hint";
+}
+
+/**
+ * True when a flag on any page meets the `--fail-on` level: a strong flag for
+ * "strong", any flag for "hint", never for "none".
+ */
+export function meetsFailLevel(
+  failOn: FailOn,
+  pages: readonly PageResult[],
+): boolean {
+  if (failOn === "none") {
+    return false;
+  }
+  return pages.some(
+    ({ result }) =>
+      result.kind === "checked" &&
+      result.flags.some(
+        (reported) => failOn === "hint" || flagLevel(reported) === "strong",
+      ),
+  );
 }
 
 export type CheckResult =

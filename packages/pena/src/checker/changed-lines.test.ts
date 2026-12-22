@@ -128,8 +128,10 @@ describe("findChangedLines", () => {
     path: string,
     text: string,
     maxFileSize = MAX,
+    base?: string,
   ) {
     return findChangedLines({
+      ...(base === undefined ? {} : { base }),
       runner: createGitRunner(git, repo.dir),
       prodCommit,
       path,
@@ -393,6 +395,88 @@ describe("findChangedLines", () => {
         kind: "changed",
         base: prod,
         lines: new Set([5]),
+      });
+    },
+    T,
+  );
+
+  it(
+    "compares with the merge base of HEAD and the given base, not prod",
+    async () => {
+      const repo = await newRepo();
+      const start = await repo.commit({
+        message: "base",
+        files: { "page.md": PAGE },
+      });
+      const first = "one\nTWO\nthree\nfour\nfive\n";
+      const second = "one\nTWO\nthree\nfour\nFIVE\n";
+      await repo.git(["checkout", "-q", "-b", "feature"]);
+      const older = await repo.commit({
+        message: "first",
+        files: { "page.md": first },
+      });
+      await repo.commit({ message: "second", files: { "page.md": second } });
+      expect(await find(repo, start, "page.md", second, MAX, older)).toEqual({
+        kind: "changed",
+        base: older,
+        lines: new Set([5]),
+      });
+      await repo.git(["checkout", "-q", "main"]);
+      const tip = await repo.commit({
+        message: "prod moves on",
+        files: { "page.md": "ONE\ntwo\nthree\nfour\nfive\n" },
+      });
+      await repo.git(["checkout", "-q", "feature"]);
+      expect(await find(repo, tip, "page.md", second, MAX, tip)).toEqual({
+        kind: "changed",
+        base: start,
+        lines: new Set([2, 5]),
+      });
+    },
+    T,
+  );
+
+  it(
+    "compares with the base itself when the histories never meet",
+    async () => {
+      const repo = await newRepo();
+      const prod = await repo.commit({
+        message: "base",
+        files: { "page.md": PAGE },
+      });
+      await repo.git(["checkout", "-q", "--orphan", "alone"]);
+      const mine = "one\nTWO\nthree\nfour\nfive\n";
+      await repo.commit({ message: "own root", files: { "page.md": mine } });
+      expect(await find(repo, prod, "page.md", mine)).toEqual({
+        kind: "whole-file",
+        reason: "no-merge-base",
+      });
+      expect(await find(repo, prod, "page.md", mine, MAX, prod)).toEqual({
+        kind: "changed",
+        base: prod,
+        lines: new Set([2]),
+      });
+    },
+    T,
+  );
+
+  it(
+    "compares with the base itself when HEAD has no commit",
+    async () => {
+      const repo = await newRepo();
+      const prod = await repo.commit({
+        message: "base",
+        files: { "page.md": PAGE },
+      });
+      await repo.git(["checkout", "-q", "--orphan", "empty"]);
+      expect(await find(repo, prod, "page.md", PAGE, MAX, prod)).toEqual({
+        kind: "changed",
+        base: prod,
+        lines: new Set(),
+      });
+      expect(await find(repo, prod, "gone.md", PAGE, MAX, prod)).toEqual({
+        kind: "new-file",
+        base: prod,
       });
     },
     T,

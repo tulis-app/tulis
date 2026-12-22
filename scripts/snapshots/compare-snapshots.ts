@@ -400,8 +400,11 @@ function flagTotals(checks: readonly unknown[]): Map<string, number> {
   const totals = new Map<string, number>();
   for (const check of checks) {
     const result = isRecord(check) ? check["result"] : undefined;
-    const flags = isRecord(result) ? recordsOf(result["flags"]) : undefined;
-    for (const flag of flags ?? []) {
+    const pages = isRecord(result) ? recordsOf(result["pages"]) : undefined;
+    const flags = (pages ?? []).flatMap(
+      (page) => recordsOf(page["flags"]) ?? [],
+    );
+    for (const flag of flags) {
       const id = flag["checkId"];
       if (typeof id === "string") {
         totals.set(id, (totals.get(id) ?? 0) + 1);

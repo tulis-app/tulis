@@ -230,10 +230,13 @@ export function parseCheckResult(
 ): RawFlag[] {
   try {
     const result = recordAt(json, "the result");
-    if (field(result, "checked") === false) {
+    // One page is checked at a time, so its entry is the only one.
+    const [entry] = arrayAt(result, "pages", "the result");
+    const checkedPage = recordAt(entry, "pages[0]");
+    if (field(checkedPage, "checked") === false) {
       return [];
     }
-    return arrayAt(result, "flags", "the result").map((flag, index) =>
+    return arrayAt(checkedPage, "flags", "pages[0]").map((flag, index) =>
       rawFlagOf(flag, page, `flags[${String(index)}]`),
     );
   } catch (error) {

@@ -173,7 +173,13 @@ function excessArguments(
   if (context.commandPath === "tulis fix") {
     return `${context.commandPath} fixes one page at a time, ${got}`;
   }
-  return `${context.commandPath} checks one page at a time, ${got}`;
+  if (
+    context.commandPath === "tulis variants accept" ||
+    context.commandPath === "tulis variants reject"
+  ) {
+    return `${context.commandPath} takes one ID at a time, ${got}`;
+  }
+  return undefined;
 }
 
 function missingArgument(context: UsageContext): string {
@@ -185,6 +191,11 @@ function missingArgument(context: UsageContext): string {
   }
   if (context.commandPath === "tulis fix") {
     return "Tell Tulis which page to fix, for example: tulis fix docs/index.md";
+  }
+  for (const action of ["accept", "reject"]) {
+    if (context.commandPath === `tulis variants ${action}`) {
+      return `Tell Tulis which pair to ${action}, for example: tulis variants ${action} <id>. Run tulis variants to see the IDs.`;
+    }
   }
   return "Tell Tulis which page to check, for example: tulis check docs/index.md";
 }

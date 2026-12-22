@@ -113,6 +113,20 @@ describe("usageErrorMessage", () => {
     );
   });
 
+  it.each(["accept", "reject"])(
+    "words a missing pair ID for variants %s",
+    (action) => {
+      expect(
+        usageErrorMessage("error: missing required argument 'id'\n", {
+          commandPath: `tulis variants ${action}`,
+          choices: {},
+        }),
+      ).toBe(
+        `Tell Tulis which pair to ${action}, for example: tulis variants ${action} <id>. Run tulis variants to see the IDs.\n`,
+      );
+    },
+  );
+
   it("words a missing folder for discover", () => {
     expect(
       usageErrorMessage("error: missing required argument 'folders'\n", {
@@ -144,7 +158,28 @@ describe("usageErrorMessage", () => {
     ).toBe(`tulis dismiss dismisses one check at a time, but got "a b".\n`);
   });
 
+  it("keeps commander's words for a command with no wording of its own", () => {
+    expect(
+      usageErrorMessage(
+        "error: too many arguments for 'other'. Expected 1 argument but got 2: a, b.\n",
+        { commandPath: "tulis other", choices: {} },
+      ),
+    ).toBe(
+      "Too many arguments for 'other'. Expected 1 argument but got 2: a, b.\n",
+    );
+  });
+
   it("words extra arguments", () => {
+    for (const command of ["accept", "reject"]) {
+      expect(
+        usageErrorMessage(
+          `error: too many arguments for '${command}'. Expected 1 argument but got 2: a, b.\n`,
+          { commandPath: `tulis variants ${command}`, choices: {} },
+        ),
+      ).toBe(
+        `tulis variants ${command} takes one ID at a time, but got "a b".\n`,
+      );
+    }
     expect(
       usageErrorMessage(
         "error: too many arguments for 'index'. Expected 0 arguments but got 1: extra.\n",
@@ -157,12 +192,6 @@ describe("usageErrorMessage", () => {
         REPORT,
       ),
     ).toBe(`tulis report doesn't take anything after it, but got "a b".\n`);
-    expect(
-      usageErrorMessage(
-        "error: too many arguments for 'check'. Expected 1 argument but got 2: a.md, b.md.\n",
-        CHECK,
-      ),
-    ).toBe(`tulis check checks one page at a time, but got "a.md b.md".\n`);
     expect(
       usageErrorMessage(
         "error: too many arguments for 'fix'. Expected 1 argument but got 2: a.md, b.md.\n",

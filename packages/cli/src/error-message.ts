@@ -1,7 +1,13 @@
-import { GitSetupError, NoProdRefError, TeamFileUseError } from "@tulis/pena";
+import {
+  BaseCommitError,
+  GitSetupError,
+  NoProdRefError,
+  TeamFileUseError,
+} from "@tulis/pena";
 import { CheckFileError } from "./commands/check-result.js";
 import { DiscoverReviewFileError } from "./commands/discover-errors.js";
 import {
+  baseCommitErrorMessage,
   checkFileErrorMessage,
   gitMissingMessage,
   missingFolderMessage,
@@ -41,6 +47,9 @@ export class NotGitRepoError extends Error {
 export function errorMessage(error: unknown): string {
   if (error instanceof CheckFileError) {
     return checkFileErrorMessage(error.problem, error.argument);
+  }
+  if (error instanceof BaseCommitError) {
+    return baseCommitErrorMessage(error.reason, error.typed);
   }
   if (error instanceof DiscoverReviewFileError) {
     return reviewFileErrorMessage(error.path, error.reason);
