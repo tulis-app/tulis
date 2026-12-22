@@ -161,6 +161,23 @@ describe("parseSeedGroups", () => {
     expect(message).toContain("line 3");
   });
 
+  it.each([
+    [
+      "a group with a chosen term",
+      'version: 1\ngroups:\n  - id: a\n    kind: synonym\n    variants: ["a", "b"]\n    preferred: "a"\n',
+      "groups[1].preferred: line 6: ",
+    ],
+    [
+      "a short form",
+      'version: 1\ngroups:\n  - id: a\n    preferred: "a"\n',
+      "groups[1].preferred: line 4: ",
+    ],
+  ])("refuses %s", (_name, text, where) => {
+    expect(problem(text)).toBe(
+      `${PREFIX}${where}The seed list can't choose a preferred term.`,
+    );
+  });
+
   it("refuses text larger than the team variants limit", () => {
     const text = `version: 1\ngroups: []\n# ${"x".repeat(MAX_VARIANTS_BYTES)}\n`;
     expect(problem(text)).toContain("larger than the limit");

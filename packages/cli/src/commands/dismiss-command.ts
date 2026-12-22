@@ -1,4 +1,5 @@
 import {
+  chosenTermFor,
   dismissCheck,
   knownCheckNames,
   loadDecisions,
@@ -8,6 +9,7 @@ import {
   dismissNoWriterNameMessage,
   dismissRefusedMessage,
   dismissSavedMessages,
+  dismissTeamChoiceMessage,
   dismissUnknownNameMessage,
 } from "../dismiss-messages.js";
 import { openRepo } from "../repo-context.js";
@@ -36,6 +38,13 @@ export async function runDismissCommand(
   // else a writer could type, including text that looks like an option.
   if (!knownCheckNames(repo.groups).has(name)) {
     writeLines(io, [dismissUnknownNameMessage(name)]);
+    return FAILED_EXIT_CODE;
+  }
+
+  // A dismissal never hides a chosen term, so don't record one.
+  const chosen = chosenTermFor(name, repo.groups);
+  if (chosen !== undefined) {
+    writeLines(io, [dismissTeamChoiceMessage(name, chosen), ...repo.notes]);
     return FAILED_EXIT_CODE;
   }
 

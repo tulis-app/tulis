@@ -175,6 +175,7 @@ export type {
   VerbNounGroup,
   VariantGroup,
   RejectedGroup,
+  SeedPreference,
   TeamVariants,
 } from "./config/variants-types.js";
 export { checkVariants, rejectedKey } from "./config/check-variants.js";
@@ -319,6 +320,7 @@ export {
 export { resolveVariantGroups } from "./terms/resolve-groups.js";
 export type { ResolvedGroups } from "./terms/resolve-groups.js";
 export { termKey } from "./terms/term-key.js";
+export { chosenTermFor } from "./terms/chosen-term.js";
 export { inflectedForms } from "./terms/word-forms.js";
 export { createTermMatcher } from "./terms/term-matcher.js";
 export type {
@@ -601,6 +603,8 @@ export type {
   ReportDocType,
   ReportTotals,
   HouseStyleReport,
+  TeamTerm,
+  TeamTermPlace,
   EvidenceScope,
   EvidenceRequest,
   CollectedEvidence,

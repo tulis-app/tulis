@@ -11,7 +11,7 @@ function syn(
 }
 
 function team(groups: VariantGroup[], disabled: string[] = []): TeamVariants {
-  return { groups, disabled, rejected: [] };
+  return { groups, disabled, rejected: [], seedPreferences: [] };
 }
 
 const seeds: VariantGroup[] = [
@@ -180,5 +180,147 @@ describe("resolveVariantGroups", () => {
         expect(result.groups).toHaveLength(2000);
       },
     );
+  });
+});
+
+describe("chosen terms", () => {
+  const dropdown = syn("dropdown", ["dropdown", "drop-down", "Drop  Down"]);
+  const login: VariantGroup = {
+    id: "login",
+    kind: "verb-noun",
+    noun: "login",
+    verb: "log in",
+    source: "seed",
+  };
+  const shipped = [dropdown, login, syn("c", ["c1", "c2"])];
+
+  function choosing(
+    entries: [string, string][],
+    groups: VariantGroup[] = [],
+    disabled: string[] = [],
+  ): TeamVariants {
+    return {
+      ...team(groups, disabled),
+      seedPreferences: entries.map(([id, preferred], index) => ({
+        id,
+        preferred,
+        key: `groups[${String(index + 1)}].preferred`,
+        line: index + 4,
+      })),
+    };
+  }
+
+  it("puts the shipped spelling on a new group, in place", () => {
+    const result = resolveVariantGroups(
+      shipped,
+      choosing([["dropdown", " drop down "]]),
+    );
+    expect(result.groups).toEqual([
+      { ...dropdown, preferred: "Drop  Down" },
+      login,
+      shipped[2],
+    ]);
+    expect(Object.isFrozen(result.groups[0])).toBe(true);
+    expect(result.groups[0]?.source).toBe("seed");
+    expect(dropdown).not.toHaveProperty("preferred");
+    expect(result.preferenceErrors).toEqual([]);
+    expect(result.unusedPreferences).toEqual([]);
+  });
+
+  it("refuses a word the group does not hold and lists its words", () => {
+    const result = resolveVariantGroups(
+      shipped,
+      choosing([["dropdown", "menu"]]),
+    );
+    expect(result.preferenceErrors).toEqual([
+      {
+        key: "groups[1].preferred",
+        line: 4,
+        message:
+          'groups[1].preferred must be one of this group\'s words: "dropdown", "drop-down", "Drop  Down".',
+      },
+    ]);
+    expect(result.groups[0]).toBe(dropdown);
+    expect(result.unusedPreferences).toEqual([]);
+  });
+
+  it("refuses a choice on a verb and noun group", () => {
+    const result = resolveVariantGroups(
+      shipped,
+      choosing([["login", "login"]]),
+    );
+    expect(result.preferenceErrors).toEqual([
+      {
+        key: "groups[1].preferred",
+        line: 4,
+        message:
+          'groups[1].preferred is only for the "synonym" kind, and Tulis\'s built-in group with this id is a verb and noun pair.',
+      },
+    ]);
+    expect(result.groups[1]).toBe(login);
+  });
+
+  it("gives the errors in file order, not shipped list order", () => {
+    const result = resolveVariantGroups(
+      shipped,
+      choosing([
+        ["c", "nothing"],
+        ["dropdown", "menu"],
+      ]),
+    );
+    expect(result.preferenceErrors.map((issue) => issue.line)).toEqual([4, 5]);
+  });
+
+  it.each([
+    [20, undefined],
+    [23, "3 more problems not shown."],
+  ])("keeps the first 20 of %i errors", (count, last) => {
+    const many = Array.from({ length: count }, (_unused, index) =>
+      syn(`g${String(index)}`, [`a${String(index)}`, `b${String(index)}`]),
+    );
+    const result = resolveVariantGroups(
+      many,
+      choosing(many.map((group) => [group.id, "nothing"])),
+    );
+    const lines = result.preferenceErrors.map((issue) => issue.line);
+    expect(lines.slice(0, 20)).toEqual(
+      Array.from({ length: 20 }, (_unused, index) => index + 4),
+    );
+    expect(result.preferenceErrors[20]?.message).toBe(last);
+    expect(result.preferenceErrors).toHaveLength(last === undefined ? 20 : 21);
+  });
+
+  it("lists choices with no shipped group in use, in file order", () => {
+    const mine = syn("mine", ["c1", "other"], "team");
+    const result = resolveVariantGroups(
+      shipped,
+      choosing(
+        [
+          ["constructor", "a"],
+          ["c", "c1"],
+          ["login", "nothing"],
+          ["mine", "other"],
+        ],
+        [mine],
+        ["login"],
+      ),
+    );
+    expect(result.unusedPreferences).toEqual([
+      "constructor",
+      "c",
+      "login",
+      "mine",
+    ]);
+    expect(result.preferenceErrors).toEqual([]);
+  });
+
+  it("does not apply a choice to a replaced group", () => {
+    const mine = syn("dropdown", ["menu", "list"], "team");
+    const result = resolveVariantGroups(
+      shipped,
+      choosing([["dropdown", "dropdown"]], [mine]),
+    );
+    expect(result.groups[0]).toBe(mine);
+    expect(result.unusedPreferences).toEqual(["dropdown"]);
   });
 });

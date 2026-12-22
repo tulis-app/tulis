@@ -145,11 +145,13 @@ export function seedGroupsSwitchedOff(
     added.kind === "synonym"
       ? { ...added, variants: [...added.variants], source: "discovered" }
       : { ...added, source: "discovered" };
-  const before = new Set(resolveVariantGroups(seeds, team).groups);
+  // A chosen term makes a new group object, which the comparison below would miss.
+  const plain: TeamVariants = { ...team, seedPreferences: [] };
+  const before = new Set(resolveVariantGroups(seeds, plain).groups);
   const after = new Set(
     resolveVariantGroups(seeds, {
-      ...team,
-      groups: [...team.groups, addedGroup],
+      ...plain,
+      groups: [...plain.groups, addedGroup],
     }).groups,
   );
   return seeds.filter((seed) => before.has(seed) && !after.has(seed));

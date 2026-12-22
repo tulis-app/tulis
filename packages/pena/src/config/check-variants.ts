@@ -21,6 +21,7 @@ import {
 } from "./variants-types.js";
 import type {
   RejectedGroup,
+  SeedPreference,
   TeamVariants,
   VariantGroup,
   VariantSource,
@@ -44,7 +45,10 @@ const GROUP_KEYS = [
   "verb",
   "source",
   "enabled",
+  "preferred",
 ] as const;
+/** An entry that sets any of these describes a group of its own. */
+const GROUP_CONTENT_KEYS = ["kind", "variants", "noun", "verb"] as const;
 const REJECTED_KEYS = ["variants"] as const;
 
 const MAX_ENTRIES = 1000;
@@ -59,6 +63,15 @@ const WORD_MESSAGE = `must be a word or phrase of 1 to ${String(MAX_WORD_LENGTH)
 
 function normalizeWord(word: string): string {
   return word.trim().replace(WHITESPACE_RUN, " ").toLowerCase();
+}
+
+/** The word in `words` that matches `word`, ignoring letter case and extra spaces. */
+export function findListedWord(
+  words: readonly string[],
+  word: string,
+): string | undefined {
+  const wanted = normalizeWord(word);
+  return words.find((listed) => normalizeWord(listed) === wanted);
 }
 
 /** Key for matching rejected groups: each word trimmed, inner whitespace collapsed to one space, lower-cased, duplicates removed, sorted, joined with a line break. */
@@ -154,9 +167,15 @@ interface CheckedGroup {
   readonly group: VariantGroup | undefined;
   /** Set when the entry has `enabled: false` and no errors. */
   readonly disabledId: string | undefined;
+  /** Set when the entry only chooses a term and has no errors. */
+  readonly preference: SeedPreference | undefined;
 }
 
-const LEFT_OUT: CheckedGroup = { group: undefined, disabledId: undefined };
+const LEFT_OUT: CheckedGroup = {
+  group: undefined,
+  disabledId: undefined,
+  preference: undefined,
+};
 
 /** Checks the `id` of an entry. Returns it when it is a valid string. */
 function checkId(
@@ -252,6 +271,11 @@ function checkGroup(
     }
   }
 
+  const onlyChoosesTerm =
+    enabled &&
+    isSet(value, "preferred") &&
+    !GROUP_CONTENT_KEYS.some((name) => isSet(value, name));
+
   let kind: "synonym" | "verb-noun" | undefined;
   if (isSet(value, "kind")) {
     const raw = value["kind"];
@@ -264,7 +288,7 @@ function checkGroup(
         `${key}.kind must be "synonym" or "verb-noun".`,
       );
     }
-  } else if (enabled) {
+  } else if (enabled && !onlyChoosesTerm) {
     addError(ctx, path, `${key} needs a kind: "synonym" or "verb-noun".`);
   }
 
@@ -315,27 +339,68 @@ function checkGroup(
     addError(ctx, path, `${key}.noun and ${key}.verb must be different words.`);
   }
 
+  let preferred: string | undefined;
+  const preferredPath = [...path, "preferred"];
+  if (isSet(value, "preferred")) {
+    if (enabled && kind === "verb-noun") {
+      addError(
+        ctx,
+        preferredPath,
+        `${formatKey(preferredPath)} is only for the "synonym" kind.`,
+      );
+    } else {
+      preferred = checkWord(ctx, value["preferred"], preferredPath);
+    }
+  }
+  // A group of its own must list the chosen word; store the list's spelling.
+  if (
+    preferred !== undefined &&
+    variants !== undefined &&
+    (kind === "synonym" || !enabled)
+  ) {
+    preferred = findListedWord(variants, preferred);
+    if (preferred === undefined) {
+      addError(
+        ctx,
+        preferredPath,
+        `${formatKey(preferredPath)} must be one of the words in ${key}.variants.`,
+      );
+    }
+  }
+
   if (id === undefined || ctx.errors.total > errorsBefore) {
     return LEFT_OUT;
   }
   if (!enabled) {
-    return { group: undefined, disabledId: id };
+    return { ...LEFT_OUT, disabledId: id };
+  }
+  if (onlyChoosesTerm && preferred !== undefined) {
+    return {
+      ...LEFT_OUT,
+      preference: Object.freeze({
+        id,
+        preferred,
+        key: formatKey(preferredPath),
+        line: ctx.lineOf?.(preferredPath),
+      }),
+    };
   }
   if (kind === "synonym" && variants !== undefined) {
     return {
+      ...LEFT_OUT,
       group: Object.freeze({
         id,
         kind,
         variants: Object.freeze(variants),
         source,
+        ...(preferred === undefined ? {} : { preferred }),
       }),
-      disabledId: undefined,
     };
   }
   if (kind === "verb-noun" && noun !== undefined && verb !== undefined) {
     return {
+      ...LEFT_OUT,
       group: Object.freeze({ id, kind, noun, verb, source }),
-      disabledId: undefined,
     };
   }
   return LEFT_OUT;
@@ -344,13 +409,18 @@ function checkGroup(
 function checkGroups(
   ctx: Checker,
   value: unknown,
-): { groups: VariantGroup[]; disabled: string[] } {
+): {
+  groups: VariantGroup[];
+  disabled: string[];
+  seedPreferences: SeedPreference[];
+} {
   const groups: VariantGroup[] = [];
   const disabled: string[] = [];
+  const seedPreferences: SeedPreference[] = [];
   const path = ["groups"];
   if (!Array.isArray(value)) {
     addError(ctx, path, "groups must be a list of word groups.");
-    return { groups, disabled };
+    return { groups, disabled, seedPreferences };
   }
   // Check the length first, so a huge list is never looped over.
   if (value.length > MAX_ENTRIES) {
@@ -359,7 +429,7 @@ function checkGroups(
       path,
       `groups must have from 0 to ${String(MAX_ENTRIES)} entries.`,
     );
-    return { groups, disabled };
+    return { groups, disabled, seedPreferences };
   }
   const seenIds = new Map<string, number>();
   for (let i = 0; i < value.length; i++) {
@@ -370,8 +440,11 @@ function checkGroups(
     if (checked.disabledId !== undefined) {
       disabled.push(checked.disabledId);
     }
+    if (checked.preference !== undefined) {
+      seedPreferences.push(checked.preference);
+    }
   }
-  return { groups, disabled };
+  return { groups, disabled, seedPreferences };
 }
 
 function checkRejected(ctx: Checker, value: unknown): RejectedGroup[] {
@@ -450,9 +523,9 @@ function checkTopLevel(
     fileVersion = found.version;
   }
 
-  const { groups, disabled } = isSet(map, "groups")
+  const { groups, disabled, seedPreferences } = isSet(map, "groups")
     ? checkGroups(ctx, map["groups"])
-    : { groups: [], disabled: [] };
+    : { groups: [], disabled: [], seedPreferences: [] };
   const rejected = isSet(map, "rejected")
     ? checkRejected(ctx, map["rejected"])
     : [];
@@ -461,6 +534,7 @@ function checkTopLevel(
     groups: Object.freeze(groups),
     disabled: Object.freeze(disabled),
     rejected: Object.freeze(rejected),
+    seedPreferences: Object.freeze(seedPreferences),
   });
   return { variants, fileVersion };
 }

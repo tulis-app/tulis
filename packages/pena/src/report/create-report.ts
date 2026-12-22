@@ -25,7 +25,7 @@ export async function createHouseStyleReport(
 ): Promise<HouseStyleReport> {
   const { runner, groups, index, config } = options;
   const committedAt = await readCommitDate(runner, index.prod.commit);
-  const report = buildHouseStyleReport(index, config, committedAt);
+  const report = buildHouseStyleReport(index, config, committedAt, groups);
   const collected = await collectEvidence({
     runner,
     groups,

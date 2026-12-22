@@ -168,8 +168,8 @@ describe("tulis check: how sure", () => {
       expect(["strong", "hint"]).toContain(flag["level"]);
       const keys = Object.keys(flag);
       expect(
-        keys.slice(keys.indexOf("expected"), keys.indexOf("expected") + 3),
-      ).toEqual(["expected", "confidence", "level"]);
+        keys.slice(keys.indexOf("expected"), keys.indexOf("expected") + 4),
+      ).toEqual(["expected", "teamChoice", "confidence", "level"]);
 
       const text = await textOf(repo.dir);
       const lines = text.split("\n");

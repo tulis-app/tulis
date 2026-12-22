@@ -2,6 +2,7 @@ import type { Observation } from "../extract/observation.js";
 import type { ConventionSettings } from "../report/build-report.js";
 import { SECTIONS_DIMENSION, isReportOnly } from "../report/report-model.js";
 import type { IndexCounts } from "../indexer/aggregate.js";
+import { chosenTermFor } from "../terms/chosen-term.js";
 import { chooseVerdict } from "./choose-verdict.js";
 import { scoreVerdict, type ConfidenceContext } from "./confidence.js";
 import type {
@@ -28,10 +29,30 @@ function compareDimensions(a: UndecidedCheck, b: UndecidedCheck): number {
   return left > right ? 1 : 0;
 }
 
+/** The counts' verdict, with the team's chosen term when it has one. */
+function decide(
+  dimension: string,
+  counts: IndexCounts,
+  docType: string | undefined,
+  settings: CheckSettings,
+): CheckVerdict {
+  const verdict = chooseVerdict(dimension, counts, docType, settings);
+  const teamChoice = chosenTermFor(dimension, settings.confidence.groups);
+  return teamChoice === undefined ? verdict : { ...verdict, teamChoice };
+}
+
+/** The value a page should use for this check, when there is one. */
+function winnerOf(verdict: CheckVerdict): string | undefined {
+  if (verdict.teamChoice !== undefined) return verdict.teamChoice;
+  const { status, winner } = verdict.decision;
+  return status === "convention" ? winner : undefined;
+}
+
 /**
  * Compares a page's observations with the repo's conventions. Each dimension
- * is decided once. A value that differs from a clear winner is flagged; a
- * dimension with no clear convention or too few docs is listed instead.
+ * is decided once. A value that differs from the team's chosen term, or else
+ * from a clear winner, is flagged; a dimension with no chosen term and no
+ * clear convention or too few docs is listed instead.
  */
 export function checkObservations(
   observations: readonly Observation[],
@@ -46,12 +67,7 @@ export function checkObservations(
     let group = groups.get(observation.dimension);
     if (group === undefined) {
       group = {
-        verdict: chooseVerdict(
-          observation.dimension,
-          counts,
-          docType,
-          settings,
-        ),
+        verdict: decide(observation.dimension, counts, docType, settings),
         observations: [],
       };
       groups.set(observation.dimension, group);
@@ -64,6 +80,7 @@ export function checkObservations(
   const tooFewDocs: UndecidedCheck[] = [];
   for (const group of groups.values()) {
     const { verdict } = group;
+    if (verdict.teamChoice !== undefined) continue;
     const status = verdict.decision.status;
     if (status === "no-clear-convention") {
       noClearConvention.push({ verdict, observations: group.observations });
@@ -75,12 +92,8 @@ export function checkObservations(
     const group = groups.get(observation.dimension);
     if (group === undefined) continue;
     const { verdict } = group;
-    const winner = verdict.decision.winner;
-    if (
-      verdict.decision.status === "convention" &&
-      winner !== undefined &&
-      observation.value !== winner
-    ) {
+    const winner = winnerOf(verdict);
+    if (winner !== undefined && observation.value !== winner) {
       flags.push({
         observation,
         winner,

@@ -73,6 +73,8 @@ export interface ReportDimension {
   readonly status: ConventionStatus;
   /** The winning value; only when status is "convention". */
   readonly winner: string | undefined;
+  /** The term the team chose for this check; `status` and `winner` still say what the counts say. Absent when the counts decide. */
+  readonly teamChoice?: string;
   /** Observations across every value, including those not listed. */
   readonly totalObservations: number;
   /** Distinct docs with any observation in this dimension. */
@@ -146,6 +148,25 @@ export interface ReportTotals {
   readonly untypedDocs: number;
 }
 
+/** One check a chosen term covers, with how the docs write it today. */
+export interface TeamTermPlace {
+  readonly dimension: string;
+  /** Docs that use the chosen term here. */
+  readonly termDocs: number;
+  /** Docs that use any word of the group here. */
+  readonly docs: number;
+}
+
+/** A term the team chose in .tulis/variants.yaml. */
+export interface TeamTerm {
+  readonly groupId: string;
+  readonly term: string;
+  /** In dimension order: before a noun, then elsewhere, or the group's one check. */
+  readonly places: readonly TeamTermPlace[];
+  /** True when the counts alone would now give the same result, so the line can go. */
+  readonly settled: boolean;
+}
+
 export interface HouseStyleReport {
   readonly prod: {
     /** The branch asked for, for example "main". */
@@ -169,8 +190,10 @@ export interface HouseStyleReport {
   /** Set when analysedDocs < minDocs; the report still lists what it found. */
   readonly tooFewDocs:
     { readonly found: number; readonly needed: number } | undefined;
-  /** Repo dimensions with status "convention". */
+  /** Repo dimensions with status "convention" that the team did not choose. */
   readonly conventionCount: number;
+  /** In the order of the word groups given. */
+  readonly teamTerms: readonly TeamTerm[];
   readonly repo: ReportScope;
   /** Most docs first, then type name. */
   readonly docTypes: readonly ReportDocType[];

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { VariantGroup } from "../config/variants-types.js";
 import type { Observation } from "../extract/observation.js";
 import type {
   DocTypeCounts,
@@ -372,5 +373,168 @@ describe("checkObservations with a report-only check", () => {
       SETTINGS,
     );
     expect(few.tooFewDocs).toEqual([]);
+  });
+});
+
+describe("checkObservations with a chosen term", () => {
+  function chosen(
+    id: string,
+    variants: string[],
+    preferred: string,
+  ): VariantGroup {
+    return { id, kind: "synonym", variants, source: "team", preferred };
+  }
+
+  function withGroups(...groups: VariantGroup[]) {
+    return {
+      ...SETTINGS,
+      confidence: { ...SETTINGS.confidence, groups },
+    };
+  }
+
+  const PROJECT = chosen("project", ["workspace", "project"], "project");
+  const AGAINST: readonly Spec[] = [
+    ["workspace", 90, 20],
+    ["project", 10, 2],
+  ];
+  const HALF: readonly Spec[] = [
+    ["workspace", 50, 10],
+    ["project", 50, 10],
+  ];
+  const FEW: readonly Spec[] = [["workspace", 2, 2]];
+  const old = observe("term.project", "workspace", 3);
+  const own = observe("term.project", "project", 5);
+
+  it.each([
+    ["a clear opposite convention", "convention", [22, AGAINST]],
+    ["a split", "no-clear-convention", [20, HALF]],
+    ["too few docs", "too-few-docs", [2, FEW]],
+    ["no counts at all", "too-few-docs", undefined],
+  ] as const)("wins against %s", (_name, status, entry) => {
+    const specs: DimensionSpec[] =
+      entry === undefined ? [] : [["term.project", entry[0], entry[1]]];
+    const outcome = checkObservations(
+      [old, own],
+      counts(scope(30, specs)),
+      undefined,
+      withGroups(PROJECT),
+    );
+    expect(outcome.flags).toHaveLength(1);
+    const [flag] = outcome.flags;
+    expect(flag?.observation).toBe(old);
+    expect(flag?.winner).toBe("project");
+    expect(flag?.verdict.teamChoice).toBe("project");
+    expect(flag?.verdict.decision.status).toBe(status);
+    expect(flag?.confidence).toEqual({
+      score: 1,
+      level: "strong",
+      inputs: [],
+    });
+    expect(outcome.noClearConvention).toEqual([]);
+    expect(outcome.tooFewDocs).toEqual([]);
+  });
+
+  it("leaves the other checks on the page as they were", () => {
+    const page = [
+      observe("h.case", "title", 1),
+      old,
+      observe("h.split", "a", 7),
+      observe("h.new", "a", 9),
+    ];
+    const repo = counts(
+      scope(30, [
+        ["h.case", 22, CLEAR],
+        ["h.split", 20, SPLIT],
+        ["term.project", 22, AGAINST],
+      ]),
+    );
+    const plain = checkObservations(page, repo, undefined, SETTINGS);
+    const outcome = checkObservations(
+      page,
+      repo,
+      undefined,
+      withGroups(PROJECT),
+    );
+    expect(plain.flags.map((flag) => flag.observation)).toEqual([page[0]]);
+    expect(outcome.flags.map((flag) => flag.observation)).toEqual([
+      page[0],
+      old,
+    ]);
+    expect(outcome.flags[0]).toEqual(plain.flags[0]);
+    expect(outcome.flags[0]?.verdict).not.toHaveProperty("teamChoice");
+    expect(outcome.noClearConvention).toEqual(plain.noClearConvention);
+    expect(outcome.tooFewDocs).toEqual(plain.tooFewDocs);
+  });
+
+  const REAL_TIME = chosen(
+    "real-time",
+    ["real-time", "real time"],
+    "real-time",
+  );
+  const PLACE = "term.real-time.elsewhere";
+
+  it("leaves 'elsewhere' to the counts for a hyphenated choice: flagged", () => {
+    const use = observe(PLACE, "real-time");
+    const specs: readonly Spec[] = [
+      ["real time", 90, 20],
+      ["real-time", 10, 2],
+    ];
+    const outcome = checkObservations(
+      [use],
+      counts(scope(30, [[PLACE, 22, specs]])),
+      undefined,
+      withGroups(REAL_TIME),
+    );
+    expect(outcome.flags.map((flag) => flag.winner)).toEqual(["real time"]);
+    expect(outcome.flags[0]?.verdict).not.toHaveProperty("teamChoice");
+  });
+
+  it("leaves 'elsewhere' to the counts for a hyphenated choice: not flagged", () => {
+    const use = observe(PLACE, "real time");
+    const outcome = checkObservations(
+      [use],
+      counts(scope(30, [])),
+      undefined,
+      withGroups(REAL_TIME),
+    );
+    expect(outcome.flags).toEqual([]);
+    expect(outcome.tooFewDocs).toHaveLength(1);
+  });
+
+  const HIDING = new Map([
+    ["term.project", 9],
+    ["h.case", 9],
+  ]);
+
+  it.each([
+    ["no docs", {}],
+    ["cut-offs above 1", { cutoffs: { strong: 2, hint: 1.5 } }],
+    ["5 or more dismissals", { dismissals: HIDING }],
+  ])("is strong with %s", (_name, extra) => {
+    const settings = withGroups(PROJECT);
+    const outcome = checkObservations([old], counts(scope(0, [])), undefined, {
+      ...settings,
+      confidence: { ...settings.confidence, ...extra },
+    });
+    expect(outcome.flags.map((flag) => flag.confidence)).toEqual([
+      { score: 1, level: "strong", inputs: [] },
+    ]);
+  });
+
+  it("still hides another check with the same dismissals", () => {
+    const settings = withGroups(PROJECT);
+    const outcome = checkObservations(
+      [observe("h.case", "title"), old],
+      counts(scope(30, [["h.case", 22, CLEAR]])),
+      undefined,
+      {
+        ...settings,
+        confidence: { ...settings.confidence, dismissals: HIDING },
+      },
+    );
+    expect(outcome.flags.map((flag) => flag.confidence.level)).toEqual([
+      "hidden",
+      "strong",
+    ]);
   });
 });

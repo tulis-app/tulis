@@ -412,3 +412,38 @@ describe("tulis check rewrite output is safe", () => {
     expect(entry?.evidence[0]?.text).toBe(hostile("example text"));
   });
 });
+
+describe("a hostile chosen term", () => {
+  const chosen = hostile("chosen");
+  const flag = hostileFlag();
+  const result = withResult({
+    kind: "checked",
+    linesChecked: { kind: "changed" },
+    docType: undefined,
+    flags: [
+      {
+        ...flag,
+        flag: {
+          ...flag.flag,
+          winner: chosen,
+          verdict: { ...flag.flag.verdict, teamChoice: chosen },
+        },
+      },
+    ],
+    noClearConvention: [],
+  });
+
+  it("never reaches the terminal raw", () => {
+    const text = renderCheckText(result);
+    expect(text).toContain('House style:  "chosen?[31m??end"');
+    expect(text).toContain("Your team chose this term.");
+    expect(unsafeCharacters(text)).toEqual([]);
+  });
+
+  it("is kept as one JSON string", () => {
+    const output: unknown = JSON.parse(
+      renderCheckJson(result, { tulisVersion: "1" }),
+    );
+    expect(output).toMatchObject({ flags: [{ teamChoice: chosen }] });
+  });
+});

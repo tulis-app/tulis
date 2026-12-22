@@ -22,6 +22,8 @@ export interface LoadedVariants {
   readonly source: "file" | "none";
   /** Writer-ready lines, each starting with VARIANTS_FILE. */
   readonly warnings: readonly string[];
+  /** True when the file was made by a newer version; entries this version can't use are skipped, never errors. */
+  readonly fromNewerVersion: boolean;
 }
 
 /** Everything a writer needs. */
@@ -119,7 +121,12 @@ export async function readVariantsFile(
 export async function loadVariants(repoRoot: string): Promise<LoadedVariants> {
   const file = await readVariantsFile(repoRoot);
   if (file.text === null) {
-    return { variants: EMPTY_TEAM_VARIANTS, source: "none", warnings: [] };
+    return {
+      variants: EMPTY_TEAM_VARIANTS,
+      source: "none",
+      warnings: [],
+      fromNewerVersion: false,
+    };
   }
   const { check, parsed } = file;
   if (parsed === undefined) {
@@ -129,6 +136,7 @@ export async function loadVariants(repoRoot: string): Promise<LoadedVariants> {
     return {
       variants: check.variants,
       source: "file",
+      fromNewerVersion: true,
       warnings: [
         formatTeamIssue(VARIANTS_FILE, {
           key: "version",
@@ -144,6 +152,7 @@ export async function loadVariants(repoRoot: string): Promise<LoadedVariants> {
   return {
     variants: check.variants,
     source: "file",
+    fromNewerVersion: false,
     warnings: check.warnings.map((issue) =>
       formatTeamIssue(VARIANTS_FILE, issue),
     ),

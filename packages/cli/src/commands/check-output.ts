@@ -167,6 +167,7 @@ function jsonFlag(file: string, reported: ReportedFlag) {
       name: plainCheckName(TEMPLATE_REWRITE_CHECK),
       found: rewrite.text,
       expected: rewrite.rewrite,
+      teamChoice: null,
       ...jsonConfidence(rewrite.confidence),
       suggestion: rewrite.rewrite,
       counts: countsOf([
@@ -184,6 +185,7 @@ function jsonFlag(file: string, reported: ReportedFlag) {
     name: plainCheckName(observation.dimension),
     found: observation.value,
     expected: winner,
+    teamChoice: verdict.teamChoice ?? null,
     ...jsonConfidence(reported.flag.confidence),
     suggestion: reported.flag.suggestion,
     counts: countsOf(verdict.decision.values),

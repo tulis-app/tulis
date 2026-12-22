@@ -165,6 +165,22 @@ describe("loadVariants security: messages", () => {
     expect(error.message.length).toBeLessThan(500);
   });
 
+  it.each([
+    ["a control character", '"TOPSECRET\\e[31m"'],
+    ["a text-direction character", '"TOPSECRET\\u202e"'],
+    ["a very long word", `"${"TOPSECRET".repeat(1000)}"`],
+  ])("refuses a preferred word with %s", async (_name, word) => {
+    const repo = temp.make();
+    writeVariants(
+      repo,
+      `version: 1\ngroups:\n  - id: constructor\n    preferred: ${word}\n`,
+    );
+    const error = await failure(repo);
+    expect(error.issues).toHaveLength(1);
+    expect(error.issues[0]?.line).toBe(4);
+    expect(everything(error)).not.toContain("TOPSECRET");
+  });
+
   it("a long unknown key name is shortened", async () => {
     const repo = temp.make();
     writeVariants(repo, `version: 1\n${"K".repeat(900)}: 1\n`);

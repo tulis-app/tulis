@@ -232,6 +232,24 @@ describe("seedGroupsSwitchedOff", () => {
     ).toEqual([LOGIN, SIGNUP]);
   });
 
+  it("lists a seed with a chosen term that the new group switches off", () => {
+    const open = SEEDS[2];
+    const team: TeamVariants = {
+      ...EMPTY_TEAM_VARIANTS,
+      seedPreferences: [
+        {
+          id: "open",
+          preferred: "open",
+          key: "groups[1].preferred",
+          line: 4,
+        },
+      ],
+    };
+    expect(
+      seedGroupsSwitchedOff(SEEDS, team, added("x", "launch", "start")),
+    ).toEqual([open]);
+  });
+
   it("does not list a disabled seed", () => {
     const team: TeamVariants = { ...EMPTY_TEAM_VARIANTS, disabled: ["login"] };
     expect(

@@ -24,6 +24,23 @@ describe("hashVariantGroups", () => {
     expect(hashVariantGroups([])).toMatch(/^[0-9a-f]{64}$/);
   });
 
+  it("stays the same for groups without a chosen term", () => {
+    expect(hashVariantGroups(groups)).toBe(
+      "7cc97bb5b8d4fd509e352b77f6bb7faf4910e7bc811e2743e904aa55342c3900",
+    );
+  });
+
+  it("leaves out a chosen term, but not the variants", () => {
+    const first = { ...groups[0], preferred: "log in" } as VariantGroup;
+    const chosen = [first, ...groups.slice(1)];
+    expect(hashVariantGroups(chosen)).toBe(hashVariantGroups(groups));
+    const changed = [
+      { ...first, variants: ["log in", "sign on"] } as VariantGroup,
+      ...groups.slice(1),
+    ];
+    expect(hashVariantGroups(changed)).not.toBe(hashVariantGroups(chosen));
+  });
+
   it("does not depend on the key order", () => {
     const shuffled: VariantGroup[] = [
       {

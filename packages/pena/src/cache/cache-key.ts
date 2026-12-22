@@ -42,10 +42,16 @@ function canonicalJson(value: unknown, depth: number): string {
   return JSON.stringify(value);
 }
 
-/** SHA-256 (64 lower hex) of the canonical JSON of the resolved groups. */
+/**
+ * SHA-256 (64 lower hex) of the canonical JSON of the resolved groups. A chosen
+ * term is left out: it does not change what is read from the docs.
+ */
 export function hashVariantGroups(groups: readonly VariantGroup[]): string {
+  const read = groups.map((group) =>
+    group.kind === "synonym" ? { ...group, preferred: undefined } : group,
+  );
   return createHash("sha256")
-    .update(canonicalJson(groups, 0), "utf8")
+    .update(canonicalJson(read, 0), "utf8")
     .digest("hex");
 }
 

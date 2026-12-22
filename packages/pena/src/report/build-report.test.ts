@@ -1,3 +1,4 @@
+import type { VariantGroup } from "../config/variants-types.js";
 import { describe, expect, it } from "vitest";
 import { DEFAULT_CONFIG } from "../config/config-defaults.js";
 import type { TulisConfig } from "../config/config-types.js";
@@ -311,14 +312,14 @@ describe("buildHouseStyleReport", () => {
   it("takes the recency from the index", () => {
     const index = makeIndex(scope(10, { a: counts({ x: 5 }) }), {});
     expect(
-      buildHouseStyleReport(index, config(), COMMITTED_AT).recency,
+      buildHouseStyleReport(index, config(), COMMITTED_AT, []).recency,
     ).toEqual(index.recency);
     const equal: BuiltIndex = {
       ...index,
       recency: { kind: "equal", reason: "shallow-clone" },
     };
     expect(
-      buildHouseStyleReport(equal, config(), COMMITTED_AT).recency,
+      buildHouseStyleReport(equal, config(), COMMITTED_AT, []).recency,
     ).toEqual({ kind: "equal", reason: "shallow-clone" });
   });
 
@@ -327,7 +328,7 @@ describe("buildHouseStyleReport", () => {
       scope(10, { a: counts({ x: 3, y: 3 }), b: counts({ x: 5 }) }, { a: 4 }),
       { t: docType(6, { c: counts({ x: 3, y: 3 }) }) },
     );
-    const report = buildHouseStyleReport(index, config(), COMMITTED_AT);
+    const report = buildHouseStyleReport(index, config(), COMMITTED_AT, []);
     const a = report.repo.dimensions.find((d) => d.dimension === "a");
     expect(a?.docs).toBe(4);
     expect(a?.status).toBe("too-few-docs");
@@ -339,7 +340,7 @@ describe("buildHouseStyleReport", () => {
       dimensions: new Map([["a", counts({ x: 9 })]]),
       dimensionDocs: new Map(),
     });
-    const none = buildHouseStyleReport(missing, config(), COMMITTED_AT);
+    const none = buildHouseStyleReport(missing, config(), COMMITTED_AT, []);
     expect(none.repo.dimensions[0]?.docs).toBe(0);
     expect(none.repo.dimensions[0]?.status).toBe("too-few-docs");
   });
@@ -367,8 +368,8 @@ describe("buildHouseStyleReport", () => {
       0,
       forms,
     );
-    const sections = buildHouseStyleReport(index, config(), COMMITTED_AT).repo
-      .commonSections;
+    const sections = buildHouseStyleReport(index, config(), COMMITTED_AT, [])
+      .repo.commonSections;
     const display = new Map(sections.map((s) => [s.name, s.displayName]));
     expect(display.get("gitlab runner")).toBe("GitLab runner");
     expect(display.get("use ssh keys")).toBe("Use SSH keys");
@@ -393,7 +394,7 @@ describe("buildHouseStyleReport", () => {
       0,
       forms,
     );
-    const report = buildHouseStyleReport(index, config(), COMMITTED_AT);
+    const report = buildHouseStyleReport(index, config(), COMMITTED_AT, []);
     expect(report.docTypes[0]?.commonSections[0]?.displayName).toBe(
       "GitLab ci",
     );
@@ -407,7 +408,7 @@ describe("buildHouseStyleReport", () => {
         [SECTIONS_DIMENSION]: counts({ intro: 10 }),
       }),
     );
-    const report = buildHouseStyleReport(index, config(), COMMITTED_AT);
+    const report = buildHouseStyleReport(index, config(), COMMITTED_AT, []);
     expect(report.repo.dimensions.map((d) => d.dimension)).toEqual(["a", "b"]);
     expect(report.conventionCount).toBe(2);
   });
@@ -424,8 +425,8 @@ describe("buildHouseStyleReport", () => {
         }),
       }),
     );
-    const sections = buildHouseStyleReport(index, config(), COMMITTED_AT).repo
-      .commonSections;
+    const sections = buildHouseStyleReport(index, config(), COMMITTED_AT, [])
+      .repo.commonSections;
     expect(sections.map((s) => s.name)).toEqual(["big", "alpha", "zeta"]);
     expect(sections[0]?.share).toBe(0.75);
   });
@@ -436,8 +437,8 @@ describe("buildHouseStyleReport", () => {
         [SECTIONS_DIMENSION]: counts({ ten: 10, nine: 9, few: 4 }),
       }),
     );
-    const sections = buildHouseStyleReport(index, config(), COMMITTED_AT).repo
-      .commonSections;
+    const sections = buildHouseStyleReport(index, config(), COMMITTED_AT, [])
+      .repo.commonSections;
     expect(sections.map((s) => s.name)).toEqual(["ten"]);
   });
 
@@ -449,8 +450,8 @@ describe("buildHouseStyleReport", () => {
     const index = makeIndex(
       scope(10, { [SECTIONS_DIMENSION]: counts(entries) }),
     );
-    const sections = buildHouseStyleReport(index, config(), COMMITTED_AT).repo
-      .commonSections;
+    const sections = buildHouseStyleReport(index, config(), COMMITTED_AT, [])
+      .repo.commonSections;
     expect(sections).toHaveLength(MAX_SECTIONS_SHOWN);
     expect(sections[0]?.name).toBe("s00");
   });
@@ -463,6 +464,7 @@ describe("buildHouseStyleReport", () => {
         docTypes: { frontmatterKey: "type", rules: [] },
       }),
       COMMITTED_AT,
+      [],
     );
     expect(report.prod).toEqual({
       branch: "main",
@@ -494,12 +496,14 @@ describe("buildHouseStyleReport", () => {
       makeIndex(scope(4, {})),
       config(),
       COMMITTED_AT,
+      [],
     );
     expect(report.tooFewDocs).toEqual({ found: 4, needed: 5 });
     const enough = buildHouseStyleReport(
       makeIndex(scope(5, {})),
       config(),
       COMMITTED_AT,
+      [],
     );
     expect(enough.tooFewDocs).toBeUndefined();
   });
@@ -512,7 +516,7 @@ describe("buildHouseStyleReport", () => {
         c: counts({ x: 1 }),
       }),
     );
-    const report = buildHouseStyleReport(index, config(), COMMITTED_AT);
+    const report = buildHouseStyleReport(index, config(), COMMITTED_AT, []);
     expect(report.conventionCount).toBe(1);
   });
 });
@@ -544,6 +548,7 @@ describe("doc types", () => {
       index,
       config({ docTypes: { frontmatterKey: undefined, rules } }),
       COMMITTED_AT,
+      [],
     );
     expect(report.docTypes.map((t) => t.type)).toEqual([
       "guide",
@@ -570,7 +575,7 @@ describe("doc types", () => {
       five: docType(5, dims),
       four: docType(4, dims),
     });
-    const report = buildHouseStyleReport(index, config(), COMMITTED_AT);
+    const report = buildHouseStyleReport(index, config(), COMMITTED_AT, []);
     const five = report.docTypes.find((t) => t.type === "five");
     const four = report.docTypes.find((t) => t.type === "four");
     expect(five?.ownCounts).toBe(true);
@@ -588,7 +593,7 @@ describe("doc types", () => {
     const index = makeIndex(scope(50, repoDims), {
       t: docType(10, typeDims),
     });
-    const report = buildHouseStyleReport(index, config(), COMMITTED_AT);
+    const report = buildHouseStyleReport(index, config(), COMMITTED_AT, []);
     return (report.docTypes[0]?.differences ?? []).map((d) => d.dimension);
   }
 
@@ -666,7 +671,7 @@ describe("doc types", () => {
         constructor: docType(6, {}),
       },
     );
-    const report = buildHouseStyleReport(index, config(), COMMITTED_AT);
+    const report = buildHouseStyleReport(index, config(), COMMITTED_AT, []);
     expect(report.docTypes.map((t) => t.type)).toContain("__proto__");
     expect(report.docTypes.map((t) => t.type)).toContain("constructor");
     const proto = report.docTypes.find((t) => t.type === "__proto__");
@@ -707,6 +712,7 @@ function handReport(): HouseStyleReport {
     makeIndex(scope(30, {})),
     config(),
     COMMITTED_AT,
+    [],
   );
   return {
     ...base,
@@ -758,6 +764,7 @@ describe("listEvidenceRequests", () => {
       makeIndex(scope(3, {})),
       config(),
       COMMITTED_AT,
+      [],
     );
     expect(listEvidenceRequests(report)).toEqual([]);
   });
@@ -897,5 +904,49 @@ describe("decideDimension with recency weights", () => {
     const result = decideDimension("d", values, SETTINGS, 6);
     expect(result.status).toBe("too-few-docs");
     expect(result.winner).toBeUndefined();
+  });
+});
+
+describe("buildHouseStyleReport with a chosen term", () => {
+  const groups: VariantGroup[] = [
+    {
+      id: "project",
+      kind: "synonym",
+      variants: ["workspace", "project"],
+      source: "team",
+      preferred: "project",
+    },
+  ];
+  const old = counts({ workspace: 20 });
+  const split = counts({ workspace: 10, project: 10 });
+  const index = makeIndex(
+    scope(30, { "term.project": old, "term.other": counts({ a: 20 }) }),
+    { guide: docType(10, { "term.project": split, "term.other": split }) },
+  );
+
+  it("marks the covered check and lists the term", () => {
+    const report = buildHouseStyleReport(index, config(), COMMITTED_AT, groups);
+    const covered = report.repo.dimensions.find(
+      (d) => d.dimension === "term.project",
+    );
+    expect(covered?.teamChoice).toBe("project");
+    expect(covered?.winner).toBe("workspace");
+    expect(covered?.status).toBe("convention");
+    expect(report.teamTerms.map((term) => term.term)).toEqual(["project"]);
+  });
+
+  it("leaves covered checks out of the count and the doc type differences", () => {
+    const plain = buildHouseStyleReport(index, config(), COMMITTED_AT, []);
+    const report = buildHouseStyleReport(index, config(), COMMITTED_AT, groups);
+    expect(plain.conventionCount).toBe(2);
+    expect(report.conventionCount).toBe(1);
+    const differences = (from: HouseStyleReport) =>
+      from.docTypes[0]?.differences.map((d) => d.dimension);
+    expect(differences(plain)).toEqual(["term.other", "term.project"]);
+    expect(differences(report)).toEqual(["term.other"]);
+    expect(plain.teamTerms).toEqual([]);
+    for (const d of plain.repo.dimensions) {
+      expect(d).not.toHaveProperty("teamChoice");
+    }
   });
 });

@@ -59,6 +59,7 @@ import {
   teamFileMessage,
   unexpectedErrorMessage,
   unmatchedDisabledMessage,
+  unusedPreferenceMessage,
 } from "./messages.js";
 
 const ESC = String.fromCodePoint(0x1b);
@@ -209,6 +210,7 @@ function makeReport(
     },
     tooFewDocs: undefined,
     conventionCount,
+    teamTerms: [],
     repo: { docs: analysedDocs, dimensions, commonSections: [] },
     docTypes: [],
     evidenceUnavailableDocs: 0,
@@ -518,6 +520,18 @@ describe("unmatchedDisabledMessage", () => {
   });
 });
 
+describe("unusedPreferenceMessage", () => {
+  it("names the group in double quotes", () => {
+    expect(unusedPreferenceMessage("x")).toBe(
+      `.tulis/variants.yaml chooses a term for a built-in word group called "x", but Tulis isn't using a built-in group with that name, so that line does nothing. Check the spelling, or set "preferred" on your own group.`,
+    );
+  });
+
+  it("makes the id safe", () => {
+    expect(unusedPreferenceMessage(HOSTILE)).toContain(`"${HOSTILE_SAFE}"`);
+  });
+});
+
 describe("progressMessage", () => {
   it("shows done and total with commas", () => {
     expect(progressMessage({ done: 1234, total: 4083 })).toBe(
@@ -742,6 +756,18 @@ describe("reportSummaryMessage", () => {
     expect(text).toContain("For 1 more, your docs are split,");
   });
 
+  it("does not call a check with a chosen term split", () => {
+    const text = reportSummaryMessage({
+      report: makeReport(0, [
+        { ...dimension("a", "no-clear-convention"), teamChoice: "x" },
+        dimension("b", "no-clear-convention"),
+      ]),
+      prodAge: "today",
+      elapsedMs: 0,
+    });
+    expect(text).toContain("For 1 more, your docs are split,");
+  });
+
   it("leaves out the ref when it is the branch", () => {
     const base = makeReport(0, []);
     const report: HouseStyleReport = {
@@ -919,6 +945,19 @@ describe("check messages", () => {
     expect(checkWhyMessages(verdict, "a", undefined, "main")).toEqual([
       "   Why:          Used in 3 of the 3 docs where this comes up.",
     ]);
+    // A chosen term replaces the counts, and the line about where they came from.
+    expect(
+      checkWhyMessages(
+        {
+          ...verdict,
+          scope: { kind: "repo", reason: "too-few-docs-in-doc-type" },
+          teamChoice: "a",
+        },
+        "a",
+        "guides",
+        "main",
+      ),
+    ).toEqual(["   Why:          Your team chose this term."]);
   });
 
   it("words a check with one value and a check with none", () => {

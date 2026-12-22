@@ -5,6 +5,7 @@ import type { Recency } from "../indexer/recency-model.js";
 import type { NearMatch } from "../templates/template-types.js";
 import type { CheckVerdict } from "./check-model.js";
 import { TEMPLATE_REWRITE_CHECK } from "../templates/template-types.js";
+import { groupForDimension } from "../terms/chosen-term.js";
 import {
   DEFAULT_LEVEL_CUTOFFS,
   DISMISSALS_TO_HIDE,
@@ -100,24 +101,6 @@ function recencyScore(winnerShare: number, rawShare: number): number {
   return clamp01(0.5 + (winnerShare - rawShare) * RECENCY_TREND_SCALE);
 }
 
-/** The group a word-check dimension belongs to, by the names the word extractors write. */
-function findGroup(
-  dimension: string,
-  groups: readonly VariantGroup[],
-): VariantGroup | undefined {
-  return groups.find((group) => {
-    const base = "term." + group.id;
-    if (group.kind === "synonym") {
-      return (
-        dimension === base ||
-        dimension === base + ".before-noun" ||
-        dimension === base + ".elsewhere"
-      );
-    }
-    return dimension === base + ".verb" || dimension === base + ".noun";
-  });
-}
-
 /** True when the direction sits between two of the group's current variants. */
 function isCurrentDirection(
   direction: SwapDirection,
@@ -191,7 +174,7 @@ function historyEvidence(
   if (context.groupSwaps === undefined) {
     return undefined;
   }
-  const group = findGroup(verdict.dimension, context.groups);
+  const group = groupForDimension(verdict.dimension, context.groups);
   if (group === undefined) {
     return undefined;
   }
@@ -256,13 +239,18 @@ function build(
 }
 
 /**
- * How sure Tulis is about one flag. The verdict must be a convention (a flag
- * only exists then); anything else is a programming mistake and throws.
+ * How sure Tulis is about one flag. The verdict must be a convention or hold
+ * the team's chosen term (a flag only exists then); anything else is a
+ * programming mistake and throws.
  */
 export function scoreVerdict(
   verdict: CheckVerdict,
   context: ConfidenceContext,
 ): Confidence {
+  // The team decided this, so neither the counts nor dismissals weigh in.
+  if (verdict.teamChoice !== undefined) {
+    return { score: 1, level: "strong", inputs: [] };
+  }
   const decision = verdict.decision;
   const winner = decision.winner;
   if (decision.status !== "convention" || winner === undefined) {

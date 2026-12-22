@@ -2,6 +2,8 @@ import { statSync } from "node:fs";
 import { resolve } from "node:path";
 import {
   GitCommandError,
+  TeamFileUseError,
+  VARIANTS_FILE,
   createGitRunner,
   findGit,
   loadConfig,
@@ -16,7 +18,10 @@ import {
 } from "@tulis/pena";
 import type { CliIo } from "./cli-io.js";
 import { MissingFolderError, NotGitRepoError } from "./error-message.js";
-import { unmatchedDisabledMessage } from "./messages.js";
+import {
+  unmatchedDisabledMessage,
+  unusedPreferenceMessage,
+} from "./messages.js";
 
 /** git's exit code for "not a git repository". */
 const NOT_A_REPO_EXIT_CODE = 128;
@@ -112,6 +117,12 @@ async function openRepoAt(
   const loadedVariants = await loadVariants(root);
   const seeds = await loadSeedGroups();
   const resolved = resolveVariantGroups(seeds, loadedVariants.variants);
+  if (
+    resolved.preferenceErrors.length > 0 &&
+    !loadedVariants.fromNewerVersion
+  ) {
+    throw new TeamFileUseError(VARIANTS_FILE, resolved.preferenceErrors);
+  }
 
   return {
     root,
@@ -125,6 +136,7 @@ async function openRepoAt(
       ...loadedConfig.warnings,
       ...loadedVariants.warnings,
       ...resolved.unmatchedDisabled.map((id) => unmatchedDisabledMessage(id)),
+      ...resolved.unusedPreferences.map((id) => unusedPreferenceMessage(id)),
     ],
   };
 }

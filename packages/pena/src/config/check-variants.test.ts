@@ -91,6 +91,7 @@ describe("the example file", () => {
       ],
       disabled: ["login-form"],
       rejected: [{ variants: ["open", "close"] }],
+      seedPreferences: [],
     });
     expect(Object.isFrozen(result.variants)).toBe(true);
     expect(Object.isFrozen(result.variants.groups)).toBe(true);
@@ -574,5 +575,235 @@ describe("rejectedKey", () => {
   it("different words give different keys", () => {
     expect(rejectedKey(["a", "b"])).not.toBe(rejectedKey(["a", "c"]));
     expect(rejectedKey(["a b", "c"])).not.toBe(rejectedKey(["a", "b c"]));
+  });
+});
+
+describe("preferred", () => {
+  const PROJECT = {
+    id: "project",
+    kind: "synonym",
+    variants: ["Work  Space", "project"],
+  };
+  const NOT_LISTED =
+    "groups[1].preferred must be one of the words in groups[1].variants.";
+
+  it("takes the spelling from the list", () => {
+    const result = groups({ ...PROJECT, preferred: "  work space " });
+    expect(result.errors).toEqual([]);
+    expect(result.warnings).toEqual([]);
+    expect(result.variants.groups[0]).toEqual({
+      ...PROJECT,
+      source: "team",
+      preferred: "Work  Space",
+    });
+    expect(Object.isFrozen(result.variants.groups[0])).toBe(true);
+  });
+
+  it.each([
+    ["left out", PROJECT],
+    ["empty", { ...PROJECT, preferred: null }],
+  ])("leaves the property off when %s", (_name, entry) => {
+    const result = groups(entry);
+    expect(result.errors).toEqual([]);
+    expect(result.variants.groups[0]).not.toHaveProperty("preferred");
+  });
+
+  it("refuses a word that is not in the list, with key and line", () => {
+    const result = run(
+      { version: 1, groups: [{ ...PROJECT, preferred: "folder" }] },
+      { "groups.0.preferred": 7 },
+    );
+    expect(onlyError(result)).toEqual({
+      key: "groups[1].preferred",
+      line: 7,
+      message: NOT_LISTED,
+    });
+    expect(result.variants.groups).toEqual([]);
+  });
+
+  it("adds no second error when the list is wrong", () => {
+    const issue = onlyError(
+      groups({ ...PROJECT, variants: ["one"], preferred: "folder" }),
+    );
+    expect(issue.key).toBe("groups[1].variants");
+  });
+
+  it("adds no second error when the kind is missing", () => {
+    const issue = onlyError(
+      groups({ id: "x", variants: ["a", "b"], preferred: "c" }),
+    );
+    expect(issue.message).toBe(
+      'groups[1] needs a kind: "synonym" or "verb-noun".',
+    );
+  });
+
+  it("is refused on a verb and noun group, with key and line", () => {
+    const result = run(
+      {
+        version: 1,
+        groups: [
+          {
+            id: "form",
+            kind: "verb-noun",
+            noun: "login",
+            verb: "log in",
+            preferred: "login",
+          },
+        ],
+      },
+      { "groups.0.preferred": 9 },
+    );
+    expect(onlyError(result)).toEqual({
+      key: "groups[1].preferred",
+      line: 9,
+      message: 'groups[1].preferred is only for the "synonym" kind.',
+    });
+  });
+
+  it("keeps a short form apart from a full group in the same file", () => {
+    const result = run(
+      {
+        version: 1,
+        groups: [
+          { ...PROJECT, preferred: "project" },
+          { id: "dropdown", preferred: " Drop Down ", source: "discovered" },
+        ],
+      },
+      { "groups.1.preferred": 8 },
+    );
+    expect(result.errors).toEqual([]);
+    expect(result.warnings).toEqual([]);
+    expect(result.variants.groups.map((group) => group.id)).toEqual([
+      "project",
+    ]);
+    expect(result.variants.disabled).toEqual([]);
+    expect(result.variants.seedPreferences).toEqual([
+      {
+        id: "dropdown",
+        preferred: "Drop Down",
+        key: "groups[2].preferred",
+        line: 8,
+      },
+    ]);
+    expect(Object.isFrozen(result.variants.seedPreferences)).toBe(true);
+    expect(Object.isFrozen(result.variants.seedPreferences[0])).toBe(true);
+  });
+
+  it("treats empty group keys as not set in a short form", () => {
+    const result = groups({
+      id: "dropdown",
+      kind: null,
+      variants: null,
+      preferred: "dropdown",
+    });
+    expect(result.errors).toEqual([]);
+    expect(result.variants.seedPreferences).toHaveLength(1);
+  });
+
+  it.each(["variants", "noun", "verb"])(
+    "needs a kind when %s is set",
+    (name) => {
+      const value = name === "variants" ? ["a", "b"] : "a";
+      const result = groups({ id: "x", preferred: "a", [name]: value });
+      expect(result.errors.map((issue) => issue.message)).toContain(
+        'groups[1] needs a kind: "synonym" or "verb-noun".',
+      );
+      expect(result.variants.seedPreferences).toEqual([]);
+    },
+  );
+
+  it("needs a kind when preferred is empty", () => {
+    const issue = onlyError(groups({ id: "x", preferred: null }));
+    expect(issue.message).toBe(
+      'groups[1] needs a kind: "synonym" or "verb-noun".',
+    );
+  });
+
+  it("checks the id of a short form", () => {
+    const issue = onlyError(groups({ preferred: "a" }));
+    expect(issue.message).toBe("groups[1] needs an id.");
+  });
+
+  it("checks the source of a short form", () => {
+    const result = groups({ id: "x", preferred: "a", source: "other" });
+    expect(onlyError(result).key).toBe("groups[1].source");
+    expect(result.variants.seedPreferences).toEqual([]);
+  });
+
+  it.each([
+    [
+      { ...PROJECT, id: "dropdown" },
+      { id: "dropdown", preferred: "a" },
+    ],
+    [
+      { id: "dropdown", preferred: "a" },
+      { ...PROJECT, id: "dropdown" },
+    ],
+  ])("refuses an id used twice", (first, second) => {
+    const issue = onlyError(groups(first, second));
+    expect(issue.key).toBe("groups[2].id");
+    expect(issue.message).toContain("already used by groups[1]");
+  });
+
+  it("only switches the group off when enabled is false", () => {
+    for (const entry of [
+      { id: "x", enabled: false, preferred: "a" },
+      { ...PROJECT, id: "x", enabled: false, preferred: "PROJECT" },
+      { id: "x", enabled: false, kind: "verb-noun", preferred: "a" },
+    ]) {
+      const result = groups(entry);
+      expect(result.errors).toEqual([]);
+      expect(result.variants.disabled).toEqual(["x"]);
+      expect(result.variants.groups).toEqual([]);
+      expect(result.variants.seedPreferences).toEqual([]);
+    }
+  });
+
+  it("still checks the word when enabled is false", () => {
+    expect(
+      onlyError(groups({ id: "x", enabled: false, preferred: 3 })).message,
+    ).toBe(`groups[1].preferred ${WORD_TEXT}`);
+    expect(
+      onlyError(
+        groups({
+          id: "x",
+          enabled: false,
+          variants: ["a", "b"],
+          preferred: "c",
+        }),
+      ).message,
+    ).toBe(NOT_LISTED);
+  });
+
+  it.each([
+    ["a control character", `a${String.fromCodePoint(0x1b)}b`],
+    ["a text-direction character", `a${String.fromCodePoint(0x202e)}b`],
+    ["too many characters", "z".repeat(101)],
+    ["a number", 5],
+    ["only spaces", "   "],
+  ])("refuses %s without repeating it", (_name, preferred) => {
+    for (const entry of [
+      { id: "x", preferred },
+      { ...PROJECT, preferred },
+    ]) {
+      const result = groups(entry);
+      expect(onlyError(result).message).toBe(
+        `groups[1].preferred ${WORD_TEXT}`,
+      );
+      expect(result.variants.seedPreferences).toEqual([]);
+      expect(result.variants.groups).toEqual([]);
+    }
+  });
+
+  it("treats names like __proto__ and constructor as plain text", () => {
+    expect(onlyError(groups({ id: "__proto__", preferred: "a" })).key).toBe(
+      "groups[1].id",
+    );
+    const result = groups({ id: "constructor", preferred: "__proto__" });
+    expect(result.errors).toEqual([]);
+    expect(result.variants.seedPreferences[0]?.preferred).toBe("__proto__");
+    expect(
+      onlyError(groups({ ...PROJECT, preferred: "constructor" })).message,
+    ).toBe(NOT_LISTED);
   });
 });

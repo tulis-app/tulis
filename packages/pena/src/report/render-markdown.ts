@@ -18,6 +18,8 @@ import type {
   ReportDimension,
   ReportDocType,
   ReportValue,
+  TeamTerm,
+  TeamTermPlace,
 } from "./report-model.js";
 
 /** Most doc type rows in the table. */
@@ -183,6 +185,33 @@ function assignedBy(
 const NO_WORD_GROUPS =
   "No wording checks yet. They arrive with Tulis's built-in list of word groups.";
 
+/** Where in a sentence a check applies, for a group with two habits. */
+function placeName(place: TeamTermPlace): string | undefined {
+  if (place.dimension.endsWith(".before-noun")) return "before a noun";
+  return place.dimension.endsWith(".elsewhere") ? "elsewhere" : undefined;
+}
+
+function usedIn(place: TeamTermPlace): string {
+  return `used in ${formatCount(place.termDocs)} of the ${plural(place.docs, "doc")} where this comes up`;
+}
+
+function teamTermLine(term: TeamTerm): string {
+  const name = escapeMarkdownText(term.term);
+  if (term.settled) {
+    return `- ${name}: your docs follow this now. You can remove its "preferred" line from .tulis/variants.yaml.`;
+  }
+  const [first, second] = term.places.filter((place) => place.docs > 0);
+  if (first === undefined) {
+    return `- ${name}: none of your docs use this or the words it replaces yet.`;
+  }
+  const where = placeName(first);
+  if (second !== undefined) {
+    return `- ${name}: ${where ?? ""}, ${usedIn(first)}; ${placeName(second) ?? ""}, used in ${formatCount(second.termDocs)} of ${formatCount(second.docs)}.`;
+  }
+  const bracket = where === undefined ? "" : ` (${where})`;
+  return `- ${name}${bracket}: ${usedIn(first)}.`;
+}
+
 function categorySections(report: HouseStyleReport): string[] {
   const blocks: string[] = [];
   const hasTerms = report.repo.dimensions.some(
@@ -190,23 +219,31 @@ function categorySections(report: HouseStyleReport): string[] {
   );
   let tooFew = 0;
   for (const category of CATEGORY_ORDER) {
+    // Checks with a chosen term are listed on their own, not in the tables.
     const dimensions = report.repo.dimensions.filter(
-      (d) => categoryOf(d.dimension) === category,
+      (d) => categoryOf(d.dimension) === category && d.teamChoice === undefined,
     );
     const decided = dimensions.filter((d) => d.status !== "too-few-docs");
     tooFew += dimensions.length - decided.length;
-    if (category === "terminology" && !hasTerms) {
+    const teamTerms = category === "terminology" ? report.teamTerms : [];
+    if (category === "terminology" && !hasTerms && teamTerms.length === 0) {
       blocks.push(`## ${categoryTitle(category)}`, NO_WORD_GROUPS);
       continue;
     }
-    if (decided.length === 0) continue;
-    blocks.push(
-      `## ${categoryTitle(category)}`,
-      conventionTable(decided, report.settings.threshold),
-    );
+    if (decided.length === 0 && teamTerms.length === 0) continue;
+    blocks.push(`## ${categoryTitle(category)}`);
+    if (decided.length > 0) {
+      blocks.push(conventionTable(decided, report.settings.threshold));
+    }
     for (const d of decided) {
       const sentence = REPORT_ONLY_SENTENCES.get(d.dimension);
       if (sentence !== undefined) blocks.push(sentence);
+    }
+    if (teamTerms.length > 0) {
+      blocks.push(
+        "Terms your team chose:",
+        teamTerms.map(teamTermLine).join("\n"),
+      );
     }
   }
   if (tooFew > 0) {

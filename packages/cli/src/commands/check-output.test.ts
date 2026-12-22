@@ -705,6 +705,7 @@ describe("renderCheckJson", () => {
           name: "Wording: Sign in",
           found: "login",
           expected: "log in",
+          teamChoice: null,
           confidence: 0.5,
           level: "hint",
           dismissals: 0,
@@ -1006,6 +1007,7 @@ describe("renderCheckJson for a rewrite", () => {
         name: "Common sentence pattern",
         found: "login to the SAP portal to begin",
         expected: "To begin, log in to the SAP portal.",
+        teamChoice: null,
         confidence: 0.5,
         level: "hint",
         dismissals: 0,
@@ -1026,6 +1028,7 @@ describe("renderCheckJson for a rewrite", () => {
       "name",
       "found",
       "expected",
+      "teamChoice",
       "confidence",
       "level",
       "dismissals",
@@ -1119,8 +1122,9 @@ describe("how sure in the output", () => {
     for (const entry of [word, rewrite]) {
       const keys = Object.keys(entry ?? {});
       const at = keys.indexOf("expected");
-      expect(keys.slice(at, at + 4)).toEqual([
+      expect(keys.slice(at, at + 5)).toEqual([
         "expected",
+        "teamChoice",
         "confidence",
         "level",
         "dismissals",
@@ -1157,5 +1161,58 @@ describe("how sure in the output", () => {
     expect((JSON.parse(json) as { schemaVersion: number }).schemaVersion).toBe(
       1,
     );
+  });
+});
+
+describe("a term the team chose", () => {
+  const STRONG: Confidence = { score: 1, level: "strong", inputs: [] };
+
+  function chosenFlag(evidence: readonly EvidenceLine[] = []): ReportedFlag {
+    const reported = signInFlag(
+      { kind: "repo", reason: "too-few-docs-in-doc-type" },
+      evidence,
+    );
+    if (reported.kind !== "check") throw new Error("expected a check flag");
+    return {
+      ...reported,
+      flag: {
+        ...reported.flag,
+        verdict: { ...reported.flag.verdict, teamChoice: "log in" },
+        confidence: STRONG,
+      },
+    };
+  }
+
+  const textOf = (flags: readonly ReportedFlag[]): string =>
+    renderCheckText(run(checked({ flags })));
+
+  it("says why in one line and leaves out the examples when there are none", () => {
+    const text = textOf([chosenFlag()]);
+    expect(text).toContain(
+      [
+        '   House style:  "log in"',
+        "   How sure:     Strong",
+        "   Why:          Your team chose this term.",
+        "   Check name: term.sign-in",
+      ].join("\n"),
+    );
+    expect(text).not.toContain("Used in");
+    expect(text).not.toContain("Too few");
+  });
+
+  it("shows examples of the chosen term as usual", () => {
+    const text = textOf([chosenFlag(TWO_EXAMPLES)]);
+    expect(text).toContain("Examples from your docs");
+    expect(text).toContain("docs/admin/users.md, line 8");
+  });
+
+  it("gives the term in JSON after expected, and null otherwise", () => {
+    const json = renderCheckJson(
+      run(checked({ flags: [chosenFlag(), signInFlag()] })),
+      { tulisVersion: "1" },
+    );
+    expect(json).toMatch(/"expected": "log in",\s+"teamChoice": "log in",/);
+    expect(json).toMatch(/"expected": "log in",\s+"teamChoice": null,/);
+    expect(json).toContain('"login": 6');
   });
 });

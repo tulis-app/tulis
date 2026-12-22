@@ -24,12 +24,14 @@ export interface CheckVerdict {
   readonly scope: CountsScope;
   /** decideDimension on the chosen counts, so report and checker agree. */
   readonly decision: ReportDimension;
+  /** The term the team chose for this check. It wins whatever `decision` says; `decision` still holds what the counts say. Absent when the counts decide. */
+  readonly teamChoice?: string;
 }
 
-/** A writer's choice that differs from a clear winner. */
+/** A writer's choice that differs from a clear winner or from the team's chosen term. */
 export interface CheckFlag {
   readonly observation: Observation;
-  /** Equal to verdict.decision.winner, never the observation's value. */
+  /** The team's chosen term when `verdict.teamChoice` is set, otherwise `verdict.decision.winner`; never the observation's value. */
   readonly winner: string;
   readonly verdict: CheckVerdict;
   /** How sure Tulis is about this flag. */
