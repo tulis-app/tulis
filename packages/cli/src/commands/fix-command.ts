@@ -67,7 +67,7 @@ export async function runFixCommand(
 
   const scopeIsFile = options.scope === "file";
   const plan = planPageFixes(page, read.text);
-  const count = plan.edits.length;
+  const count = plan.fixed;
   const tail = (): string[] => {
     const left = fixLeftMessage(plan.left, options.file, scopeIsFile);
     return [

@@ -1,10 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { TEMPLATE_REWRITE_CHECK } from "../checker/check-model.js";
 import {
+  flagOf,
   outcomeOf,
   rewriteOf,
   wordFlag,
 } from "../test-support/fix-fixtures.js";
+import { applyFixEdits } from "./apply-fix-edits.js";
 import { planPageFixes } from "./plan-page-fixes.js";
 
 const BOM = String.fromCodePoint(0xfeff);
@@ -30,6 +32,7 @@ describe("planPageFixes", () => {
           checkId: "term.sign-in",
         },
       ],
+      fixed: 1,
       left: 0,
     });
   });
@@ -44,6 +47,7 @@ describe("planPageFixes", () => {
       text,
     );
     expect(plan.edits.map((x) => x.text)).toEqual(["A", "B"]);
+    expect(plan.fixed).toBe(2);
     expect(plan.left).toBe(0);
   });
 
@@ -73,6 +77,7 @@ describe("planPageFixes", () => {
           checkId: TEMPLATE_REWRITE_CHECK,
         },
       ],
+      fixed: 1,
       left: 0,
     });
   });
@@ -90,6 +95,7 @@ describe("planPageFixes", () => {
     );
     expect(plan.edits).toHaveLength(1);
     expect(plan.edits[0]?.checkId).toBe(TEMPLATE_REWRITE_CHECK);
+    expect(plan.fixed).toBe(1);
     expect(plan.left).toBe(0);
   });
 
@@ -105,6 +111,7 @@ describe("planPageFixes", () => {
       text + "padding padding",
     );
     expect(plan.edits).toHaveLength(1);
+    expect(plan.fixed).toBe(1);
     expect(plan.left).toBe(1);
   });
 
@@ -132,7 +139,7 @@ describe("planPageFixes", () => {
       },
       text,
     );
-    expect(plan).toEqual({ edits: [], left: 1 });
+    expect(plan).toEqual({ edits: [], fixed: 0, left: 1 });
   });
 
   it("leaves a rewrite whose text does not match the source", () => {
@@ -144,7 +151,7 @@ describe("planPageFixes", () => {
       },
       text,
     );
-    expect(plan).toEqual({ edits: [], left: 1 });
+    expect(plan).toEqual({ edits: [], fixed: 0, left: 1 });
   });
 
   it("leaves a rewrite that overlaps an earlier accepted rewrite", () => {
@@ -172,7 +179,7 @@ describe("planPageFixes", () => {
       },
       text,
     );
-    expect(plan).toEqual({ edits: [], left: 1 });
+    expect(plan).toEqual({ edits: [], fixed: 0, left: 1 });
   });
 
   it("leaves a suggestion equal to the source text", () => {
@@ -181,7 +188,7 @@ describe("planPageFixes", () => {
       { outcome: outcomeOf([wordFlag(0, 7, "sign in")]), rewrites: [] },
       text,
     );
-    expect(plan).toEqual({ edits: [], left: 1 });
+    expect(plan).toEqual({ edits: [], fixed: 0, left: 1 });
   });
 
   it("reads offsets after a byte order mark", () => {
@@ -190,7 +197,7 @@ describe("planPageFixes", () => {
       { outcome: outcomeOf([wordFlag(7, 13, "log in")]), rewrites: [] },
       text,
     );
-    expect(same).toEqual({ edits: [], left: 1 });
+    expect(same).toEqual({ edits: [], fixed: 0, left: 1 });
     const other = planPageFixes(
       { outcome: outcomeOf([wordFlag(7, 13, "sign in")]), rewrites: [] },
       text,
@@ -251,7 +258,7 @@ describe("planPageFixes", () => {
       },
       text,
     );
-    expect(plan).toEqual({ edits: [], left: 6 });
+    expect(plan).toEqual({ edits: [], fixed: 0, left: 6 });
   });
 
   it("leaves a rewrite whose sentence has a lone carriage return", () => {
@@ -263,7 +270,7 @@ describe("planPageFixes", () => {
       },
       text,
     );
-    expect(plan).toEqual({ edits: [], left: 1 });
+    expect(plan).toEqual({ edits: [], fixed: 0, left: 1 });
   });
 
   it("fixes a rewrite that starts where the one before it ends", () => {
@@ -345,5 +352,469 @@ describe("planPageFixes", () => {
       text,
     );
     expect(plan.edits.map((x) => x.text)).toEqual(["sign in", "R"]);
+  });
+
+  describe("fixes that change a few characters", () => {
+    const FENCE = "code.fence";
+    const PROMPT = "code.shell-prompt";
+    const LANG = "code.lang-name.shell";
+
+    /** The range of `needle` in `text`, proven by slicing it back. */
+    function rangeOf(text: string, needle: string): [number, number] {
+      const start = text.indexOf(needle);
+      expect(start).toBeGreaterThanOrEqual(0);
+      expect(text.slice(start, start + needle.length)).toBe(needle);
+      return [start, start + needle.length];
+    }
+
+    const BLOCK = "```sh\n$ ls\n```\n";
+
+    it("fixes a language name and a prompt on one block, though the ranges overlap", () => {
+      const [s, e] = rangeOf(BLOCK, "```sh\n$ ls\n```");
+      const plan = planPageFixes(
+        {
+          outcome: outcomeOf([
+            flagOf(PROMPT, "dollar", "none", s, e),
+            flagOf(LANG, "sh", "shell", s, e),
+          ]),
+          rewrites: [],
+        },
+        BLOCK,
+      );
+      expect(plan.edits.map((x) => x.checkId)).toEqual([LANG, PROMPT]);
+      expect(applyFixEdits(BLOCK, plan.edits)).toBe("```shell\nls\n```\n");
+      expect(plan.fixed).toBe(2);
+      expect(plan.left).toBe(0);
+    });
+
+    it("counts one fixed flag for a fix with many edits", () => {
+      const text = "```sh\n$ a\n$ b\n$ c\n```\n";
+      const [s, e] = rangeOf(text, "```sh\n$ a\n$ b\n$ c\n```");
+      const plan = planPageFixes(
+        {
+          outcome: outcomeOf([flagOf(PROMPT, "dollar", "none", s, e)]),
+          rewrites: [],
+        },
+        text,
+      );
+      expect(plan.edits).toHaveLength(3);
+      expect(plan.fixed).toBe(1);
+      expect(plan.left).toBe(0);
+    });
+
+    it("keeps edits sorted when flags come in another order", () => {
+      const text = `${BLOCK}\nlog in\n\n~~~sh\nls\n~~~\n`;
+      const [bs, be] = rangeOf(text, "~~~sh\nls\n~~~");
+      const [ws, we] = rangeOf(text, "log in");
+      const plan = planPageFixes(
+        {
+          outcome: outcomeOf([
+            flagOf(FENCE, "tildes", "backticks", bs, be),
+            wordFlag(ws, we, "sign in"),
+          ]),
+          rewrites: [],
+        },
+        text,
+      );
+      const starts = plan.edits.map((x) => x.range.start);
+      expect(starts).toEqual([...starts].sort((a, b) => a - b));
+      expect(plan.edits).toHaveLength(3);
+      expect(plan.fixed).toBe(2);
+    });
+
+    it("leaves a flag that no fix handles and counts it", () => {
+      const [s, e] = rangeOf(BLOCK, "ls");
+      const plan = planPageFixes(
+        {
+          outcome: outcomeOf([flagOf("heading.case.h2plus", "a", "b", s, e)]),
+          rewrites: [],
+        },
+        BLOCK,
+      );
+      expect(plan).toEqual({ edits: [], fixed: 0, left: 1 });
+    });
+
+    it("leaves a flag whose range is outside the page", () => {
+      const plan = planPageFixes(
+        {
+          outcome: outcomeOf([flagOf(FENCE, "backticks", "tildes", 0, 999)]),
+          rewrites: [],
+        },
+        BLOCK,
+      );
+      expect(plan).toEqual({ edits: [], fixed: 0, left: 1 });
+    });
+
+    it("leaves a small fix that overlaps a rewrite", () => {
+      const text = "```sh\n$ ls\n```\n";
+      const [s, e] = rangeOf(text, "```sh\n$ ls\n```");
+      const [rs, re] = rangeOf(text, "$ ls");
+      const plan = planPageFixes(
+        {
+          outcome: outcomeOf([flagOf(PROMPT, "dollar", "none", s, e)]),
+          rewrites: [rewriteOf(rs, re, "$ ls", "$ ls -a")],
+        },
+        text,
+      );
+      expect(plan.edits.map((x) => x.checkId)).toEqual([
+        TEMPLATE_REWRITE_CHECK,
+      ]);
+      expect(plan.fixed).toBe(1);
+      expect(plan.left).toBe(1);
+    });
+
+    it("leaves a whole flag when one of its edits overlaps a word edit", () => {
+      const text = "```sh\n$ ls\n$ pwd\n```\n";
+      const [s, e] = rangeOf(text, "```sh\n$ ls\n$ pwd\n```");
+      const [ws, we] = rangeOf(text, "$ pwd");
+      const plan = planPageFixes(
+        {
+          outcome: outcomeOf([
+            flagOf(PROMPT, "dollar", "none", s, e),
+            wordFlag(ws, we, "pwd"),
+          ]),
+          rewrites: [],
+        },
+        text,
+      );
+      expect(plan.edits).toHaveLength(1);
+      expect(plan.edits[0]?.checkId).toBe("term.sign-in");
+      expect(plan.fixed).toBe(1);
+      expect(plan.left).toBe(1);
+    });
+
+    it("fixes two flags whose edits only touch", () => {
+      // The language name edit ends where the other edit starts.
+      const text = "```sh\nls\n```\n";
+      const [s, e] = rangeOf(text, "```sh\nls\n```");
+      const [ws, we] = rangeOf(text, "sh");
+      const plan = planPageFixes(
+        {
+          outcome: outcomeOf([
+            flagOf(LANG, "sh", "shell", s, e),
+            wordFlag(we, we + 1, "X"),
+          ]),
+          rewrites: [],
+        },
+        text,
+      );
+      expect(ws).toBe(3);
+      expect(plan.edits).toHaveLength(2);
+      expect(plan.left).toBe(0);
+    });
+
+    describe("insertions", () => {
+      // The prompt flag adds `$ ` before "ls" and before "pwd".
+      const text = "```sh\nls\npwd\n```\n";
+      const [s, e] = rangeOf(text, "```sh\nls\npwd\n```");
+      const [ls, le] = rangeOf(text, "ls");
+      const addPrompt = flagOf(PROMPT, "none", "dollar", s, e);
+
+      it("accepts an insertion at the end of an accepted edit", () => {
+        const plan = planPageFixes(
+          {
+            outcome: outcomeOf([addPrompt, wordFlag(ls - 2, ls, "x")]),
+            rewrites: [],
+          },
+          text,
+        );
+        expect(plan.edits.map((x) => x.range.start)).toEqual([
+          ls - 2,
+          ls,
+          le + 1,
+        ]);
+        expect(plan.fixed).toBe(2);
+        expect(plan.left).toBe(0);
+      });
+
+      it("leaves an insertion at the start of an accepted edit", () => {
+        const plan = planPageFixes(
+          {
+            outcome: outcomeOf([addPrompt, wordFlag(ls, le, "x")]),
+            rewrites: [],
+          },
+          text,
+        );
+        expect(plan.edits.map((x) => x.text)).toEqual(["x"]);
+        expect(plan.fixed).toBe(1);
+        expect(plan.left).toBe(1);
+      });
+
+      it("leaves an insertion inside an accepted edit", () => {
+        const plan = planPageFixes(
+          {
+            outcome: outcomeOf([addPrompt, wordFlag(ls - 1, le, "x")]),
+            rewrites: [],
+          },
+          text,
+        );
+        expect(plan.fixed).toBe(1);
+        expect(plan.left).toBe(1);
+      });
+
+      it("leaves a flag whose insertion is at the same point as another", () => {
+        const second = flagOf(PROMPT, "none", "dollar", s, e);
+        const plan = planPageFixes(
+          { outcome: outcomeOf([addPrompt, second]), rewrites: [] },
+          text,
+        );
+        expect(plan.edits).toHaveLength(2);
+        expect(plan.fixed).toBe(1);
+        expect(plan.left).toBe(1);
+      });
+    });
+  });
+
+  describe("with stand-in fixes", () => {
+    afterEach(() => {
+      vi.doUnmock("./flag-fixes.js");
+      vi.resetModules();
+    });
+
+    /** The planner, with flagFixEdits answering from a list by check ID. */
+    async function plannerWith(
+      answers: Record<string, readonly [number, number][]>,
+    ): Promise<typeof planPageFixes> {
+      vi.resetModules();
+      vi.doMock("./flag-fixes.js", () => ({
+        flagFixEdits: (flag: { observation: { dimension: string } }) =>
+          (answers[flag.observation.dimension] ?? []).map(([start, end]) => ({
+            range: { start, end },
+            text: "Z",
+            checkId: flag.observation.dimension,
+          })),
+      }));
+      return (await import("./plan-page-fixes.js")).planPageFixes;
+    }
+
+    const text = "0123456789abcdef\n";
+
+    it("leaves a replacement that starts at an accepted insertion", async () => {
+      const plan = await plannerWith({
+        "a.first": [[5, 5]],
+        "b.second": [[5, 8]],
+      });
+      const result = plan(
+        {
+          outcome: outcomeOf([
+            flagOf("a.first", "x", "y", 1, 2),
+            flagOf("b.second", "x", "y", 3, 4),
+          ]),
+          rewrites: [],
+        },
+        text,
+      );
+      expect(result.edits.map((x) => x.checkId)).toEqual(["a.first"]);
+      expect(result.left).toBe(1);
+    });
+
+    it("accepts a replacement that starts where an accepted insertion is not", async () => {
+      const plan = await plannerWith({
+        "a.first": [[5, 5]],
+        "b.second": [[6, 8]],
+      });
+      const result = plan(
+        {
+          outcome: outcomeOf([
+            flagOf("a.first", "x", "y", 1, 2),
+            flagOf("b.second", "x", "y", 3, 4),
+          ]),
+          rewrites: [],
+        },
+        text,
+      );
+      expect(result.edits.map((x) => x.range.start)).toEqual([5, 6]);
+      expect(result.left).toBe(0);
+    });
+
+    it("leaves a replacement that covers an accepted insertion", async () => {
+      const plan = await plannerWith({
+        "a.first": [[5, 5]],
+        "b.second": [[3, 8]],
+      });
+      const result = plan(
+        {
+          outcome: outcomeOf([
+            flagOf("a.first", "x", "y", 1, 2),
+            flagOf("b.second", "x", "y", 3, 4),
+          ]),
+          rewrites: [],
+        },
+        text,
+      );
+      expect(result.edits.map((x) => x.checkId)).toEqual(["a.first"]);
+      expect(result.left).toBe(1);
+    });
+
+    it("tries flags in page order, then end, then check ID", async () => {
+      const plan = await plannerWith({
+        "c.third": [[2, 4]],
+        "a.first": [[3, 6]],
+        "b.second": [[3, 9]],
+      });
+      const result = plan(
+        {
+          outcome: outcomeOf([
+            flagOf("c.third", "x", "y", 1, 4),
+            flagOf("b.second", "x", "y", 0, 5),
+            flagOf("a.first", "x", "y", 0, 5),
+          ]),
+          rewrites: [],
+        },
+        text,
+      );
+      expect(result.edits.map((x) => x.checkId)).toEqual(["a.first"]);
+      expect(result.left).toBe(2);
+    });
+
+    it("tries a flag that ends sooner before one that ends later", async () => {
+      const plan = await plannerWith({
+        "b.short": [[3, 6]],
+        "a.long": [[3, 9]],
+      });
+      const result = plan(
+        {
+          outcome: outcomeOf([
+            flagOf("a.long", "x", "y", 0, 9),
+            flagOf("b.short", "x", "y", 0, 5),
+          ]),
+          rewrites: [],
+        },
+        text,
+      );
+      expect(result.edits.map((x) => x.checkId)).toEqual(["b.short"]);
+    });
+
+    it("leaves a replacement that ends at an accepted insertion's point only when it covers it", async () => {
+      const plan = await plannerWith({
+        "a.first": [[5, 5]],
+        "b.second": [[3, 5]],
+        "c.third": [[4, 6]],
+      });
+      const result = plan(
+        {
+          outcome: outcomeOf([
+            flagOf("a.first", "x", "y", 1, 2),
+            flagOf("b.second", "x", "y", 3, 4),
+            flagOf("c.third", "x", "y", 4, 5),
+          ]),
+          rewrites: [],
+        },
+        text,
+      );
+      expect(result.edits.map((x) => x.checkId)).toEqual([
+        "b.second",
+        "a.first",
+      ]);
+      expect(result.left).toBe(1);
+    });
+
+    it("leaves a long replacement that spans several accepted edits", async () => {
+      const plan = await plannerWith({
+        "a.one": [[2, 3]],
+        "b.two": [[5, 5]],
+        "c.three": [[7, 9]],
+        "d.long": [[1, 12]],
+        "e.after": [[12, 13]],
+      });
+      const result = plan(
+        {
+          outcome: outcomeOf([
+            flagOf("a.one", "x", "y", 0, 1),
+            flagOf("b.two", "x", "y", 1, 2),
+            flagOf("c.three", "x", "y", 2, 3),
+            flagOf("d.long", "x", "y", 3, 4),
+            flagOf("e.after", "x", "y", 4, 5),
+          ]),
+          rewrites: [],
+        },
+        text,
+      );
+      expect(result.edits.map((x) => x.checkId)).toEqual([
+        "a.one",
+        "b.two",
+        "c.three",
+        "e.after",
+      ]);
+      expect(result.left).toBe(1);
+    });
+
+    it("leaves a flag whose range is outside the page", async () => {
+      const plan = await plannerWith({ "a.first": [[2, 3]] });
+      const result = plan(
+        {
+          outcome: outcomeOf([flagOf("a.first", "x", "y", 1, text.length + 1)]),
+          rewrites: [],
+        },
+        text,
+      );
+      expect(result).toEqual({ edits: [], fixed: 0, left: 1 });
+    });
+
+    it("accepts exactly the flags that a plain overlap check accepts", async () => {
+      // Each point is drawn on a doubled scale: a replacement covers
+      // [2 * start, 2 * end) and an insertion covers [2 * p, 2 * p + 1), so
+      // two edits clash exactly when these intervals meet.
+      const area = (start: number, end: number): [number, number] =>
+        start === end ? [2 * start, 2 * start + 1] : [2 * start, 2 * end];
+      let seed = 12345;
+      const next = (limit: number): number => {
+        seed = (seed * 1103515245 + 12345) % 2147483648;
+        return seed % limit;
+      };
+      for (let round = 0; round < 150; round += 1) {
+        const answers: Record<string, [number, number][]> = {};
+        const flags = Array.from({ length: 8 }, (_, i) => {
+          const edits: [number, number][] = [];
+          let at = next(14);
+          for (let k = 0; k < 1 + next(2); k += 1) {
+            const length = next(3) === 0 ? 0 : 1 + next(6);
+            edits.push([at, at + length]);
+            at += length + 1 + next(3);
+          }
+          const dimension = `f${String(i)}.check`;
+          answers[dimension] = edits;
+          return flagOf(dimension, "x", "y", i, i + 1);
+        });
+        const accepted: [number, number][] = [];
+        const expected: string[] = [];
+        for (const flag of flags) {
+          const edits = answers[flag.observation.dimension] ?? [];
+          const clash = edits.some(([s, e]) =>
+            accepted.some(([as, ae]) => {
+              const [a1, a2] = area(s, e);
+              const [b1, b2] = area(as, ae);
+              return a1 < b2 && b1 < a2;
+            }),
+          );
+          if (clash) continue;
+          accepted.push(...edits);
+          expected.push(flag.observation.dimension);
+        }
+        const plan = await plannerWith(answers);
+        const result = plan(
+          { outcome: outcomeOf(flags), rewrites: [] },
+          text.repeat(3),
+        );
+        const got = new Set(result.edits.map((x) => x.checkId));
+        expect([...got].sort()).toEqual([...expected].sort());
+        expect(result.fixed).toBe(expected.length);
+        expect(result.left).toBe(flags.length - expected.length);
+        const starts = result.edits.map((x) => x.range.start);
+        expect(starts).toEqual([...starts].sort((a, b) => a - b));
+      }
+    });
+
+    it("leaves a flag whose fix has no edits", async () => {
+      const plan = await plannerWith({});
+      const result = plan(
+        {
+          outcome: outcomeOf([flagOf("a.first", "x", "y", 1, 2)]),
+          rewrites: [],
+        },
+        text,
+      );
+      expect(result).toEqual({ edits: [], fixed: 0, left: 1 });
+    });
   });
 });

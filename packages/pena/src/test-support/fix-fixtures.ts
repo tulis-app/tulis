@@ -41,6 +41,25 @@ export function wordFlag(
   };
 }
 
+/**
+ * A flag with no suggestion for any check: the page has `value`, the house
+ * style is `winner`, and the observation covers `start` to `end`.
+ */
+export function flagOf(
+  dimension: string,
+  value: string,
+  winner: string,
+  start: number,
+  end: number,
+): CheckFlag {
+  const base = wordFlag(start, end, undefined, dimension);
+  return {
+    ...base,
+    observation: { ...base.observation, value },
+    winner,
+  };
+}
+
 /** A sentence rewrite for the sentence at the range. */
 export function rewriteOf(
   start: number,

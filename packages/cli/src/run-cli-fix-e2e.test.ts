@@ -272,3 +272,251 @@ describe("tulis fix end to end", () => {
     },
   );
 });
+
+/**
+ * Prod has eight pages with the same habits: a `shell` language name, fences
+ * made of backticks, no `$ ` prompts, steps that end with a period, headings
+ * without a colon, bold labels and `**Note:**` notes. The work branch adds
+ * `PAGE` with the given bytes.
+ */
+async function repoWithHabits(page: string): Promise<TestRepo> {
+  const repo = await createTestRepo();
+  repos.push(repo);
+  const files: Record<string, string> = {};
+  for (let i = 1; i <= 8; i++) {
+    files[`docs/guides/guide-${String(i)}.md`] = [
+      "# Set up the agent",
+      "",
+      "## Next steps",
+      "",
+      "> **Note:** Back up your data.",
+      "",
+      "1. Open the **Settings** menu.",
+      "2. Select **Save** in the menu.",
+      "",
+      "```shell",
+      "npm install",
+      "npm test",
+      "```",
+      "",
+      `Then read part ${"x".repeat(i)} of the guide.`,
+      "",
+    ].join("\n");
+  }
+  await repo.commit({
+    message: "prod docs",
+    files,
+    date: new Date("2026-01-01T12:00:00Z"),
+  });
+  await repo.createBranch("work");
+  await repo.checkout("work");
+  await repo.commit({
+    message: "new page",
+    files: { [PAGE]: page },
+    date: new Date("2026-01-02T12:00:00Z"),
+  });
+  return repo;
+}
+
+/** One flag for each of the seven small checks. */
+const HABITS_PAGE = [
+  "# New page",
+  "",
+  "## Install the tool:",
+  "",
+  "> **NOTE:** Back up your data.",
+  "",
+  "1. Open the **Settings** menu.",
+  '2. Select "Save" in the menu',
+  "",
+  "```sh",
+  "$ npm install",
+  "$ npm test",
+  "```",
+  "",
+  "Then run the tests:",
+  "",
+  "~~~",
+  "npm run build",
+  "~~~",
+  "",
+].join("\n");
+
+const HABITS_FIXED = [
+  "# New page",
+  "",
+  "## Install the tool",
+  "",
+  "> **Note:** Back up your data.",
+  "",
+  "1. Open the **Settings** menu.",
+  "2. Select **Save** in the menu.",
+  "",
+  "```shell",
+  "npm install",
+  "npm test",
+  "```",
+  "",
+  "Then run the tests:",
+  "",
+  "```",
+  "npm run build",
+  "```",
+  "",
+].join("\n");
+
+const HABITS_SHOWN = [
+  `Tulis can fix 7 places in ${PAGE}.`,
+  "",
+  `--- ${PAGE}`,
+  `+++ ${PAGE} (fixed)`,
+  "@@ line 3 @@",
+  "-## Install the tool:",
+  "+## Install the tool",
+  "@@ line 5 @@",
+  "-> **NOTE:** Back up your data.",
+  "+> **Note:** Back up your data.",
+  "@@ line 8 @@",
+  '-2. Select "Save" in the menu',
+  "+2. Select **Save** in the menu.",
+  "@@ lines 10 to 12 @@",
+  "-```sh",
+  "-$ npm install",
+  "-$ npm test",
+  "+```shell",
+  "+npm install",
+  "+npm test",
+  "@@ line 17 @@",
+  "-~~~",
+  "+```",
+  "@@ line 19 @@",
+  "-~~~",
+  "+```",
+  "",
+  "Nothing has changed yet. To make these changes, run:",
+  `  tulis fix ${PAGE} --scope file --write`,
+  "Took 0.0 s.",
+  "",
+].join("\n");
+
+const SMALL_CHECKS = [
+  "heading.end-punct",
+  "admonition.label-format",
+  "ui.format",
+  "procedure.step-end-punct",
+  "code.lang-name.shell",
+  "code.shell-prompt",
+  "code.fence",
+];
+
+async function flaggedChecks(repo: TestRepo): Promise<string[]> {
+  const check = await run(repo, [
+    "check",
+    "--scope",
+    "file",
+    "--format",
+    "json",
+    PAGE,
+  ]);
+  const data: unknown = JSON.parse(check.stdout);
+  const flags =
+    typeof data === "object" && data !== null && "flags" in data
+      ? data.flags
+      : undefined;
+  return Array.isArray(flags)
+    ? flags.map((flag: unknown) =>
+        typeof flag === "object" && flag !== null && "checkId" in flag
+          ? String(flag.checkId)
+          : "",
+      )
+    : [];
+}
+
+const INDENTED_PAGE = [
+  "# New page",
+  "",
+  "## Install the tool",
+  "",
+  "```shell",
+  "npm install",
+  "```",
+  "",
+  "Then run the tests:",
+  "",
+  "    npm run build",
+  "",
+].join("\n");
+
+describe("tulis fix end to end, small fixes", () => {
+  it(
+    "leaves an indented block alone and still flags it",
+    { timeout: 30_000 },
+    async () => {
+      const repo = await repoWithHabits(INDENTED_PAGE);
+      expect(await flaggedChecks(repo)).toEqual(["code.fence"]);
+
+      const shown = await run(repo, ["fix", "--scope", "file", PAGE]);
+      expect(shown.code).toBe(0);
+      expect(shown.stdout).toContain(`Tulis found nothing to fix in ${PAGE}.`);
+      const saved = await run(repo, [
+        "fix",
+        "--scope",
+        "file",
+        "--write",
+        PAGE,
+      ]);
+      expect(saved.code).toBe(0);
+      expect(pageBytes(repo)).toBe(INDENTED_PAGE);
+      expect(await flaggedChecks(repo)).toEqual(["code.fence"]);
+    },
+  );
+
+  it(
+    "flags the seven checks before, shows the exact diff, and leaves nothing flagged after saving",
+    { timeout: 30_000 },
+    async () => {
+      const repo = await repoWithHabits(HABITS_PAGE);
+      expect((await flaggedChecks(repo)).sort()).toEqual(
+        [...SMALL_CHECKS].sort(),
+      );
+
+      const shown = await run(repo, ["fix", "--scope", "file", PAGE]);
+      expect(shown.code).toBe(0);
+      expect(steady(shown.stdout)).toBe(HABITS_SHOWN);
+      expect(shown.stderr).toBe("");
+      expect(pageBytes(repo)).toBe(HABITS_PAGE);
+
+      const saved = await run(repo, [
+        "fix",
+        "--scope",
+        "file",
+        "--write",
+        PAGE,
+      ]);
+      expect(saved.code).toBe(0);
+      expect(steady(saved.stdout)).toBe(
+        [`Tulis fixed 7 places in ${PAGE}.`, "Took 0.0 s.", ""].join("\n"),
+      );
+      expect(pageBytes(repo)).toBe(HABITS_FIXED);
+      expect(await flaggedChecks(repo)).toEqual([]);
+    },
+  );
+
+  it("keeps every CRLF line ending", { timeout: 30_000 }, async () => {
+    const crlf = (text: string): string => text.replace(/\n/g, "\r\n");
+    const repo = await repoWithHabits(crlf(HABITS_PAGE));
+    expect((await flaggedChecks(repo)).sort()).toEqual(
+      [...SMALL_CHECKS].sort(),
+    );
+    const shown = await run(repo, ["fix", "--scope", "file", PAGE]);
+    expect(steady(shown.stdout)).toBe(HABITS_SHOWN);
+    expect(shown.stdout).not.toContain("\r");
+
+    const saved = await run(repo, ["fix", "--scope", "file", "--write", PAGE]);
+    expect(saved.code).toBe(0);
+    const after = pageBytes(repo);
+    expect(after).toBe(crlf(HABITS_FIXED));
+    expect(after.replace(/\r\n/g, "")).not.toContain("\n");
+    expect(await flaggedChecks(repo)).toEqual([]);
+  });
+});
