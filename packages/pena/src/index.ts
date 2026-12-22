@@ -540,6 +540,7 @@ export type {
 } from "./checker/write-page-file.js";
 export type { FixEdit, FixHunk, PageFixPlan } from "./fix/fix-model.js";
 export { planPageFixes } from "./fix/plan-page-fixes.js";
+export { flagFixEdits } from "./fix/flag-fixes.js";
 export { applyFixEdits } from "./fix/apply-fix-edits.js";
 export { fixDiffHunks } from "./fix/fix-diff.js";
 export { createPageLocator } from "./checker/page-locator.js";

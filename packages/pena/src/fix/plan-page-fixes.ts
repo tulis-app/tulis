@@ -1,28 +1,85 @@
 import { TEMPLATE_REWRITE_CHECK } from "../checker/check-model.js";
 import type { CheckOutcome, TemplateRewrite } from "../checker/check-model.js";
 import type { SourceRange } from "../markdown/ignored-ranges.js";
+import { flagFixEdits } from "./flag-fixes.js";
 import type { FixEdit, PageFixPlan } from "./fix-model.js";
+import { isUsableRange } from "./source-range.js";
 
 const BOM = "\uFEFF";
-
-/** Does the range hold at least one character and sit inside the source? */
-function isUsable(range: SourceRange, sourceLength: number): boolean {
-  return (
-    Number.isInteger(range.start) &&
-    Number.isInteger(range.end) &&
-    range.start >= 0 &&
-    range.start < range.end &&
-    range.end <= sourceLength
-  );
-}
 
 /** Whitespace runs collapsed to one space, then trimmed. */
 function collapse(text: string): string {
   return text.split(/\s+/).filter(Boolean).join(" ");
 }
 
+function compareText(a: string, b: string): number {
+  if (a < b) return -1;
+  return a > b ? 1 : 0;
+}
+
 function hasLineBreak(text: string): boolean {
   return text.includes("\n") || text.includes("\r");
+}
+
+/**
+ * Do two ranges clash? An insertion (start equal to end) at point p clashes
+ * with a range when `start <= p < end`, so one right at the end of an edit is
+ * fine and one at its start is not; two insertions clash at the same point.
+ */
+function overlaps(a: SourceRange, b: SourceRange): boolean {
+  const aInsert = a.start === a.end;
+  const bInsert = b.start === b.end;
+  if (aInsert && bInsert) return a.start === b.start;
+  if (aInsert) return b.start <= a.start && a.start < b.end;
+  if (bInsert) return a.start <= b.start && b.start < a.end;
+  return a.start < b.end && b.start < a.end;
+}
+
+/** Edits that never overlap, kept sorted by start. */
+class AcceptedEdits {
+  private readonly edits: FixEdit[] = [];
+
+  /** The index of the first edit that starts at or after `start`. */
+  private firstFrom(start: number): number {
+    let low = 0;
+    let high = this.edits.length;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      const edit = this.edits[mid];
+      if (edit !== undefined && edit.range.start < start) {
+        low = mid + 1;
+      } else {
+        high = mid;
+      }
+    }
+    return low;
+  }
+
+  clashes(range: SourceRange): boolean {
+    const index = this.firstFrom(range.start);
+    const before = this.edits[index - 1];
+    const at = this.edits[index];
+    return (
+      (before !== undefined && overlaps(range, before.range)) ||
+      (at !== undefined && overlaps(range, at.range))
+    );
+  }
+
+  add(edits: readonly FixEdit[]): void {
+    if (edits.length === 1 && edits[0] !== undefined) {
+      this.edits.splice(this.firstFrom(edits[0].range.start), 0, edits[0]);
+      return;
+    }
+    const merged = [...this.edits, ...edits].sort(
+      (a, b) => a.range.start - b.range.start,
+    );
+    this.edits.length = 0;
+    this.edits.push(...merged);
+  }
+
+  all(): readonly FixEdit[] {
+    return this.edits;
+  }
 }
 
 /**
@@ -47,7 +104,7 @@ export function planPageFixes(
     (a, b) => a.range.start - b.range.start,
   );
   for (const rewrite of orderedRewrites) {
-    if (!isUsable(rewrite.range, source.length)) continue;
+    if (!isUsableRange(rewrite.range, source.length)) continue;
     if (rewrite.range.start < lastRewriteEnd) continue;
     const written = source.slice(rewrite.range.start, rewrite.range.end);
     if (hasLineBreak(written) || collapse(written) !== rewrite.text) continue;
@@ -62,16 +119,18 @@ export function planPageFixes(
     lastRewriteEnd = rewrite.range.end;
   }
 
+  const accepted = new AcceptedEdits();
+  accepted.add(rewrites.map((r) => r.edit));
+  let fixed = rewrites.length;
+
   // Word flags, in page order.
   const words = check.outcome.flags
     .filter((flag) => flag.suggestion !== undefined)
     .sort((a, b) => a.observation.range.start - b.observation.range.start);
-  const wordEdits: FixEdit[] = [];
   let absorbed = 0;
-  let lastEditEnd = -1;
   for (const flag of words) {
     const range = flag.observation.range;
-    if (flag.suggestion === undefined || !isUsable(range, source.length)) {
+    if (flag.suggestion === undefined || !isUsableRange(range, source.length)) {
       continue;
     }
     const inside = rewrites.some(
@@ -81,21 +140,36 @@ export function planPageFixes(
       absorbed += 1;
       continue;
     }
-    const overlapsRewrite = rewrites.some(
-      (r) => range.start < r.range.end && r.range.start < range.end,
-    );
-    if (overlapsRewrite || range.start < lastEditEnd) continue;
+    if (accepted.clashes(range)) continue;
     if (flag.suggestion === source.slice(range.start, range.end)) continue;
-    wordEdits.push({
-      range,
-      text: flag.suggestion,
-      checkId: flag.observation.dimension,
-    });
-    lastEditEnd = range.end;
+    accepted.add([
+      { range, text: flag.suggestion, checkId: flag.observation.dimension },
+    ]);
+    fixed += 1;
   }
 
-  const edits = [...rewrites.map((r) => r.edit), ...wordEdits].sort(
-    (a, b) => a.range.start - b.range.start,
-  );
-  return { edits, left: total - edits.length - absorbed };
+  // Every other shown flag, in page order, with the fixes that change only
+  // a few characters. A flag is fixed whole or not at all.
+  const small = check.outcome.flags
+    .filter((flag) => flag.suggestion === undefined)
+    .sort(
+      (a, b) =>
+        a.observation.range.start - b.observation.range.start ||
+        a.observation.range.end - b.observation.range.end ||
+        compareText(a.observation.dimension, b.observation.dimension),
+    );
+  for (const flag of small) {
+    if (!isUsableRange(flag.observation.range, source.length)) continue;
+    const edits = flagFixEdits(flag, source);
+    if (edits === undefined || edits.length === 0) continue;
+    if (edits.some((edit) => accepted.clashes(edit.range))) continue;
+    accepted.add(edits);
+    fixed += 1;
+  }
+
+  return {
+    edits: accepted.all(),
+    fixed,
+    left: total - fixed - absorbed,
+  };
 }

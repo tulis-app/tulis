@@ -14,6 +14,8 @@ export interface FixEdit {
 export interface PageFixPlan {
   /** Sorted by range.start; never overlapping. */
   readonly edits: readonly FixEdit[];
+  /** Shown flags and rewrites that the edits fix; one flag may need several edits. */
+  readonly fixed: number;
   /** Shown flags and rewrites that no edit fixes. */
   readonly left: number;
 }
