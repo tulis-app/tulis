@@ -5,11 +5,20 @@ import {
   type LocalStats,
 } from "@tulis/pena";
 import { formatCount, formatPlural, formatSeconds } from "./format.js";
+import {
+  columnLines,
+  labelledLines,
+  type Cell,
+  type Column,
+} from "./layout.js";
 import { plainCheckName } from "./messages.js";
+import { PLAIN_STYLE, type Style } from "./style.js";
 
 const TEAM_ROW_NAME = "Your own word groups";
 const HEADINGS = ["Strong", "Hint", "Fixed", "Dismissed"] as const;
 const GAP = "  ";
+const LEFT: Column = { align: "left" };
+const RIGHT: Column = { align: "right" };
 
 interface Row {
   readonly name: string;
@@ -17,15 +26,15 @@ interface Row {
 }
 
 export function statsNoneMessage(): string {
-  return "Tulis has no stats for this repo yet. They start with your next tulis check.";
+  return "No stats yet. They start with your next tulis check.";
 }
 
 export function statsDamagedMessage(): string {
-  return "Tulis couldn't read its stats for this repo, so it can't show them. They start again from zero the next time you use Tulis here.";
+  return "Can't read the stats for this repo. They restart from zero the next time you use Tulis here.";
 }
 
 export function statsNewerMessage(): string {
-  return "These stats were saved by a newer version of Tulis. Upgrade Tulis to see them.";
+  return "Saved by a newer Tulis. Upgrade to see them.";
 }
 
 function usedText(stats: LocalStats): string {
@@ -42,13 +51,17 @@ function lastIndexText(lastIndex: LocalStats["lastIndex"]): string {
     : `${formatSeconds(lastIndex.elapsedMs)} for ${formatPlural(lastIndex.docs, "doc")}`;
 }
 
-/** The label and value lines at the top, with every value in one column. */
-function summaryLines(stats: LocalStats, version: string): string[] {
+/** The label and value lines at the top. */
+function summaryLines(
+  stats: LocalStats,
+  version: string,
+  style: Style,
+): string[] {
   const rows: readonly (readonly [string, string])[] = [
     ["Used", usedText(stats)],
     [
       "Pages checked",
-      `${formatCount(stats.pagesChecked)}, in ${formatPlural(stats.checkRuns, "run")} of tulis check`,
+      `${formatCount(stats.pagesChecked)} in ${formatPlural(stats.checkRuns, "run")}`,
     ],
     ["Pages with no flags", formatCount(stats.pagesWithoutFlags)],
     [
@@ -62,9 +75,11 @@ function summaryLines(stats: LocalStats, version: string): string[] {
     ["Last full index", lastIndexText(stats.lastIndex)],
     ["Tulis version", toSafeText(version)],
   ];
-  const width = Math.max(...rows.map(([label]) => label.length));
-  return rows.map(
-    ([label, value]) => `${GAP}${label.padEnd(width)}${GAP}${value}`,
+  return labelledLines(
+    rows.map(([label, value]) => ({
+      label: { text: label, paint: style.dim },
+      values: [{ text: value }],
+    })),
   );
 }
 
@@ -117,60 +132,60 @@ function totalOf(rows: readonly Row[]): Row {
   };
 }
 
-function cells({ counts }: Row): string[] {
-  return [counts.strong, counts.hint, counts.fixed, counts.dismissed].map(
-    formatCount,
+function cells({ name, counts }: Row): Cell[] {
+  const numbers = [counts.strong, counts.hint, counts.fixed, counts.dismissed];
+  return [
+    { text: name },
+    ...numbers.map((value) => ({ text: formatCount(value) })),
+  ];
+}
+
+/** A line of dashes as wide as the table made from these rows. */
+export function tableRule(
+  rows: readonly (readonly Cell[])[],
+  style: Style,
+): string {
+  const widths = (rows[0] ?? []).map((_cell, column) =>
+    Math.max(...rows.map((row) => Array.from(row[column]?.text ?? "").length)),
   );
+  const width =
+    widths.reduce((total, one) => total + one, 0) +
+    GAP.length * (widths.length - 1);
+  return GAP + style.dim("-".repeat(width));
 }
 
 /** Names on the left, numbers right-aligned under their headings. */
-function tableLines(rows: readonly Row[]): string[] {
-  const total = totalOf(rows);
-  const all = [...rows, total];
-  const nameWidth = Math.max(
-    "Check".length,
-    ...all.map((row) => row.name.length),
-  );
-  const widths = HEADINGS.map((heading, column) =>
-    Math.max(
-      heading.length,
-      ...all.map((row) => (cells(row)[column] ?? "").length),
-    ),
-  );
-  const line = (name: string, values: readonly string[]): string =>
-    GAP +
-    [
-      name.padEnd(nameWidth),
-      ...values.map((value, column) => value.padStart(widths[column] ?? 0)),
-    ].join(GAP);
-  const header = line("Check", HEADINGS);
-  const divider = GAP + "-".repeat(header.length - GAP.length);
+function tableLines(rows: readonly Row[], style: Style): string[] {
+  const header = ["Check", ...HEADINGS].map((text) => ({
+    text,
+    paint: style.dim,
+  }));
+  const all = [header, ...rows.map(cells), cells(totalOf(rows))];
+  const lines = columnLines(all, [LEFT, RIGHT, RIGHT, RIGHT, RIGHT]);
+  const rule = tableRule(all, style);
   return [
-    header,
-    divider,
-    ...rows.map((row) => line(row.name, cells(row))),
-    divider,
-    line(total.name, cells(total)),
-    "",
-    "  Strong, Hint  Flags tulis check showed. A flag counts each time it is shown.",
-    "  Fixed         Flags fixed with tulis fix --write. Edits you make by hand don't count.",
-    "  Dismissed     Times you used tulis dismiss.",
+    ...lines.slice(0, 1),
+    rule,
+    ...lines.slice(1, -1),
+    rule,
+    ...lines.slice(-1),
   ];
 }
 
 /** Everything `tulis stats` prints for a repo that has stats. */
-export function statsReportLines(stats: LocalStats, version: string): string[] {
+export function statsReportLines(
+  stats: LocalStats,
+  version: string,
+  style: Style = PLAIN_STYLE,
+): string[] {
   const rows = tableRows(stats);
   return [
-    "Tulis stats for this repo",
+    ...summaryLines(stats, version, style),
     "",
-    ...summaryLines(stats, version),
+    ...(rows.length === 0 ? ["  None yet."] : tableLines(rows, style)),
     "",
-    "Flags by check",
-    "",
-    ...(rows.length === 0 ? ["  None yet."] : tableLines(rows)),
-    "",
-    "These are counts only: no text from your docs, no file names, and no words from your team's list.",
-    "They stay on this computer unless you share them.",
+    style.dim(
+      "Counts only, kept on this computer. A flag counts each time it is shown.",
+    ),
   ];
 }

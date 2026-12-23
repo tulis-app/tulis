@@ -12,7 +12,7 @@ import {
   type HistorySkipReason,
   type HouseStyleReport,
   type Confidence,
-  type IndexFreshness,
+  type IndexedDoc,
   type IndexProgress,
   type IndexStats,
   type IgnoreWarning,
@@ -20,7 +20,6 @@ import {
   type Observation,
   type NoProdRefError,
   type ProdRef,
-  type PruneResult,
   type TeamFileUseError,
   type UndecidedCheck,
   type WholeFileReason,
@@ -39,6 +38,8 @@ import {
   shortCommit,
   shortRef,
 } from "./format.js";
+import { labelledLines, type Cell } from "./layout.js";
+import { PLAIN_STYLE, type Style } from "./style.js";
 
 export const REF_OPTIONS = { maxLength: 300 };
 
@@ -52,28 +53,20 @@ function safeRef(ref: string): string {
   return toSafeText(shortRef(ref), REF_OPTIONS);
 }
 
-/** "a", "a and b", "a, b and c". */
-function joinNames(names: readonly string[]): string {
-  if (names.length <= 1) {
-    return names.join("");
-  }
-  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1] ?? ""}`;
-}
-
-export function notGitRepoMessage(gitSaid: string | undefined): string {
-  const first =
-    "Tulis learns from your prod branch in git, and this folder isn't a git repo. Run Tulis from inside a git repo.";
+export function notGitRepoMessage(
+  gitSaid: string | undefined,
+  style: Style = PLAIN_STYLE,
+): string {
+  const first = "Not a git repo. Run Tulis inside your docs repo.";
   if (gitSaid === undefined) {
     return first;
   }
-  return `${first}\nDetails from git: ${toSafeText(gitSaid, REF_OPTIONS)}`;
+  return `${first}\n${style.dim(`git: ${toSafeText(gitSaid, REF_OPTIONS)}`)}`;
 }
 
 export function noProdRefMessage(error: NoProdRefError): string {
   const branch = toSafeText(error.branch);
-  const tried = joinNames(error.triedRefs.map((ref) => safeRef(ref)));
-  const triedSentence = tried === "" ? "" : ` (It looked for ${tried}.)`;
-  return `Tulis learns your house style from your prod branch, ${branch}, but couldn't find it in this repo. Download it with "git fetch origin ${branch}", or name another branch with prodBranch in .tulis/config.yaml.${triedSentence}`;
+  return `Can't find your prod branch, ${branch}. Run git fetch origin ${branch}, or set prodBranch in .tulis/config.yaml.`;
 }
 
 export function gitMissingMessage(error: GitSetupError): string {
@@ -87,15 +80,15 @@ export function teamFileMessage(error: TeamFileUseError): string {
 
 export function unexpectedErrorMessage(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error);
-  return `Tulis stopped because something went wrong that it didn't expect. Details: ${toSafeText(text)}`;
+  return `Unexpected error: ${toSafeText(text)}`;
 }
 
-/** " <label> <message>" when there is a message, otherwise nothing. */
-function messageSentence(label: string, message: string | undefined): string {
-  return message === undefined ? "" : ` ${label} ${toSafeText(message)}`;
+/** " (<message>)" when there is a message, otherwise nothing. */
+function detailPart(message: string | undefined): string {
+  return message === undefined ? "" : ` (${toSafeText(message)})`;
 }
 
-/** " on line 12, column 4" for the parts given; a column alone shows nothing. */
+/** " at line 12, column 4" for the parts given; a column alone shows nothing. */
 function positionPart(
   line: number | undefined,
   column: number | undefined,
@@ -105,7 +98,7 @@ function positionPart(
   }
   const columnPart =
     column === undefined ? "" : `, column ${formatCount(column)}`;
-  return ` on line ${formatCount(line)}${columnPart}`;
+  return ` at line ${formatCount(line)}${columnPart}`;
 }
 
 type WarningOf<K extends IndexWarning["kind"]> = Extract<
@@ -113,35 +106,27 @@ type WarningOf<K extends IndexWarning["kind"]> = Extract<
   { readonly kind: K }
 >;
 
-function skippedEntryMessage(
-  path: string,
-  warning: WarningOf<"skipped-entry">,
-): string {
-  const start = `Tulis skipped ${path} because`;
+function skippedEntryReason(warning: WarningOf<"skipped-entry">): string {
   switch (warning.reason) {
     case "symlink":
-      return `${start} it's a link to another file (a symbolic link). Tulis only reads real files.`;
+      return "it's a link to another file";
     case "submodule":
-      return `${start} it belongs to another repo inside this one (a git submodule).`;
+      return "it belongs to a git submodule";
     case "unsafe-path":
-      return `${start} its name has characters Tulis can't use safely.`;
+      return "unsafe characters in its name";
   }
 }
 
-function skippedDocMessage(
-  path: string,
-  warning: WarningOf<"skipped-doc">,
-): string {
-  const start = `Tulis skipped ${path} because`;
+function skippedDocReason(warning: WarningOf<"skipped-doc">): string {
   switch (warning.reason) {
     case "invalid-mdx":
-      return `${start} it has an MDX error${positionPart(warning.line, warning.column)}.${messageSentence("The MDX reader said:", warning.message)}`;
+      return `MDX error${positionPart(warning.line, warning.column)}${detailPart(warning.message)}`;
     case "too-deep":
-      return `${start} it has lists or quotes nested too deeply to read safely.`;
+      return "lists or quotes nested too deeply";
     case "preparation-error":
-      return `${start} it couldn't read it.${messageSentence("Details:", warning.message)}`;
+      return `can't be read${detailPart(warning.message)}`;
     case "time-limit":
-      return `${start} it took too long to read. It will try again next time.`;
+      return "took too long to read, will retry next time";
   }
 }
 
@@ -149,15 +134,14 @@ function extractorProblemMessage(
   path: string,
   warning: WarningOf<"extractor-problem">,
 ): string {
-  const start = `Some results for ${path} are missing because one of Tulis's checks`;
-  const check = `(Check: ${toSafeText(warning.extractorId)})`;
+  const start = `Some results missing for ${path}: check ${toSafeText(warning.extractorId)}`;
   switch (warning.problem) {
     case "threw":
-      return `${start} hit a problem on it. ${check}`;
+      return `${start} failed`;
     case "bad-finding":
-      return `${start} gave ${formatPlural(warning.count, "result")} Tulis couldn't use. ${check}`;
+      return `${start} gave ${formatPlural(warning.count, "unusable result")}`;
     case "too-many":
-      return `${start} found ${formatPlural(warning.count, "more result")} than Tulis keeps for one page. ${check}`;
+      return `${start} went ${formatCount(warning.count)} over the limit for one page`;
   }
 }
 
@@ -166,77 +150,63 @@ export function indexWarningMessage(
   maxFileSize: number,
 ): string {
   const path = safePath(warning.path);
-  const start = `Tulis skipped ${path} because`;
+  const start = `Skipped ${path}:`;
   switch (warning.kind) {
     case "skipped-entry":
-      return skippedEntryMessage(path, warning);
+      return `${start} ${skippedEntryReason(warning)}`;
     case "undecodable-name":
-      return `${start} git couldn't read the characters in its name.`;
+      return `${start} git can't read its name`;
     case "too-large":
-      return `${start} it's ${formatSize(warning.size)}, and the limit is ${formatSize(maxFileSize)}. You can raise the limit with maxFileSize in .tulis/config.yaml.`;
+      return `${start} ${formatSize(warning.size)}, over the ${formatSize(maxFileSize)} limit (maxFileSize in .tulis/config.yaml)`;
     case "missing-blob":
-      return `${start} this copy of the repo doesn't have its content. This happens when a repo is cloned without every file (a partial clone).`;
+      return `${start} its content isn't in this partial clone`;
     case "skipped-doc":
-      return skippedDocMessage(path, warning);
+      return `${start} ${skippedDocReason(warning)}`;
     case "extractor-problem":
       return extractorProblemMessage(path, warning);
   }
 }
 
 export function moreWarningsMessage(count: number): string {
-  if (count === 1) {
-    return "There is 1 more warning like these that Tulis didn't show.";
-  }
-  return `There are ${formatCount(count)} more warnings like these that Tulis didn't show.`;
+  return `+ ${formatPlural(count, "more warning")}`;
 }
 
 export function unmatchedDisabledMessage(id: string): string {
-  return `.tulis/variants.yaml turns off a word group called "${toSafeText(id)}", but Tulis has no group with that name, so that line does nothing. Check the spelling against Tulis's built-in word groups.`;
+  return `Note: .tulis/variants.yaml turns off "${toSafeText(id)}", but there is no built-in group with that name.`;
 }
 
 export function unusedPreferenceMessage(id: string): string {
-  return `.tulis/variants.yaml chooses a term for a built-in word group called "${toSafeText(id)}", but Tulis isn't using a built-in group with that name, so that line does nothing. Check the spelling, or set "preferred" on your own group.`;
+  return `Note: .tulis/variants.yaml picks a term for "${toSafeText(id)}", but no built-in group with that name is in use.`;
 }
 
 export function progressMessage(progress: IndexProgress): string {
-  return `Reading your docs: ${formatCount(progress.done)} of ${formatCount(progress.total)}`;
+  return `Reading docs: ${formatCount(progress.done)} of ${formatCount(progress.total)}`;
 }
 
-/** "Took 1.2 s (commit dbf97d4)", with the ref too when it isn't the branch. */
-export function tookSentence(
-  prod: { readonly branch: string; readonly ref: string; commit: string },
-  elapsedMs: number,
-): string {
-  const refPart =
-    shortRef(prod.ref) === prod.branch ? "" : `${safeRef(prod.ref)}, `;
-  return `Took ${formatSeconds(elapsedMs)} (${refPart}commit ${toSafeText(shortCommit(prod.commit))}).`;
+/**
+ * How many of the docs that were read are copies of an earlier one. The
+ * `sameContent` count can't be used: it holds copies of skipped docs too, and
+ * those are already in `skipped`.
+ */
+function countReadCopies(docs: readonly IndexedDoc[]): number {
+  const read = docs.filter((doc) => doc.outcome === "analysed");
+  return read.length - new Set(read.map((doc) => doc.blobId)).size;
 }
 
-/** "1 was" or "3 were". */
-function countWas(n: number): string {
-  return `${formatCount(n)} ${n === 1 ? "was" : "were"}`;
-}
-
-/** The sentence about docs that were not read normally, or undefined when none. */
-function leftOutSentence(stats: IndexStats): string | undefined {
-  const parts: string[] = [];
-  if (stats.tooLarge > 0) {
-    parts.push(`${countWas(stats.tooLarge)} too large`);
-  }
-  if (stats.missing > 0) {
-    const verb = stats.missing === 1 ? "is" : "are";
-    parts.push(
-      `${formatCount(stats.missing)} ${verb} missing from this copy of the repo`,
-    );
-  }
-  if (stats.sameContent > 0) {
-    const copies = stats.sameContent === 1 ? "is a copy" : "are copies";
-    parts.push(`${formatCount(stats.sameContent)} ${copies} of another doc`);
-  }
-  if (stats.skipped > 0) {
-    parts.push(`${countWas(stats.skipped)} skipped`);
-  }
-  return parts.length === 0 ? undefined : `${joinNames(parts)}.`;
+/** Why some docs were left out, or undefined when none were. */
+function leftOutText(stats: IndexStats, copies: number): string | undefined {
+  // `skipped` counts the docs that are not English too.
+  const counts: readonly (readonly [number, string])[] = [
+    [stats.tooLarge, "too large"],
+    [copies, copies === 1 ? "copy of another doc" : "copies of another doc"],
+    [stats.nonEnglish, "not English"],
+    [stats.skipped - stats.nonEnglish, "skipped"],
+    [stats.missing, "missing"],
+  ];
+  const parts = counts
+    .filter(([count]) => count > 0)
+    .map(([count, reason]) => `${formatCount(count)} ${reason}`);
+  return parts.length === 0 ? undefined : parts.join(", ");
 }
 
 export interface IndexSummaryInput {
@@ -244,88 +214,137 @@ export interface IndexSummaryInput {
   /** Already formatted, for example "3 days ago". */
   readonly prodAge: string;
   readonly stats: IndexStats;
+  readonly docs: readonly IndexedDoc[];
   readonly elapsedMs: number;
+  /** What was read of the history: `historyReadValue` and its neighbours. */
+  readonly edits: Cell;
 }
 
-export function indexSummaryMessage(input: IndexSummaryInput): string {
-  const { prod, prodAge, stats, elapsedMs } = input;
+/** What `tulis index` prints: a title, then one labelled line for each thing it has to say. */
+export function indexSummaryLines(
+  input: IndexSummaryInput,
+  style: Style = PLAIN_STYLE,
+): string[] {
+  const { prod, prodAge, stats, elapsedMs, edits } = input;
+  const copies = countReadCopies(input.docs);
+  // Every doc is either read or left out, so the two lines add up to the title.
+  const read =
+    stats.docs - stats.tooLarge - copies - stats.skipped - stats.missing;
   const branch = toSafeText(prod.branch, REF_OPTIONS);
-  const sentences = [
-    `Tulis read ${formatPlural(stats.docs, "doc")} from your prod branch, ${branch}, as it was ${prodAge}.`,
-    `${countWas(stats.analysed)} read fresh and ${countWas(stats.fromCache)} reused from the last run.`,
-    leftOutSentence(stats),
-    tookSentence(prod, elapsedMs),
+  const ref =
+    shortRef(prod.ref) === prod.branch ? "" : ` (${safeRef(prod.ref)})`;
+  const commit = `${toSafeText(shortCommit(prod.commit))}${ref}, ${prodAge}`;
+  const leftOut = leftOutText(stats, copies);
+  const row = (label: string, values: readonly Cell[]) => ({
+    label: { text: label, paint: style.dim },
+    values,
+  });
+  return [
+    style.bold(
+      `Indexed ${formatPlural(stats.docs, "doc")} on ${branch} in ${formatSeconds(elapsedMs)}`,
+    ),
+    "",
+    ...labelledLines([
+      row("Commit", [{ text: commit }]),
+      row("Read", [{ text: formatPlural(read, "doc") }]),
+      row("Left out", leftOut === undefined ? [] : [{ text: leftOut }]),
+      row("Edits", [edits]),
+    ]),
   ];
-  return sentences.filter((sentence) => sentence !== undefined).join(" ");
 }
 
-export function refreshMessage(
-  freshness: IndexFreshness,
-  stats: IndexStats,
-  branch: string,
-): string | undefined {
-  const name = toSafeText(branch, REF_OPTIONS);
-  const reused = `${formatCount(stats.fromCache)} from the last run`;
-  switch (freshness) {
-    case "unchanged":
-      return undefined;
-    case "incremental":
-      return `Tulis caught up with ${name}: it read ${formatPlural(stats.analysed, "doc")} that changed and reused ${reused}.`;
-    case "full":
-      return `Tulis read all your docs on ${name} again: ${formatCount(stats.analysed)} read, ${formatCount(stats.fromCache)} reused from the last run.`;
+/** Checks with no clear style. A chosen term decides its check, so it is not one. */
+export function reportNoClearChecks(
+  report: HouseStyleReport,
+): readonly HouseStyleReport["repo"]["dimensions"][number][] {
+  return report.repo.dimensions.filter(
+    (dimension) =>
+      dimension.status === "no-clear-convention" &&
+      dimension.teamChoice === undefined,
+  );
+}
+
+/** "House style on main" */
+export function reportTitleMessage(branch: string): string {
+  return `House style on ${toSafeText(branch, REF_OPTIONS)}`;
+}
+
+/** "336 conventions from 3,158 docs" */
+function reportCountPhrase(report: HouseStyleReport): string {
+  return `${formatPlural(report.conventionCount, "convention")} from ${formatPlural(report.totals.analysedDocs, "doc")}`;
+}
+
+/** The counts, then how many checks are split when any are. */
+export function reportCountsMessage(report: HouseStyleReport): string {
+  const noClear = reportNoClearChecks(report).length;
+  const split =
+    noClear === 0
+      ? ""
+      : ` ${formatPlural(noClear, "more check")} ${noClear === 1 ? "has" : "have"} no clear style.`;
+  return `${reportCountPhrase(report)}.${split}`;
+}
+
+export function reportTooFewDocsMessage(found: number, needed: number): string {
+  return `Too few docs to learn from: found ${formatCount(found)}, need ${formatCount(needed)}.`;
+}
+
+export const REPORT_HEADINGS = {
+  houseStyle: "House style",
+  share: "Share",
+  docs: "Docs",
+} as const;
+
+export const REPORT_WORDING_TITLE = "Wording";
+export const REPORT_NO_CLEAR_TITLE = "No clear style";
+export const REPORT_CHOSEN_TITLE = "Chosen by your team";
+
+export function reportMoreMessage(count: number): string {
+  return `+ ${formatCount(count)} more`;
+}
+
+/** How far the docs have come in using a term the team chose. */
+export function reportTeamTermMessage(
+  term: HouseStyleReport["teamTerms"][number],
+): string {
+  if (term.settled) {
+    return "followed";
   }
+  const place = term.places.find((each) => each.docs > 0);
+  return place === undefined
+    ? "not used yet"
+    : `${formatCount(place.termDocs)} of ${formatPlural(place.docs, "doc")}`;
 }
 
-export function cacheRebuiltMessage(): string {
-  return "Tulis had nothing saved from an earlier run that it could use, so it read every doc this time.";
-}
-
-export function prunedMessage(pruned: PruneResult): string | undefined {
-  const total = pruned.manifests + pruned.savedIndexes + pruned.blobs;
-  if (total === 0) {
-    return undefined;
-  }
-  return `Tulis deleted ${formatPlural(total, "saved file")} it no longer needs.`;
-}
+export const REPORT_FOOTER_LABEL = "Everything, with examples and doc types: ";
+export const REPORT_FOOTER_COMMAND = "tulis report --format markdown";
 
 export interface ReportSummaryInput {
   readonly report: HouseStyleReport;
   readonly prodAge: string;
-  readonly elapsedMs: number;
 }
 
+/** The one line on stderr beside a saved Markdown or JSON report. */
 export function reportSummaryMessage(input: ReportSummaryInput): string {
-  const { report, prodAge, elapsedMs } = input;
-  // A chosen term decides the check, so it is not split.
-  const noClear = report.repo.dimensions.filter(
-    (dimension) =>
-      dimension.status === "no-clear-convention" &&
-      dimension.teamChoice === undefined,
-  ).length;
-  const branch = toSafeText(report.prod.branch, REF_OPTIONS);
-  const sentences = [
-    `Tulis found ${formatPlural(report.conventionCount, "convention")} in ${formatPlural(report.totals.analysedDocs, "doc")} on ${branch}, as it was ${prodAge}.`,
-    noClear > 0
-      ? `For ${formatCount(noClear)} more, your docs are split, so there's no clear style.`
-      : undefined,
-    tookSentence(report.prod, elapsedMs),
-  ];
-  return sentences.filter((sentence) => sentence !== undefined).join(" ");
+  const { report, prodAge } = input;
+  const { branch, commit } = report.prod;
+  return `${reportCountPhrase(report)} on ${toSafeText(branch, REF_OPTIONS)}, ${prodAge} (${toSafeText(shortCommit(commit))})`;
 }
 
 export function missingFolderMessage(): string {
-  return "Tulis can't open the current folder. It may have been moved or deleted.";
+  return "Can't open the current folder. It may have been moved or deleted.";
 }
 
 /** For a folder given on the command line, as typed. */
 export function missingNamedFolderMessage(folder: string): string {
-  return `Tulis can't open the folder ${toSafeText(folder, REF_OPTIONS)}. Check the name and try again.`;
+  return `Can't open the folder ${toSafeText(folder, REF_OPTIONS)}.`;
 }
 
 // ---- tulis check ----
 
 const MAX_EVIDENCE_CHARACTERS = 100;
-const MAX_NOT_JUDGED_LINES = 5;
+const MAX_LINE_ENTRIES = 5;
+/** A run of at least this many lines is written as "17 to 20". */
+const MIN_LINE_RUN = 3;
 const EVIDENCE_OPTIONS = { maxLength: 300 };
 
 /** The writer-facing name of the sentence rewrite check. */
@@ -340,10 +359,6 @@ export function plainCheckName(dimension: string): string {
   return dimension.startsWith("term.") ? `Wording: ${label}` : label;
 }
 
-function safeCheckName(dimension: string): string {
-  return toSafeText(plainCheckName(dimension));
-}
-
 /** A value as the writer reads it: a style name as is, the docs' own words in quotes. */
 export function safeValueText(dimension: string, value: string): string {
   const label = plainValueLabel(dimension, value);
@@ -351,157 +366,108 @@ export function safeValueText(dimension: string, value: string): string {
   return label.quoted ? `"${text}"` : text;
 }
 
-export function checkIntroMessage(
-  file: string,
-  prodDocs: number,
-  prodRef: string,
-): string {
-  return `Tulis checked ${safePath(file)} against ${formatPlural(prodDocs, "doc")} on ${safeRef(prodRef)}.`;
+/** "8 strong, 2 hints", leaving out a zero. */
+function levelCounts(strong: number, hints: number): string {
+  const parts = [
+    strong > 0 ? `${formatCount(strong)} strong` : undefined,
+    hints > 0 ? formatPlural(hints, "hint") : undefined,
+  ];
+  return parts.filter((part) => part !== undefined).join(", ");
 }
 
-function foundPhrase(count: number): string {
-  if (count === 0) {
-    return "nothing that differs from your house style";
-  }
-  if (count === 1) {
-    return "1 place that differs from your house style";
-  }
-  return `${formatCount(count)} places that differ from your house style`;
+/** "10 flags: 8 strong, 2 hints." */
+export function checkCountsMessage(strong: number, hints: number): string {
+  const total = strong + hints;
+  return total === 0
+    ? "No flags."
+    : `${formatPlural(total, "flag")}: ${levelCounts(strong, hints)}.`;
 }
 
-export function checkScopeMessage(
-  linesChecked: LinesChecked,
-  flagCount: number,
-): string {
-  const found = foundPhrase(flagCount);
+/** Which lines were looked at. */
+export function checkScopeMessage(linesChecked: LinesChecked): string {
   switch (linesChecked.kind) {
     case "changed":
-      return `It looked only at the lines you changed, and found ${found}.`;
+      return "Changed lines checked.";
     case "new-file":
-      return `This is a new page, so it looked at the whole page, and found ${found}.`;
+      return "New page, every line checked.";
     case "whole-page":
-      return `It looked at the whole page, and found ${found}.`;
     case "whole-page-fallback":
-      return `It couldn't tell which lines you changed, so it looked at the whole page, and found ${found}.`;
+      return "Whole page checked.";
   }
 }
 
-export function checkFlagTitleMessage(
-  position: number,
-  line: number,
-  dimension: string,
-): string {
-  return `${formatCount(position)}. Line ${formatCount(line)}: ${safeCheckName(dimension)}`;
+export function checkLineMessage(line: number): string {
+  return `Line ${formatCount(line)}`;
 }
 
-export function checkYouWroteMessage(observation: Observation): string {
-  return `   You wrote:    ${safeValueText(observation.dimension, observation.value)}`;
+export function checkLevelMessage(level: "strong" | "hint"): string {
+  return level === "strong" ? "Strong" : "Hint";
 }
 
-export function checkHouseStyleMessage(
-  dimension: string,
-  winner: string,
-): string {
-  return `   House style:  ${safeValueText(dimension, winner)}`;
+/** The labels under a flag. */
+export const CHECK_LABELS = {
+  youWrote: "You wrote",
+  houseStyle: "House style",
+  suggestion: "Suggestion",
+  usedIn: "Used in",
+  editors: "Editors",
+  dismissed: "Dismissed",
+  examples: "Examples",
+} as const;
+
+/** A sentence of the writer's, or the one suggested for it. */
+export function checkSentenceText(text: string): string {
+  return toSafeText(text, EVIDENCE_OPTIONS);
 }
 
-/**
- * The "How sure:" line: Strong or Hint, and when editors have been changing
- * one wording to the house style, how many commits did it, and how often the
- * team dismissed this kind of flag. The words are shown like the "You wrote"
- * and "House style" lines show them; the dismissals are only a number.
- */
-export function checkHowSureMessage(
-  confidence: Confidence,
-  dimension: string,
-): string {
-  const level = confidence.level === "strong" ? "Strong" : "Hint";
-  const fix = confidence.historyFix;
-  const dismissals = confidence.dismissals ?? 0;
-  const sentences: string[] = [];
-  if (fix !== undefined) {
-    const from = safeValueText(dimension, fix.from);
-    const to = safeValueText(dimension, fix.to);
-    sentences.push(
-      `Editors changed ${from} to ${to} in ${formatPlural(fix.commits, "commit")}.`,
-    );
-  }
-  if (dismissals >= 1) {
-    sentences.push(
-      `Your team dismissed this ${formatPlural(dismissals, "time")}.`,
-    );
-  }
-  if (sentences.length === 0) {
-    return `   How sure:     ${level}`;
-  }
-  return `   How sure:     ${level}. ${sentences.join(" ")}`;
+export const TEAM_CHOICE_NOTE = "chosen by your team";
+
+/** Said after the counts when the page has a doc type but they came from all docs. */
+export const ALL_DOC_TYPES_NOTE = "(all doc types)";
+
+export function usesAllDocTypes(
+  verdict: CheckVerdict,
+  pageDocType: string | undefined,
+): boolean {
+  const { scope } = verdict;
+  return (
+    pageDocType !== undefined &&
+    scope.kind === "repo" &&
+    scope.reason !== "no-doc-type"
+  );
 }
 
-/** The writer's sentence in a rewrite block. */
-export function checkRewriteYouWroteMessage(text: string): string {
-  return `   You wrote:    ${toSafeText(text, EVIDENCE_OPTIONS)}`;
-}
-
-/** The suggested sentence in a rewrite block. */
-export function checkRewriteSuggestionMessage(rewrite: string): string {
-  return `   Suggestion:   ${toSafeText(rewrite, EVIDENCE_OPTIONS)}`;
-}
-
-/** Why a rewrite is suggested: how many docs write this kind of sentence. */
-export function checkRewriteWhyMessage(docs: number): string {
-  const verb = docs === 1 ? "writes" : "write";
-  return `   Why:          ${formatCount(docs)} of your docs ${verb} this kind of sentence this way.`;
-}
-
-const WHY_CONTINUATION_INDENT = " ".repeat(17);
-
-/**
- * The "Why:" line, plus a second line when the counts came from all docs. A
- * term the team chose needs no counts to explain it.
- */
-export function checkWhyMessages(
+/** '130 of 143 "ci" docs', or "55 of 56 docs" for the whole repo. */
+export function checkUsedInMessage(
   verdict: CheckVerdict,
   winner: string,
-  pageDocType: string | undefined,
-  prodBranch: string,
-): string[] {
-  if (verdict.teamChoice !== undefined) {
-    return ["   Why:          Your team chose this term."];
-  }
+): string {
   const { decision, scope } = verdict;
   const winnerDocs =
     decision.values.find((entry) => entry.value === winner)?.docs ?? 0;
-  const docs = formatCount(decision.docs);
-  const used = formatCount(winnerDocs);
+  const type =
+    scope.kind === "doc-type" ? ` "${toSafeText(scope.docType)}"` : "";
   const docWord = decision.docs === 1 ? "doc" : "docs";
-  if (scope.kind === "doc-type") {
-    return [
-      `   Why:          Used in ${used} of the ${docs} "${toSafeText(scope.docType)}" ${docWord} where this comes up.`,
-    ];
-  }
-  const lines = [
-    `   Why:          Used in ${used} of the ${docs} ${docWord} where this comes up.`,
-  ];
-  if (pageDocType === undefined) {
-    return lines;
-  }
-  const type = toSafeText(pageDocType);
-  if (scope.reason === "doc-type-not-in-prod") {
-    lines.push(
-      `${WHY_CONTINUATION_INDENT}(There are no "${type}" docs on ${toSafeText(prodBranch, REF_OPTIONS)} yet, so Tulis used all your docs.)`,
-    );
-  } else if (scope.reason === "too-few-docs-in-doc-type") {
-    lines.push(
-      `${WHY_CONTINUATION_INDENT}(Too few "${type}" docs show this, so Tulis used all your docs.)`,
-    );
-  }
-  return lines;
+  return `${formatCount(winnerDocs)} of ${formatCount(decision.docs)}${type} ${docWord}`;
 }
 
-export const CHECK_EXAMPLES_HEADING = "   Examples from your docs:";
+/** How editors have been changing one wording to the house style. */
+export function checkEditorsMessage(
+  fix: NonNullable<Confidence["historyFix"]>,
+  dimension: string,
+): string {
+  const from = safeValueText(dimension, fix.from);
+  const to = safeValueText(dimension, fix.to);
+  return `changed ${from} to ${to} in ${formatPlural(fix.commits, "commit")}`;
+}
 
-export function checkCheckNameMessage(dimension: string): string {
-  return `   Check name: ${toSafeText(dimension)}`;
+export function checkDismissedMessage(times: number): string {
+  return formatPlural(times, "time");
+}
+
+/** How many docs write a suggested sentence. */
+export function checkDocsMessage(docs: number): string {
+  return formatPlural(docs, "doc");
 }
 
 /** The text cut to 100 characters (97 and "..."), counted in code points. */
@@ -513,26 +479,66 @@ function cutEvidence(text: string): string {
   return `${characters.slice(0, MAX_EVIDENCE_CHARACTERS - 3).join("")}...`;
 }
 
+/** The line number has no comma, so a terminal can open "path:line". */
 export function checkExampleMessage(line: EvidenceLine): string {
-  return `     ${safePath(line.file)}, line ${formatCount(line.line)}: "${toSafeText(cutEvidence(line.text), EVIDENCE_OPTIONS)}"`;
+  return `${safePath(line.file)}:${String(line.line)}  "${toSafeText(cutEvidence(line.text), EVIDENCE_OPTIONS)}"`;
 }
 
-export const NOT_JUDGED_HEADING = "Not judged, because your docs are split:";
+export const NOT_JUDGED_HEADING = "Not judged, your docs are split";
 
-/** "line 12", "lines 12 and 30", "lines 12, 30 and 41", then "and 3 more" past five. */
-function linesPhrase(lines: readonly number[]): string {
-  if (lines.length === 0) {
+/** "Line 22", "Lines 12, 30", "Lines 17 to 20", then ", and 3 more" lines. */
+export function notJudgedLinesMessage(lines: readonly number[]): string {
+  const sorted = [...lines].sort((a, b) => a - b);
+  const runs: { first: number; last: number }[] = [];
+  for (const line of sorted) {
+    const run = runs.at(-1);
+    if (run !== undefined && line === run.last + 1) {
+      run.last = line;
+    } else {
+      runs.push({ first: line, last: line });
+    }
+  }
+  const entries = runs.flatMap(({ first, last }) => {
+    const size = last - first + 1;
+    if (size >= MIN_LINE_RUN) {
+      return [{ text: `${formatCount(first)} to ${formatCount(last)}`, size }];
+    }
+    return Array.from({ length: size }, (_, i) => ({
+      text: formatCount(first + i),
+      size: 1,
+    }));
+  });
+  if (entries.length === 0) {
     return "";
   }
-  const names = lines.map((line) => formatCount(line));
-  if (names.length === 1) {
-    return `, line ${names.join("")}`;
+  const shown = entries.slice(0, MAX_LINE_ENTRIES);
+  const more =
+    sorted.length - shown.reduce((sum, entry) => sum + entry.size, 0);
+  const rest = more > 0 ? `, and ${formatCount(more)} more` : "";
+  const word = sorted.length === 1 ? "Line" : "Lines";
+  return `${word} ${shown.map((entry) => entry.text).join(", ")}${rest}`;
+}
+
+/** "22 docs Title case, 3 Upper case, 1 other style". */
+export function notJudgedCountsMessage(check: UndecidedCheck): string {
+  const { dimension, decision } = check.verdict;
+  const [first, second] = decision.values;
+  if (first === undefined) {
+    return "no clear style";
   }
-  if (names.length <= MAX_NOT_JUDGED_LINES) {
-    return `, lines ${joinNames(names)}`;
+  const parts = [
+    `${formatPlural(first.docs, "doc")} ${safeValueText(dimension, first.value)}`,
+  ];
+  if (second !== undefined) {
+    parts.push(
+      `${formatCount(second.docs)} ${safeValueText(dimension, second.value)}`,
+    );
+    const others = decision.values.length - 2 + decision.otherValues;
+    if (others > 0) {
+      parts.push(formatPlural(others, "other style"));
+    }
   }
-  const more = names.length - MAX_NOT_JUDGED_LINES;
-  return `, lines ${names.slice(0, MAX_NOT_JUDGED_LINES).join(", ")} and ${formatCount(more)} more`;
+  return parts.join(", ");
 }
 
 /** The unique lines of a check's observations, in order. */
@@ -548,73 +554,43 @@ export function observationLines(
   return lines;
 }
 
-export function notJudgedMessage(check: UndecidedCheck): string {
-  const { dimension, decision } = check.verdict;
-  const head = `   ${safeCheckName(dimension)}${linesPhrase(observationLines(check.observations))}`;
-  const [first, second] = decision.values;
-  if (first === undefined) {
-    return `${head}: Tulis found no clear style.`;
-  }
-  const firstPart = `${formatPlural(first.docs, "doc")} ${first.docs === 1 ? "uses" : "use"} ${safeValueText(dimension, first.value)}`;
-  if (second === undefined) {
-    return `${head}: ${firstPart}.`;
-  }
-  const secondPart = `${formatCount(second.docs)} ${second.docs === 1 ? "uses" : "use"} ${safeValueText(dimension, second.value)}`;
-  const others = decision.values.length - 2 + decision.otherValues;
-  const plus =
-    others > 0 ? `, plus ${formatPlural(others, "other style")}` : "";
-  return `${head}: ${firstPart}, ${secondPart}${plus}.`;
+/** Why a page was not checked, as one line. The path is printed apart. */
+export function notCheckedMessage(reason: NotCheckedReason): string {
+  return `Not checked: ${notCheckedReasonText(reason)}.`;
 }
 
-/** The lines for a page that was not checked: one, or two for an MDX error with a message. */
-export function notCheckedMessages(
-  file: string,
-  reason: NotCheckedReason,
-): string[] {
-  const page = safePath(file);
+function notCheckedReasonText(reason: NotCheckedReason): string {
   switch (reason.kind) {
     case "not-markdown":
-      return [
-        `Tulis only checks Markdown pages (.md and .mdx files), so it didn't check ${page}.`,
-      ];
+      return "not a Markdown page";
     case "not-in-docs-set":
-      return [
-        `${page} isn't part of your docs set, so Tulis didn't check it. The include and exclude settings in .tulis/config.yaml decide which files are part of it.`,
-      ];
+      return "outside your docs set (include and exclude in .tulis/config.yaml)";
     case "too-large":
-      return [
-        `${page} is ${formatSize(reason.size)}, over the ${formatSize(reason.limit)} limit for one page, so Tulis didn't check it. You can raise the limit with maxFileSize in .tulis/config.yaml.`,
-      ];
+      return `${formatSize(reason.size)}, over the ${formatSize(reason.limit)} limit (maxFileSize in .tulis/config.yaml)`;
     case "skipped":
       break;
   }
   const { analysis } = reason;
   switch (analysis.reason) {
     case "non-english":
-      return [
-        `${page} doesn't look like it's written in English, so Tulis didn't check it.`,
-      ];
+      return "doesn't look like English";
     case "invalid-mdx": {
       const where =
         analysis.line === undefined
           ? ""
           : ` on line ${formatCount(analysis.line)}`;
-      const lines = [
-        `Tulis couldn't read ${page} because of an MDX error${where}, so it didn't check it.`,
-      ];
-      if (analysis.message !== undefined) {
-        lines.push(`The MDX reader said: ${toSafeText(analysis.message)}`);
-      }
-      return lines;
+      const detail =
+        analysis.message === undefined
+          ? ""
+          : ` (${toSafeText(analysis.message)})`;
+      return `MDX error${where}${detail}`;
     }
     case "too-deep":
-      return [
-        `${page} has Markdown nested too deeply to read safely, so Tulis didn't check it.`,
-      ];
+      return "Markdown nested too deeply";
     case "preparation-error":
-      return [`Tulis couldn't read ${page}, so it didn't check it.`];
+      return "can't be read";
     case "time-limit":
-      return [`${page} took too long to read, so Tulis didn't check it.`];
+      return "took too long to read";
   }
 }
 
@@ -625,57 +601,53 @@ export function wholePageFallbackMessage(
   baseGiven: boolean,
 ): string {
   const branch = toSafeText(prodBranch, REF_OPTIONS);
-  const page = safePath(file);
-  if (baseGiven) {
-    switch (reason) {
-      case "base-not-a-file":
-        return `In the version Tulis compared with, ${page} wasn't a normal file, so Tulis checked the whole page.`;
-      case "base-too-large":
-        return `The version of ${page} Tulis compared with is over the size limit, so Tulis checked the whole page.`;
-      case "base-missing-object":
-        return `This clone doesn't have the version of ${page} to compare with, so Tulis checked the whole page. A partial clone may not have downloaded it.`;
-      default:
-        break;
-    }
-  }
+  const compared = baseGiven ? "in the base" : `on ${branch}`;
+  return `Whole page checked: ${wholePageReasonText(reason, branch, compared, safePath(file))}.`;
+}
+
+function wholePageReasonText(
+  reason: WholeFileReason,
+  branch: string,
+  compared: string,
+  page: string,
+): string {
   switch (reason) {
     case "no-head":
-      return "Your branch has no commits yet, so Tulis checked the whole page.";
+      return "your branch has no commits yet";
     case "no-merge-base":
-      return `Tulis couldn't find where your branch split off from ${branch}, so it checked the whole page. This can happen in a shallow clone.`;
+      return `can't find where your branch left ${branch} (common in a shallow clone)`;
     case "base-not-a-file":
-      return `Where your branch split off from ${branch}, ${page} wasn't a normal file, so Tulis checked the whole page.`;
+      return `${page} wasn't a normal file ${compared}`;
     case "base-too-large":
-      return `The version of ${page} where your branch split off from ${branch} is over the size limit, so Tulis checked the whole page.`;
+      return `the version ${compared} is over the size limit`;
     case "base-missing-object":
-      return `This clone doesn't have the version of ${page} where your branch split off from ${branch}, so Tulis checked the whole page. A partial clone may not have downloaded it.`;
+      return `this clone doesn't have the version ${compared}`;
     case "too-many-changes":
-      return `${page} changed in too many places to compare line by line, so Tulis checked the whole page.`;
+      return "too many changes to compare";
   }
 }
 
 function ignoreCommentText(code: IgnoreWarning["code"]): string {
   switch (code) {
     case "unknown-form":
-      return "Tulis doesn't recognise this ignore comment, so it has no effect. Use tulis-ignore, tulis-ignore-start or tulis-ignore-end.";
+      return "unknown ignore comment, no effect. Use tulis-ignore, tulis-ignore-start or tulis-ignore-end.";
     case "bad-check-id":
-      return "this ignore comment names a check in the wrong form, so it has no effect. Check names look like term.sign-in.";
+      return "wrong check name in the ignore comment, no effect. Names look like term.sign-in.";
     case "too-many-checks":
-      return `this ignore comment names more than ${String(MAX_IGNORE_CHECKS)} checks, so it has no effect.`;
+      return `ignore comment names more than ${String(MAX_IGNORE_CHECKS)} checks, no effect.`;
     case "end-with-checks":
-      return "tulis-ignore-end can't name checks, so it has no effect.";
+      return "tulis-ignore-end can't name checks, no effect.";
     case "too-long":
-      return "this ignore comment is too long, so it has no effect.";
+      return "ignore comment too long, no effect.";
     case "inline-comment":
-      return "an ignore comment needs a line of its own, so this one has no effect.";
     case "not-alone":
-      return "an ignore comment needs a line of its own, with nothing else next to it, so this one has no effect.";
+      return "ignore comment needs its own line, no effect.";
     case "nothing-to-ignore":
-      return "this ignore comment has nothing after it to ignore.";
+      return "nothing after the ignore comment to ignore.";
     case "unclosed-start":
-      return "tulis-ignore-start has no tulis-ignore-end after it, so Tulis ignores the rest of the page.";
+      return "tulis-ignore-start has no end, so the rest of the page is ignored.";
     case "stray-end":
-      return "tulis-ignore-end has no tulis-ignore-start before it, so it has no effect.";
+      return "tulis-ignore-end has no start, no effect.";
   }
 }
 
@@ -688,35 +660,39 @@ export function checkWarningMessage(
   switch (warning.kind) {
     case "prod-copy-unavailable": {
       const why = {
-        "missing-object": " This clone doesn't have it.",
-        "too-large": " It's over the size limit.",
-        skipped: " Tulis skipped it when reading it.",
+        "missing-object": "this clone doesn't have that version",
+        "too-large": "that version is over the size limit",
+        skipped: "that version was skipped when read",
       }[warning.problem];
-      return `Tulis couldn't read the ${branch} version of ${safePath(file)} again, so that version still counts toward your house style.${why}`;
+      return `Note: ${safePath(file)} on ${branch} still counts toward your house style, because ${why}.`;
     }
     case "evidence-docs-unavailable":
-      return `Tulis couldn't read ${formatPlural(warning.count, "doc")} from its cache, so some examples may be missing. Running tulis index may fix this.`;
+      return `Note: ${formatPlural(warning.count, "doc")} missing from the cache, so some examples may be too. Run tulis index.`;
     case "ignore-comment":
       return `Line ${formatCount(warning.warning.line)}: ${ignoreCommentText(warning.warning.code)}`;
     case "more-ignore-comments":
-      return `...and ${formatPlural(warning.count, "more problem")} with ignore comments on this page.`;
+      return `+ ${formatPlural(warning.count, "more ignore comment problem")}`;
   }
 }
 
-/** The last line after several pages: how many were checked and what was found. */
-export function checkSummaryMessage(
-  checked: number,
-  places: number,
-  notChecked: number,
-): string {
-  const rest =
-    notChecked === 0
-      ? ""
-      : ` ${formatPlural(notChecked, "page")} ${notChecked === 1 ? "wasn't" : "weren't"} checked.`;
-  if (checked === 0) {
-    return `Tulis checked no pages.${rest}`;
-  }
-  return `Tulis checked ${formatPlural(checked, "page")} and found ${foundPhrase(places)}.${rest}`;
+/** The last line after several pages, and after the GitHub notes. */
+export function checkSummaryMessage(counts: {
+  readonly checked: number;
+  readonly notChecked: number;
+  readonly strong: number;
+  readonly hints: number;
+}): string {
+  const { checked, notChecked, strong, hints } = counts;
+  const total = strong + hints;
+  const parts = [
+    `${formatCount(checked)} checked`,
+    notChecked > 0 ? `${formatCount(notChecked)} not checked` : undefined,
+    total === 0
+      ? "no flags"
+      : `${formatPlural(total, "flag")} (${levelCounts(strong, hints)})`,
+  ];
+  const pages = formatPlural(checked + notChecked, "page");
+  return `${pages}: ${parts.filter((part) => part !== undefined).join(", ")}`;
 }
 
 /** A warning line about one page, when the run has several. */
@@ -727,16 +703,14 @@ export function pageLineMessage(file: string, line: string): string {
 /** Why the examples may not come from the newest docs. True for the whole run. */
 export function evidenceHistoryMessage(
   status: "limited" | "unavailable",
-  prodBranch: string,
 ): string {
-  const branch = toSafeText(prodBranch, REF_OPTIONS);
   return status === "limited"
-    ? `Tulis ran out of time reading the history of ${branch}, so some examples may not come from your newest docs.`
-    : `Tulis couldn't read the history of ${branch}, so the examples are picked by folder, not by how recent they are.`;
+    ? "Note: past edits not fully read in time, so examples may be older."
+    : "Note: past edits can't be read, so examples are picked by folder.";
 }
 
 export function shallowCloneMessage(): string {
-  return "This is a shallow clone, so Tulis couldn't use past edits or tell which docs are newer. Fetch the full history for surer results (fetch-depth: 0 in GitHub Actions).";
+  return "Note: shallow clone, so past edits weren't used. Fetch the full history for surer results (fetch-depth: 0 in GitHub Actions).";
 }
 
 /** Why the commit or branch given with --base can't be used. */
@@ -747,9 +721,9 @@ export function baseCommitErrorMessage(
   const name = toSafeText(typed, REF_OPTIONS);
   switch (reason) {
     case "bad-name":
-      return `"${name}" isn't a commit or branch name Tulis accepts. Use a commit ID or a branch name, for example --base origin/main.`;
+      return `--base takes a commit ID or branch name, not "${name}".`;
     case "not-found":
-      return `Tulis can't find the commit or branch "${name}" in this clone. If the clone has only part of the history, fetch that commit first.`;
+      return `Can't find the commit or branch "${name}". In a shallow clone, fetch it first.`;
   }
 }
 
@@ -760,15 +734,15 @@ export function checkFileErrorMessage(
   const arg = safePath(argument);
   switch (problem) {
     case "missing":
-      return `Tulis can't find ${arg}. Check the file name and try again.`;
+      return `Can't find ${arg}.`;
     case "not-a-file":
-      return `${arg} isn't a file. Give Tulis one Markdown page to check, for example docs/index.md.`;
+      return `${arg} isn't a file.`;
     case "link":
-      return `${arg} is a link, or is inside a linked folder. Tulis only checks real files, so give it the path of the file itself.`;
+      return `${arg} is a link or in a linked folder. Use the real file's path.`;
     case "outside-repo":
-      return `${arg} is outside this git repo, so Tulis can't check it against your house style.`;
+      return `${arg} is outside this repo.`;
     case "bad-name":
-      return `Tulis can't check ${arg}: its name has characters Tulis doesn't accept.`;
+      return `Can't check ${arg}: unsafe characters in its name.`;
   }
 }
 
@@ -780,7 +754,7 @@ function safeFilePath(path: string): string {
 }
 
 export function reviewFileProblemsMessage(path: string): string {
-  return `The review file at ${safeFilePath(path)} has problems, so Tulis left it as it is:`;
+  return `Not saved: ${safeFilePath(path)} has problems:`;
 }
 
 /** One problem in the review file: "  Line 4: <message>" or "  <message>". */
@@ -795,100 +769,117 @@ export function reviewFileProblemLine(issue: {
 }
 
 export function reviewFileErrorMessage(path: string, reason: string): string {
-  return `Tulis could not use the review file at ${safeFilePath(path)}: ${toSafeText(reason, REF_OPTIONS)}`;
+  return `Can't use ${safeFilePath(path)}: ${toSafeText(reason, REF_OPTIONS)}`;
 }
 
 export function sameRepoMessage(folder: string, earlier: string): string {
-  return `${safeFilePath(folder)} is in the same repo as ${safeFilePath(earlier)}, so Tulis reads it once.`;
-}
-
-export function repoReadMessage(
-  name: string,
-  docs: number,
-  skipped: number,
-): string {
-  const start = `${toSafeText(name, REF_OPTIONS)}: read ${formatCount(docs)} docs`;
-  return skipped > 0
-    ? `${start}, skipped ${formatCount(skipped)}.`
-    : `${start}.`;
+  return `${safeFilePath(folder)} and ${safeFilePath(earlier)} are in the same repo, read once.`;
 }
 
 export function repoTruncatedMessage(name: string): string {
-  return `${toSafeText(name, REF_OPTIONS)}: some words were not counted because the repo is very large.`;
+  return `${toSafeText(name, REF_OPTIONS)}: very large, some words not counted.`;
 }
 
 export function discoverFoundMessage(groups: number, repos: number): string {
   const repoText = formatPlural(repos, "repo");
   return groups === 0
     ? `Found no words spelled more than one way in ${repoText}.`
-    : `Found ${formatPlural(groups, "word group")} spelled more than one way in ${repoText}.`;
-}
-
-export function discoverSavedMessage(path: string, kept: number): string {
-  const start = `Saved them to ${safeFilePath(path)}`;
-  return kept > 0
-    ? `${start}, keeping ${formatPlural(kept, "earlier decision")}.`
-    : `${start}.`;
+    : `${formatPlural(groups, "word group")} spelled more than one way, in ${repoText}`;
 }
 
 export function discoverNotFoundMessage(count: number): string {
   return count === 1
-    ? "1 of those decisions is for a group this run didn't find. It stays at the end of the file."
-    : `${formatCount(count)} of those decisions are for groups this run didn't find. They stay at the end of the file.`;
+    ? "1 earlier decision had no match. It stays at the end of the file."
+    : `${formatCount(count)} earlier decisions had no match. They stay at the end of the file.`;
 }
 
-export function discoverNextMessage(): string {
-  return "Next: open the file and write accept or reject for each group.";
+export interface DiscoverSummaryInput {
+  readonly groups: number;
+  readonly repos: readonly {
+    readonly name: string;
+    readonly docs: number;
+    readonly skipped: number;
+  }[];
+  /** The review file as typed. */
+  readonly path: string;
+  /** Earlier decisions kept in the file. */
+  readonly kept: number;
+  /** Earlier decisions with no match this time. */
+  readonly notFound: number;
+  /** Whether any group still needs accept or reject. */
+  readonly undecided: boolean;
 }
 
-export function discoverTookMessage(elapsedMs: number): string {
-  return `Took ${formatSeconds(elapsedMs)}.`;
+/** What `tulis discover` prints at the end. */
+export function discoverSummaryLines(
+  input: DiscoverSummaryInput,
+  style: Style = PLAIN_STYLE,
+): string[] {
+  const { groups, repos, path, kept, notFound, undecided } = input;
+  const row = (label: string, values: readonly Cell[]) => ({
+    label: { text: label, paint: style.dim },
+    values,
+  });
+  const read = repos.map((repo) => {
+    const skipped =
+      repo.skipped > 0 ? `, ${formatCount(repo.skipped)} skipped` : "";
+    return {
+      text: `${toSafeText(repo.name, REF_OPTIONS)}, ${formatPlural(repo.docs, "doc")}${skipped}`,
+    };
+  });
+  const keptText =
+    kept > 0 ? ` (${formatPlural(kept, "earlier decision")} kept)` : "";
+  return [
+    style.bold(discoverFoundMessage(groups, repos.length)),
+    "",
+    ...labelledLines([
+      row("Read", read),
+      row("Saved in", [{ text: `${safeFilePath(path)}${keptText}` }]),
+      row(
+        "Next",
+        undecided
+          ? [{ text: "write accept or reject for each group in that file" }]
+          : [],
+      ),
+    ]),
+    ...(notFound > 0 ? ["", discoverNotFoundMessage(notFound)] : []),
+  ];
 }
 
 /** The line shown on a terminal while the history pass runs. */
 export function historyStatusMessage(): string {
-  return "Reading the history of edits";
+  return "Reading past edits";
 }
 
-/** One sentence on the word swaps found in the history. */
-function swapsSentence(groupSwaps: number, otherPairs: number): string {
-  const times = formatPlural(groupSwaps, "time");
-  const others = formatPlural(otherPairs, "other word swap");
-  if (groupSwaps > 0 && otherPairs > 0) {
-    return `Editors swapped one word for another ${times} in your word groups, and ${others} showed up.`;
-  }
-  if (groupSwaps > 0) {
-    return `Editors swapped one word for another ${times} in your word groups.`;
-  }
-  if (otherPairs > 0) {
-    return `${formatPlural(otherPairs, "word swap")} showed up outside your word groups.`;
-  }
-  return "No word swaps showed up.";
-}
-
-/** The line after a finished history pass, printed on stdout. */
-export function historyReadMessage(
+/** The "Edits" value after a finished history pass. */
+export function historyReadValue(
   result: Extract<HistoryPassResult, { kind: "read" }>,
-  elapsedMs: number,
-): string {
+): Cell {
   if (result.continued && result.commitsListed === 0) {
-    return "The history is up to date.";
+    return { text: "up to date" };
   }
-  const commits = result.continued
-    ? formatPlural(result.commitsListed, "new commit")
-    : formatPlural(result.commitsListed, "commit");
-  const limit = result.reachedLimit
-    ? " (the newest; older ones aren't read)"
-    : "";
-  const swaps = swapsSentence(result.groupSwaps, result.otherPairs);
-  return `Tulis read ${commits} of history${limit}. ${swaps} Took ${formatSeconds(elapsedMs)}.`;
+  const { commitsListed, groupSwaps } = result;
+  const newest = result.reachedLimit ? "newest " : "";
+  const noun = result.continued ? "new commit" : "commit";
+  const commits = `${newest}${formatPlural(commitsListed, noun)}`;
+  if (groupSwaps === 0) return { text: commits };
+  const swaps = formatPlural(groupSwaps, "word swap");
+  return { text: `${commits}, ${swaps} in your word groups` };
 }
 
-/** The note when the history pass is skipped, printed on stderr. */
-export function historySkippedMessage(reason: HistorySkipReason): string {
-  return reason === "shallow-clone"
-    ? "Tulis skipped the history of edits: this is a shallow clone, so past edits aren't in it. Run git fetch --unshallow to include them."
-    : "Tulis skipped the history of edits: this is a partial clone, and reading old versions of docs would download them.";
+/** The "Edits" value when the history pass is skipped. */
+export function historySkippedValue(
+  reason: HistorySkipReason,
+  style: Style = PLAIN_STYLE,
+): Cell {
+  if (reason === "partial-clone") {
+    return { text: "not read, this is a partial clone" };
+  }
+  const note = "not read, this is a shallow clone. To include them: ";
+  return {
+    text: `${note}git fetch --unshallow`,
+    paint: (text) => note + style.accent(text.slice(note.length)),
+  };
 }
 
 /** The reason in a failure warning: the error's message as one safe line, without a final full stop. */
@@ -900,12 +891,12 @@ function failureReason(error: unknown): string {
   return trimmed.trim() === "" ? fallback : trimmed;
 }
 
-/** The warning when the history pass fails, printed on stderr. */
-export function historyFailedMessage(error: unknown): string {
-  return `Tulis couldn't read the history of edits (${failureReason(error)}). The index is saved and nothing else is affected.`;
+/** The "Edits" value when the history pass fails. */
+export function historyFailedValue(error: unknown): Cell {
+  return { text: `not read (${failureReason(error)}). The index is saved.` };
 }
 
-/** The warning when the suggested word groups can't be saved, printed on stderr. */
+/** The warning when the suggested word pairs can't be saved, printed on stderr. */
 export function pendingFailedMessage(error: unknown): string {
-  return `Tulis couldn't save the suggested word groups (${failureReason(error)}). The index is saved and nothing else is affected.`;
+  return `Couldn't save the suggested word pairs (${failureReason(error)}). The index is saved.`;
 }

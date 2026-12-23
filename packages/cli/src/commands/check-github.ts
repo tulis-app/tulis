@@ -3,16 +3,19 @@
  * which GitHub shows as a note on the pull request, then a plain summary line.
  * The wording lives in `github-messages.ts`.
  */
-import { TEMPLATE_REWRITE_CHECK } from "@tulis/pena";
 import {
   githubCheckMessage,
   githubRewriteMessage,
   githubSummaryMessage,
   githubTitleMessage,
 } from "../github-messages.js";
-import { notCheckedMessages } from "../messages.js";
+import { notCheckedMessage, pageLineMessage } from "../messages.js";
 import { breakLogCommands } from "../workflow-log.js";
-import { checkReportWarningLines, countReport } from "./check-output.js";
+import {
+  checkIdOf,
+  checkReportWarningLines,
+  countReport,
+} from "./check-output.js";
 import {
   flagLevel,
   type CheckReport,
@@ -35,24 +38,13 @@ function escapeProperty(text: string): string {
   return escapeData(text).replaceAll(":", "%3A").replaceAll(",", "%2C");
 }
 
-function checkIdOf(reported: ReportedFlag): string {
-  return reported.kind === "rewrite"
-    ? TEMPLATE_REWRITE_CHECK
-    : reported.flag.observation.dimension;
-}
-
 function messageOf(reported: ReportedFlag): string {
   if (reported.kind === "rewrite") {
     const { rewrite, match } = reported.rewrite;
     return githubRewriteMessage(rewrite, match.docs);
   }
   const { observation, winner, verdict } = reported.flag;
-  return githubCheckMessage(
-    observation.dimension,
-    observation.value,
-    winner,
-    verdict,
-  );
+  return githubCheckMessage(observation.dimension, winner, verdict);
 }
 
 function annotation(
@@ -93,11 +85,8 @@ export function renderCheckGithub(
   );
   const strong = flags.filter((f) => flagLevel(f.reported) === "strong");
   const hints = flags.filter((f) => flagLevel(f.reported) === "hint");
-  const { checked, places, notChecked } = countReport(report);
   const summary = githubSummaryMessage(
-    checked,
-    places,
-    notChecked,
+    countReport(report),
     strong.length > NOTES_SHOWN_PER_KIND || hints.length > NOTES_SHOWN_PER_KIND,
   );
   const notes = [...strong, ...hints].map(({ file, reported }) =>
@@ -112,7 +101,7 @@ export function githubStderrLines(report: CheckReport): string[] {
     ...checkReportWarningLines(report),
     ...report.pages.flatMap(({ file, result }) =>
       result.kind === "not-checked"
-        ? notCheckedMessages(file, result.reason)
+        ? [pageLineMessage(file, notCheckedMessage(result.reason))]
         : [],
     ),
   ];

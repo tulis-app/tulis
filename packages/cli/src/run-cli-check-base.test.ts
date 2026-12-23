@@ -69,7 +69,7 @@ async function flagged(
     ["check", page, "--format", "json", ...args],
     run.io,
   );
-  expect(run.stderr()).not.toContain("Tulis can't find");
+  expect(run.stderr()).not.toContain("Can't find");
   expect(code).toBe(0);
   const json = firstPage(run.stdout());
   if (!Array.isArray(json["flags"])) {
@@ -147,7 +147,7 @@ describe("tulis check --base", () => {
 
       const text = capture(repo.dir);
       expect(await runCli(["check", page, "--base", prod], text.io)).toBe(0);
-      expect(text.stdout()).toContain("This is a new page");
+      expect(text.stdout()).toContain("New page, every line checked.");
     },
   );
 
@@ -163,9 +163,9 @@ describe("tulis check --base", () => {
       const run = capture(repo.dir);
       expect(await runCli(["check", page, "--base", base], run.io)).toBe(0);
       expect(run.stderr()).toContain(
-        `In the version Tulis compared with, ${page} wasn't a normal file, so Tulis checked the whole page.\n`,
+        `Whole page checked: ${page} wasn't a normal file in the base.\n`,
       );
-      expect(run.stderr()).not.toContain("split off");
+      expect(run.stderr()).not.toContain("your branch");
     },
   );
 
@@ -183,7 +183,7 @@ describe("tulis check --base", () => {
       const run = capture(repo.dir);
       expect(await runCli(["check", GUIDE, "--base", base], run.io)).toBe(0);
       expect(run.stderr()).toContain(
-        `The version of ${GUIDE} Tulis compared with is over the size limit, so Tulis checked the whole page.\n`,
+        "Whole page checked: the version in the base is over the size limit.\n",
       );
     },
   );
@@ -214,8 +214,8 @@ describe("tulis check --base", () => {
           expect(run.stdout()).toBe("");
           expect(run.stderr()).toContain(
             typed === blob
-              ? `Tulis can't find the commit or branch "${blob}" in this clone.`
-              : "isn't a commit or branch name Tulis accepts.",
+              ? `Can't find the commit or branch "${blob}".`
+              : "--base takes a commit ID or branch name, not",
           );
           expect(run.stderr()).not.toContain(ESC);
           expect(run.stderr().trimEnd().split("\n")).toHaveLength(1);
@@ -226,7 +226,7 @@ describe("tulis check --base", () => {
       expect(
         await runCli(["check", GUIDE, "--base", "--output=x"], spaced.io),
       ).toBe(2);
-      expect(spaced.stderr()).toContain('"--output=x" isn\'t a commit');
+      expect(spaced.stderr()).toContain('not "--output=x".');
       expect(readdirSync(repo.dir).sort()).toEqual(files);
       expect(existsSync(join(repo.dir, "x"))).toBe(false);
       // Stopped before the index was built.

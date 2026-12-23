@@ -1,6 +1,15 @@
+/**
+ * The wording of help and of usage errors. Help is built from our own names and
+ * descriptions; anything typed goes through `toSafeText`.
+ */
 import { toSafeText } from "@tulis/pena";
+import type { Command } from "commander";
+import { labelledLines, type Cell } from "./layout.js";
+import type { Style } from "./style.js";
 
 const SAFE_OPTIONS = { maxLength: 300 };
+/** Keeps the descriptions of every help page in the same column. */
+const HELP_LABEL_WIDTH = 18;
 
 /** What the mapper needs to know about the command that raised the error. */
 export interface UsageContext {
@@ -13,6 +22,84 @@ export interface UsageContext {
 const ERROR_PREFIX = "error: ";
 const SUGGESTION_START = "\n(Did you mean ";
 const SUGGESTION_END = "?)";
+
+/** A name in bold, then what follows it unpainted. */
+function helpRow(
+  name: string,
+  rest: string,
+  description: string,
+  style: Style,
+) {
+  const tail = rest === "" ? "" : ` ${rest}`;
+  const label: Cell = {
+    text: `${name}${tail}`,
+    paint: (text) => `${style.bold(name)}${text.slice(name.length)}`,
+  };
+  return { label, values: [{ text: description }] };
+}
+
+/** The list that `tulis --help` prints. */
+export function topHelp(style: Style): string {
+  const commands: readonly (readonly [string, string, string])[] = [
+    ["check", "<pages>", "Check pages against your house style"],
+    ["fix", "<page>", "Show fixes for a page (--write saves them)"],
+    ["report", "", "Show your house style"],
+    ["dismiss", "<check>", "Say a check is wrong for your docs"],
+    ["variants", "", "See suggested word pairs"],
+    ["discover", "<folders>", "Find words spelled more than one way"],
+    ["index", "", "Read every doc again"],
+    ["stats", "", "Show your Tulis counts"],
+  ];
+  const rows = commands.map(([name, rest, description]) =>
+    helpRow(name, rest, description, style),
+  );
+  const flower = {
+    label: { text: "<flower>" },
+    values: [{ text: "Try typing a flower's name :)" }],
+  };
+  return `${[
+    style.bold("tulis <command>"),
+    "",
+    ...labelledLines([...rows, flower], { labelWidth: HELP_LABEL_WIDTH }),
+    "",
+    "Options for one command: tulis <command> --help",
+  ].join("\n")}\n`;
+}
+
+/** "tulis variants accept <ID>": the command's names, then its arguments. */
+function usageLine(command: Command): string {
+  const names: string[] = [];
+  for (let at: Command | null = command; at !== null; at = at.parent) {
+    names.unshift(at.name());
+  }
+  const args = command.registeredArguments.map((arg) => `<${arg.name()}>`);
+  return [...names, ...args].join(" ");
+}
+
+/** One command's help: usage, what it does, then its options and subcommands. */
+export function commandHelp(command: Command, style: Style): string {
+  const description = command.description();
+  const subcommands = command.commands.map((sub) =>
+    helpRow(
+      sub.name(),
+      sub.registeredArguments.map((arg) => `<${arg.name()}>`).join(" "),
+      sub.description(),
+      style,
+    ),
+  );
+  const options = command.options.map((option) => {
+    const [name = "", ...rest] = option.flags.split(" ");
+    return helpRow(name, rest.join(" "), option.description, style);
+  });
+  const rows = labelledLines([...subcommands, ...options], {
+    labelWidth: HELP_LABEL_WIDTH,
+  });
+  return `${[
+    style.bold(usageLine(command)),
+    ...(description === "" ? [] : ["", description]),
+    ...(rows.length === 0 ? [] : ["", ...rows]),
+  ].join("\n")}\n`;
+}
 
 function safe(text: string): string {
   return toSafeText(text, SAFE_OPTIONS);
@@ -32,7 +119,7 @@ function joinChoices(choices: readonly string[]): string {
 
 interface Split {
   readonly body: string;
-  /** Commander's suggestion, quoted for display, or undefined. */
+  /** Commander's suggestion, safe for display, or undefined. */
   readonly suggestion: string | undefined;
 }
 
@@ -46,15 +133,7 @@ function splitSuggestion(text: string): Split {
     at + SUGGESTION_START.length,
     text.length - SUGGESTION_END.length,
   );
-  const oneOf = "one of ";
-  const suggestion = names.startsWith(oneOf)
-    ? `one of ${names
-        .slice(oneOf.length)
-        .split(", ")
-        .map((name) => quoted(name))
-        .join(", ")}`
-    : quoted(names);
-  return { body: text.slice(0, at), suggestion };
+  return { body: text.slice(0, at), suggestion: safe(names) };
 }
 
 /** The text between a known start and end, or undefined when they don't frame it. */
@@ -68,8 +147,11 @@ function between(text: string, start: string, end: string): string | undefined {
   return text.slice(start.length, text.length - end.length);
 }
 
-function suggestionSentence(suggestion: string | undefined): string {
-  return suggestion === undefined ? "" : ` Did you mean ${suggestion}?`;
+/** The suggestion when there is one, otherwise where to look. */
+function nextStep(suggestion: string | undefined, helpCommand: string): string {
+  return suggestion === undefined
+    ? `See ${helpCommand} --help`
+    : `Did you mean ${suggestion}?`;
 }
 
 function unknownCommand(
@@ -81,7 +163,7 @@ function unknownCommand(
   if (name === undefined) {
     return undefined;
   }
-  return `Tulis has no command called ${quoted(name)}.${suggestionSentence(suggestion)} Run ${context.commandPath} --help to see the commands.`;
+  return `No command ${quoted(name)}. ${nextStep(suggestion, context.commandPath)}`;
 }
 
 function unknownOption(
@@ -93,7 +175,7 @@ function unknownOption(
   if (name === undefined) {
     return undefined;
   }
-  return `Tulis doesn't know the option ${quoted(name)}.${suggestionSentence(suggestion)} Run ${context.commandPath} --help to see the options.`;
+  return `No option ${quoted(name)}. ${nextStep(suggestion, context.commandPath)}`;
 }
 
 /** The long name in commander's flags, for example "--format" from "--format <format>". */
@@ -125,7 +207,7 @@ function invalidChoice(text: string): string | undefined {
   const flags = text.slice(optionStart.length, flagsEnd);
   const value = text.slice(flagsEnd + valueStart.length, invalidAt);
   const choices = rest.slice(choicesStart.length, rest.length - 1).split(", ");
-  return `${quoted(value)} isn't a choice for ${safe(longName(flags))}. Use ${joinChoices(choices.map((choice) => safe(choice)))}.`;
+  return `${safe(longName(flags))} is ${joinChoices(choices.map((choice) => safe(choice)))}, not ${quoted(value)}.`;
 }
 
 function optionMissingValue(
@@ -138,11 +220,10 @@ function optionMissingValue(
   }
   const name = longName(flags);
   const choices = context.choices[name];
-  const use =
-    choices === undefined
-      ? ""
-      : ` Use ${joinChoices(choices.map((c) => safe(c)))}.`;
-  return `${safe(name)} needs a value.${use}`;
+  const start = `${safe(name)} needs a value`;
+  return choices === undefined
+    ? `${start}.`
+    : `${start}: ${joinChoices(choices.map((c) => safe(c)))}.`;
 }
 
 function excessArguments(
@@ -165,13 +246,13 @@ function excessArguments(
     .replaceAll(", ", " ");
   const got = `but got ${quoted(words)}.`;
   if (expected.startsWith("0 ")) {
-    return `${context.commandPath} doesn't take anything after it, ${got}`;
+    return `${context.commandPath} takes no arguments, ${got}`;
   }
   if (context.commandPath === "tulis dismiss") {
     return `${context.commandPath} dismisses one check at a time, ${got}`;
   }
   if (context.commandPath === "tulis fix") {
-    return `${context.commandPath} fixes one page at a time, ${got}`;
+    return `${context.commandPath} takes one page, ${got}`;
   }
   if (
     context.commandPath === "tulis variants accept" ||
@@ -183,21 +264,17 @@ function excessArguments(
 }
 
 function missingArgument(context: UsageContext): string {
-  if (context.commandPath === "tulis discover") {
-    return "Tell Tulis which docs folder to read, for example: tulis discover ../docs";
+  switch (context.commandPath) {
+    case "tulis discover":
+      return "Which folders? For example: tulis discover docs-repo";
+    case "tulis dismiss":
+      return "Which check? Copy the name from a flag in tulis check.";
+    case "tulis variants accept":
+    case "tulis variants reject":
+      return "Which pair? See the list: tulis variants";
+    default:
+      return `Which page? For example: ${context.commandPath} docs/index.md`;
   }
-  if (context.commandPath === "tulis dismiss") {
-    return "Tell Tulis which check to dismiss, for example: tulis dismiss term.sign-in";
-  }
-  if (context.commandPath === "tulis fix") {
-    return "Tell Tulis which page to fix, for example: tulis fix docs/index.md";
-  }
-  for (const action of ["accept", "reject"]) {
-    if (context.commandPath === `tulis variants ${action}`) {
-      return `Tell Tulis which pair to ${action}, for example: tulis variants ${action} <id>. Run tulis variants to see the IDs.`;
-    }
-  }
-  return "Tell Tulis which page to check, for example: tulis check docs/index.md";
 }
 
 /** The fallback: commander's own words, first letter capitalised, safe. */

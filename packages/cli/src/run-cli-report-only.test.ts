@@ -62,9 +62,7 @@ describe("a report-only check", () => {
       expect(await runCli(["check", PAGE], text.io)).toBe(0);
       expect(text.stdout()).not.toContain("Language tag");
       expect(text.stdout()).not.toContain("code.lang-tag");
-      expect(text.stdout()).toContain(
-        "found nothing that differs from your house style",
-      );
+      expect(text.stdout()).toContain("No flags.");
 
       const json = capture(repo.dir);
       expect(await runCli(["check", PAGE, "--format", "json"], json.io)).toBe(
@@ -81,7 +79,7 @@ describe("a report-only check", () => {
     async () => {
       const repo = await repoWithUntaggedPage();
       const run = capture(repo.dir);
-      expect(await runCli(["report"], run.io)).toBe(0);
+      expect(await runCli(["report", "--format", "markdown"], run.io)).toBe(0);
       const lines = run.stdout().split("\n");
       const row = lines.findIndex((line) =>
         line.startsWith("| Language tag on code blocks | Present |"),

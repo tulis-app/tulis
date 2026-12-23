@@ -96,9 +96,9 @@ async function textOf(repo: TestRepo): Promise<string> {
   return run.stdout();
 }
 
-/** Every "How sure" line of the output. */
-function howSureLines(text: string): string[] {
-  return text.split("\n").filter((line) => line.startsWith("   How sure:"));
+/** The first line of every flag, which says how sure Tulis is. */
+function flagTitles(text: string): string[] {
+  return text.split("\n").filter((line) => line.startsWith("  Line "));
 }
 
 describe("tulis check: team dismissals", () => {
@@ -118,9 +118,9 @@ describe("tulis check: team dismissals", () => {
       expect(signIn["dismissals"]).toBe(0);
       expect(punct["dismissals"]).toBe(0);
       const strongText = await textOf(repo);
-      expect(strongText).toContain("found 2 places that differ");
-      expect(howSureLines(strongText)).toHaveLength(2);
-      expect(strongText).not.toContain("dismissed this");
+      expect(strongText).toContain("2 flags: ");
+      expect(flagTitles(strongText)).toHaveLength(2);
+      expect(strongText).not.toContain("Dismissed");
 
       // One writer, one dismissal.
       decisions(repo, "ada.yaml", dismissed(SIGN_IN, 1));
@@ -136,10 +136,9 @@ describe("tulis check: team dismissals", () => {
       );
       expect(one[END_PUNCT]).toEqual(punct);
       const hintText = await textOf(repo);
-      expect(hintText).toContain(
-        "   How sure:     Hint. Your team dismissed this 1 time.\n",
-      );
-      expect(hintText).toContain("found 2 places that differ");
+      expect(hintText).toContain("    Dismissed    1 time\n");
+      expect(hintText).toContain("2 flags: ");
+      expect(flagTitles(hintText).join("\n")).toMatch(/Hint +term\.sign-in/);
 
       // Two writers, 5 in all.
       decisions(repo, "ada.yaml", dismissed(SIGN_IN, 3));
@@ -148,10 +147,10 @@ describe("tulis check: team dismissals", () => {
       expect(five[SIGN_IN]).toBeUndefined();
       expect(five[END_PUNCT]).toEqual(punct);
       const goneText = await textOf(repo);
-      expect(goneText).toContain("found 1 place that differs");
-      expect(goneText).not.toContain("dismissed this");
+      expect(goneText).toContain("1 flag: ");
+      expect(goneText).not.toContain("Dismissed");
       expect(goneText).toContain(`Line 3`);
-      expect(howSureLines(goneText)).toHaveLength(1);
+      expect(flagTitles(goneText)).toHaveLength(1);
     },
   );
 
@@ -162,9 +161,7 @@ describe("tulis check: team dismissals", () => {
       const repo = await newRepo();
       decisions(repo, "ada.yaml", dismissed(SIGN_IN, 2));
       decisions(repo, "ben.yaml", dismissed(SIGN_IN, 1));
-      expect(await textOf(repo)).toContain(
-        "   How sure:     Hint. Your team dismissed this 3 times.\n",
-      );
+      expect(await textOf(repo)).toContain("    Dismissed    3 times\n");
       const flags = await jsonFlags(repo);
       expect(flags[SIGN_IN]?.["dismissals"]).toBe(3);
     },
@@ -186,9 +183,7 @@ describe("tulis check: team dismissals", () => {
       expect(await runCli(["check", PAGE, "--scope", "file"], run.io)).toBe(0);
       expect(run.stderr()).toContain(".tulis/decisions/ben.yaml");
       const text = await textOf(repo);
-      expect(text).toContain(
-        "   How sure:     Hint. Your team dismissed this 1 time.\n",
-      );
+      expect(text).toContain("    Dismissed    1 time\n");
       const flags = await jsonFlags(repo);
       expect(flags[SIGN_IN]?.["dismissals"]).toBe(1);
     },

@@ -8,10 +8,13 @@ import type {
   ReportValue,
   UndecidedCheck,
 } from "@tulis/pena";
+import { stripVTControlCharacters } from "node:util";
 import { describe, expect, it } from "vitest";
+import { styleFor } from "../style.js";
 import {
   checkWarningLines,
   renderCheckJson as renderReportJson,
+  renderCheckReportText,
   renderCheckText,
 } from "./check-output.js";
 import type {
@@ -153,7 +156,6 @@ function run(result: CheckResult, extra: Partial<CheckRun> = {}): CheckRun {
     prodBranch: "main",
     prodRef: "refs/remotes/origin/main",
     prodCommit: "0123456789abcdef0123456789abcdef01234567",
-    prodDocs: 120,
     notes: [],
     warnings: [],
     result,
@@ -211,72 +213,115 @@ const TWO_EXAMPLES: readonly EvidenceLine[] = [
   },
 ];
 
-const SEP = "-".repeat(60);
-
 describe("renderCheckText", () => {
-  it("prints the full output for two flags and a not-judged check", () => {
-    const stepFlag = flag({
-      dimension: "procedure.step-end-punct",
-      found: "none",
-      winner: "period",
-      line: 52,
-      values: [value("period", 210), value("none", 50)],
-      docs: 260,
-      scope: DOC_TYPE_SCOPE,
-      evidence: [
-        { file: "docs/guides/backup.md", line: 30, text: "Select Save." },
+  const stepFlag = flag({
+    dimension: "procedure.step-end-punct",
+    found: "none",
+    winner: "period",
+    line: 1052,
+    values: [value("period", 210), value("none", 50)],
+    docs: 260,
+    scope: DOC_TYPE_SCOPE,
+    confidence: { score: 0.9, level: "strong", inputs: [] },
+    evidence: [
+      { file: "docs/guides/backup.md", line: 1030, text: "Select Save." },
+    ],
+  });
+  const full = run(
+    checked({
+      flags: [signInFlag(DOC_TYPE_SCOPE, TWO_EXAMPLES), stepFlag],
+      noClearConvention: [
+        undecided(
+          "heading.case.h2plus",
+          [value("sentence", 12), value("title", 10)],
+          [12],
+        ),
       ],
-    });
-    const text = renderCheckText(
-      run(
-        checked({
-          flags: [signInFlag(DOC_TYPE_SCOPE, TWO_EXAMPLES), stepFlag],
-          noClearConvention: [
-            undecided(
-              "heading.case.h2plus",
-              [value("sentence", 12), value("title", 10)],
-              [12],
-            ),
-          ],
-        }),
-      ),
-    );
-    expect(text).toBe(
+    }),
+  );
+
+  it("prints the full output for two flags and a not-judged check", () => {
+    expect(renderCheckText(full)).toBe(
       [
-        "Tulis checked docs/guides/sso.md against 120 docs on origin/main.",
-        "It looked only at the lines you changed, and found 2 places that differ from your house style.",
+        "docs/guides/sso.md",
+        "2 flags: 1 strong, 1 hint. Changed lines checked.",
         "",
-        SEP,
-        "1. Line 40: Wording: Sign in",
-        '   You wrote:    "login"',
-        '   House style:  "log in"',
-        "   How sure:     Hint",
-        '   Why:          Used in 34 of the 40 "guides" docs where this comes up.',
-        "   Examples from your docs:",
-        '     docs/guides/install.md, line 12: "Log in to the admin portal."',
-        '     docs/admin/users.md, line 8: "Log in as an administrator."',
-        "   Check name: term.sign-in",
+        "  Line 40     Wording: Sign in      Hint    term.sign-in",
+        '    You wrote    "login"',
+        '    House style  "log in"',
+        '    Used in      34 of 40 "guides" docs',
+        '    Examples     docs/guides/install.md:12  "Log in to the admin portal."',
+        '                 docs/admin/users.md:8  "Log in as an administrator."',
         "",
-        "2. Line 52: Step end punctuation",
-        "   You wrote:    No punctuation",
-        "   House style:  Period",
-        "   How sure:     Hint",
-        '   Why:          Used in 210 of the 260 "guides" docs where this comes up.',
-        "   Examples from your docs:",
-        '     docs/guides/backup.md, line 30: "Select Save."',
-        "   Check name: procedure.step-end-punct",
-        SEP,
+        "  Line 1,052  Step end punctuation  Strong  procedure.step-end-punct",
+        "    You wrote    No punctuation",
+        "    House style  Period",
+        '    Used in      210 of 260 "guides" docs',
+        '    Examples     docs/guides/backup.md:1030  "Select Save."',
         "",
-        "Not judged, because your docs are split:",
-        "   Lower heading case, line 12: 12 docs use Sentence case, 10 use Title case.",
+        "Not judged, your docs are split",
+        "",
+        "  Line 12  Lower heading case  12 docs Sentence case, 10 Title case",
         "",
       ].join("\n"),
     );
   });
 
+  it("lines a short page number up with a three-figure one", () => {
+    expect(
+      renderCheckText(run(checked({ flags: [signInFlag()] }))).split("\n")[3],
+    ).toBe("  Line 40   Wording: Sign in  Hint  term.sign-in");
+  });
+
+  it("reads the same on a terminal once the colour codes are removed", () => {
+    const style = styleFor({ write: () => true, isTTY: true }, {});
+    const painted = renderCheckText(full, style);
+    expect(stripVTControlCharacters(painted)).toBe(renderCheckText(full));
+    expect(painted).toContain(style.bold("docs/guides/sso.md"));
+    expect(painted).toContain(style.bold("Step end punctuation"));
+    expect(painted).toContain(style.bold("Strong"));
+    expect(painted).toContain(style.dim("procedure.step-end-punct"));
+    expect(painted).toContain(style.dim("You wrote"));
+    expect(painted).toContain(`${style.accent("Period")}\n`);
+    expect(painted).toContain(
+      style.dim('docs/guides/backup.md:1030  "Select Save."'),
+    );
+    expect(painted).not.toContain(style.bold("Hint"));
+  });
+
+  it("paints a suggestion, dims the note about doc types, keeps split checks plain", () => {
+    const style = styleFor({ write: () => true, isTTY: true }, {});
+    const allDocs = signInFlag({
+      kind: "repo",
+      reason: "too-few-docs-in-doc-type",
+    });
+    const painted = renderCheckText(
+      run(
+        checked({
+          flags: [allDocs, rewriteFlag()],
+          noClearConvention: [undecided("ui.format", [value("bold", 5)], [12])],
+        }),
+      ),
+      style,
+    );
+    expect(painted).toContain(` 34 of 40 docs${style.dim(" (all doc types)")}`);
+    expect(painted).toContain(
+      `  ${style.accent("To begin, log in to the SAP portal.")}\n`,
+    );
+    expect(painted).toContain("  Line 12  UI label format  5 docs Bold\n");
+  });
+
+  it("writes no codes with NO_COLOR", () => {
+    const style = styleFor(
+      { write: () => true, isTTY: true },
+      { NO_COLOR: "1" },
+    );
+    expect(renderCheckText(full, style)).toBe(renderCheckText(full));
+  });
+
   it("prints just two lines when there is nothing to report", () => {
     expect(renderCheckText(run(checked()))).toBe(
-      "Tulis checked docs/guides/sso.md against 120 docs on origin/main.\nIt looked only at the lines you changed, and found nothing that differs from your house style.\n",
+      "docs/guides/sso.md\nNo flags. Changed lines checked.\n",
     );
   });
 
@@ -295,79 +340,72 @@ describe("renderCheckText", () => {
       ),
     );
     expect(text.split("\n")).toEqual([
-      "Tulis checked docs/guides/sso.md against 120 docs on origin/main.",
-      "It looked only at the lines you changed, and found nothing that differs from your house style.",
+      "docs/guides/sso.md",
+      "No flags. Changed lines checked.",
       "",
-      "Not judged, because your docs are split:",
-      "   Lower heading case, line 3: 1 doc uses Sentence case, 1 uses Title case.",
+      "Not judged, your docs are split",
+      "",
+      "  Line 3  Lower heading case  1 doc Sentence case, 1 Title case",
       "",
     ]);
   });
 
-  it("words each scope sentence and the singular count", () => {
-    const one = [signInFlag()];
-    const sentence = (linesChecked: LinesChecked, flags = one): string =>
+  it("words the counts and each scope", () => {
+    const sentence = (
+      linesChecked: LinesChecked,
+      flags: readonly ReportedFlag[],
+    ): string =>
       renderCheckText(run(checked({ linesChecked, flags }))).split("\n")[1] ??
       "";
-    expect(sentence({ kind: "changed" })).toBe(
-      "It looked only at the lines you changed, and found 1 place that differs from your house style.",
+    expect(sentence({ kind: "changed" }, [signInFlag()])).toBe(
+      "1 flag: 1 hint. Changed lines checked.",
     );
-    expect(sentence({ kind: "new-file" })).toBe(
-      "This is a new page, so it looked at the whole page, and found 1 place that differs from your house style.",
+    expect(sentence({ kind: "new-file" }, [stepFlag])).toBe(
+      "1 flag: 1 strong. New page, every line checked.",
     );
     expect(sentence({ kind: "whole-page" }, [])).toBe(
-      "It looked at the whole page, and found nothing that differs from your house style.",
+      "No flags. Whole page checked.",
     );
     expect(
       sentence({ kind: "whole-page-fallback", reason: "no-head" }, [
         signInFlag(),
         signInFlag(),
       ]),
-    ).toBe(
-      "It couldn't tell which lines you changed, so it looked at the whole page, and found 2 places that differ from your house style.",
+    ).toBe("2 flags: 2 hints. Whole page checked.");
+  });
+
+  it("leaves out the examples label when there is no evidence", () => {
+    const text = renderCheckText(run(checked({ flags: [signInFlag()] })));
+    expect(text).not.toContain("Examples");
+    expect(text.endsWith('    Used in      34 of 40 "guides" docs\n')).toBe(
+      true,
     );
   });
 
-  it("omits the examples block when there is no evidence", () => {
-    const text = renderCheckText(run(checked({ flags: [signInFlag()] })));
-    expect(text).not.toContain("Examples from your docs");
-    expect(text).toContain("   Check name: term.sign-in\n");
-  });
-
-  it("explains the counts for each kind of scope", () => {
-    const why = (scope: CountsScope, docType: string | undefined): string[] =>
+  it("says when a doc type page's counts came from all docs", () => {
+    const usedIn = (scope: CountsScope, docType: string | undefined): string =>
       renderCheckText(run(checked({ flags: [signInFlag(scope)], docType })))
         .split("\n")
-        .filter((line) => line.includes("Why:") || line.startsWith("      "));
-    expect(why({ kind: "repo", reason: "no-doc-type" }, "guides")).toEqual([
-      "   Why:          Used in 34 of the 40 docs where this comes up.",
-    ]);
+        .find((line) => line.includes("Used in")) ?? "";
+    expect(usedIn({ kind: "repo", reason: "no-doc-type" }, "guides")).toBe(
+      "    Used in      34 of 40 docs",
+    );
     expect(
-      why({ kind: "repo", reason: "doc-type-not-in-prod" }, "guides"),
-    ).toEqual([
-      "   Why:          Used in 34 of the 40 docs where this comes up.",
-      '                 (There are no "guides" docs on main yet, so Tulis used all your docs.)',
-    ]);
+      usedIn({ kind: "repo", reason: "doc-type-not-in-prod" }, "guides"),
+    ).toBe("    Used in      34 of 40 docs (all doc types)");
     expect(
-      why({ kind: "repo", reason: "too-few-docs-in-doc-type" }, "guides"),
-    ).toEqual([
-      "   Why:          Used in 34 of the 40 docs where this comes up.",
-      '                 (Too few "guides" docs show this, so Tulis used all your docs.)',
-    ]);
+      usedIn({ kind: "repo", reason: "too-few-docs-in-doc-type" }, "guides"),
+    ).toBe("    Used in      34 of 40 docs (all doc types)");
     expect(
-      why({ kind: "repo", reason: "doc-type-not-in-prod" }, undefined),
-    ).toEqual([
-      "   Why:          Used in 34 of the 40 docs where this comes up.",
-    ]);
+      usedIn({ kind: "repo", reason: "doc-type-not-in-prod" }, undefined),
+    ).toBe("    Used in      34 of 40 docs");
   });
 
   it("uses doc, not docs, when the count is 1", () => {
     const text = renderCheckText(
       run(checked({ flags: [signInFlag(DOC_TYPE_SCOPE, undefined, 1, 1)] })),
     );
-    expect(text).toContain(
-      '   Why:          Used in 1 of the 1 "guides" doc where this comes up.',
-    );
+    expect(text).toContain('    Used in      1 of 1 "guides" doc\n');
     const repo = renderCheckText(
       run(
         checked({
@@ -382,15 +420,7 @@ describe("renderCheckText", () => {
         }),
       ),
     );
-    expect(repo).toContain(
-      "   Why:          Used in 1 of the 1 doc where this comes up.",
-    );
-  });
-
-  it("says 1 doc on the intro line", () => {
-    expect(renderCheckText(run(checked(), { prodDocs: 1 }))).toContain(
-      "against 1 doc on origin/main.",
-    );
+    expect(repo).toContain("    Used in      1 of 1 doc\n");
   });
 
   it("cuts long evidence at 100 characters without splitting an emoji", () => {
@@ -410,16 +440,14 @@ describe("renderCheckText", () => {
         }),
       ),
     );
-    expect(text).toContain(
-      `     a.md, line 1: "${"a".repeat(96)}${emoji}..."\n`,
-    );
-    expect(text).toContain(`     b.md, line 2: "${exact}"\n`);
+    expect(text).toContain(`a.md:1  "${"a".repeat(96)}${emoji}..."\n`);
+    expect(text).toContain(`b.md:2  "${exact}"\n`);
     // Cut after 97 characters: the emoji is character 98, so it is dropped whole.
-    expect(text).toContain(`     c.md, line 3: "${"a".repeat(97)}..."\n`);
+    expect(text).toContain(`c.md:3  "${"a".repeat(97)}..."\n`);
     expect(text).not.toContain("\ud83d...");
   });
 
-  it("aligns labels for a quoted and a named value", () => {
+  it("shows a named value without quotes", () => {
     const text = renderCheckText(
       run(
         checked({
@@ -437,11 +465,11 @@ describe("renderCheckText", () => {
         }),
       ),
     );
-    expect(text).toContain("   You wrote:    All ones (1. 1. 1.)\n");
-    expect(text).toContain("   House style:  Sequential (1. 2. 3.)\n");
+    expect(text).toContain("    You wrote    All ones (1. 1. 1.)\n");
+    expect(text).toContain("    House style  Sequential (1. 2. 3.)\n");
   });
 
-  it("lists the not-judged checks: two values, three values, many lines", () => {
+  it("lines up the not-judged checks: two values, three values, many lines", () => {
     const text = renderCheckText(
       run(
         checked({
@@ -459,31 +487,24 @@ describe("renderCheckText", () => {
             undecided(
               "term.email",
               [value("email", 5), value("e-mail", 4), value("Email", 3)],
-              [12, 30, 41],
+              [17, 18, 19, 20],
               2,
-            ),
-            undecided(
-              "heading.end-punct",
-              [value("none", 5), value("colon", 4), value("period", 3)],
-              [1, 2, 3, 4, 5],
-              1,
             ),
             undecided(
               "ui.format",
               [value("bold", 5), value("quotes", 4)],
-              [1, 2, 3, 4, 5, 6, 7],
+              [1, 3, 5, 7, 9, 11, 13],
             ),
           ],
         }),
       ),
     );
-    const block = text.split("\n").slice(4, -1);
+    const block = text.split("\n").slice(5, -1);
     expect(block).toEqual([
-      "   Page title case, lines 1 and 2: 1 doc uses Title case, 1 uses Sentence case.",
-      '   Wording: Sign in, lines 12 and 30: 5 docs use "log in", 4 use "login", plus 1 other style.',
-      '   Wording: Email, lines 12, 30 and 41: 5 docs use "email", 4 use "e-mail", plus 3 other styles.',
-      "   Heading end punctuation, lines 1, 2, 3, 4 and 5: 5 docs use No punctuation, 4 use Colon, plus 2 other styles.",
-      "   UI label format, lines 1, 2, 3, 4, 5 and 2 more: 5 docs use Bold, 4 use Quotes.",
+      "  Lines 1, 2                       Page title case   1 doc Title case, 1 Sentence case",
+      '  Lines 12, 30                     Wording: Sign in  5 docs "log in", 4 "login", 1 other style',
+      '  Lines 17 to 20                   Wording: Email    5 docs "email", 4 "e-mail", 3 other styles',
+      "  Lines 1, 3, 5, 7, 9, and 2 more  UI label format   5 docs Bold, 4 Quotes",
     ]);
   });
 });
@@ -491,58 +512,82 @@ describe("renderCheckText", () => {
 describe("renderCheckText for pages that were not checked", () => {
   const text = (reason: NotCheckedReason): string =>
     renderCheckText(run({ kind: "not-checked", reason }));
-  const skipped = (
-    reason:
-      | "invalid-mdx"
-      | "too-deep"
-      | "non-english"
-      | "preparation-error"
-      | "time-limit",
-    line?: number,
-    message?: string,
-  ): NotCheckedReason => ({
-    kind: "skipped",
-    analysis: {
-      kind: "skipped",
-      syntax: "markdown",
-      reason,
-      message,
-      line,
-      column: undefined,
-    },
-  });
 
-  it("words each reason", () => {
+  it("prints the path, then why", () => {
     expect(text({ kind: "not-markdown" })).toBe(
-      "Tulis only checks Markdown pages (.md and .mdx files), so it didn't check docs/guides/sso.md.\n",
-    );
-    expect(text({ kind: "not-in-docs-set" })).toBe(
-      "docs/guides/sso.md isn't part of your docs set, so Tulis didn't check it. The include and exclude settings in .tulis/config.yaml decide which files are part of it.\n",
+      "docs/guides/sso.md\nNot checked: not a Markdown page.\n",
     );
     expect(text({ kind: "too-large", size: 2_500_000, limit: 1_048_576 })).toBe(
-      "docs/guides/sso.md is 2.4 MB, over the 1 MB limit for one page, so Tulis didn't check it. You can raise the limit with maxFileSize in .tulis/config.yaml.\n",
-    );
-    expect(text(skipped("non-english"))).toBe(
-      "docs/guides/sso.md doesn't look like it's written in English, so Tulis didn't check it.\n",
-    );
-    expect(text(skipped("too-deep"))).toBe(
-      "docs/guides/sso.md has Markdown nested too deeply to read safely, so Tulis didn't check it.\n",
-    );
-    expect(text(skipped("preparation-error"))).toBe(
-      "Tulis couldn't read docs/guides/sso.md, so it didn't check it.\n",
-    );
-    expect(text(skipped("time-limit"))).toBe(
-      "docs/guides/sso.md took too long to read, so Tulis didn't check it.\n",
+      "docs/guides/sso.md\nNot checked: 2.4 MB, over the 1 MB limit (maxFileSize in .tulis/config.yaml).\n",
     );
   });
 
-  it("words an MDX error with and without a line and message", () => {
-    expect(text(skipped("invalid-mdx", 7, "Unexpected end of file"))).toBe(
-      "Tulis couldn't read docs/guides/sso.md because of an MDX error on line 7, so it didn't check it.\nThe MDX reader said: Unexpected end of file\n",
+  it("paints only the path on a terminal", () => {
+    const style = styleFor({ write: () => true, isTTY: true }, {});
+    expect(
+      renderCheckText(
+        run({ kind: "not-checked", reason: { kind: "not-markdown" } }),
+        style,
+      ),
+    ).toBe(
+      `${style.bold("docs/guides/sso.md")}\nNot checked: not a Markdown page.\n`,
     );
-    expect(text(skipped("invalid-mdx"))).toBe(
-      "Tulis couldn't read docs/guides/sso.md because of an MDX error, so it didn't check it.\n",
+  });
+});
+
+describe("renderCheckReportText", () => {
+  const page = (file: string, result: CheckResult) => ({
+    file,
+    warnings: [],
+    result,
+  });
+  const report = (pages: readonly ReturnType<typeof page>[]): string =>
+    renderCheckReportText({
+      run: run(checked()),
+      pages,
+      failOn: "none",
+      failed: false,
+    });
+  const notMarkdown: CheckResult = {
+    kind: "not-checked",
+    reason: { kind: "not-markdown" },
+  };
+
+  it("prints one page with no summary line", () => {
+    expect(report([page("a.md", checked())])).toBe(
+      "a.md\nNo flags. Changed lines checked.\n",
     );
+  });
+
+  it("puts a blank line between pages and counts them at the end", () => {
+    expect(
+      report([
+        page("a.md", checked({ flags: [signInFlag()] })),
+        page("notes.txt", notMarkdown),
+      ]),
+    ).toBe(
+      [
+        "a.md",
+        "1 flag: 1 hint. Changed lines checked.",
+        "",
+        "  Line 40   Wording: Sign in  Hint  term.sign-in",
+        '    You wrote    "login"',
+        '    House style  "log in"',
+        '    Used in      34 of 40 "guides" docs',
+        "",
+        "notes.txt",
+        "Not checked: not a Markdown page.",
+        "",
+        "2 pages: 1 checked, 1 not checked, 1 flag (1 hint)",
+        "",
+      ].join("\n"),
+    );
+  });
+
+  it("counts pages when none was checked", () => {
+    expect(
+      report([page("a.txt", notMarkdown), page("b.txt", notMarkdown)]),
+    ).toContain("\n\n2 pages: 0 checked, 2 not checked, no flags\n");
   });
 });
 
@@ -560,28 +605,28 @@ describe("checkWarningLines", () => {
         run(checked({ linesChecked: { kind: "whole-page-fallback", reason } })),
       );
     expect(fallback("no-head")).toEqual([
-      "Your branch has no commits yet, so Tulis checked the whole page.",
+      "Whole page checked: your branch has no commits yet.",
     ]);
     expect(fallback("no-merge-base")).toEqual([
-      "Tulis couldn't find where your branch split off from main, so it checked the whole page. This can happen in a shallow clone.",
+      "Whole page checked: can't find where your branch left main (common in a shallow clone).",
     ]);
     expect(fallback("base-not-a-file")).toEqual([
-      "Where your branch split off from main, docs/guides/sso.md wasn't a normal file, so Tulis checked the whole page.",
+      "Whole page checked: docs/guides/sso.md wasn't a normal file on main.",
     ]);
     expect(fallback("base-too-large")).toEqual([
-      "The version of docs/guides/sso.md where your branch split off from main is over the size limit, so Tulis checked the whole page.",
+      "Whole page checked: the version on main is over the size limit.",
     ]);
     expect(fallback("base-missing-object")).toEqual([
-      "This clone doesn't have the version of docs/guides/sso.md where your branch split off from main, so Tulis checked the whole page. A partial clone may not have downloaded it.",
+      "Whole page checked: this clone doesn't have the version on main.",
     ]);
     expect(fallback("too-many-changes")).toEqual([
-      "docs/guides/sso.md changed in too many places to compare line by line, so Tulis checked the whole page.",
+      "Whole page checked: too many changes to compare.",
     ]);
   });
 
   it("words the prod copy and cache warnings", () => {
     const base =
-      "Tulis couldn't read the main version of docs/guides/sso.md again, so that version still counts toward your house style.";
+      "Note: docs/guides/sso.md on main still counts toward your house style, because";
     expect(
       lines([
         { kind: "prod-copy-unavailable", problem: "missing-object" },
@@ -593,48 +638,25 @@ describe("checkWarningLines", () => {
         { kind: "more-ignore-comments", count: 5 },
       ]),
     ).toEqual([
-      `${base} This clone doesn't have it.`,
-      `${base} It's over the size limit.`,
-      `${base} Tulis skipped it when reading it.`,
-      "Tulis couldn't read 1 doc from its cache, so some examples may be missing. Running tulis index may fix this.",
-      "Tulis couldn't read 1,234 docs from its cache, so some examples may be missing. Running tulis index may fix this.",
-      "...and 1 more problem with ignore comments on this page.",
-      "...and 5 more problems with ignore comments on this page.",
+      `${base} this clone doesn't have that version.`,
+      `${base} that version is over the size limit.`,
+      `${base} that version was skipped when read.`,
+      "Note: 1 doc missing from the cache, so some examples may be too. Run tulis index.",
+      "Note: 1,234 docs missing from the cache, so some examples may be too. Run tulis index.",
+      "+ 1 more ignore comment problem",
+      "+ 5 more ignore comment problems",
     ]);
   });
 
-  it("words each ignore comment problem", () => {
-    const codes = [
-      "unknown-form",
-      "bad-check-id",
-      "too-many-checks",
-      "end-with-checks",
-      "too-long",
-      "inline-comment",
-      "not-alone",
-      "nothing-to-ignore",
-      "unclosed-start",
-      "stray-end",
-    ] as const;
+  it("puts the line of an ignore comment problem first", () => {
     expect(
-      lines(
-        codes.map((code) => ({
+      lines([
+        {
           kind: "ignore-comment",
-          warning: { code, line: 9, column: 1 },
-        })),
-      ),
-    ).toEqual([
-      "Line 9: Tulis doesn't recognise this ignore comment, so it has no effect. Use tulis-ignore, tulis-ignore-start or tulis-ignore-end.",
-      "Line 9: this ignore comment names a check in the wrong form, so it has no effect. Check names look like term.sign-in.",
-      "Line 9: this ignore comment names more than 10 checks, so it has no effect.",
-      "Line 9: tulis-ignore-end can't name checks, so it has no effect.",
-      "Line 9: this ignore comment is too long, so it has no effect.",
-      "Line 9: an ignore comment needs a line of its own, so this one has no effect.",
-      "Line 9: an ignore comment needs a line of its own, with nothing else next to it, so this one has no effect.",
-      "Line 9: this ignore comment has nothing after it to ignore.",
-      "Line 9: tulis-ignore-start has no tulis-ignore-end after it, so Tulis ignores the rest of the page.",
-      "Line 9: tulis-ignore-end has no tulis-ignore-start before it, so it has no effect.",
-    ]);
+          warning: { code: "stray-end", line: 9, column: 1 },
+        },
+      ]),
+    ).toEqual(["Line 9: tulis-ignore-end has no start, no effect."]);
   });
 
   it("orders notes, then the fallback line, then the warnings", () => {
@@ -651,8 +673,8 @@ describe("checkWarningLines", () => {
     ).toEqual([
       "Note one.",
       "Note two.",
-      "Your branch has no commits yet, so Tulis checked the whole page.",
-      "Tulis couldn't read 1 doc from its cache, so some examples may be missing. Running tulis index may fix this.",
+      "Whole page checked: your branch has no commits yet.",
+      "Note: 1 doc missing from the cache, so some examples may be too. Run tulis index.",
     ]);
   });
 
@@ -712,7 +734,7 @@ describe("renderCheckJson", () => {
           checked: true,
           linesChecked: "changed",
           warnings: [
-            "Tulis couldn't read 1 doc from its cache, so some examples may be missing. Running tulis index may fix this.",
+            "Note: 1 doc missing from the cache, so some examples may be too. Run tulis index.",
           ],
           flags: [
             {
@@ -774,7 +796,7 @@ describe("renderCheckJson", () => {
       reason: "no-doc-type",
     });
     expect(page?.warnings).toEqual([
-      "Your branch has no commits yet, so Tulis checked the whole page.",
+      "Whole page checked: your branch has no commits yet.",
     ]);
   });
 
@@ -812,8 +834,7 @@ describe("renderCheckJson", () => {
           checked: false,
           notChecked: {
             reason: "skipped",
-            message:
-              "Tulis couldn't read docs/guides/sso.md because of an MDX error on line 3, so it didn't check it. The MDX reader said: Bad tag",
+            message: "Not checked: MDX error on line 3 (Bad tag).",
           },
           warnings: [],
           flags: [],
@@ -925,17 +946,13 @@ describe("renderCheckText for a rewrite", () => {
   it("prints a rewrite with no examples", () => {
     expect(text([rewriteFlag()])).toBe(
       [
-        "Tulis checked docs/guides/sso.md against 120 docs on origin/main.",
-        "It looked only at the lines you changed, and found 1 place that differs from your house style.",
+        "docs/guides/sso.md",
+        "1 flag: 1 hint. Changed lines checked.",
         "",
-        SEP,
-        "1. Line 12: Common sentence pattern",
-        "   You wrote:    login to the SAP portal to begin",
-        "   Suggestion:   To begin, log in to the SAP portal.",
-        "   How sure:     Hint",
-        "   Why:          40 of your docs write this kind of sentence this way.",
-        "   Check name: template.rewrite",
-        SEP,
+        "  Line 12   Common sentence pattern  Hint  template.rewrite",
+        "    You wrote    login to the SAP portal to begin",
+        "    Suggestion   To begin, log in to the SAP portal.",
+        "    Used in      40 docs",
         "",
       ].join("\n"),
     );
@@ -944,11 +961,7 @@ describe("renderCheckText for a rewrite", () => {
   it("prints one example", () => {
     const output = text([rewriteFlag({ evidence: [OKTA_EXAMPLE] })]);
     expect(output).toContain(
-      [
-        "   Examples from your docs:",
-        '     docs/admin/okta.md, line 8: "To begin, log in to the Okta portal."',
-        "   Check name: template.rewrite",
-      ].join("\n"),
+      '    Examples     docs/admin/okta.md:8  "To begin, log in to the Okta portal."\n',
     );
   });
 
@@ -959,29 +972,30 @@ describe("renderCheckText for a rewrite", () => {
       text: `Example ${String(n)}.`,
     }));
     const lines = text([rewriteFlag({ evidence })]).split("\n");
-    const heading = lines.indexOf("   Examples from your docs:");
-    expect(lines.slice(heading + 1, heading + 6)).toEqual(
+    expect(lines.slice(-6, -1)).toEqual(
       evidence.map(
-        (e) => `     ${e.file}, line ${String(e.line)}: "${e.text}"`,
+        (e, i) =>
+          `${i === 0 ? "    Examples     " : " ".repeat(17)}${e.file}:${String(e.line)}  "${e.text}"`,
       ),
     );
-    expect(lines[heading + 6]).toBe("   Check name: template.rewrite");
   });
 
-  it("says 1 of your docs writes, for exactly one doc", () => {
+  it("says 1 doc, for exactly one doc", () => {
     expect(text([rewriteFlag({ docs: 1 })])).toContain(
-      "   Why:          1 of your docs writes this kind of sentence this way.",
+      "    Used in      1 doc\n",
     );
     expect(text([rewriteFlag({ docs: 2 })])).toContain(
-      "   Why:          2 of your docs write this kind of sentence this way.",
+      "    Used in      2 docs\n",
     );
   });
 
-  it("numbers a rewrite with the Layer 1 flags, in the order given", () => {
+  it("lists a rewrite with the other flags, in the order given", () => {
     const output = text([signInFlag(), rewriteFlag({ line: 52 })]);
-    expect(output).toContain("1. Line 40: Wording: Sign in");
-    expect(output).toContain("2. Line 52: Common sentence pattern");
-    expect(output).toContain("found 2 places that differ");
+    const first = output.indexOf("  Line 40   Wording: Sign in");
+    const second = output.indexOf("  Line 52   Common sentence pattern");
+    expect(first).toBeGreaterThan(0);
+    expect(second).toBeGreaterThan(first);
+    expect(output).toContain("2 flags: 2 hints.");
   });
 });
 
@@ -1115,37 +1129,46 @@ describe("how sure in the output", () => {
     });
   }
 
-  it("shows the level and the edit right before the first Why line", () => {
-    const lines = renderCheckText(
-      run(checked({ flags: [signIn(strong)] })),
-    ).split("\n");
-    const how = lines.indexOf(
-      '   How sure:     Strong. Editors changed "login" to "log in" in 4 commits.',
+  const textOf = (confidence: Confidence): string =>
+    renderCheckText(
+      run(
+        checked({ flags: [{ ...signIn(confidence), evidence: TWO_EXAMPLES }] }),
+      ),
     );
-    expect(how).toBeGreaterThan(0);
-    expect(lines[how - 1]).toBe('   House style:  "log in"');
-    expect(lines[how + 1]?.startsWith("   Why:")).toBe(true);
+
+  it("shows the edit and the dismissals between the counts and the examples", () => {
+    const lines = textOf({ ...strong, dismissals: 2 }).split("\n");
+    expect(lines[3]).toBe("  Line 40   Wording: Sign in  Strong  term.sign-in");
+    expect(lines.slice(6, 9)).toEqual([
+      '    Used in      34 of 40 "guides" docs',
+      '    Editors      changed "login" to "log in" in 4 commits',
+      "    Dismissed    2 times",
+    ]);
+    expect(lines[9]).toContain("    Examples     ");
+    expect(textOf({ ...strong, dismissals: 1 })).toContain(
+      "    Dismissed    1 time\n",
+    );
   });
 
-  it("shows Hint for a hint, and the level of a rewrite", () => {
+  it("leaves out the edit and the dismissals when there are none", () => {
+    for (const confidence of [HINT, { ...HINT, dismissals: 0 }]) {
+      const text = textOf(confidence);
+      expect(text).not.toContain("Editors");
+      expect(text).not.toContain("Dismissed");
+    }
+  });
+
+  it("shows the edit and the dismissals of a rewrite too", () => {
     const text = renderCheckText(
       run(
         checked({
-          flags: [
-            signIn({ score: 0.4, level: "hint", inputs: [] }),
-            rewriteFlag({
-              confidence: { score: 0.9, level: "strong", inputs: [] },
-            }),
-          ],
+          flags: [rewriteFlag({ confidence: { ...strong, dismissals: 3 } })],
         }),
       ),
     );
-    expect(text).toContain(
-      '   House style:  "log in"\n   How sure:     Hint\n',
-    );
-    expect(text).toContain(
-      "   Suggestion:   To begin, log in to the SAP portal.\n   How sure:     Strong\n   Why:",
-    );
+    expect(text).toContain("  Strong  template.rewrite\n");
+    expect(text).toContain('    Editors      changed "login" to "log in"');
+    expect(text).toContain("    Dismissed    3 times\n");
   });
 
   it("puts the score rounded to 2 decimals and the level after expected, for both kinds", () => {
@@ -1225,24 +1248,32 @@ describe("a term the team chose", () => {
   const textOf = (flags: readonly ReportedFlag[]): string =>
     renderCheckText(run(checked({ flags })));
 
-  it("says why in one line and leaves out the examples when there are none", () => {
+  it("says the team chose it, with no counts", () => {
     const text = textOf([chosenFlag()]);
-    expect(text).toContain(
-      [
-        '   House style:  "log in"',
-        "   How sure:     Strong",
-        "   Why:          Your team chose this term.",
-        "   Check name: term.sign-in",
-      ].join("\n"),
-    );
+    expect(
+      text.endsWith(
+        [
+          '    You wrote    "login"',
+          '    House style  "log in", chosen by your team',
+          "",
+        ].join("\n"),
+      ),
+    ).toBe(true);
     expect(text).not.toContain("Used in");
-    expect(text).not.toContain("Too few");
+    expect(text).not.toContain("all doc types");
+  });
+
+  it("paints only the term on a terminal", () => {
+    const style = styleFor({ write: () => true, isTTY: true }, {});
+    expect(
+      renderCheckText(run(checked({ flags: [chosenFlag()] })), style),
+    ).toContain(`${style.accent('"log in"')}, chosen by your team\n`);
   });
 
   it("shows examples of the chosen term as usual", () => {
     const text = textOf([chosenFlag(TWO_EXAMPLES)]);
-    expect(text).toContain("Examples from your docs");
-    expect(text).toContain("docs/admin/users.md, line 8");
+    expect(text).toContain("    Examples     ");
+    expect(text).toContain("docs/admin/users.md:8  ");
   });
 
   it("gives the term in JSON after expected, and null otherwise", () => {

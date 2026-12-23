@@ -1,8 +1,9 @@
+import { buildIndex } from "@tulis/pena";
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { cacheRebuiltMessage } from "./messages.js";
+import { openRepo } from "./repo-context.js";
 import { runCli } from "./run-cli.js";
 import { firstPage, capture, type Captured } from "./test-support.js";
 
@@ -12,7 +13,6 @@ const OLD_PAGE = "docs/guides/old-word.md";
 const NEW_PAGE = "docs/guides/new-word.md";
 const MENU_PAGE = "docs/guides/menu.md";
 const TIME_PAGE = "docs/guides/time.md";
-const WHY = "   Why:          Your team chose this term.";
 
 const OLD_TEXT =
   "# Set up\n\nWorkspaces hold your files.\n\nThen pick a workspace.\n";
@@ -153,9 +153,11 @@ describe("a rename with most docs on the old term", () => {
     expect(await flags(repo, OLD_PAGE, "project")).toEqual(OLD_FLAGS);
     expect(await flags(repo, NEW_PAGE, "project")).toEqual([]);
     const { run } = await tulis(repo, "check", OLD_PAGE);
+    expect(run.stdout()).toMatch(/^ {2}Line \d+ .+ {2}Strong {2}term\./m);
     expect(run.stdout()).toContain(
-      `   House style:  "project"\n   How sure:     Strong\n${WHY}\n`,
+      '    House style  "project", chosen by your team\n',
     );
+    expect(run.stdout()).not.toContain("Used in");
   });
 
   it("fixes the old term, keeping capital and plural", SLOW, async () => {
@@ -174,7 +176,7 @@ describe("a rename with most docs on the old term", () => {
 
   it("lists the term in the report with its counts", SLOW, async () => {
     setVariants(repo, CHOSEN);
-    const { code, run } = await tulis(repo, "report");
+    const { code, run } = await tulis(repo, "report", "--format", "markdown");
     expect(code).toBe(0);
     expect(run.stdout()).toContain(
       "Terms your team chose:\n\n- project: used in 3 of the 20 docs where this comes up.\n",
@@ -216,8 +218,8 @@ describe("a rename with most docs on the old term", () => {
     const { code, run } = await tulis(repo, "dismiss", "term.project");
     expect(code).toBe(2);
     expect(run.stdout()).toBe("");
-    expect(run.stderr()).toContain('Your team chose "project" for this check');
-    expect(run.stderr()).toContain('called "no-such-group"');
+    expect(run.stderr()).toContain('Not dismissed: your team chose "project"');
+    expect(run.stderr()).toContain('picks a term for "no-such-group"');
     expect(readdirSync(folder)).toEqual(["ada.yaml"]);
     expect(readFileSync(join(folder, "ada.yaml"), "utf8")).toBe(saved);
   });
@@ -237,7 +239,7 @@ describe("a rename with most docs on the new term", () => {
     SLOW,
     async () => {
       setVariants(repo, CHOSEN);
-      const { run } = await tulis(repo, "report");
+      const { run } = await tulis(repo, "report", "--format", "markdown");
       expect(run.stdout()).toContain(
         '- project: your docs follow this now. You can remove its "preferred" line from .tulis/variants.yaml.',
       );
@@ -260,11 +262,18 @@ describe("adding a preferred line", () => {
   });
 
   it("does not start a new cache", SLOW, async () => {
-    const first = await tulis(repo, "index");
-    expect(first.run.stderr()).toContain(cacheRebuiltMessage());
+    const rebuilt = async (): Promise<boolean> => {
+      const opened = await openRepo(capture(repo.dir).io);
+      const index = await buildIndex({
+        runner: opened.runner,
+        config: opened.config,
+        groups: opened.groups,
+        refresh: "full",
+      });
+      return index.cacheRebuilt;
+    };
+    expect(await rebuilt()).toBe(true);
     setVariants(repo, CHOSEN);
-    const second = await tulis(repo, "index");
-    expect(second.code).toBe(0);
-    expect(second.run.stderr()).not.toContain(cacheRebuiltMessage());
+    expect(await rebuilt()).toBe(false);
   });
 });

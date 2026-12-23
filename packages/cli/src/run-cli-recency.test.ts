@@ -62,7 +62,7 @@ describe("recency in the CLI", () => {
     async () => {
       const repo = await repoWithOldMajority();
       const run = capture(repo.dir);
-      expect(await runCli(["report"], run.io)).toBe(0);
+      expect(await runCli(["report", "--format", "markdown"], run.io)).toBe(0);
       const report = run.stdout();
       expect(report).toContain(
         "Newer pages count more: a page last changed 2 years before this snapshot counts half as much.",
@@ -96,9 +96,9 @@ describe("recency in the CLI", () => {
       const run = capture(repo.dir);
       expect(await runCli(["check", "docs/guides/fresh.md"], run.io)).toBe(0);
       const out = run.stdout();
-      expect(out).toContain("found 1 place that differs from your house style");
-      expect(out).toContain('You wrote:    "log in"');
-      expect(out).toContain('House style:  "login"');
+      expect(out).toContain("1 flag: ");
+      expect(out).toContain('You wrote    "log in"');
+      expect(out).toContain('House style  "login"');
     },
   );
 
@@ -110,7 +110,7 @@ describe("recency in the CLI", () => {
       const clone = await cloneTestRepo(source, { depth: 1 });
       repos.push(clone);
       const run = capture(clone.dir);
-      expect(await runCli(["report"], run.io)).toBe(0);
+      expect(await runCli(["report", "--format", "markdown"], run.io)).toBe(0);
       const report = run.stdout();
       expect(report).toContain(
         "Every page counts the same: this is a shallow clone, so Tulis can't tell which pages are newer.",

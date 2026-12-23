@@ -118,7 +118,7 @@ describe("an ID that looks like an option", () => {
     );
     expect(run.stdout()).toBe("");
     expect(run.stderr()).toBe(
-      'There\'s no suggested word pair with the ID "--help". Run tulis variants to see the list.\n',
+      'No pair with the ID "--help". See the list: tulis variants\n',
     );
   });
 
@@ -129,7 +129,7 @@ describe("an ID that looks like an option", () => {
     expect(await runCli(["variants", "accept", "-x"], run.io)).toBe(2);
     expect(run.stdout()).toBe("");
     expect(run.stderr()).toBe(
-      'Tulis doesn\'t know the option "-x". Run tulis variants accept --help to see the options.\n',
+      'No option "-x". See tulis variants accept --help\n',
     );
   });
 
@@ -143,7 +143,7 @@ describe("an ID that looks like an option", () => {
         run.io,
       ),
     ).toBe(2);
-    expect(run.stderr()).toContain("There's no suggested word pair");
+    expect(run.stderr()).toContain("No pair with the ID");
     expect(run.stderr()).not.toContain(ESC);
     expect(run.stderr()).not.toContain(BIDI);
   });
@@ -158,7 +158,7 @@ describe("a very long or multi-line ID", () => {
       await runCli(["variants", "accept", "a".repeat(10_000)], run.io),
     ).toBe(2);
     expect(run.stderr().length).toBeLessThan(400);
-    expect(run.stderr()).toContain("There's no suggested word pair");
+    expect(run.stderr()).toContain("No pair with the ID");
     expect(run.stderr().endsWith("\n")).toBe(true);
   });
 
@@ -171,7 +171,7 @@ describe("a very long or multi-line ID", () => {
     ).toBe(2);
     expect(run.stderr().trimEnd().split("\n")).toHaveLength(1);
     expect(run.stderr()).not.toContain("\r");
-    expect(run.stderr()).toContain("There's no suggested word pair");
+    expect(run.stderr()).toContain("No pair with the ID");
   });
 });
 
@@ -184,14 +184,12 @@ describe("a pending.json over its size cap", () => {
     savePending(repo, '{"groups":[],"overLimit":0}');
     const small = capture(repo.dir);
     expect(await runCli(["variants"], small.io)).toBe(0);
-    expect(small.stdout()).toContain("no word pairs to suggest");
+    expect(small.stdout()).toContain("No word pairs to suggest.");
 
     savePending(repo, `{"groups":[],"overLimit":0}${padding}`);
     const run = capture(repo.dir);
     expect(await runCli(["variants"], run.io)).toBe(0);
-    expect(run.stdout()).toBe(
-      "Tulis hasn't looked for word pairs yet. Run tulis index first; it looks for them at the end.\n",
-    );
+    expect(run.stdout()).toBe("No word pairs yet. Run tulis index first.\n");
     expect(existsSync(pendingListPath(repo))).toBe(true);
   });
 });

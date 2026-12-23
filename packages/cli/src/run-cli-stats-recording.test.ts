@@ -120,8 +120,8 @@ describe("what tulis index records", () => {
       ...EMPTY,
       lastIndex: { elapsedMs: expect.any(Number) as number, docs: 8 },
     });
-    expect(stdout).toContain("read 8 docs");
-    const shown = Number(/Took (\d+\.\d) s/.exec(stdout)?.[1]);
+    expect(stdout).toContain("Indexed 8 docs");
+    const shown = Number(/ in (\d+\.\d) s/.exec(stdout)?.[1]);
     const stored = (stats?.lastIndex?.elapsedMs ?? Number.NaN) / 1000;
     expect(Math.abs(stored - shown)).toBeLessThan(0.051);
   });

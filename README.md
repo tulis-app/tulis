@@ -16,7 +16,7 @@ Tulis is not a linter. You don't write rules: your own docs are the rules. Two t
 
 ## What it looks like
 
-Run `tulis report` in your docs repo to get a house style report:
+Run `tulis report` in your docs repo for a short summary of your house style, or `tulis report --format markdown` for the full report:
 
 | What                    | Your house style                                  | Share | Uses             |
 | ----------------------- | ------------------------------------------------- | ----- | ---------------- |

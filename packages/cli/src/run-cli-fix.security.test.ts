@@ -108,9 +108,7 @@ describe("tulis fix: paths", () => {
       expect(await runCli(["fix", "--write", "--", "--write.md"], run.io)).toBe(
         0,
       );
-      expect(run.stdout()).toContain(
-        "Tulis fixed 1 place in docs/guides/--write.md.",
-      );
+      expect(run.stdout()).toContain("docs/guides/--write.md\n1 fix saved.");
       expect(
         readFileSync(join(repo.dir, "docs/guides/--write.md"), "utf8"),
       ).toBe(checkPageText("log in", []));
@@ -133,8 +131,8 @@ describe("tulis fix: what reaches the terminal and the disk", () => {
       const repo = await fixRepo({ "docs/guides/codes.md": page });
       const run = capture(repo.dir);
       expect(await runCli(["fix", "docs/guides/codes.md"], run.io)).toBe(0);
-      expect(run.stdout()).toContain("Tulis can fix 1 place");
-      expect(run.stdout()).toContain("-Then login ");
+      expect(run.stdout()).toContain("1 fix, not saved yet");
+      expect(run.stdout()).toContain("- Then login ");
       expect(run.stdout()).not.toContain(ESC);
       expect(run.stderr()).not.toContain(ESC);
     },
@@ -170,7 +168,7 @@ describe("tulis fix: what reaches the terminal and the disk", () => {
         await runCli(["fix", "docs/guides/page.md", "--write"], run.io),
       ).toBe(2);
       expect(run.stderr()).toBe(
-        "Tulis didn't save docs/guides/page.md because it changed while Tulis was checking it. Run the command again.\n",
+        "Not saved: docs/guides/page.md changed during the check. Run it again.\n",
       );
       expect(run.stdout()).toBe("");
       expect(readFileSync(join(repo.dir, "docs/guides/page.md"), "utf8")).toBe(
@@ -199,7 +197,7 @@ describe("tulis fix: what reaches the terminal and the disk", () => {
       expect(
         await runCli(["fix", "docs/guides/bad.md", "--write"], run.io),
       ).toBe(2);
-      expect(run.stderr()).toContain("aren't valid UTF-8");
+      expect(run.stderr()).toContain("isn't valid UTF-8");
       expect(
         readFileSync(join(repo.dir, "docs/guides/bad.md")).equals(bytes),
       ).toBe(true);

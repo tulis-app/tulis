@@ -6,8 +6,9 @@ import {
   statsNoneMessage,
   statsReportLines,
 } from "../stats-messages.js";
+import { styleFor } from "../style.js";
 import { readCliVersion } from "../version.js";
-import { writeLines, type CommandInput } from "./command-input.js";
+import { printLines, writeLines, type CommandInput } from "./command-input.js";
 
 const FAILED_EXIT_CODE = 2;
 
@@ -22,8 +23,8 @@ export async function runStatsCommand(input: CommandInput): Promise<number> {
       writeLines(io, repo.notes);
       return 0;
     case "found": {
-      const lines = statsReportLines(read.stats, readCliVersion());
-      io.stdout.write(`${lines.join("\n")}\n`);
+      const style = styleFor(io.stdout, io.env);
+      printLines(io, statsReportLines(read.stats, readCliVersion(), style));
       writeLines(io, repo.notes);
       return 0;
     }

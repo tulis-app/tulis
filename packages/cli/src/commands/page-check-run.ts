@@ -87,10 +87,6 @@ async function buildProdIndex(repo: RepoContext, input: CommandInput) {
   }
 }
 
-function countAnalysed(index: BuiltIndex): number {
-  return index.docs.filter((doc) => doc.outcome === "analysed").length;
-}
-
 /** What one run opens once and uses for every page. */
 export interface CheckSession {
   readonly repo: RepoContext;
@@ -182,7 +178,6 @@ async function openSession(
       prodRef: index.prod.ref,
       prodCommit: index.prod.commit,
       ...(baseCommit === undefined ? {} : { baseCommit }),
-      prodDocs: countAnalysed(index),
       notes: [...repo.notes, ...decisions.warnings],
     },
   };

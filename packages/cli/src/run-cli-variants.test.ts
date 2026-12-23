@@ -118,9 +118,9 @@ const CLICK_SELECT: Pair = {
 };
 
 const LIST_FOOTER = [
-  "To check a pair as one word group:  tulis variants accept <ID>",
-  "To stop suggesting a pair:          tulis variants reject <ID>",
-  "To answer them one at a time:       tulis variants review",
+  "  One by one  tulis variants review",
+  "  Accept      tulis variants accept <ID>",
+  "  Reject      tulis variants reject <ID>",
 ];
 
 describe("tulis variants", () => {
@@ -131,15 +131,11 @@ describe("tulis variants", () => {
     expect(await runCli(["variants"], run.io)).toBe(0);
     expect(run.stdout()).toBe(
       [
-        "Tulis found 1 word pair your docs may use for the same thing.",
-        "Nothing changes until you accept one.",
+        "1 suggested word pair",
         "",
-        '1. "click" and "select"   (ID: click-select)',
-        "   3 pairs of sentence patterns differ only by these words, across 4 pages. For example:",
-        "     Click the {UI} button.",
-        "     Select the {UI} button.",
-        "   Editors swapped one for the other in 2 commits. For example:",
-        "     abababa  docs/a.md, line 12",
+        "  Words          Sentences  Pages  Edits  ID",
+        "  ----------------------------------------------------",
+        "  click, select          3      4      2  click-select",
         "",
         ...LIST_FOOTER,
         "",
@@ -173,26 +169,14 @@ describe("tulis variants", () => {
     expect(await runCli(["variants"], run.io)).toBe(0);
     expect(run.stdout()).toBe(
       [
-        "Tulis found 3 word pairs your docs may use for the same thing.",
-        "Nothing changes until you accept one.",
+        "3 suggested word pairs",
         "",
-        '1. "tap" and "touch"   (ID: tap-touch)',
-        "   1 pair of sentence patterns differs only by these words, across 1 page. For example:",
-        "     Tap it.",
-        "     Touch it.",
-        "",
-        '2. "open" and "view"   (ID: open-view)',
-        "   Editors swapped one for the other in 1 commit. For example:",
-        "     abababa  docs/a.md, line 12",
-        "",
-        '3. "click" and "select"   (ID: click-select)',
-        "   3 pairs of sentence patterns differ only by these words, across 4 pages. For example:",
-        "     Click the {UI} button.",
-        "     Select the {UI} button.",
-        "   Editors swapped one for the other in 2 commits. For example:",
-        "     abababa  docs/a.md, line 12",
-        "",
-        "Tulis shows the strongest 3 pairs. 7 weaker pairs aren't shown.",
+        "  Words          Sentences  Pages  Edits  ID",
+        "  ----------------------------------------------------",
+        "  tap, touch             1      1      -  tap-touch",
+        "  open, view             -      -      1  open-view",
+        "  click, select          3      4      2  click-select",
+        "  + 7 weaker pairs not shown",
         "",
         ...LIST_FOOTER,
         "",
@@ -204,9 +188,7 @@ describe("tulis variants", () => {
     const repo = await newRepo();
     const run = capture(repo.dir);
     expect(await runCli(["variants"], run.io)).toBe(0);
-    expect(run.stdout()).toBe(
-      "Tulis hasn't looked for word pairs yet. Run tulis index first; it looks for them at the end.\n",
-    );
+    expect(run.stdout()).toBe("No word pairs yet. Run tulis index first.\n");
   });
 
   it("says so when every saved pair is settled now, with exit 0", async () => {
@@ -217,9 +199,7 @@ describe("tulis variants", () => {
     savePending(repo, pendingText([CLICK_SELECT]));
     const run = capture(repo.dir);
     expect(await runCli(["variants"], run.io)).toBe(0);
-    expect(run.stdout()).toBe(
-      "Tulis has no word pairs to suggest right now. It looks again each time you run tulis index.\n",
-    );
+    expect(run.stdout()).toBe("No word pairs to suggest.\n");
   });
 
   it("never deletes the cache, even when the word groups changed", async () => {
@@ -233,7 +213,7 @@ describe("tulis variants", () => {
     ).toBe(0);
     const run = capture(repo.dir);
     expect(await runCli(["variants"], run.io)).toBe(0);
-    expect(run.stdout()).toContain("no word pairs to suggest");
+    expect(run.stdout()).toContain("No word pairs to suggest.");
     expect(existsSync(pendingListPath(repo))).toBe(true);
   });
 
@@ -261,7 +241,22 @@ describe("tulis variants", () => {
     expect(await runCli(["variants"], run.io)).toBe(0);
     expect(run.stdout()).not.toContain(ESC);
     expect(run.stdout()).not.toContain(BIDI);
-    expect(run.stdout()).toContain("bad");
+    expect(run.stdout()).toContain("alpha, bravo");
+
+    // The review is what shows the examples and the path.
+    const review = capture(repo.dir);
+    const prompt = {
+      interactive: true,
+      ask: () => Promise.resolve("q"),
+      close: () => undefined,
+    };
+    expect(await runCli(["variants", "review"], { ...review.io, prompt })).toBe(
+      0,
+    );
+    expect(review.stdout()).not.toContain(ESC);
+    expect(review.stdout()).not.toContain(BIDI);
+    expect(review.stdout()).toContain('"Use bad?[31m.", "Use evil?."');
+    expect(review.stdout()).toContain("docs/?[1m.md:12");
   });
 });
 
@@ -275,9 +270,8 @@ describe("tulis variants accept", () => {
     );
     expect(run.stdout()).toBe(
       [
-        'Added the word group "click-select" (click, select) to .tulis/variants.yaml.',
-        "Your next run reads every doc again, because your word groups changed.",
-        "Commit .tulis/variants.yaml so your team gets the group too.",
+        "Added click, select as one word group (click-select)",
+        "Commit .tulis/variants.yaml to share. The next run reads every doc again.",
         "",
       ].join("\n"),
     );
@@ -345,10 +339,9 @@ describe("tulis variants accept", () => {
     const run = capture(repo.dir);
     expect(await runCli(["variants", "accept", "login-enter"], run.io)).toBe(0);
     expect(run.stdout().split("\n")).toEqual([
-      'Added the word group "login-enter" (enter, login) to .tulis/variants.yaml.',
-      'This switches off the shipped word group "login" (login, log in) for this repo, so Tulis no longer checks those words unless you add them to one of your groups.',
-      "Your next run reads every doc again, because your word groups changed.",
-      "Commit .tulis/variants.yaml so your team gets the group too.",
+      "Added enter, login as one word group (login-enter)",
+      'This switches off the built-in group "login" (login, log in). Its words are no longer checked unless you add them to one of your groups.',
+      "Commit .tulis/variants.yaml to share. The next run reads every doc again.",
       "",
     ]);
   });
@@ -368,7 +361,7 @@ describe("tulis variants accept", () => {
     expect(await runCli(["variants", "accept", "nope"], run.io)).toBe(2);
     expect(run.stdout()).toBe("");
     expect(run.stderr()).toBe(
-      'There\'s no suggested word pair with the ID "nope". Run tulis variants to see the list.\n',
+      'No pair with the ID "nope". See the list: tulis variants\n',
     );
     expect(existsSync(join(repo.dir, ".tulis"))).toBe(false);
   });
@@ -378,9 +371,7 @@ describe("tulis variants accept", () => {
     const run = capture(repo.dir);
     expect(await runCli(["variants", "accept", "a-b"], run.io)).toBe(2);
     expect(run.stdout()).toBe("");
-    expect(run.stderr()).toBe(
-      "Tulis hasn't looked for word pairs yet. Run tulis index first; it looks for them at the end.\n",
-    );
+    expect(run.stderr()).toBe("No word pairs yet. Run tulis index first.\n");
   });
 
   it("refuses when an entry with the ID is already in the file", async () => {
@@ -396,7 +387,7 @@ describe("tulis variants accept", () => {
     );
     expect(run.stdout()).toBe("");
     expect(run.stderr().split("\n")[0]).toBe(
-      '.tulis/variants.yaml already has an entry with the ID "click-select", so Tulis didn\'t add the group. Rename or remove that entry, then try again.',
+      'Not added: .tulis/variants.yaml already has the ID "click-select". Rename or remove that entry first.',
     );
   });
 
@@ -414,7 +405,7 @@ describe("tulis variants accept", () => {
       expect(code).toBe(2);
       expect(run.stdout()).toBe("");
       expect(run.stderr()).toBe(
-        "Tulis couldn't change .tulis/variants.yaml: The file is not a regular file.\n",
+        "Not saved: can't change .tulis/variants.yaml (The file is not a regular file).\n",
       );
       expect(readFileSync(outside, "utf8")).toBe("version: 1\n");
     },
@@ -432,14 +423,14 @@ describe("tulis variants accept", () => {
     );
     const list = capture(repo.dir);
     expect(await runCli(["variants"], list.io)).toBe(0);
-    expect(list.stdout()).toContain("Tulis found 1 word pair ");
+    expect(list.stdout()).toContain("1 suggested word pair\n");
     expect(list.stdout()).not.toContain(tooLong);
     expect(list.stdout()).not.toContain("long-word");
     const run = capture(repo.dir);
     expect(await runCli(["variants", "accept", "long-word"], run.io)).toBe(2);
     expect(run.stdout()).toBe("");
     expect(run.stderr()).toBe(
-      'There\'s no suggested word pair with the ID "long-word". Run tulis variants to see the list.\n',
+      'No pair with the ID "long-word". See the list: tulis variants\n',
     );
   });
 
@@ -460,7 +451,7 @@ describe("tulis variants accept", () => {
     expect(
       await runCli(["variants", "accept", `a${ESC}b${BIDI}`], bad.io),
     ).toBe(2);
-    expect(bad.stderr()).toContain("There's no suggested word pair");
+    expect(bad.stderr()).toContain("No pair with the ID");
     expect(bad.stderr()).not.toContain(ESC);
     expect(bad.stderr()).not.toContain(BIDI);
   });
@@ -476,8 +467,8 @@ describe("tulis variants reject", () => {
     );
     expect(run.stdout()).toBe(
       [
-        'Tulis won\'t suggest "click" and "select" again. This is saved in .tulis/variants.yaml, so your teammates won\'t be asked either.',
-        "Commit .tulis/variants.yaml so your team gets it too.",
+        "Rejected click, select. Your team won't be asked again.",
+        "Commit .tulis/variants.yaml to share.",
         "",
       ].join("\n"),
     );
@@ -485,7 +476,7 @@ describe("tulis variants reject", () => {
     expect(variantsFile(repo)).toContain('variants: ["click", "select"]');
     const list = capture(repo.dir);
     expect(await runCli(["variants"], list.io)).toBe(0);
-    expect(list.stdout()).toContain("no word pairs to suggest");
+    expect(list.stdout()).toContain("No word pairs to suggest.");
     const again = capture(repo.dir);
     expect(await runCli(["variants", "reject", "click-select"], again.io)).toBe(
       2,
@@ -496,12 +487,12 @@ describe("tulis variants reject", () => {
     const repo = await newRepo();
     const none = capture(repo.dir);
     expect(await runCli(["variants", "reject", "a-b"], none.io)).toBe(2);
-    expect(none.stderr()).toContain("hasn't looked for word pairs yet");
+    expect(none.stderr()).toContain("No word pairs yet.");
     savePending(repo, pendingText([CLICK_SELECT]));
     const unknown = capture(repo.dir);
     expect(await runCli(["variants", "reject", "a-b"], unknown.io)).toBe(2);
     expect(unknown.stderr()).toBe(
-      'There\'s no suggested word pair with the ID "a-b". Run tulis variants to see the list.\n',
+      'No pair with the ID "a-b". See the list: tulis variants\n',
     );
   });
 });
@@ -510,15 +501,16 @@ describe("tulis variants help", () => {
   it("describes the command and both subcommands", async () => {
     const run = capture(process.cwd());
     expect(await runCli(["variants", "--help"], run.io)).toBe(0);
-    const text = run.stdout().replace(/\s+/gu, " ");
-    expect(text).toContain("List word pairs Tulis suggests as new word groups");
-    expect(text).toContain(
-      "accept <id> Add a suggested pair to your word groups",
-    );
-    expect(text).toContain(
-      "reject <id> Stop suggesting a pair, for your whole team",
-    );
-    expect(text).toContain("review Answer the suggested pairs one at a time");
+    expect(run.stdout().split("\n")).toEqual([
+      "tulis variants",
+      "",
+      "See suggested word pairs",
+      "",
+      "  review              Answer the suggested pairs one at a time",
+      "  accept <ID>         Add a suggested pair to your word groups",
+      "  reject <ID>         Stop suggesting a pair, for your whole team",
+      "",
+    ]);
   });
 });
 
@@ -573,25 +565,15 @@ describe("tulis variants after tulis index", () => {
 
       const run = capture(repo.dir);
       expect(await runCli(["variants"], run.io)).toBe(0);
-      const text = run.stdout();
-      const commit =
-        /\n {5}([0-9a-f]{7}) {2}docs\/guide-[45]\.md, line \d+\n/u.exec(
-          text,
-        )?.[1];
-      expect(commit).toBeDefined();
-      expect(text.split("\n").slice(0, 4)).toEqual([
-        "Tulis found 1 word pair your docs may use for the same thing.",
-        "Nothing changes until you accept one.",
-        "",
-        '1. "click" and "select"   (ID: click-select)',
-      ]);
-      expect(text).toContain(
-        " pairs of sentence patterns differ only by these words, across ",
+      const lines = run.stdout().split("\n");
+      expect(lines[0]).toBe("1 suggested word pair");
+      // Both kinds of evidence: two edits, and sentences that differ.
+      expect(lines[4]).toMatch(
+        /^ {2}click, select +\d+ +\d+ +2 {2}click-select$/,
       );
-      expect(text).toContain(
-        "   Editors swapped one for the other in 2 commits. For example:\n",
+      expect(run.stdout().endsWith(`\n\n${LIST_FOOTER.join("\n")}\n`)).toBe(
+        true,
       );
-      expect(text.endsWith(`\n\n${LIST_FOOTER.join("\n")}\n`)).toBe(true);
 
       expect(
         await runCli(
@@ -601,7 +583,7 @@ describe("tulis variants after tulis index", () => {
       ).toBe(0);
       const after = capture(repo.dir);
       expect(await runCli(["variants"], after.io)).toBe(0);
-      expect(after.stdout()).toContain("no word pairs to suggest");
+      expect(after.stdout()).toContain("No word pairs to suggest.");
       expect(existsSync(pendingListPath(repo))).toBe(true);
     },
   );

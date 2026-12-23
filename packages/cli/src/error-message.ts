@@ -18,6 +18,7 @@ import {
   teamFileMessage,
   unexpectedErrorMessage,
 } from "./messages.js";
+import { PLAIN_STYLE, type Style } from "./style.js";
 
 /** The current folder, or a folder given on the command line, is missing or is not a folder. */
 export class MissingFolderError extends Error {
@@ -44,7 +45,10 @@ export class NotGitRepoError extends Error {
 }
 
 /** The text to print on stderr for an error. Never a stack trace. */
-export function errorMessage(error: unknown): string {
+export function errorMessage(
+  error: unknown,
+  style: Style = PLAIN_STYLE,
+): string {
   if (error instanceof CheckFileError) {
     return checkFileErrorMessage(error.problem, error.argument);
   }
@@ -60,7 +64,7 @@ export function errorMessage(error: unknown): string {
       : missingNamedFolderMessage(error.folder);
   }
   if (error instanceof NotGitRepoError) {
-    return notGitRepoMessage(error.gitSaid);
+    return notGitRepoMessage(error.gitSaid, style);
   }
   if (error instanceof NoProdRefError) {
     return noProdRefMessage(error);

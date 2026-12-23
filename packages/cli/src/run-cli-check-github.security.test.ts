@@ -144,7 +144,7 @@ describe("text from the repo in GitHub Actions logs", () => {
     expect(commandsOf(safe.run)).toEqual([]);
     expect(safe.run.stdout()).toContain("## [add-mask]the portal");
     if (!onWindows) {
-      expect(safe.run.stdout()).toMatch(/^ +: :error::\/guide-1\.md, line/m);
+      expect(safe.run.stdout()).toMatch(/^ +: :error::\/guide-\d\.md:5 {2}"/m);
       expect(safe.run.stderr()).toMatch(/^: :add-mask::,x\.md: Line 7:/m);
     }
   });
@@ -172,7 +172,7 @@ describe("text from the repo in GitHub Actions logs", () => {
         col: "5",
         endLine: "5",
         endColumn: "10",
-        title: "Tulis term.sign-in",
+        title: "Tulis: Wording: Sign in (term.sign-in)",
       },
     });
     expect(commandsOf(run)).toEqual(
@@ -180,7 +180,7 @@ describe("text from the repo in GitHub Actions logs", () => {
         ? [note("notice", PAGE)]
         : [note("warning", COLON_PAGE), note("notice", PAGE)],
     );
-    expect(run.stdout()).toContain('"## [warning]100%25" docs write "log in"');
+    expect(run.stdout()).toContain('"## [warning]100%25" docs)');
     expect(run.stderr()).toContain("## [error]key");
     expect(run.stderr()).toContain("## [debug]notes.txt");
     if (!onWindows) {
@@ -188,8 +188,23 @@ describe("text from the repo in GitHub Actions logs", () => {
     }
     // Outside Actions the note shows the text as it is.
     const plain = await tulis(checkArgs("github"), "");
-    expect(plain.run.stdout()).toContain('"##[warning]100%25" docs write');
+    expect(plain.run.stdout()).toContain('"##[warning]100%25" docs)');
   });
+
+  it(
+    "can't run a command from the path of a page fix can't check",
+    T,
+    async () => {
+      const args = ["fix", "##[debug]notes.txt"];
+      const plain = await tulis(args, "");
+      expect(commandsIn(plain.run.stdout()).length).toBeGreaterThan(0);
+      const safe = await tulis(args);
+      expect(commandsOf(safe.run)).toEqual([]);
+      expect(safe.run.stdout()).toBe(
+        "## [debug]notes.txt\nNot checked: not a Markdown page.\n",
+      );
+    },
+  );
 
   it("can't run a command from an error outside any command", async () => {
     const run = capture(repo.dir, { env: { GITHUB_ACTIONS: "true" } });

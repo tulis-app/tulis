@@ -13,6 +13,7 @@ import {
   type CheckRun,
   type ReportedFlag,
 } from "./check-result.js";
+import { styleFor } from "../style.js";
 
 /** The JSON of a run of one page. */
 function renderCheckJson(
@@ -87,6 +88,17 @@ function observation(dimension: string, value: string): Observation {
   return { dimension, value, range: { start: 0, end: 1 }, line: 4, text: "x" };
 }
 
+/**
+ * The text without the codes check writes. Red and green are left in: check
+ * never uses them, and the hostile text asks for red.
+ */
+function withoutStyleCodes(text: string): string {
+  return [1, 2, 22, 36, 39].reduce(
+    (rest, code) => rest.replaceAll(`${ESC}[${String(code)}m`, ""),
+    text,
+  );
+}
+
 /** A checked run with hostile text in every field that came from the repo. */
 function hostileRun(): CheckRun {
   const dimension = hostile("term.");
@@ -147,7 +159,6 @@ function hostileRun(): CheckRun {
     prodBranch: hostile("main"),
     prodRef: `refs/remotes/origin/${hostile("main")}`,
     prodCommit: "0123456789abcdef0123456789abcdef01234567",
-    prodDocs: 3,
     notes: [],
     warnings: [{ kind: "prod-copy-unavailable", problem: "skipped" }],
     result,
@@ -171,79 +182,50 @@ describe("tulis check text output is safe for a terminal", () => {
 
   it("makes the found and house style values safe", () => {
     const text = renderCheckText(hostileRun());
-    expect(text).toContain('You wrote:    "found?[31m??end"');
-    expect(text).toContain('House style:  "winner?[31m??end"');
+    expect(text).toContain('You wrote    "found?[31m??end"');
+    expect(text).toContain('House style  "winner?[31m??end"');
+    expect(text).toContain(
+      'changed "from?[31m??end" to "winner?[31m??end" in 3 commits',
+    );
   });
 
   it("makes the check ID and name safe", () => {
     const text = renderCheckText(hostileRun());
-    expect(text).toContain("Check name: term.?[31m??end");
+    expect(text).toContain("  Strong  term.?[31m??end\n");
     expect(text).toContain("Wording: ");
     expect(unsafeCharacters(text)).toEqual([]);
   });
 
-  it("makes the doc type names safe, in the counts and in the fallback note", () => {
-    const text = renderCheckText(hostileRun());
-    expect(text).toContain('"type?[31m??end" docs');
-    const fallback = renderCheckText(
-      withResult({
-        kind: "checked",
-        linesChecked: { kind: "changed" },
-        docType: hostile("page-type"),
-        flags: [
-          {
-            ...hostileFlag(),
-            flag: {
-              ...hostileFlag().flag,
-              verdict: {
-                ...hostileFlag().flag.verdict,
-                scope: { kind: "repo", reason: "too-few-docs-in-doc-type" },
-              },
-            },
-          },
-        ],
-        noClearConvention: [],
-      }),
-    );
-    expect(fallback).toContain('(Too few "page-type?[31m??end" docs');
-    expect(unsafeCharacters(fallback)).toEqual([]);
-    const notInProd = renderCheckText(
-      withResult({
-        kind: "checked",
-        linesChecked: { kind: "changed" },
-        docType: hostile("page-type"),
-        flags: [
-          {
-            ...hostileFlag(),
-            flag: {
-              ...hostileFlag().flag,
-              verdict: {
-                ...hostileFlag().flag.verdict,
-                scope: { kind: "repo", reason: "doc-type-not-in-prod" },
-              },
-            },
-          },
-        ],
-        noClearConvention: [],
-      }),
-    );
-    expect(notInProd).toContain(
-      '(There are no "page-type?[31m??end" docs on main?[31m??end yet',
-    );
-    expect(unsafeCharacters(notInProd)).toEqual([]);
+  it("makes the doc type name safe", () => {
+    expect(renderCheckText(hostileRun())).toContain('"type?[31m??end" docs');
   });
 
   it("makes evidence text and evidence paths safe", () => {
     const text = renderCheckText(hostileRun());
-    expect(text).toContain(
-      'docs/e?[31m??end, line 2: "evidence text?[31m??end"',
-    );
+    expect(text).toContain('docs/e?[31m??end:2  "evidence text?[31m??end"');
   });
 
-  it("makes the not-judged values safe", () => {
+  it("makes the not-judged values and check name safe", () => {
     const text = renderCheckText(hostileRun());
     expect(text).toContain('"one?[31m??end"');
     expect(text).toContain('"two?[31m??end"');
+    expect(text).toContain("heading.?[31m??end");
+  });
+
+  it("writes only its own colour codes on a terminal", () => {
+    const style = styleFor({ write: () => true, isTTY: true }, {});
+    const notChecked = withResult({
+      kind: "not-checked",
+      reason: { kind: "not-markdown" },
+    });
+    for (const value of [hostileRun(), hostileRewriteRun(), notChecked]) {
+      const painted = renderCheckText(value, style);
+      expect(withoutStyleCodes(painted)).toBe(renderCheckText(value));
+      expect(unsafeCharacters(withoutStyleCodes(painted))).toEqual([]);
+    }
+    expect(renderCheckText(hostileRun(), style)).not.toBe(
+      renderCheckText(hostileRun()),
+    );
   });
 
   it("makes not-checked messages safe, including the MDX reader message", () => {
@@ -263,7 +245,7 @@ describe("tulis check text output is safe for a terminal", () => {
         },
       }),
     );
-    expect(text).toContain("The MDX reader said: reader?[31m??end");
+    expect(text).toContain("MDX error on line 1 (reader?[31m??end).");
     expect(unsafeCharacters(text)).toEqual([]);
   });
 
@@ -385,10 +367,9 @@ describe("tulis check rewrite output is safe", () => {
   it("makes every repo string in a rewrite block safe", () => {
     const text = renderCheckText(hostileRewriteRun());
     expect(unsafeCharacters(text)).toEqual([]);
-    expect(text).toContain("You wrote:    sentence?[31m??end");
-    expect(text).toContain("Suggestion:   rewrite?[31m??end");
-    expect(text).toContain("docs/e?[31m??end, line 2");
-    expect(text).toContain('"example text?[31m??end"');
+    expect(text).toContain("You wrote    sentence?[31m??end");
+    expect(text).toContain("Suggestion   rewrite?[31m??end");
+    expect(text).toContain('docs/e?[31m??end:2  "example text?[31m??end"');
     expect(text).not.toContain(ESC);
   });
 
@@ -448,8 +429,9 @@ describe("a hostile chosen term", () => {
 
   it("never reaches the terminal raw", () => {
     const text = renderCheckText(result);
-    expect(text).toContain('House style:  "chosen?[31m??end"');
-    expect(text).toContain("Your team chose this term.");
+    expect(text).toContain(
+      'House style  "chosen?[31m??end", chosen by your team',
+    );
     expect(unsafeCharacters(text)).toEqual([]);
   });
 

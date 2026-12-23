@@ -569,9 +569,14 @@ export type {
   LastChangedDates,
 } from "./checker/evidence-model.js";
 export {
+  CATEGORY_ORDER,
+  categoryOf,
+  categoryTitle,
   plainDimensionLabel,
   plainValueLabel,
 } from "./report/display-names.js";
+export type { ReportCategory } from "./report/display-names.js";
+export { formatShare } from "./report/format-share.js";
 export { createHouseStyleReport } from "./report/create-report.js";
 export type { CreateReportOptions } from "./report/create-report.js";
 export {

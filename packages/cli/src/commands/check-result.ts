@@ -111,8 +111,6 @@ export interface RunInfo {
   readonly prodCommit: string;
   /** Full ID of the commit --base named; absent without --base. */
   readonly baseCommit?: string;
-  /** Analysed docs on prod the house style was learned from. */
-  readonly prodDocs: number;
   /**
    * Already-worded lines about the whole run (the team files: config,
    * variants, writer decisions; the clone and its history), in the order to show them.

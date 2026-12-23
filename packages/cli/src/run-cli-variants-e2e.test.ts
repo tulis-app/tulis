@@ -85,7 +85,12 @@ function fakePrompt(): CliPrompt & { questions: string[] } {
 async function listedIds(repo: TestRepo): Promise<string[]> {
   const run = capture(repo.dir);
   expect(await runCli(["variants"], run.io)).toBe(0);
-  return [...run.stdout().matchAll(/\(ID: ([^)]+)\)/gu)].map((m) => m[1] ?? "");
+  // The ID ends each row of the table, between its rule and the next gap.
+  const lines = run.stdout().split("\n");
+  const rule = lines.findIndex((line) => line.startsWith("  ---"));
+  if (rule === -1) return [];
+  const rows = lines.slice(rule + 1, lines.indexOf("", rule));
+  return rows.map((row) => row.split(" ").at(-1) ?? "");
 }
 
 async function savedIds(repo: TestRepo): Promise<string[]> {
@@ -123,8 +128,8 @@ describe("tulis variants, end to end", () => {
       expect(
         await runCli(["check", "docs/new.md", "--scope", "file"], before.io),
       ).toBe(0);
-      expect(before.run.stdout()).toContain("found nothing that differs");
-      expect(before.run.stdout()).not.toContain("House style:");
+      expect(before.run.stdout()).toContain("No flags.");
+      expect(before.run.stdout()).not.toContain("House style");
 
       const accept = io(repo);
       expect(
@@ -153,11 +158,9 @@ describe("tulis variants, end to end", () => {
         await runCli(["check", "docs/new.md", "--scope", "file"], after.io),
       ).toBe(0);
       const text = after.run.stdout();
-      expect(text).toContain(
-        "found 1 place that differs from your house style",
-      );
-      expect(text).toContain('You wrote:    "select"');
-      expect(text).toContain('House style:  "click"');
+      expect(text).toContain("1 flag: ");
+      expect(text).toContain('You wrote    "select"');
+      expect(text).toContain('House style  "click"');
 
       // The check rebuilt the cache for the new word groups; the saved
       // suggestions are kept, and the accepted pair is no longer shown.
@@ -184,9 +187,7 @@ describe("tulis variants, end to end", () => {
       const prompt = fakePrompt();
       const review = io(repo, prompt);
       expect(await runCli(["variants", "review"], review.io)).toBe(0);
-      expect(review.run.stdout()).toBe(
-        "Tulis has no word pairs to suggest right now. It looks again each time you run tulis index.\n",
-      );
+      expect(review.run.stdout()).toBe("No word pairs to suggest.\n");
       expect(prompt.questions).toEqual([]);
     },
   );

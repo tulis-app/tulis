@@ -40,18 +40,20 @@ const PAGES = [STRONG_PAGE, HINT_PAGE, CLEAN_PAGE, NOTES];
 /** A line prod later rewords; the branch still has it like this. */
 const OLD_LINE = "Old note: please login again.";
 
-const NOTES_REASON = `Tulis only checks Markdown pages (.md and .mdx files), so it didn't check ${NOTES}.`;
+const NOTES_REASON = "Not checked: not a Markdown page.";
 const SHALLOW =
-  "This is a shallow clone, so Tulis couldn't use past edits or tell which docs are newer. Fetch the full history for surer results (fetch-depth: 0 in GitHub Actions).";
+  "Note: shallow clone, so past edits weren't used. Fetch the full history for surer results (fetch-depth: 0 in GitHub Actions).";
 const NO_SPLIT =
-  "Tulis couldn't find where your branch split off from main, so it checked the whole page. This can happen in a shallow clone.";
+  "Whole page checked: can't find where your branch left main (common in a shallow clone).";
 /**
  * A shallow clone can't tell where the branch split off, so it compares with
  * prod's tip and also flags the line prod reworded since.
  */
 function summary(place: Place): string {
-  const places = place.shallow ? "3" : "2";
-  return `Tulis checked 3 pages and found ${places} places that differ from your house style. 1 page wasn't checked.`;
+  const flags = place.shallow
+    ? "3 flags (1 strong, 2 hints)"
+    : "2 flags (1 strong, 1 hint)";
+  return `4 pages: 3 checked, 1 not checked, ${flags}`;
 }
 
 function guide(heading = "Next steps", extra: readonly string[] = []): string {
@@ -222,82 +224,63 @@ function warningLines(place: Place, base: BaseKind): string[] {
   ];
 }
 
-function exampleText(numbers: readonly number[]): string[] {
-  return numbers.map(
-    (i) =>
-      `     docs/guides/guide-${String(i)}.md, line 5: "You log in first."`,
-  );
-}
-
-function headingExampleText(numbers: readonly number[]): string[] {
-  return numbers.map(
-    (i) => `     docs/guides/guide-${String(i)}.md, line 1: "Set up the agent"`,
-  );
+/** The "Examples" lines, one for each guide. */
+function exampleText(
+  numbers: readonly number[],
+  line: number,
+  text: string,
+): string[] {
+  return numbers.map((i, at) => {
+    const label = at === 0 ? "    Examples     " : " ".repeat(17);
+    return `${label}docs/guides/guide-${String(i)}.md:${String(line)}  "${text}"`;
+  });
 }
 
 function expectedText(place: Place, base: BaseKind): string {
-  const block = (
-    page: string,
-    places: number,
-    flag: readonly string[],
-  ): string => {
-    const found =
-      places === 0
-        ? "nothing that differs from your house style"
-        : "1 place that differs from your house style";
+  const block = (page: string, flag: readonly string[]): string => {
+    const hint = page !== STRONG_PAGE;
+    const counts =
+      flag.length === 0
+        ? "No flags."
+        : `1 flag: 1 ${hint ? "hint" : "strong"}.`;
     const looked = wholePages(place, base)
-      ? "It couldn't tell which lines you changed, so it looked at the whole page"
-      : "It looked only at the lines you changed";
+      ? "Whole page checked."
+      : "Changed lines checked.";
     return [
-      `Tulis checked ${page} against 31 docs on ${place.prodRef}.`,
-      `${looked}, and found ${found}.`,
-      ...(flag.length === 0 ? [] : ["", "-".repeat(60), ...flag]),
-      ...(flag.length === 0 ? [] : ["-".repeat(60)]),
+      page,
+      `${counts} ${looked}`,
+      ...(flag.length === 0 ? [] : ["", ...flag]),
       "",
     ].join("\n");
   };
   const signInFlag = (examples: readonly number[]): string[] => [
-    '   You wrote:    "login"',
-    '   House style:  "log in"',
-    "   How sure:     Hint. Your team dismissed this 1 time.",
-    '   Why:          Used in 29 of the 30 "docs" docs where this comes up.',
-    "   Examples from your docs:",
-    ...exampleText(examples),
-    "   Check name: term.sign-in",
+    "  Line 9    Wording: Sign in  Hint  term.sign-in",
+    '    You wrote    "login"',
+    '    House style  "log in"',
+    '    Used in      29 of 30 "docs" docs',
+    "    Dismissed    1 time",
+    ...exampleText(examples, 5, "You log in first."),
   ];
-  const separator = `\n${"=".repeat(60)}\n\n`;
   return [
-    block(STRONG_PAGE, 1, [
-      "1. Line 3: Heading end punctuation",
-      "   You wrote:    Period",
-      "   House style:  No punctuation",
-      "   How sure:     Strong",
-      '   Why:          Used in 30 of the 30 "docs" docs where this comes up.',
-      "   Examples from your docs:",
-      ...headingExampleText(place.examples.strong),
-      "   Check name: heading.end-punct",
+    block(STRONG_PAGE, [
+      "  Line 3    Heading end punctuation  Strong  heading.end-punct",
+      "    You wrote    Period",
+      "    House style  No punctuation",
+      '    Used in      30 of 30 "docs" docs',
+      ...exampleText(place.examples.strong, 1, "Set up the agent"),
     ]),
-    block(HINT_PAGE, 1, [
-      "1. Line 9: Wording: Sign in",
-      ...signInFlag(place.examples.hint),
-    ]),
-    block(
-      CLEAN_PAGE,
-      place.shallow ? 1 : 0,
-      place.shallow
-        ? ["1. Line 9: Wording: Sign in", ...signInFlag(place.examples.clean)]
-        : [],
-    ),
-    `${NOTES_REASON}\n`,
+    block(HINT_PAGE, signInFlag(place.examples.hint)),
+    block(CLEAN_PAGE, place.shallow ? signInFlag(place.examples.clean) : []),
+    `${NOTES}\n${NOTES_REASON}\n`,
     `${summary(place)}\n`,
-  ].join(separator);
+  ].join("\n");
 }
 
 function expectedGithub(place: Place): string {
   const signIn = (page: string): string =>
-    `::notice file=${page},line=9,col=${page === HINT_PAGE ? "6,endLine=9,endColumn=11" : "18,endLine=9,endColumn=23"},title=Tulis term.sign-in::29 "docs" docs write "log in", 1 writes "login"`;
+    `::notice file=${page},line=9,col=${page === HINT_PAGE ? "6,endLine=9,endColumn=11" : "18,endLine=9,endColumn=23"},title=Tulis%3A Wording%3A Sign in (term.sign-in)::House style: "log in" (29 of 30 "docs" docs)`;
   return [
-    `::warning file=${STRONG_PAGE},line=3,col=4,endLine=3,endColumn=15,title=Tulis heading.end-punct::30 "docs" docs use No punctuation. This page uses Period`,
+    `::warning file=${STRONG_PAGE},line=3,col=4,endLine=3,endColumn=15,title=Tulis%3A Heading end punctuation (heading.end-punct)::House style: No punctuation (30 of 30 "docs" docs)`,
     signIn(HINT_PAGE),
     ...(place.shallow ? [signIn(CLEAN_PAGE)] : []),
     summary(place),
@@ -407,6 +390,10 @@ function expectedJson(
 const lines = (list: readonly string[]): string =>
   list.map((line) => `${line}\n`).join("");
 
+/** In text output an empty line comes before the warnings. */
+const textStderr = (list: readonly string[]): string =>
+  list.length === 0 ? "" : lines(["", ...list]);
+
 function checkArgs(
   place: Place,
   base: BaseKind,
@@ -428,7 +415,7 @@ async function expectGithub(
   expect(await tulis(place.dir, args, actions)).toEqual({
     code: level === "none" ? 0 : 1,
     stdout: expectedGithub(place),
-    stderr: lines([...warningLines(place, base), NOTES_REASON]),
+    stderr: lines([...warningLines(place, base), `${NOTES}: ${NOTES_REASON}`]),
   });
 }
 
@@ -460,7 +447,7 @@ describe.each([
     expect(await tulis(place.dir, args, "true")).toEqual({
       code: 0,
       stdout: expectedText(place, "default"),
-      stderr: lines(warningLines(place, "default")),
+      stderr: textStderr(warningLines(place, "default")),
     });
   });
 });
@@ -499,59 +486,54 @@ const ACTIONS = ["true", ""] as const;
 const NEW_PAGE = "docs/guides/new.md";
 const BELL = String.fromCodePoint(7);
 const onWindows = process.platform === "win32";
-const HELP = "Run tulis check --help to see the options.";
+const HELP = "See tulis check --help";
 
 /** Arguments after "check", the exit code, and what stderr says. */
 type Case = readonly [string, readonly string[], number, string];
 
 const USAGE: readonly Case[] = [
-  [
-    "no page",
-    [],
-    2,
-    "Tell Tulis which page to check, for example: tulis check docs/index.md\n",
-  ],
+  ["no page", [], 2, "Which page? For example: tulis check docs/index.md\n"],
   [
     "an unknown option",
     [NEW_PAGE, "--zzzzzzzz"],
     2,
-    `Tulis doesn't know the option "--zzzzzzzz". ${HELP}\n`,
+    `No option "--zzzzzzzz". ${HELP}\n`,
   ],
   [
     "a bad --scope",
     [NEW_PAGE, "--scope", "x"],
     2,
-    '"x" isn\'t a choice for --scope. Use changed or file.\n',
+    '--scope is changed or file, not "x".\n',
   ],
   [
     "a bad --format",
     [NEW_PAGE, "--format", "x"],
     2,
-    '"x" isn\'t a choice for --format. Use text, json or github.\n',
+    '--format is text, json or github, not "x".\n',
   ],
   [
     "a bad --fail-on",
     [NEW_PAGE, "--fail-on", "x"],
     2,
-    '"x" isn\'t a choice for --fail-on. Use none, strong or hint.\n',
+    '--fail-on is none, strong or hint, not "x".\n',
   ],
   [
     "--scope with no value",
     [NEW_PAGE, "--scope"],
     2,
-    "--scope needs a value. Use changed or file.\n",
+    "--scope needs a value: changed or file.\n",
   ],
   [
     "--format with no value",
     [NEW_PAGE, "--format"],
     2,
-    "--format needs a value. Use text, json or github.\n",
+    "--format needs a value: text, json or github.\n",
   ],
   [
     "--fail-on with no value",
     [NEW_PAGE, "--fail-on"],
     2,
-    "--fail-on needs a value. Use none, strong or hint.\n",
+    "--fail-on needs a value: none, strong or hint.\n",
   ],
   ["--base with no value", [NEW_PAGE, "--base"], 2, "--base needs a value.\n"],
 ];
@@ -568,41 +550,31 @@ const RUNS: readonly Case[] = [
     "",
   ],
   ["a page not checked", ["notes.txt", "--fail-on", "hint"], 0, ""],
-  [
-    "a missing page",
-    ["gone.md"],
-    2,
-    "Tulis can't find gone.md. Check the file name and try again.\n",
-  ],
+  ["a missing page", ["gone.md"], 2, "Can't find gone.md.\n"],
   [
     "a flag and a missing page",
     [NEW_PAGE, "gone.md", "--fail-on", "hint"],
     2,
-    "Tulis can't find gone.md. Check the file name and try again.\n",
+    "Can't find gone.md.\n",
   ],
-  [
-    "a folder",
-    ["docs"],
-    2,
-    "docs isn't a file. Give Tulis one Markdown page to check, for example docs/index.md.\n",
-  ],
+  ["a folder", ["docs"], 2, "docs isn't a file.\n"],
   [
     "a page outside the repo",
     ["../outside.md"],
     2,
-    "../outside.md is outside this git repo, so Tulis can't check it against your house style.\n",
+    "../outside.md is outside this repo.\n",
   ],
   [
     "a base name it does not accept",
     [NEW_PAGE, "--base", "a..b"],
     2,
-    '"a..b" isn\'t a commit or branch name Tulis accepts. Use a commit ID or a branch name, for example --base origin/main.\n',
+    '--base takes a commit ID or branch name, not "a..b".\n',
   ],
   [
     "a base it can't find",
     [NEW_PAGE, "--base", "nope"],
     2,
-    'Tulis can\'t find the commit or branch "nope" in this clone. If the clone has only part of the history, fetch that commit first.\n',
+    'Can\'t find the commit or branch "nope". In a shallow clone, fetch it first.\n',
   ],
 ];
 
@@ -653,7 +625,7 @@ describe("every exit code of tulis check", () => {
   it("exits 2 outside a git repo", T, async () => {
     const folder = mkdtempSync(join(tmpdir(), "tulis-ci-no-repo-"));
     folders.push(folder);
-    await cannotRun(folder, "this folder isn't a git repo.");
+    await cannotRun(folder, "Not a git repo.");
   });
 
   it("exits 2 with no prod branch", T, async () => {
@@ -662,10 +634,7 @@ describe("every exit code of tulis check", () => {
     await other.commit({ message: "docs", files: { "a.md": "# A\n" } });
     // The prod branch is looked for only after the pages are read.
     other.writeFile(NEW_PAGE, "# A\n");
-    await cannotRun(
-      other.dir,
-      "your prod branch, main, but couldn't find it in this repo.",
-    );
+    await cannotRun(other.dir, "Can't find your prod branch, main.");
   });
 
   it("exits 2 with a config it can't use", T, async () => {
@@ -681,8 +650,7 @@ describe("every exit code of tulis check", () => {
     expect(run).toEqual({
       code: 2,
       stdout: "",
-      stderr:
-        "Tulis can't check a?.md: its name has characters Tulis doesn't accept.\n",
+      stderr: "Can't check a?.md: unsafe characters in its name.\n",
     });
   });
 
@@ -697,7 +665,7 @@ describe("every exit code of tulis check", () => {
       code: 2,
       stdout: "",
       stderr:
-        "links/page.md is a link, or is inside a linked folder. Tulis only checks real files, so give it the path of the file itself.\n",
+        "links/page.md is a link or in a linked folder. Use the real file's path.\n",
     });
   });
 });

@@ -49,22 +49,24 @@ async function makeRepo(): Promise<TestRepo> {
   return repo;
 }
 
-const HISTORY_LINE =
-  /^Tulis read 1 commit of history\. No word swaps showed up\. Took \d+\.\d s\.$/;
+const HISTORY_LINE = "  Edits   1 commit";
 
 describe("tulis index history line", () => {
   it(
-    "prints the summary and then the history line on stdout",
+    "prints the summary with the history on stdout",
     { timeout: 30_000 },
     async () => {
       const repo = await makeRepo();
       const run = capture(repo.dir);
       expect(await runCli(["index"], run.io)).toBe(0);
       const lines = run.stdout().trimEnd().split("\n");
-      expect(lines).toHaveLength(2);
-      expect(lines[0]).toMatch(/^Tulis read 7 docs from your prod branch/);
-      expect(lines[1]).toMatch(HISTORY_LINE);
-      expect(run.stderr()).not.toContain("history");
+      expect(lines).toHaveLength(5);
+      expect(lines[0]).toMatch(/^Indexed 7 docs on main in \d+\.\d s$/);
+      expect(lines[1]).toBe("");
+      expect(lines[2]).toMatch(/^ {2}Commit {2}[0-9a-f]{7}, /);
+      expect(lines[3]).toBe("  Read    7 docs");
+      expect(lines[4]).toBe(HISTORY_LINE);
+      expect(run.stderr()).toBe("");
     },
   );
 
@@ -77,12 +79,12 @@ describe("tulis index history line", () => {
       const second = capture(repo.dir);
       expect(await runCli(["index"], second.io)).toBe(0);
       const lines = second.stdout().trimEnd().split("\n");
-      expect(lines[1]).toBe("The history is up to date.");
+      expect(lines[4]).toBe("  Edits   up to date");
     },
   );
 
   it(
-    "skips a shallow clone with a note on stderr",
+    "says why a shallow clone's edits are not read",
     { timeout: 30_000 },
     async () => {
       const repo = await makeRepo();
@@ -103,10 +105,10 @@ describe("tulis index history line", () => {
       );
       const run = capture(clone);
       expect(await runCli(["index"], run.io)).toBe(0);
-      expect(run.stderr()).toContain(
-        "Tulis skipped the history of edits: this is a shallow clone, so past edits aren't in it. Run git fetch --unshallow to include them.\n",
+      expect(run.stdout()).toContain(
+        "  Edits   not read, this is a shallow clone. To include them: git fetch --unshallow\n",
       );
-      expect(run.stdout().trimEnd().split("\n")).toHaveLength(1);
+      expect(run.stderr()).not.toContain("shallow");
     },
   );
 
@@ -118,10 +120,23 @@ describe("tulis index history line", () => {
       stub.failWith = new Error("The cache is locked.");
       const run = capture(repo.dir);
       expect(await runCli(["index"], run.io)).toBe(0);
-      expect(run.stderr()).toContain(
-        "Tulis couldn't read the history of edits (The cache is locked). The index is saved and nothing else is affected.\n",
+      expect(run.stdout()).toContain(
+        "  Edits   not read (The cache is locked). The index is saved.\n",
       );
-      expect(run.stdout().trimEnd().split("\n")).toHaveLength(1);
+    },
+  );
+
+  it(
+    "keeps a failure's text from reading as a command in GitHub Actions",
+    { timeout: 30_000 },
+    async () => {
+      const repo = await makeRepo();
+      stub.failWith = new Error("##[error]Locked.");
+      const env = { ...process.env, GITHUB_ACTIONS: "true" };
+      const run = capture(repo.dir, { env });
+      expect(await runCli(["index"], run.io)).toBe(0);
+      expect(run.stdout()).toContain("  Edits   not read (## [error]Locked)");
+      expect(run.stdout()).not.toContain("##[");
     },
   );
 
@@ -134,9 +149,9 @@ describe("tulis index history line", () => {
       const run = capture(repo.dir);
       expect(await runCli(["index"], run.io)).toBe(0);
       const line = run
-        .stderr()
+        .stdout()
         .split("\n")
-        .filter((text) => text.includes("couldn't read the history"));
+        .filter((text) => text.includes("not read ("));
       expect(line).toHaveLength(1);
       expect(line[0]).not.toContain("\u001b");
     },
@@ -151,14 +166,14 @@ describe("tulis index history line", () => {
       expect(await runCli(["index"], tty.io)).toBe(0);
       const writes = tty.stderrWrites();
       const shownAt = writes.findIndex((text) =>
-        text.includes("Reading the history of edits"),
+        text.includes("Reading past edits"),
       );
       expect(shownAt).toBeGreaterThan(0);
       expect(writes[writes.length - 1]).toBe("\r\u001b[K");
 
       const plain = capture(repo.dir);
       expect(await runCli(["index"], plain.io)).toBe(0);
-      expect(plain.stderr()).not.toContain("Reading the history");
+      expect(plain.stderr()).not.toContain("Reading past");
     },
   );
 
@@ -172,7 +187,7 @@ describe("tulis index history line", () => {
       expect(await runCli(["index"], tty.io)).toBe(0);
       const writes = tty.stderrWrites();
       const shownAt = writes.findIndex((text) =>
-        text.includes("Reading the history of edits"),
+        text.includes("Reading past edits"),
       );
       const clearedAt = writes.indexOf("\r\u001b[K", shownAt);
       expect(shownAt).toBeGreaterThan(0);
@@ -187,7 +202,7 @@ describe("tulis index history line", () => {
       const repo = await makeRepo();
       const run = capture(repo.dir);
       expect(await runCli(["report"], run.io)).toBe(0);
-      expect(run.stdout()).not.toContain("of history");
+      expect(run.stdout()).not.toContain("Edits   ");
       expect(run.stderr()).not.toContain("history");
     },
   );

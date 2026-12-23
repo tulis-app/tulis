@@ -23,7 +23,8 @@ import {
   variantsRejectedLines,
   variantsUnknownIdMessage,
 } from "../variants-messages.js";
-import { writeLines, type CommandInput } from "./command-input.js";
+import { styleFor } from "../style.js";
+import { printLines, writeLines, type CommandInput } from "./command-input.js";
 
 const FAILED_EXIT_CODE = 2;
 
@@ -53,9 +54,8 @@ export async function runVariantsCommand(input: CommandInput): Promise<number> {
   } else if (saved.groups.length === 0) {
     io.stdout.write(`${variantsNoneMessage()}\n`);
   } else {
-    io.stdout.write(
-      `${variantsListLines(saved.groups, saved.overLimit).join("\n")}\n`,
-    );
+    const style = styleFor(io.stdout, io.env);
+    printLines(io, variantsListLines(saved.groups, saved.overLimit, style));
   }
   writeLines(io, repo.notes);
   return 0;
@@ -97,7 +97,8 @@ export async function runVariantsAcceptCommand(
   if (outcome.status === "refused") {
     return failed(input, repo, variantsRefusedMessage(outcome.reason));
   }
-  io.stdout.write(`${variantsAcceptedLines(found, switchedOff).join("\n")}\n`);
+  const style = styleFor(io.stdout, io.env);
+  printLines(io, variantsAcceptedLines(found, switchedOff, style));
   writeLines(io, repo.notes);
   await recordUsage(input, repo, { kind: "pair-accepted" });
   return 0;
@@ -120,8 +121,8 @@ export async function runVariantsRejectCommand(
   const lines =
     outcome.status === "already-present"
       ? [variantsAlreadyRejectedMessage(found.words)]
-      : variantsRejectedLines(found);
-  io.stdout.write(`${lines.join("\n")}\n`);
+      : variantsRejectedLines(found, styleFor(io.stdout, io.env));
+  printLines(io, lines);
   writeLines(io, repo.notes);
   if (outcome.status === "written") {
     await recordUsage(input, repo, { kind: "pair-rejected" });

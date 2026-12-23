@@ -1,115 +1,255 @@
 /**
- * The two outputs of `tulis check`: plain text for writers and JSON for
+ * The two outputs of `tulis check`: text for writers and JSON for
  * scripts. All wording lives in `messages.ts`; this file lays it out.
  */
-import type { Confidence, PageRange } from "@tulis/pena";
+import {
+  TEMPLATE_REWRITE_CHECK,
+  toSafeText,
+  type Confidence,
+  type PageRange,
+  type UndecidedCheck,
+} from "@tulis/pena";
 import type {
   CheckReport,
   CheckRun,
   PageResult,
   ReportedFlag,
 } from "./check-result.js";
-import { CHECK_SCHEMA_VERSION } from "./check-result.js";
-import { TEMPLATE_REWRITE_CHECK } from "@tulis/pena";
+import { CHECK_SCHEMA_VERSION, flagLevel } from "./check-result.js";
 import { shortRef } from "../format.js";
 import {
-  CHECK_EXAMPLES_HEADING,
+  columnLines,
+  labelledLines,
+  type Cell,
+  type Column,
+} from "../layout.js";
+import {
+  ALL_DOC_TYPES_NOTE,
+  CHECK_LABELS,
   NOT_JUDGED_HEADING,
-  checkCheckNameMessage,
+  TEAM_CHOICE_NOTE,
+  checkCountsMessage,
+  checkDismissedMessage,
+  checkDocsMessage,
+  checkEditorsMessage,
   checkExampleMessage,
-  checkFlagTitleMessage,
-  checkHowSureMessage,
-  checkHouseStyleMessage,
-  checkIntroMessage,
-  checkRewriteSuggestionMessage,
-  checkRewriteWhyMessage,
-  checkRewriteYouWroteMessage,
+  checkLevelMessage,
+  checkLineMessage,
   checkScopeMessage,
+  checkSentenceText,
   checkSummaryMessage,
+  checkUsedInMessage,
   checkWarningMessage,
-  checkWhyMessages,
-  checkYouWroteMessage,
-  notCheckedMessages,
-  notJudgedMessage,
+  notCheckedMessage,
+  notJudgedCountsMessage,
+  notJudgedLinesMessage,
   observationLines,
   pageLineMessage,
   plainCheckName,
+  safePath,
+  safeValueText,
+  usesAllDocTypes,
   wholePageFallbackMessage,
 } from "../messages.js";
+import { PLAIN_STYLE, type Style } from "../style.js";
 
-const SEPARATOR = "-".repeat(60);
-const PAGE_SEPARATOR = `\n${"=".repeat(60)}\n\n`;
+/** Wide enough for "Line 999", so most pages line up the same way. */
+const LINE_COLUMN_WIDTH = 8;
+const LABEL_WIDTH = 11;
+const LEFT: Column = { align: "left" };
 
 /**
  * Template counts always come from the whole repo, never one doc type, so
- * there is no fallback reason to give (unlike the Layer 1 `countsFrom`).
+ * there is no fallback reason to give (unlike the counts of a single check).
  */
 const REPO_COUNTS_FROM = { kind: "repo" };
 
-/** The "Examples from your docs" block, or nothing when there are none. */
-function exampleLines(evidence: ReportedFlag["evidence"]): string[] {
-  if (evidence.length === 0) {
-    return [];
-  }
-  return [CHECK_EXAMPLES_HEADING, ...evidence.map(checkExampleMessage)];
+/** The check a flag belongs to. */
+export function checkIdOf(reported: ReportedFlag): string {
+  return reported.kind === "rewrite"
+    ? TEMPLATE_REWRITE_CHECK
+    : reported.flag.observation.dimension;
 }
 
-function flagBlock(
-  reported: ReportedFlag,
-  position: number,
-  docType: string | undefined,
-  prodBranch: string,
+/** One line per flag, in columns: where, which check, how sure, its ID. */
+function flagTitleLines(
+  flags: readonly ReportedFlag[],
+  style: Style,
 ): string[] {
-  const line = reported.range.start.line;
+  const rows = flags.map((reported): Cell[] => {
+    const id = checkIdOf(reported);
+    const level = flagLevel(reported);
+    const line = checkLineMessage(reported.range.start.line);
+    return [
+      { text: line.padEnd(LINE_COLUMN_WIDTH) },
+      { text: toSafeText(plainCheckName(id)), paint: style.bold },
+      level === "strong"
+        ? { text: checkLevelMessage(level), paint: style.bold }
+        : { text: checkLevelMessage(level) },
+      { text: toSafeText(id), paint: style.dim },
+    ];
+  });
+  return columnLines(rows, [LEFT, LEFT, LEFT, LEFT]);
+}
+
+/** Two pieces of text in one cell, each painted on its own. */
+function twoPartCell(first: Cell, second: Cell): Cell {
+  const paint = (part: Cell, text: string): string =>
+    part.paint === undefined ? text : part.paint(text);
+  return {
+    text: first.text + second.text,
+    paint: (whole) =>
+      paint(first, whole.slice(0, first.text.length)) +
+      paint(second, whole.slice(first.text.length)),
+  };
+}
+
+/** What the page says, what it could say, and how many docs say so. */
+function comparisonValues(
+  reported: ReportedFlag,
+  docType: string | undefined,
+  style: Style,
+): {
+  readonly youWrote: Cell;
+  readonly target: { readonly label: string; readonly value: Cell };
+  readonly usedIn: Cell | undefined;
+} {
   if (reported.kind === "rewrite") {
     const { rewrite } = reported;
-    return [
-      checkFlagTitleMessage(position, line, TEMPLATE_REWRITE_CHECK),
-      checkRewriteYouWroteMessage(rewrite.text),
-      checkRewriteSuggestionMessage(rewrite.rewrite),
-      checkHowSureMessage(rewrite.confidence, TEMPLATE_REWRITE_CHECK),
-      checkRewriteWhyMessage(rewrite.match.docs),
-      ...exampleLines(reported.evidence),
-      checkCheckNameMessage(TEMPLATE_REWRITE_CHECK),
-    ];
+    return {
+      youWrote: { text: checkSentenceText(rewrite.text) },
+      target: {
+        label: CHECK_LABELS.suggestion,
+        value: {
+          text: checkSentenceText(rewrite.rewrite),
+          paint: style.accent,
+        },
+      },
+      // Sentence patterns are always counted across the whole repo.
+      usedIn: { text: checkDocsMessage(rewrite.match.docs) },
+    };
   }
   const { observation, winner, verdict } = reported.flag;
-  return [
-    checkFlagTitleMessage(position, line, observation.dimension),
-    checkYouWroteMessage(observation),
-    checkHouseStyleMessage(observation.dimension, winner),
-    checkHowSureMessage(reported.flag.confidence, observation.dimension),
-    ...checkWhyMessages(verdict, winner, docType, prodBranch),
-    ...exampleLines(reported.evidence),
-    checkCheckNameMessage(observation.dimension),
-  ];
+  const { dimension } = observation;
+  const youWrote = { text: safeValueText(dimension, observation.value) };
+  const houseStyle = {
+    text: safeValueText(dimension, winner),
+    paint: style.accent,
+  };
+  const label = CHECK_LABELS.houseStyle;
+  if (verdict.teamChoice !== undefined) {
+    const value = twoPartCell(houseStyle, {
+      text: `, ${TEAM_CHOICE_NOTE}`,
+    });
+    return { youWrote, target: { label, value }, usedIn: undefined };
+  }
+  const counts = { text: checkUsedInMessage(verdict, winner) };
+  return {
+    youWrote,
+    target: { label, value: houseStyle },
+    usedIn: usesAllDocTypes(verdict, docType)
+      ? twoPartCell(counts, {
+          text: ` ${ALL_DOC_TYPES_NOTE}`,
+          paint: style.dim,
+        })
+      : counts,
+  };
 }
 
-/** stdout for --format text, ending with one line break. */
-export function renderCheckText(run: CheckRun): string {
+/** The label and value lines under a flag's first line. */
+function flagDetailLines(
+  reported: ReportedFlag,
+  docType: string | undefined,
+  style: Style,
+): string[] {
+  const { youWrote, target, usedIn } = comparisonValues(
+    reported,
+    docType,
+    style,
+  );
+  const { historyFix, dismissals = 0 } =
+    reported.kind === "rewrite"
+      ? reported.rewrite.confidence
+      : reported.flag.confidence;
+  const row = (label: string, values: readonly Cell[]) => ({
+    label: { text: label, paint: style.dim },
+    values,
+  });
+  return labelledLines(
+    [
+      row(CHECK_LABELS.youWrote, [youWrote]),
+      row(target.label, [target.value]),
+      row(CHECK_LABELS.usedIn, usedIn === undefined ? [] : [usedIn]),
+      row(
+        CHECK_LABELS.editors,
+        historyFix === undefined
+          ? []
+          : [{ text: checkEditorsMessage(historyFix, checkIdOf(reported)) }],
+      ),
+      row(
+        CHECK_LABELS.dismissed,
+        dismissals >= 1 ? [{ text: checkDismissedMessage(dismissals) }] : [],
+      ),
+      row(
+        CHECK_LABELS.examples,
+        reported.evidence.map((line) => ({
+          text: checkExampleMessage(line),
+          paint: style.dim,
+        })),
+      ),
+    ],
+    { indent: 4, labelWidth: LABEL_WIDTH },
+  );
+}
+
+function notJudgedLines(checks: readonly UndecidedCheck[]): string[] {
+  const rows = checks.map((check): Cell[] => [
+    { text: notJudgedLinesMessage(observationLines(check.observations)) },
+    { text: toSafeText(plainCheckName(check.verdict.dimension)) },
+    { text: notJudgedCountsMessage(check) },
+  ]);
+  return columnLines(rows, [LEFT, LEFT, LEFT]);
+}
+
+/** How many flags of each level. */
+function countLevels(flags: readonly ReportedFlag[]): {
+  readonly strong: number;
+  readonly hints: number;
+} {
+  const strong = flags.filter((flag) => flagLevel(flag) === "strong").length;
+  return { strong, hints: flags.length - strong };
+}
+
+/** stdout for --format text for one page, ending with one line break. */
+export function renderCheckText(
+  run: CheckRun,
+  style: Style = PLAIN_STYLE,
+): string {
   const { result } = run;
+  const path = style.bold(safePath(run.file));
   if (result.kind === "not-checked") {
-    return `${notCheckedMessages(run.file, result.reason).join("\n")}\n`;
+    return `${path}\n${notCheckedMessage(result.reason)}\n`;
   }
+  const { strong, hints } = countLevels(result.flags);
   const lines = [
-    checkIntroMessage(run.file, run.prodDocs, run.prodRef),
-    checkScopeMessage(result.linesChecked, result.flags.length),
+    path,
+    `${checkCountsMessage(strong, hints)} ${checkScopeMessage(result.linesChecked)}`,
   ];
-  if (result.flags.length > 0) {
-    lines.push("", SEPARATOR);
-    result.flags.forEach((flag, index) => {
-      if (index > 0) {
-        lines.push("");
-      }
-      lines.push(...flagBlock(flag, index + 1, result.docType, run.prodBranch));
-    });
-    lines.push(SEPARATOR);
-  }
+  const titles = flagTitleLines(result.flags, style);
+  result.flags.forEach((reported, index) => {
+    lines.push(
+      "",
+      titles[index] ?? "",
+      ...flagDetailLines(reported, result.docType, style),
+    );
+  });
   if (result.noClearConvention.length > 0) {
-    lines.push("", NOT_JUDGED_HEADING);
-    for (const check of result.noClearConvention) {
-      lines.push(notJudgedMessage(check));
-    }
+    lines.push(
+      "",
+      NOT_JUDGED_HEADING,
+      "",
+      ...notJudgedLines(result.noClearConvention),
+    );
   }
   return `${lines.join("\n")}\n`;
 }
@@ -117,16 +257,17 @@ export function renderCheckText(run: CheckRun): string {
 /** The numbers of the summary line. */
 export function countReport(report: CheckReport): {
   readonly checked: number;
-  readonly places: number;
   readonly notChecked: number;
+  readonly strong: number;
+  readonly hints: number;
 } {
   const checked = report.pages.flatMap(({ result }) =>
     result.kind === "checked" ? [result] : [],
   );
   return {
     checked: checked.length,
-    places: checked.reduce((sum, result) => sum + result.flags.length, 0),
     notChecked: report.pages.length - checked.length,
+    ...countLevels(checked.flatMap((result) => result.flags)),
   };
 }
 
@@ -134,16 +275,18 @@ export function countReport(report: CheckReport): {
  * stdout for --format text for a whole run. One page reads as it does on its
  * own; several pages end with a line counting them all.
  */
-export function renderCheckReportText(report: CheckReport): string {
+export function renderCheckReportText(
+  report: CheckReport,
+  style: Style = PLAIN_STYLE,
+): string {
   const blocks = report.pages.map((page) =>
-    renderCheckText({ ...report.run, ...page }),
+    renderCheckText({ ...report.run, ...page }, style),
   );
   if (blocks.length === 1) {
     return blocks.join("");
   }
-  const { checked, places, notChecked } = countReport(report);
-  const summary = checkSummaryMessage(checked, places, notChecked);
-  return [...blocks, `${summary}\n`].join(PAGE_SEPARATOR);
+  const summary = checkSummaryMessage(countReport(report));
+  return [...blocks, `${summary}\n`].join("\n");
 }
 
 /** The warning lines about one page: the whole-page fallback, then each warning. */
@@ -279,7 +422,7 @@ function jsonPage(run: CheckRun, page: PageResult) {
         ? undefined
         : {
             reason: notChecked.reason.kind,
-            message: notCheckedMessages(page.file, notChecked.reason).join(" "),
+            message: notCheckedMessage(notChecked.reason),
           },
     warnings: pageWarningLines(run),
     flags: (checked?.flags ?? []).map((reported) =>

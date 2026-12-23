@@ -50,9 +50,8 @@ const T = { timeout: 30_000 };
 const ONE = "docs/guides/one.md";
 const TWO = "docs/guides/two.md";
 const NOTES = "notes.txt";
-const SEP = `\n${"=".repeat(60)}\n\n`;
 const SHALLOW =
-  "This is a shallow clone, so Tulis couldn't use past edits or tell which docs are newer. Fetch the full history for surer results (fetch-depth: 0 in GitHub Actions).";
+  "Note: shallow clone, so past edits weren't used. Fetch the full history for surer results (fetch-depth: 0 in GitHub Actions).";
 
 const repos: TestRepo[] = [];
 afterEach(() => {
@@ -113,22 +112,17 @@ function pagesOf(stdout: string): Record<string, unknown>[] {
 
 /** What `tulis check` prints for ONE on its own. */
 const ONE_TEXT = [
-  `Tulis checked ${ONE} against 8 docs on main.`,
-  "This is a new page, so it looked at the whole page, and found 1 place that differs from your house style.",
+  ONE,
+  "1 flag: 1 hint. New page, every line checked.",
   "",
-  "-".repeat(60),
-  "1. Line 5: Wording: Sign in",
-  '   You wrote:    "login"',
-  '   House style:  "log in"',
-  "   How sure:     Hint",
-  '   Why:          Used in 8 of the 8 "docs" docs where this comes up.',
-  "   Examples from your docs:",
+  "  Line 5    Wording: Sign in  Hint  term.sign-in",
+  '    You wrote    "login"',
+  '    House style  "log in"',
+  '    Used in      8 of 8 "docs" docs',
   ...[1, 2, 3, 4, 5].map(
     (i) =>
-      `     docs/guides/guide-${String(i)}.md, line 5: "You log in first."`,
+      `${i === 1 ? "    Examples     " : " ".repeat(17)}docs/guides/guide-${String(i)}.md:5  "You log in first."`,
   ),
-  "   Check name: term.sign-in",
-  "-".repeat(60),
   "",
 ].join("\n");
 
@@ -168,7 +162,7 @@ const NOTES_JSON = {
   checked: false,
   notChecked: {
     reason: "not-markdown",
-    message: `Tulis only checks Markdown pages (.md and .mdx files), so it didn't check ${NOTES}.`,
+    message: "Not checked: not a Markdown page.",
   },
   warnings: [],
   flags: [],
@@ -214,7 +208,7 @@ describe("tulis check with several pages", () => {
       const { code, run } = await check(repo.dir, [TWO, ONE]);
       expect(code).toBe(0);
       expect(run.stdout()).toBe(
-        `${two}${SEP}${ONE_TEXT}${SEP}Tulis checked 2 pages and found 1 place that differs from your house style.\n`,
+        `${two}\n${ONE_TEXT}\n2 pages: 2 checked, 1 flag (1 hint)\n`,
       );
       const json = await check(repo.dir, [TWO, ONE, "--format", "json"]);
       expect(pagesOf(json.run.stdout()).map((page) => page["file"])).toEqual([
@@ -230,7 +224,7 @@ describe("tulis check with several pages", () => {
     const mixed = await check(repo.dir, [NOTES, ONE]);
     expect(mixed.code).toBe(0);
     expect(mixed.run.stdout()).toBe(
-      `${notes}${SEP}${ONE_TEXT}${SEP}Tulis checked 1 page and found 1 place that differs from your house style. 1 page wasn't checked.\n`,
+      `${notes}\n${ONE_TEXT}\n2 pages: 1 checked, 1 not checked, 1 flag (1 hint)\n`,
     );
     const json = await check(repo.dir, [ONE, NOTES, "--format", "json"]);
     expect(json.run.stdout()).toBe(
@@ -240,7 +234,7 @@ describe("tulis check with several pages", () => {
     const two = await check(repo.dir, [NOTES, "more.txt"]);
     expect(two.code).toBe(0);
     expect(two.run.stdout()).toContain(
-      `${SEP}Tulis checked no pages. 2 pages weren't checked.\n`,
+      "\n\n2 pages: 0 checked, 2 not checked, no flags\n",
     );
   });
 
@@ -269,9 +263,9 @@ describe("tulis check with several pages", () => {
     mkdirSync(join(repo.dir, "folder.md"));
     writeFileSync(join(repo.dir, "..", "outside.md"), "x\n");
     const bad = [
-      ["gone.md", "Tulis can't find gone.md."],
+      ["gone.md", "Can't find gone.md."],
       ["folder.md", "folder.md isn't a file."],
-      ["../outside.md", "../outside.md is outside this git repo"],
+      ["../outside.md", "../outside.md is outside this repo."],
     ] as const;
     built.count = 0;
     for (const [page, message] of bad) {
@@ -295,7 +289,9 @@ describe("tulis check with several pages", () => {
     expect(first.run.stderr()).toContain("folder.md isn't a file.");
     // A bad base is found before a bad page.
     const base = await check(repo.dir, ["gone.md", "--base", "a..b"]);
-    expect(base.run.stderr()).toContain('"a..b" isn\'t a commit');
+    expect(base.run.stderr()).toContain(
+      '--base takes a commit ID or branch name, not "a..b".',
+    );
     expect(base.run.stderr()).not.toContain("gone.md");
   });
 
@@ -305,7 +301,7 @@ describe("tulis check with several pages", () => {
     const { code, run } = await check(repo.dir, [ONE, TWO, NOTES]);
     expect(code).toBe(0);
     expect(run.stdout()).toContain(
-      `${SEP}Tulis checked 2 pages and found 1 place that differs from your house style. 1 page wasn't checked.\n`,
+      "\n\n3 pages: 2 checked, 1 not checked, 1 flag (1 hint)\n",
     );
     expect(built.count).toBe(1);
   });
@@ -321,14 +317,15 @@ describe("tulis check with several pages", () => {
       });
       repo.writeFile(".tulis/decisions/ben.yaml", "version: 9\n");
       const alone = (await check(repo.dir, [ONE])).run.stderr().split("\n");
-      expect(alone).toHaveLength(3);
-      const [note, warning] = alone;
+      expect(alone).toHaveLength(4);
+      const [blank, note, warning] = alone;
+      expect(blank).toBe("");
       expect(note).toContain(".tulis/decisions/ben.yaml");
       expect(warning).toMatch(/^Line 7: tulis-ignore-end/);
 
       const { run } = await check(repo.dir, [ONE, TWO]);
       expect(run.stderr()).toBe(
-        `${String(note)}\n${ONE}: ${String(warning)}\n${TWO}: ${String(warning)}\n`,
+        `\n${String(note)}\n${ONE}: ${String(warning)}\n${TWO}: ${String(warning)}\n`,
       );
       const json = await check(repo.dir, [ONE, TWO, "--format", "json"]);
       expect(parse(json.run.stdout())["warnings"]).toEqual([note]);
@@ -341,23 +338,23 @@ describe("tulis check with several pages", () => {
 
   it("says once that the prod history could not be read", T, async () => {
     const limited =
-      "Tulis ran out of time reading the history of main, so some examples may not come from your newest docs.";
+      "Note: past edits not fully read in time, so examples may be older.";
     const unavailable =
-      "Tulis couldn't read the history of main, so the examples are picked by folder, not by how recent they are.";
+      "Note: past edits can't be read, so examples are picked by folder.";
     const repo = await pagesRepo({
       [TWO]: checkPageText("login", ["<!-- tulis-ignore-end -->", ""]),
     });
-    const stray = `${TWO}: Line 7: tulis-ignore-end has no tulis-ignore-start before it, so it has no effect.\n`;
+    const stray = `${TWO}: Line 7: tulis-ignore-end has no start, no effect.\n`;
     // Fills the cache, so its own line is not in the output below.
     await check(repo.dir, [ONE]);
 
     history.statuses = ["limited", "limited"];
     const both = await check(repo.dir, [ONE, TWO]);
-    expect(both.run.stderr()).toBe(`${limited}\n${stray}`);
+    expect(both.run.stderr()).toBe(`\n${limited}\n${stray}`);
 
     history.statuses = ["unavailable", "limited"];
     const mixed = await check(repo.dir, [ONE, TWO]);
-    expect(mixed.run.stderr()).toBe(`${limited}\n${unavailable}\n${stray}`);
+    expect(mixed.run.stderr()).toBe(`\n${limited}\n${unavailable}\n${stray}`);
 
     history.statuses = ["complete", "limited"];
     const second = await check(repo.dir, [ONE, TWO, "--format", "json"]);
@@ -366,7 +363,7 @@ describe("tulis check with several pages", () => {
     // One page puts it in the same place.
     history.statuses = ["limited"];
     const text = await check(repo.dir, [ONE]);
-    expect(text.run.stderr()).toBe(`${limited}\n`);
+    expect(text.run.stderr()).toBe(`\n${limited}\n`);
     history.statuses = ["limited"];
     const json = await check(repo.dir, [ONE, "--format", "json"]);
     expect(parse(json.run.stdout())["warnings"]).toEqual([limited]);
@@ -379,7 +376,7 @@ describe("tulis check with several pages", () => {
     lostCopy.path = TWO;
     const { run } = await check(repo.dir, [ONE, TWO]);
     expect(run.stderr()).toBe(
-      `${TWO}: Tulis couldn't read the main version of ${TWO} again, so that version still counts toward your house style. Tulis skipped it when reading it.\n`,
+      `\n${TWO}: Note: ${TWO} on main still counts toward your house style, because that version was skipped when read.\n`,
     );
   });
 
@@ -395,7 +392,7 @@ describe("tulis check with several pages", () => {
     const text = await check(clone.dir, [ONE, TWO]);
     expect(text.code).toBe(0);
     expect(text.run.stderr().split(SHALLOW)).toHaveLength(2);
-    expect(text.run.stderr().startsWith(`${SHALLOW}\n`)).toBe(true);
+    expect(text.run.stderr().startsWith(`\n${SHALLOW}\n`)).toBe(true);
     expect(text.run.stderr()).not.toContain(`: ${SHALLOW}`);
 
     const json = await check(clone.dir, [ONE, "--format", "json"]);
@@ -404,7 +401,7 @@ describe("tulis check with several pages", () => {
 
     const fix = capture(clone.dir);
     expect(await runCli(["fix", ONE], fix.io)).toBe(0);
-    expect(fix.stderr()).not.toContain("shallow clone, so Tulis couldn't use");
+    expect(fix.stderr()).not.toContain("shallow clone, so past edits");
   });
 
   it("does not warn about a full clone", T, async () => {

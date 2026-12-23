@@ -79,7 +79,6 @@ function render(pages: readonly PageResult[], inActions = false): string[] {
       prodBranch: "main",
       prodRef: "refs/heads/main",
       prodCommit: "0".repeat(40),
-      prodDocs: 34,
       notes: [],
     },
     pages,
@@ -89,7 +88,7 @@ function render(pages: readonly PageResult[], inActions = false): string[] {
   return renderCheckGithub(report, { inActions }).split("\n");
 }
 
-const MESSAGE = '34 docs write "log in". This page writes "login"';
+const MESSAGE = 'House style: "log in" (34 of 34 docs)';
 
 describe("renderCheckGithub", () => {
   it("gives every strong flag of all pages, then every hint", () => {
@@ -98,21 +97,21 @@ describe("renderCheckGithub", () => {
       page("b.md", [flag("hint", 4), flag("strong", 5)]),
     ]);
     const note = (kind: string, file: string, line: number): string =>
-      `::${kind} file=${file},line=${String(line)},col=9,endLine=${String(line)},endColumn=14,title=Tulis term.sign-in::${MESSAGE}`;
+      `::${kind} file=${file},line=${String(line)},col=9,endLine=${String(line)},endColumn=14,title=Tulis%3A Wording%3A Sign in (term.sign-in)::${MESSAGE}`;
     expect(lines).toEqual([
       note("warning", "a.md", 2),
       note("warning", "a.md", 3),
       note("warning", "b.md", 5),
       note("notice", "a.md", 1),
       note("notice", "b.md", 4),
-      "Tulis checked 2 pages and found 5 places that differ from your house style.",
+      "2 pages: 2 checked, 5 flags (3 strong, 2 hints)",
       "",
     ]);
   });
 
   it("leaves out the columns of a flag over several lines", () => {
     expect(render([page("a.md", [flag("hint", 4, { endLine: 6 })])])[0]).toBe(
-      `::notice file=a.md,line=4,endLine=6,title=Tulis term.sign-in::${MESSAGE}`,
+      `::notice file=a.md,line=4,endLine=6,title=Tulis%3A Wording%3A Sign in (term.sign-in)::${MESSAGE}`,
     );
   });
 
@@ -132,9 +131,15 @@ describe("renderCheckGithub", () => {
     const hostile = flag("strong", 1, { dimension: "term.##[x]%,:" });
     const pages = [page("##[g]/a:b,c%d.md", [hostile])];
     const start =
-      "::warning file=##[g]/a%3Ab%2Cc%25d.md,line=1,col=9,endLine=1,endColumn=14,title=Tulis term.";
-    expect(render(pages, true)[0]).toBe(`${start}## [x]%25%2C%3A::${MESSAGE}`);
-    expect(render(pages, false)[0]).toBe(`${start}##[x]%25%2C%3A::${MESSAGE}`);
+      "::warning file=##[g]/a%3Ab%2Cc%25d.md,line=1,col=9,endLine=1,endColumn=14,title=Tulis%3A Wording%3A ";
+    const title = (marker: string): string =>
+      `${marker}%25%2C%3A (term.${marker}%25%2C%3A)`;
+    expect(render(pages, true)[0]).toBe(
+      `${start}${title("## [x]")}::${MESSAGE}`,
+    );
+    expect(render(pages, false)[0]).toBe(
+      `${start}${title("##[x]")}::${MESSAGE}`,
+    );
   });
 
   it("keeps a file name with line breaks on one line, and its own %0A", () => {

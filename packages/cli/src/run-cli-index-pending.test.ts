@@ -146,8 +146,8 @@ describe("tulis index suggested word groups", () => {
       expect(group?.words).toEqual(["click", "select"]);
       expect(group?.templates?.templatePairs).toBeGreaterThanOrEqual(2);
       expect(group?.history?.commits).toBe(2);
-      // The summary and the history line only.
-      expect(lines(run.stdout())).toHaveLength(2);
+      // The title and its four lines only.
+      expect(lines(run.stdout())).toHaveLength(5);
       expect(run.stderr()).not.toContain("suggested");
     },
   );
@@ -193,7 +193,7 @@ describe("tulis index suggested word groups", () => {
       const group = pending?.groups.find((g) => g.id === "click-select");
       expect(group?.templates).toBeDefined();
       expect(group?.history).toBeUndefined();
-      expect(run.stderr()).toContain("shallow clone");
+      expect(run.stdout()).toContain("shallow clone");
       expect(run.stderr()).not.toContain("suggested");
     },
   );
@@ -207,9 +207,9 @@ describe("tulis index suggested word groups", () => {
       const run = capture(repo.dir);
       expect(await runCli(["index"], run.io)).toBe(0);
       expect(run.stderr()).toContain(
-        "Tulis couldn't save the suggested word groups (The cache is locked). The index is saved and nothing else is affected.\n",
+        "Couldn't save the suggested word pairs (The cache is locked). The index is saved.\n",
       );
-      expect(lines(run.stdout())).toHaveLength(2);
+      expect(lines(run.stdout())).toHaveLength(5);
     },
   );
 
@@ -224,7 +224,7 @@ describe("tulis index suggested word groups", () => {
       const found = run
         .stderr()
         .split("\n")
-        .filter((text) => text.includes("suggested word groups"));
+        .filter((text) => text.includes("suggested word pairs"));
       expect(found).toHaveLength(1);
       expect(found[0]).not.toContain("\u001b");
     },

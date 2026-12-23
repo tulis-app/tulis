@@ -1,7 +1,9 @@
+import { DISMISSALS_TO_HIDE } from "@tulis/pena";
 import {
   Command,
   CommanderError,
   Option,
+  type HelpConfiguration,
   type OutputConfiguration,
 } from "commander";
 import type { CliIo } from "./cli-io.js";
@@ -28,7 +30,9 @@ import {
   type ReportFormat,
 } from "./commands/report-command.js";
 import { errorMessage } from "./error-message.js";
-import { usageErrorMessage } from "./usage-messages.js";
+import { sakuraText } from "./sakura.js";
+import { PLAIN_STYLE, styleFor, usesColour, type Style } from "./style.js";
+import { commandHelp, topHelp, usageErrorMessage } from "./usage-messages.js";
 import { readCliVersion } from "./version.js";
 import { withSafeStderr } from "./workflow-log.js";
 
@@ -37,7 +41,8 @@ const USAGE_ERROR_EXIT_CODE = 2;
 /** Prints an error on stderr and returns exit code 2. Never throws. */
 function fail(io: CliIo, error: unknown): number {
   try {
-    io.stderr.write(`${errorMessage(error)}\n`);
+    const style = styleFor(io.stderr, io.env);
+    io.stderr.write(`${errorMessage(error, style)}\n`);
   } catch {
     // Nothing more can be shown when stderr itself fails.
   }
@@ -45,10 +50,10 @@ function fail(io: CliIo, error: unknown): number {
 }
 
 function toFormat(value: string | undefined): ReportFormat {
-  return value === "json" ? "json" : "markdown";
+  return value === "json" || value === "markdown" ? value : "text";
 }
 
-const REPORT_FORMATS = ["markdown", "json"] as const;
+const REPORT_FORMATS = ["text", "markdown", "json"] as const;
 const CHECK_SCOPES = ["changed", "file"] as const;
 const CHECK_FORMATS = ["text", "json", "github"] as const;
 const FAIL_LEVELS = ["none", "strong", "hint"] as const;
@@ -74,16 +79,26 @@ function outputFor(
     writeErr: (text) => {
       io.stderr.write(text);
     },
+    // Without these, commander takes the codes out of our help by its own rules.
+    getOutHasColors: () => usesColour(io.stdout, io.env),
+    getErrHasColors: () => usesColour(io.stderr, io.env),
     outputError: (text, write) => {
       write(usageErrorMessage(text, { commandPath, choices }));
     },
   };
 }
 
-/** Help lists an option's description as we wrote it, without commander's suffix. */
-const PLAIN_HELP = {
-  optionDescription: (option: Option) => option.description,
-};
+/** Help in our own short form, painted for the stream it goes to. */
+function helpFor(io: CliIo): HelpConfiguration {
+  let style: Style = PLAIN_STYLE;
+  return {
+    prepareContext: ({ error }) => {
+      style = styleFor(error === true ? io.stderr : io.stdout, io.env);
+    },
+    formatHelp: (command) =>
+      command.parent === null ? topHelp(style) : commandHelp(command, style),
+  };
+}
 
 function buildProgram(
   io: CliIo,
@@ -94,12 +109,11 @@ function buildProgram(
   const program = new Command();
   program
     .name("tulis")
-    .description("Learns your docs' house style from git.")
     .version(version, "-V, --version", "Show the Tulis version.")
     .helpOption("-h, --help", "Show this help.")
     .helpCommand("help [command]", "Show help for a command.")
     .exitOverride()
-    .configureHelp(PLAIN_HELP)
+    .configureHelp(helpFor(io))
     .configureOutput(outputFor(io, "tulis", {}));
 
   const start = (): CommandInput => ({
@@ -117,7 +131,7 @@ function buildProgram(
 
   program
     .command("index")
-    .description("Read every doc on your prod branch again, from scratch.")
+    .description("Read every doc on your prod branch again")
     .helpOption("-h, --help", "Show this help.")
     .configureOutput(outputFor(io, "tulis index", {}))
     .action(async () => {
@@ -127,18 +141,15 @@ function buildProgram(
 
   const report = program
     .command("report")
-    .description("Show the house style Tulis learned from your docs.")
+    .description("Show your house style")
     .helpOption("-h, --help", "Show this help.")
     .configureOutput(
       outputFor(io, "tulis report", { "--format": REPORT_FORMATS }),
     )
     .addOption(
-      new Option(
-        "--format <format>",
-        "Report format: markdown (the default) or json.",
-      )
+      new Option("--format <format>", "text (default), markdown or json")
         .choices(REPORT_FORMATS)
-        .default("markdown"),
+        .default("text"),
     );
   report.action(async () => {
     const input = start();
@@ -148,7 +159,6 @@ function buildProgram(
 
   const check = program
     .command("check")
-    .description("Check one or more pages against your house style.")
     .helpOption("-h, --help", "Show this help.")
     .configureOutput(
       outputFor(io, "tulis check", {
@@ -157,34 +167,25 @@ function buildProgram(
         "--fail-on": FAIL_LEVELS,
       }),
     )
-    .argument("<files...>", "The Markdown pages to check.")
+    .argument("<pages...>")
     .addOption(
-      new Option(
-        "--scope <scope>",
-        "Which lines to check: changed (only the lines you changed, the default) or file (the whole page).",
-      )
+      new Option("--scope <lines>", "changed (default) or file")
         .choices(CHECK_SCOPES)
         .default("changed"),
     )
     .addOption(
-      new Option(
-        "--base <commit>",
-        "The commit or branch to compare the page with. Default: where your branch split off from your prod branch.",
-      ),
+      new Option("--base <commit>", "Compare with this commit or branch"),
     )
     .addOption(
       new Option(
         "--fail-on <level>",
-        "When to exit with code 1: none (never, the default), strong (a Strong flag) or hint (any flag).",
+        "Exit code 1 on: none (default), strong or hint",
       )
         .choices(FAIL_LEVELS)
         .default("none"),
     )
     .addOption(
-      new Option(
-        "--format <format>",
-        "Output format: text (the default), json, or github (notes on a GitHub pull request).",
-      )
+      new Option("--format <format>", "text (default), json or github")
         .choices(CHECK_FORMATS)
         .default("text"),
     );
@@ -207,24 +208,16 @@ function buildProgram(
 
   const fix = program
     .command("fix")
-    .description("Fix the places in one page that Tulis can fix on its own.")
+    .description("Show fixes for a page")
     .helpOption("-h, --help", "Show this help.")
     .configureOutput(outputFor(io, "tulis fix", { "--scope": CHECK_SCOPES }))
-    .argument("<file>", "The Markdown page to fix.")
+    .argument("<page>")
     .addOption(
-      new Option(
-        "--scope <scope>",
-        "Which lines to fix: changed (only the lines you changed, the default) or file (the whole page).",
-      )
+      new Option("--scope <lines>", "changed (default) or file")
         .choices(CHECK_SCOPES)
         .default("changed"),
     )
-    .addOption(
-      new Option(
-        "--write",
-        "Save the fixes to the page. Without it, Tulis only shows them.",
-      ),
-    );
+    .addOption(new Option("--write", "save the fixes"));
   fix.action(async (file: string) => {
     const input = start();
     const opts = fix.opts<{ scope?: string; write?: boolean }>();
@@ -235,13 +228,12 @@ function buildProgram(
 
   program
     .command("dismiss")
-    .description("Stop showing a check you disagree with as often")
+    .description(
+      `Say a check is wrong for your docs. ${String(DISMISSALS_TO_HIDE)} dismissals hide it`,
+    )
     .helpOption("-h, --help", "Show this help.")
     .configureOutput(outputFor(io, "tulis dismiss", {}))
-    .argument(
-      "<check name>",
-      'The check to dismiss, as shown on the "Check name:" line of a flag in tulis check.',
-    )
+    .argument("<check>")
     .action(async (name: string) => {
       const input = start();
       await guarded(() => runDismissCommand(input, name));
@@ -249,16 +241,14 @@ function buildProgram(
 
   const discover = program
     .command("discover")
-    .description(
-      "Find words your docs spell more than one way, in one or more repos, and save them to a review file.",
-    )
+    .description("Find words spelled more than one way")
     .helpOption("-h, --help", "Show this help.")
     .configureOutput(outputFor(io, "tulis discover", {}))
-    .argument("<folders...>", "The docs repos to read, one folder in each.")
+    .argument("<folders...>")
     .addOption(
       new Option(
         "--out <file>",
-        "Where to save the review file. Default: discovery-review.yaml in this folder.",
+        "review file (default discovery-review.yaml)",
       ).default("discovery-review.yaml"),
     );
   discover.action(async (folders: string[]) => {
@@ -270,7 +260,7 @@ function buildProgram(
 
   const variants = program
     .command("variants")
-    .description("List word pairs Tulis suggests as new word groups")
+    .description("See suggested word pairs")
     .helpOption("-h, --help", "Show this help.")
     .configureOutput(outputFor(io, "tulis variants", {}));
   variants.action(async () => {
@@ -291,7 +281,7 @@ function buildProgram(
     .description("Add a suggested pair to your word groups")
     .helpOption("-h, --help", "Show this help.")
     .configureOutput(outputFor(io, "tulis variants accept", {}))
-    .argument("<id>", "The ID of the pair, as shown by tulis variants.")
+    .argument("<ID>")
     .action(async (id: string) => {
       const input = start();
       await guarded(() => runVariantsAcceptCommand(input, id));
@@ -301,7 +291,7 @@ function buildProgram(
     .description("Stop suggesting a pair, for your whole team")
     .helpOption("-h, --help", "Show this help.")
     .configureOutput(outputFor(io, "tulis variants reject", {}))
-    .argument("<id>", "The ID of the pair, as shown by tulis variants.")
+    .argument("<ID>")
     .action(async (id: string) => {
       const input = start();
       await guarded(() => runVariantsRejectCommand(input, id));
@@ -309,14 +299,21 @@ function buildProgram(
 
   program
     .command("stats")
-    .description(
-      "Show how you've used Tulis in this repo, as counts kept on this computer.",
-    )
+    .description("Show your Tulis counts, kept on this computer")
     .helpOption("-h, --help", "Show this help.")
     .configureOutput(outputFor(io, "tulis stats", {}))
     .action(async () => {
       const input = start();
       await guarded(() => runStatsCommand(input));
+    });
+
+  // Left out of help and of the suggestions for a mistyped command.
+  program
+    .command("sakura", { hidden: true })
+    .helpOption("-h, --help", "Show this help.")
+    .configureOutput(outputFor(io, "tulis sakura", {}))
+    .action(() => {
+      io.stdout.write(sakuraText(io.stdout, io.env));
     });
 
   return program;
@@ -341,7 +338,10 @@ export async function runCli(
       program.outputHelp({ error: true });
       return USAGE_ERROR_EXIT_CODE;
     }
-    await program.parseAsync(args, { from: "user" });
+    // The one command that may be typed in any letter case.
+    const [first = "", ...rest] = args;
+    const typed = first.toLowerCase() === "sakura" ? ["sakura", ...rest] : args;
+    await program.parseAsync(typed, { from: "user" });
     return exitCode;
   } catch (error) {
     if (error instanceof CommanderError) {

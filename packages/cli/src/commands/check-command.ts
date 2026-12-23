@@ -8,6 +8,7 @@ import {
 } from "@tulis/pena";
 import { evidenceHistoryMessage, shallowCloneMessage } from "../messages.js";
 import { recordUsage } from "../record-usage.js";
+import { styleFor } from "../style.js";
 import { readCliVersion } from "../version.js";
 import {
   breakLogCommands,
@@ -136,7 +137,7 @@ function runNotes(
   }
   for (const status of ["limited", "unavailable"] as const) {
     if (historyStatuses.has(status)) {
-      notes.push(evidenceHistoryMessage(status, info.prodBranch));
+      notes.push(evidenceHistoryMessage(status));
     }
   }
   return notes;
@@ -160,9 +161,13 @@ function printReport(
       writeLines(io, githubStderrLines(report));
       return;
     case "text": {
-      const text = renderCheckReportText(report);
+      const text = renderCheckReportText(report, styleFor(io.stdout, io.env));
       io.stdout.write(inActions ? breakLogCommands(text) : text);
-      writeLines(io, checkReportWarningLines(report));
+      const warnings = checkReportWarningLines(report);
+      if (warnings.length > 0) {
+        const { dim } = styleFor(io.stderr, io.env);
+        writeLines(io, ["", ...warnings.map((line) => dim(line))]);
+      }
     }
   }
 }

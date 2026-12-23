@@ -177,12 +177,8 @@ describe("tulis check: how sure", () => {
       ).toEqual(["expected", "teamChoice", "confidence", "level"]);
 
       const text = await textOf(repo.dir);
-      const lines = text.split("\n");
-      const how = lines.findIndex((line) => line.startsWith("   How sure:"));
-      const why = lines.findIndex((line) => line.startsWith("   Why:"));
-      expect(how).toBeGreaterThan(0);
-      expect(how).toBeLessThan(why);
-      expect(lines[how]).toMatch(/^ {3}How sure: {5}(Strong|Hint)$/);
+      expect(text).toMatch(/^ {2}Line \d+ +.+ {2}(Strong|Hint) +term\.\S+$/m);
+      expect(text).not.toContain("Editors");
     },
   );
 
@@ -194,14 +190,13 @@ describe("tulis check: how sure", () => {
       await editGuide(history);
       // No `tulis index` yet, so no stored history: the same repo, without the evidence.
       const base = await confidenceOf(history.dir);
-      expect(await textOf(history.dir)).not.toContain("Editors changed");
+      expect(await textOf(history.dir)).not.toContain("Editors");
       await runIndex(history.dir);
       const higher = await confidenceOf(history.dir);
       expect(higher).toBeGreaterThan(base);
 
-      const text = await textOf(history.dir);
-      expect(text).toMatch(
-        / {3}How sure: {5}(Strong|Hint)\. Editors changed "login" to "log in" in 4 commits\.\n/,
+      expect(await textOf(history.dir)).toContain(
+        '    Editors      changed "login" to "log in" in 4 commits\n',
       );
     },
   );
@@ -211,7 +206,7 @@ describe("tulis check: how sure", () => {
     await editGuide(repo);
     await runIndex(repo.dir);
     expect(await textOf(repo.dir)).toContain(
-      'Editors changed "login" to "log in" in 1 commit.\n',
+      '    Editors      changed "login" to "log in" in 1 commit\n',
     );
   });
 
@@ -226,7 +221,7 @@ describe("tulis check: how sure", () => {
     expect(run.stderr()).toBe("");
     const damaged = Number(firstFlag(run.stdout())["confidence"]);
     expect(damaged).toBeLessThan(withHistory);
-    expect(await textOf(repo.dir)).not.toContain("Editors changed");
+    expect(await textOf(repo.dir)).not.toContain("Editors");
   });
 
   it(
@@ -245,7 +240,7 @@ describe("tulis check: how sure", () => {
         'version: 1\nexclude:\n  - "docs/other/**"\n',
       );
       expect(await confidenceOf(repo.dir)).toBe(base);
-      expect(await textOf(repo.dir)).not.toContain("Editors changed");
+      expect(await textOf(repo.dir)).not.toContain("Editors");
     },
   );
 
@@ -331,7 +326,7 @@ describe("tulis check: how sure", () => {
       expect(await runCli(["check", GUIDE, "--scope", "file"], text.io)).toBe(
         0,
       );
-      expect(text.stdout()).not.toContain("Editors changed");
+      expect(text.stdout()).not.toContain("Editors");
     },
   );
 });

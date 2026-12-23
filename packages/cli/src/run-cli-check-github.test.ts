@@ -79,26 +79,24 @@ describe("tulis check --format github", () => {
     const { code, run } = await github([A, NOTES, B]);
     expect(code).toBe(0);
     const punct = (file: string): string =>
-      `::warning file=${file},line=3,col=4,endLine=3,endColumn=15,title=Tulis heading.end-punct::31 "docs" docs use No punctuation. This page uses Period`;
+      `::warning file=${file},line=3,col=4,endLine=3,endColumn=15,title=Tulis%3A Heading end punctuation (heading.end-punct)::House style: No punctuation (31 of 31 "docs" docs)`;
     expect(run.stdout().split("\n")).toEqual([
       punct(A),
       punct(B),
-      `::notice file=${A},line=5,col=5,endLine=5,endColumn=10,title=Tulis term.sign-in::30 "docs" docs write "log in", 1 writes "login"`,
-      "Tulis checked 2 pages and found 3 places that differ from your house style. 1 page wasn't checked.",
+      `::notice file=${A},line=5,col=5,endLine=5,endColumn=10,title=Tulis%3A Wording%3A Sign in (term.sign-in)::House style: "log in" (30 of 31 "docs" docs)`,
+      "3 pages: 2 checked, 1 not checked, 3 flags (2 strong, 1 hint)",
       "",
     ]);
-    expect(run.stderr()).toBe(
-      `Tulis only checks Markdown pages (.md and .mdx files), so it didn't check ${NOTES}.\n`,
-    );
+    expect(run.stderr()).toBe(`${NOTES}: Not checked: not a Markdown page.\n`);
   });
 
   it("prints a rewrite over two lines without columns", T, async () => {
     const { run } = await github([PATTERN]);
     expect(run.stdout().split("\n")).toEqual([
       expect.stringMatching(
-        /^::warning file=docs\/guides\/pattern\.md,line=3,endLine=4,title=Tulis template\.rewrite::31 of your docs write this kind of sentence this way: "To begin, open the SAP portal\."$/,
+        /^::warning file=docs\/guides\/pattern\.md,line=3,endLine=4,title=Tulis%3A Common sentence pattern \(template\.rewrite\)::House style: To begin, open the SAP portal\. \(31 docs\)$/,
       ),
-      "Tulis checked 1 page and found 1 place that differs from your house style.",
+      "1 page: 1 checked, 1 flag (1 strong)",
       "",
     ]);
     expect(run.stderr()).toBe("");

@@ -1,4 +1,5 @@
 import type { CliIo } from "../cli-io.js";
+import { breakLogCommands, inGitHubActions } from "../workflow-log.js";
 
 /** What a command needs to run. */
 export interface CommandInput {
@@ -19,4 +20,10 @@ export function writeLines(
       io.stderr.write(`${line}\n`);
     }
   }
+}
+
+/** Writes the lines to stdout. In GitHub Actions, none of them can be read as a command. */
+export function printLines(io: CliIo, lines: readonly string[]): void {
+  const text = `${lines.join("\n")}\n`;
+  io.stdout.write(inGitHubActions(io.env) ? breakLogCommands(text) : text);
 }

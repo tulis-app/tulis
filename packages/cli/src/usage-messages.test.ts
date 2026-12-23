@@ -17,30 +17,30 @@ const INDEX: UsageContext = { commandPath: "tulis index", choices: {} };
 describe("usageErrorMessage", () => {
   it("words an unknown command", () => {
     expect(usageErrorMessage("error: unknown command 'foo'\n", TOP)).toBe(
-      'Tulis has no command called "foo". Run tulis --help to see the commands.\n',
+      'No command "foo". See tulis --help\n',
     );
   });
 
   it("puts a suggestion after the first sentence", () => {
     const raw = "error: unknown command 'indx'\n(Did you mean index?)\n";
     expect(usageErrorMessage(raw, TOP)).toBe(
-      'Tulis has no command called "indx". Did you mean "index"? Run tulis --help to see the commands.\n',
+      'No command "indx". Did you mean index?\n',
     );
   });
 
   it("words an unknown option, with the command's own name", () => {
     expect(usageErrorMessage("error: unknown option '--x'\n", INDEX)).toBe(
-      'Tulis doesn\'t know the option "--x". Run tulis index --help to see the options.\n',
+      'No option "--x". See tulis index --help\n',
     );
     expect(usageErrorMessage("error: unknown option '--x'\n", TOP)).toBe(
-      'Tulis doesn\'t know the option "--x". Run tulis --help to see the options.\n',
+      'No option "--x". See tulis --help\n',
     );
   });
 
   it("puts an option suggestion after the first sentence", () => {
     const raw = "error: unknown option '--forma'\n(Did you mean --format?)\n";
     expect(usageErrorMessage(raw, REPORT)).toBe(
-      'Tulis doesn\'t know the option "--forma". Did you mean "--format"? Run tulis report --help to see the options.\n',
+      'No option "--forma". Did you mean --format?\n',
     );
   });
 
@@ -48,7 +48,7 @@ describe("usageErrorMessage", () => {
     const raw =
       "error: unknown option '--s'\n(Did you mean one of --scope, --silent?)\n";
     expect(usageErrorMessage(raw, CHECK)).toContain(
-      'Did you mean one of "--scope", "--silent"?',
+      "Did you mean one of --scope, --silent?",
     );
   });
 
@@ -58,13 +58,13 @@ describe("usageErrorMessage", () => {
         "error: option '--format <format>' argument 'x' is invalid. Allowed choices are markdown, json.\n",
         REPORT,
       ),
-    ).toBe('"x" isn\'t a choice for --format. Use markdown or json.\n');
+    ).toBe('--format is markdown or json, not "x".\n');
     expect(
       usageErrorMessage(
         "error: option '--mode <mode>' argument 'q' is invalid. Allowed choices are a, b, c.\n",
         TOP,
       ),
-    ).toBe('"q" isn\'t a choice for --mode. Use a, b or c.\n');
+    ).toBe('--mode is a, b or c, not "q".\n');
   });
 
   it("keeps a value with quotes in it whole", () => {
@@ -73,7 +73,7 @@ describe("usageErrorMessage", () => {
         "error: option '--format <format>' argument 'it's' is invalid. Allowed choices are markdown, json.\n",
         REPORT,
       ),
-    ).toBe("\"it's\" isn't a choice for --format. Use markdown or json.\n");
+    ).toBe('--format is markdown or json, not "it\'s".\n');
   });
 
   it("words a missing option value from the command's choices", () => {
@@ -82,13 +82,13 @@ describe("usageErrorMessage", () => {
         "error: option '--format <format>' argument missing\n",
         REPORT,
       ),
-    ).toBe("--format needs a value. Use markdown or json.\n");
+    ).toBe("--format needs a value: markdown or json.\n");
     expect(
       usageErrorMessage(
         "error: option '--scope <scope>' argument missing\n",
         CHECK,
       ),
-    ).toBe("--scope needs a value. Use changed or file.\n");
+    ).toBe("--scope needs a value: changed or file.\n");
     expect(
       usageErrorMessage("error: option '--x <x>' argument missing\n", TOP),
     ).toBe("--x needs a value.\n");
@@ -97,9 +97,7 @@ describe("usageErrorMessage", () => {
   it("words a missing argument", () => {
     expect(
       usageErrorMessage("error: missing required argument 'file'\n", CHECK),
-    ).toBe(
-      "Tell Tulis which page to check, for example: tulis check docs/index.md\n",
-    );
+    ).toBe("Which page? For example: tulis check docs/index.md\n");
   });
 
   it("words a missing page for fix", () => {
@@ -108,9 +106,7 @@ describe("usageErrorMessage", () => {
         commandPath: "tulis fix",
         choices: {},
       }),
-    ).toBe(
-      "Tell Tulis which page to fix, for example: tulis fix docs/index.md\n",
-    );
+    ).toBe("Which page? For example: tulis fix docs/index.md\n");
   });
 
   it.each(["accept", "reject"])(
@@ -121,9 +117,7 @@ describe("usageErrorMessage", () => {
           commandPath: `tulis variants ${action}`,
           choices: {},
         }),
-      ).toBe(
-        `Tell Tulis which pair to ${action}, for example: tulis variants ${action} <id>. Run tulis variants to see the IDs.\n`,
-      );
+      ).toBe("Which pair? See the list: tulis variants\n");
     },
   );
 
@@ -133,9 +127,7 @@ describe("usageErrorMessage", () => {
         commandPath: "tulis discover",
         choices: {},
       }),
-    ).toBe(
-      "Tell Tulis which docs folder to read, for example: tulis discover ../docs\n",
-    );
+    ).toBe("Which folders? For example: tulis discover docs-repo\n");
   });
 
   it("words a missing check name for dismiss", () => {
@@ -144,9 +136,7 @@ describe("usageErrorMessage", () => {
         commandPath: "tulis dismiss",
         choices: {},
       }),
-    ).toBe(
-      "Tell Tulis which check to dismiss, for example: tulis dismiss term.sign-in\n",
-    );
+    ).toBe("Which check? Copy the name from a flag in tulis check.\n");
   });
 
   it("words extra arguments for dismiss", () => {
@@ -185,13 +175,13 @@ describe("usageErrorMessage", () => {
         "error: too many arguments for 'index'. Expected 0 arguments but got 1: extra.\n",
         INDEX,
       ),
-    ).toBe(`tulis index doesn't take anything after it, but got "extra".\n`);
+    ).toBe(`tulis index takes no arguments, but got "extra".\n`);
     expect(
       usageErrorMessage(
         "error: too many arguments for 'report'. Expected 0 arguments but got 2: a, b.\n",
         REPORT,
       ),
-    ).toBe(`tulis report doesn't take anything after it, but got "a b".\n`);
+    ).toBe(`tulis report takes no arguments, but got "a b".\n`);
     expect(
       usageErrorMessage(
         "error: too many arguments for 'fix'. Expected 1 argument but got 2: a.md, b.md.\n",
@@ -200,7 +190,7 @@ describe("usageErrorMessage", () => {
           choices: { "--scope": ["changed", "file"] },
         },
       ),
-    ).toBe(`tulis fix fixes one page at a time, but got "a.md b.md".\n`);
+    ).toBe(`tulis fix takes one page, but got "a.md b.md".\n`);
   });
 
   it("drops the prefix and capitalises any other message", () => {
@@ -218,9 +208,18 @@ describe("usageErrorMessage", () => {
       `error: option '--format <format>' argument '${hostile}' is invalid. Allowed choices are markdown, json.\n`,
       `error: too many arguments for 'index'. Expected 0 arguments but got 1: ${hostile}.\n`,
       `error: something '${hostile}'\n`,
+      `error: unknown command 'x'\n(Did you mean ${hostile}?)\n`,
+      `error: option '--${hostile} <x>' argument 'y' is invalid. Allowed choices are a, b.\n`,
+      `error: option '--format <format>' argument 'y' is invalid. Allowed choices are a, ${hostile}.\n`,
+      `error: option '--${hostile} <x>' argument missing\n`,
+      `error: option '--mode <mode>' argument missing\n`,
     ];
+    const context = {
+      ...REPORT,
+      choices: { ...REPORT.choices, "--mode": ["a", hostile] },
+    };
     for (const raw of raws) {
-      const text = usageErrorMessage(raw, REPORT);
+      const text = usageErrorMessage(raw, context);
       expect(text).not.toContain(ESC);
       expect(text).toContain("a?[31m");
     }

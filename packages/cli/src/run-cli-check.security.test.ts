@@ -77,8 +77,8 @@ describe("tulis check: paths", () => {
     });
     const run = capture(join(repo.dir, "docs", "guides"));
     expect(await runCli(["check", "--", "--scope.md"], run.io)).toBe(0);
-    expect(run.stdout()).toContain("Tulis checked docs/guides/--scope.md");
-    expect(run.stdout()).toContain("Line 5:");
+    expect(run.stdout()).toContain("docs/guides/--scope.md\n");
+    expect(run.stdout()).toContain("  Line 5 ");
   });
 });
 

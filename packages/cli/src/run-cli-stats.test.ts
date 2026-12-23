@@ -43,8 +43,7 @@ describe("tulis stats", () => {
   it("says so when there are no stats, and writes none", T, async () => {
     expect(await tulis(["stats"])).toEqual({
       code: 0,
-      stdout:
-        "Tulis has no stats for this repo yet. They start with your next tulis check.\n",
+      stdout: "No stats yet. They start with your next tulis check.\n",
       stderr: "",
     });
     expect(() => readFileSync(statsPath())).toThrow();
@@ -58,14 +57,14 @@ describe("tulis stats", () => {
     const { code, stdout, stderr } = await tulis(["stats"]);
     expect(code).toBe(0);
     expect(stderr).toBe("");
-    expect(stdout.startsWith("Tulis stats for this repo\n\n")).toBe(true);
-    expect(stdout).toContain(
-      "  Pages checked        1, in 1 run of tulis check\n",
-    );
+    expect(stdout.startsWith("  Used ")).toBe(true);
+    expect(stdout).toContain("  Pages checked        1 in 1 run\n");
     expect(stdout).toMatch(/ {2}Last full index {6}\d+\.\d s for 8 docs\n/);
     expect(stdout).toContain("  Lower heading case");
     expect(stdout).toContain("  Your own word groups");
-    expect(stdout.endsWith("unless you share them.\n")).toBe(true);
+    expect(stdout.endsWith("A flag counts each time it is shown.\n")).toBe(
+      true,
+    );
     expect(readFileSync(statsPath(), "utf8")).toBe(before);
   });
 
@@ -99,12 +98,12 @@ describe("tulis stats", () => {
     [
       "a damaged file",
       "{",
-      "Tulis couldn't read its stats for this repo, so it can't show them. They start again from zero the next time you use Tulis here.\n",
+      "Can't read the stats for this repo. They restart from zero the next time you use Tulis here.\n",
     ],
     [
       "a newer file",
       '{"version":2}',
-      "These stats were saved by a newer version of Tulis. Upgrade Tulis to see them.\n",
+      "Saved by a newer Tulis. Upgrade to see them.\n",
     ],
   ])("explains %s and leaves it alone", T, async (_name, text, message) => {
     plant(text);
@@ -137,14 +136,8 @@ describe("tulis stats", () => {
   });
 
   it.each([
-    [
-      ["stats", "extra"],
-      'tulis stats doesn\'t take anything after it, but got "extra".\n',
-    ],
-    [
-      ["stats", "--nope"],
-      'Tulis doesn\'t know the option "--nope". Run tulis stats --help to see the options.\n',
-    ],
+    [["stats", "extra"], 'tulis stats takes no arguments, but got "extra".\n'],
+    [["stats", "--nope"], 'No option "--nope". See tulis stats --help\n'],
   ])("explains %j", T, async (args, message) => {
     expect(await tulis(args, tmpdir())).toEqual({
       code: 2,
@@ -156,12 +149,11 @@ describe("tulis stats", () => {
   it("is listed in the help", T, async () => {
     const all = await tulis(["--help"], tmpdir());
     const flat = (text: string): string => text.replace(/\s+/g, " ");
-    const description =
-      "Show how you've used Tulis in this repo, as counts kept on this computer.";
-    expect(flat(all.stdout)).toContain(`stats ${description}`);
+    expect(flat(all.stdout)).toContain("stats Show your Tulis counts");
     const own = await tulis(["stats", "--help"], tmpdir());
     expect(own.code).toBe(0);
-    expect(flat(own.stdout)).toContain("Usage: tulis stats [options]");
-    expect(flat(own.stdout)).toContain(description);
+    expect(own.stdout).toBe(
+      "tulis stats\n\nShow your Tulis counts, kept on this computer\n",
+    );
   });
 });
