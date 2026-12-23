@@ -13,7 +13,7 @@ import { detectCloneKind } from "../git/clone-kind.js";
 import type { GitRunner } from "../git/git-runner.js";
 import { createDocSelector } from "../indexer/list-docs.js";
 import { findSwaps } from "./find-swaps.js";
-import type { SwapEvidence } from "./history-model.js";
+import type { SwapEvidence, SwapResult } from "./history-model.js";
 import { mergeSwapResults } from "./merge-swaps.js";
 import { readHistory } from "./read-history.js";
 
@@ -42,6 +42,8 @@ export type HistoryPassResult =
       readonly groupSwaps: number;
       /** Candidate pairs found in this pass. */
       readonly otherPairs: number;
+      /** All the stored evidence after this pass, merged when it continued. */
+      readonly swaps: SwapResult;
     };
 
 /**
@@ -134,5 +136,6 @@ export async function runHistoryPass(
     reachedLimit: read.reachedLimit,
     groupSwaps: found.groups.reduce((sum, g) => sum + countSwaps(g), 0),
     otherPairs: found.candidates.length,
+    swaps,
   };
 }

@@ -191,6 +191,7 @@ describe("tulis check: how sure", () => {
       // No `tulis index` yet, so no stored history: the same repo, without the evidence.
       const base = await confidenceOf(history.dir);
       expect(await textOf(history.dir)).not.toContain("Editors");
+      expect((await jsonFlag(history.dir))["historyFix"]).toBeNull();
       await runIndex(history.dir);
       const higher = await confidenceOf(history.dir);
       expect(higher).toBeGreaterThan(base);
@@ -198,6 +199,11 @@ describe("tulis check: how sure", () => {
       expect(await textOf(history.dir)).toContain(
         '    Editors      changed "login" to "log in" in 4 commits\n',
       );
+      expect((await jsonFlag(history.dir))["historyFix"]).toEqual({
+        from: "login",
+        to: "log in",
+        commits: 4,
+      });
     },
   );
 

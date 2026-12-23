@@ -10,6 +10,8 @@ import {
   type PendingGroups,
   type TeamFileEditOutcome,
 } from "@tulis/pena";
+import type { ErrorCode } from "../error-code.js";
+import { FAILED_EXIT_CODE, failWithJson, printJson } from "../json-output.js";
 import { recordUsage } from "../record-usage.js";
 import { openRepo, type RepoContext } from "../repo-context.js";
 import {
@@ -25,8 +27,11 @@ import {
 } from "../variants-messages.js";
 import { styleFor } from "../style.js";
 import { printLines, writeLines, type CommandInput } from "./command-input.js";
-
-const FAILED_EXIT_CODE = 2;
+import {
+  variantsAcceptedFields,
+  variantsListFields,
+  variantsRejectedFields,
+} from "./variants-json.js";
 
 /** The saved list, filtered against today's word groups; undefined when `tulis index` has not saved one. */
 export async function readCurrent(
@@ -38,8 +43,25 @@ export async function readCurrent(
   return currentPendingGroups(saved, repo.groups, repo.rejected);
 }
 
+/** A JSON run keeps the team-file notes from the start, so a later error shows them. */
+async function openRepoNoted(input: CommandInput): Promise<RepoContext> {
+  const repo = await openRepo(input.io);
+  if (input.json) {
+    input.collected.push(...repo.notes);
+  }
+  return repo;
+}
+
 /** Prints an error line on stderr, then the team-file notes, and gives exit code 2. */
-function failed(input: CommandInput, repo: RepoContext, line: string): number {
+function failed(
+  input: CommandInput,
+  repo: RepoContext,
+  code: ErrorCode,
+  line: string,
+): number {
+  if (input.json) {
+    return failWithJson(input, { code, message: line }, input.collected);
+  }
   writeLines(input.io, [line, ...repo.notes]);
   return FAILED_EXIT_CODE;
 }
@@ -47,8 +69,12 @@ function failed(input: CommandInput, repo: RepoContext, line: string): number {
 /** `tulis variants`: lists the suggested word pairs with their evidence. */
 export async function runVariantsCommand(input: CommandInput): Promise<number> {
   const { io } = input;
-  const repo = await openRepo(io);
+  const repo = await openRepoNoted(input);
   const saved = await readCurrent(repo);
+  if (input.json) {
+    printJson(input, input.collected, variantsListFields(saved));
+    return 0;
+  }
   if (saved === undefined) {
     io.stdout.write(`${variantsNotLookedMessage()}\n`);
   } else if (saved.groups.length === 0) {
@@ -69,10 +95,17 @@ async function findPair(
 ): Promise<PendingGroup | number> {
   const current = await readCurrent(repo);
   if (current === undefined) {
-    return failed(input, repo, variantsNotLookedMessage());
+    return failed(
+      input,
+      repo,
+      "no-suggestions-yet",
+      variantsNotLookedMessage(),
+    );
   }
   const group = current.groups.find((candidate) => candidate.id === id);
-  return group ?? failed(input, repo, variantsUnknownIdMessage(id));
+  return (
+    group ?? failed(input, repo, "unknown-pair", variantsUnknownIdMessage(id))
+  );
 }
 
 /** `tulis variants accept <id>`: writes the pair to variants.yaml as a word group. */
@@ -81,7 +114,7 @@ export async function runVariantsAcceptCommand(
   id: string,
 ): Promise<number> {
   const { io } = input;
-  const repo = await openRepo(io);
+  const repo = await openRepoNoted(input);
   const found = await findPair(input, repo, id);
   if (typeof found === "number") return found;
 
@@ -92,14 +125,21 @@ export async function runVariantsAcceptCommand(
     confirmed,
   );
   if (outcome.status === "already-present") {
-    return failed(input, repo, variantsIdTakenMessage(found.id));
+    const line = variantsIdTakenMessage(found.id);
+    return failed(input, repo, "id-taken", line);
   }
   if (outcome.status === "refused") {
-    return failed(input, repo, variantsRefusedMessage(outcome.reason));
+    const line = variantsRefusedMessage(outcome.reason);
+    return failed(input, repo, "not-saved", line);
   }
-  const style = styleFor(io.stdout, io.env);
-  printLines(io, variantsAcceptedLines(found, switchedOff, style));
-  writeLines(io, repo.notes);
+  if (input.json) {
+    const fields = variantsAcceptedFields(found, confirmed, switchedOff);
+    printJson(input, input.collected, fields);
+  } else {
+    const style = styleFor(io.stdout, io.env);
+    printLines(io, variantsAcceptedLines(found, switchedOff, style));
+    writeLines(io, repo.notes);
+  }
   await recordUsage(input, repo, { kind: "pair-accepted" });
   return 0;
 }
@@ -110,20 +150,26 @@ export async function runVariantsRejectCommand(
   id: string,
 ): Promise<number> {
   const { io } = input;
-  const repo = await openRepo(io);
+  const repo = await openRepoNoted(input);
   const found = await findPair(input, repo, id);
   if (typeof found === "number") return found;
 
   const outcome = await addRejectedGroup(repo.root, found.words);
   if (outcome.status === "refused") {
-    return failed(input, repo, variantsRefusedMessage(outcome.reason));
+    const line = variantsRefusedMessage(outcome.reason);
+    return failed(input, repo, "not-saved", line);
   }
-  const lines =
-    outcome.status === "already-present"
+  const already = outcome.status === "already-present";
+  if (input.json) {
+    const fields = variantsRejectedFields(found, already);
+    printJson(input, input.collected, fields);
+  } else {
+    const lines = already
       ? [variantsAlreadyRejectedMessage(found.words)]
       : variantsRejectedLines(found, styleFor(io.stdout, io.env));
-  printLines(io, lines);
-  writeLines(io, repo.notes);
+    printLines(io, lines);
+    writeLines(io, repo.notes);
+  }
   if (outcome.status === "written") {
     await recordUsage(input, repo, { kind: "pair-rejected" });
   }

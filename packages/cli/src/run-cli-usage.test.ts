@@ -142,7 +142,16 @@ const TOP_HELP = [
 
 /** Each command's help, as lines. */
 const COMMAND_HELP: readonly (readonly [string, readonly string[]])[] = [
-  ["init", ["tulis init", "", "Set up Tulis for this repo"]],
+  [
+    "init",
+    [
+      "tulis init",
+      "",
+      "Set up Tulis for this repo",
+      "",
+      "  --format <format>   text (default) or json",
+    ],
+  ],
   [
     "clean",
     [
@@ -151,6 +160,7 @@ const COMMAND_HELP: readonly (readonly [string, readonly string[]])[] = [
       "Clear the cache",
       "",
       "  --all               clear your stats too",
+      "  --format <format>   text (default) or json",
     ],
   ],
   [
@@ -173,6 +183,7 @@ const COMMAND_HELP: readonly (readonly [string, readonly string[]])[] = [
       "",
       "  --scope <lines>     changed (default) or file",
       "  --write             save the fixes",
+      "  --format <format>   text (default) or json",
     ],
   ],
   [
@@ -191,6 +202,8 @@ const COMMAND_HELP: readonly (readonly [string, readonly string[]])[] = [
       "tulis dismiss <check>",
       "",
       "Say a check is wrong for your docs. 5 dismissals hide it",
+      "",
+      "  --format <format>   text (default) or json",
     ],
   ],
   [
@@ -201,6 +214,7 @@ const COMMAND_HELP: readonly (readonly [string, readonly string[]])[] = [
       "Find words spelled more than one way",
       "",
       "  --out <file>        review file (default discovery-review.yaml)",
+      "  --format <format>   text (default) or json",
     ],
   ],
   [
@@ -213,6 +227,7 @@ const COMMAND_HELP: readonly (readonly [string, readonly string[]])[] = [
       "  review              Answer the suggested pairs one at a time",
       "  accept <ID>         Add a suggested pair to your word groups",
       "  reject <ID>         Stop suggesting a pair, for your whole team",
+      "  --format <format>   text (default) or json",
     ],
   ],
   [
@@ -225,6 +240,8 @@ const COMMAND_HELP: readonly (readonly [string, readonly string[]])[] = [
       "tulis variants accept <ID>",
       "",
       "Add a suggested pair to your word groups",
+      "",
+      "  --format <format>   text (default) or json",
     ],
   ],
   [
@@ -233,12 +250,29 @@ const COMMAND_HELP: readonly (readonly [string, readonly string[]])[] = [
       "tulis variants reject <ID>",
       "",
       "Stop suggesting a pair, for your whole team",
+      "",
+      "  --format <format>   text (default) or json",
     ],
   ],
-  ["index", ["tulis index", "", "Read every doc on your prod branch again"]],
+  [
+    "index",
+    [
+      "tulis index",
+      "",
+      "Read every doc on your prod branch again",
+      "",
+      "  --format <format>   text (default) or json",
+    ],
+  ],
   [
     "stats",
-    ["tulis stats", "", "Show your Tulis counts, kept on this computer"],
+    [
+      "tulis stats",
+      "",
+      "Show your Tulis counts, kept on this computer",
+      "",
+      "  --format <format>   text (default) or json",
+    ],
   ],
 ];
 

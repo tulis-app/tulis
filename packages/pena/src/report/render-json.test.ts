@@ -104,13 +104,12 @@ function report(): HouseStyleReport {
   };
 }
 
+const META = { tulisVersion: "1", elapsedMs: 0, warnings: [] };
+
 describe("renderReportJson", () => {
   it("writes the recency right after the settings, field by field", () => {
     const recencyOf = (recency: HouseStyleReport["recency"]) => {
-      const text = renderReportJson(
-        { ...report(), recency },
-        { tulisVersion: "1" },
-      );
+      const text = renderReportJson({ ...report(), recency }, META);
       const parsed = JSON.parse(text) as Record<string, unknown>;
       const keys = Object.keys(parsed);
       expect(keys[keys.indexOf("settings") + 1]).toBe("recency");
@@ -145,9 +144,9 @@ describe("renderReportJson", () => {
       ...base,
       repo: { ...base.repo, dimensions: [...base.repo.dimensions, lang] },
     };
-    const parsed = JSON.parse(
-      renderReportJson(withLang, { tulisVersion: "1" }),
-    ) as { repo: { dimensions: Record<string, unknown>[] } };
+    const parsed = JSON.parse(renderReportJson(withLang, META)) as {
+      repo: { dimensions: Record<string, unknown>[] };
+    };
     const dimensions = parsed.repo.dimensions;
     expect(dimensions.length).toBeGreaterThan(1);
     for (const dimension of dimensions) {
@@ -162,15 +161,20 @@ describe("renderReportJson", () => {
   });
 
   it("keeps schemaVersion 1", () => {
-    const parsed = JSON.parse(
-      renderReportJson(report(), { tulisVersion: "1" }),
-    ) as { schemaVersion: number };
+    const parsed = JSON.parse(renderReportJson(report(), META)) as {
+      schemaVersion: number;
+    };
     expect(parsed.schemaVersion).toBe(1);
   });
 
   it("writes the exact layout", () => {
-    expect(renderReportJson(report(), { tulisVersion: "1.2.3" }))
-      .toMatchInlineSnapshot(`
+    expect(
+      renderReportJson(report(), {
+        tulisVersion: "1.2.3",
+        elapsedMs: 42,
+        warnings: ["A note."],
+      }),
+    ).toMatchInlineSnapshot(`
         "{
           "schemaVersion": 1,
           "tulisVersion": "1.2.3",
@@ -225,18 +229,21 @@ describe("renderReportJson", () => {
                         "file": "docs/a.md",
                         "line": 3
                       }
-                    ]
+                    ],
+                    "text": "Sentence case"
                   },
                   {
                     "value": "title",
                     "observations": 1,
                     "docs": 1,
                     "share": 0.1,
-                    "evidence": []
+                    "evidence": [],
+                    "text": "Title case"
                   }
                 ],
                 "otherValues": 1,
-                "otherObservations": 5
+                "otherObservations": 5,
+                "name": "Page title case"
               },
               {
                 "dimension": "shape.intro",
@@ -248,7 +255,8 @@ describe("renderReportJson", () => {
                 "docs": 0,
                 "values": [],
                 "otherValues": 0,
-                "otherObservations": 0
+                "otherObservations": 0,
+                "name": "Intro paragraph after the title"
               }
             ],
             "commonSections": [
@@ -288,6 +296,11 @@ describe("renderReportJson", () => {
                 }
               ]
             }
+          ],
+          "command": "report",
+          "elapsedMs": 42,
+          "warnings": [
+            "A note."
           ]
         }
         "
@@ -295,13 +308,13 @@ describe("renderReportJson", () => {
   });
 
   it("writes undefined as null and keeps tooFewDocs details", () => {
-    const text = renderReportJson(report(), { tulisVersion: "1" });
+    const text = renderReportJson(report(), META);
     expect(text).toContain('"frontmatterKey": null');
     expect(text).toContain('"tooFewDocs": null');
     expect(text).toContain('"winner": null');
     const few = renderReportJson(
       { ...report(), tooFewDocs: { found: 3, needed: 5 } },
-      { tulisVersion: "1" },
+      META,
     );
     expect(few).toContain('"found": 3');
     expect(few).toContain('"needed": 5');
@@ -309,7 +322,7 @@ describe("renderReportJson", () => {
 
   it("does not copy fields the renderer does not know", () => {
     const extra = { ...report(), secret: "leak" } as HouseStyleReport;
-    const text = renderReportJson(extra, { tulisVersion: "1" });
+    const text = renderReportJson(extra, META);
     expect(text).not.toContain("leak");
   });
 
@@ -319,16 +332,16 @@ describe("renderReportJson", () => {
       ...base,
       prod: { ...base.prod, branch: "<b>|x</b>\n# H" },
     };
-    const parsed = JSON.parse(
-      renderReportJson(hostile, { tulisVersion: "1" }),
-    ) as { prodBranch: string };
+    const parsed = JSON.parse(renderReportJson(hostile, META)) as {
+      prodBranch: string;
+    };
     expect(parsed.prodBranch).toBe("<b>|x</b>\n# H");
   });
 });
 
 describe("renderReportJson with chosen terms", () => {
   const render = (value: HouseStyleReport): unknown =>
-    JSON.parse(renderReportJson(value, { tulisVersion: "1" }));
+    JSON.parse(renderReportJson(value, META));
 
   it("gives null and an empty list without a choice", () => {
     expect(render(report())).toMatchObject({
@@ -359,7 +372,7 @@ describe("renderReportJson with chosen terms", () => {
           })),
         },
       },
-      { tulisVersion: "1" },
+      META,
     );
     expect(JSON.parse(json)).toMatchObject({
       teamTerms,

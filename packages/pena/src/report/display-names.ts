@@ -341,6 +341,15 @@ export function plainDimensionLabel(dimension: string): string {
   return dimensionWords(dimension, identity, identity);
 }
 
+/**
+ * The name of a check as `tulis check` and `tulis report` give it: its label,
+ * with "Wording: " before a term's. Same escaping rule as the label.
+ */
+export function plainDimensionName(dimension: string): string {
+  const label = plainDimensionLabel(dimension);
+  return dimension.startsWith(TERM_PREFIX) ? `Wording: ${label}` : label;
+}
+
 function identity(text: string): string {
   return text;
 }

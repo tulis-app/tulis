@@ -22,7 +22,7 @@ function renderCheckJson(
 ): string {
   return renderReportJson(
     { run: value, pages: [value], failOn: "none", failed: false },
-    options,
+    { ...options, elapsedMs: 0, docsCompared: 0, fixable: new Set() },
   );
 }
 

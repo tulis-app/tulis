@@ -1,6 +1,6 @@
 import {
   MAX_IGNORE_CHECKS,
-  plainDimensionLabel,
+  plainDimensionName,
   plainValueLabel,
   TEMPLATE_REWRITE_CHECK,
   toSafeText,
@@ -355,8 +355,7 @@ export function plainCheckName(dimension: string): string {
   if (dimension === TEMPLATE_REWRITE_CHECK) {
     return REWRITE_CHECK_NAME;
   }
-  const label = plainDimensionLabel(dimension);
-  return dimension.startsWith("term.") ? `Wording: ${label}` : label;
+  return plainDimensionName(dimension);
 }
 
 /** A value as the writer reads it: a style name as is, the docs' own words in quotes. */

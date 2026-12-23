@@ -13,17 +13,28 @@ import {
   indexSummaryLines,
   pendingFailedMessage,
 } from "../messages.js";
+import { printJson } from "../json-output.js";
 import { recordUsage } from "../record-usage.js";
 import { createProgress, showHistoryStatus } from "../progress.js";
 import { styleFor } from "../style.js";
 import { printLines, writeLines, type CommandInput } from "./command-input.js";
+import {
+  indexJsonFields,
+  type HistoryOutcome,
+  type PendingOutcome,
+} from "./index-json.js";
 import { warningLines } from "./index-notes.js";
 
-/** `tulis index`: rebuilds the index and prints what it read on stdout. */
+/**
+ * `tulis index`: rebuilds the index and prints what it read on stdout. With
+ * `--format json` it prints one object at the end, notes and warnings included.
+ */
 export async function runIndexCommand(input: CommandInput): Promise<number> {
   const { io, now, startedAt } = input;
   const repo = await openRepo(io);
-  writeLines(io, repo.notes);
+  // In JSON mode warnings are collected, so a run that stops early still has them.
+  if (input.json) input.collected.push(...repo.notes);
+  else writeLines(io, repo.notes);
 
   const progress = createProgress(io.stderr);
   let index;
@@ -47,52 +58,70 @@ export async function runIndexCommand(input: CommandInput): Promise<number> {
 
   // The index is saved, so a history problem is a note, never a failure.
   const clearStatus = showHistoryStatus(io.stderr);
-  let edits;
+  let history: HistoryOutcome;
   try {
-    const result = await runHistoryPass({
+    history = await runHistoryPass({
       runner: repo.runner,
       config: repo.config,
       groups: repo.groups,
       prodCommit: index.prod.commit,
     });
-    edits =
-      result.kind === "skipped"
-        ? historySkippedValue(result.reason, style)
-        : historyReadValue(result);
   } catch (error) {
-    edits = historyFailedValue(error);
+    history = { kind: "failed", message: historyFailedValue(error).text };
   }
   clearStatus();
 
-  printLines(
-    io,
-    indexSummaryLines(
-      {
-        prod: index.prod,
-        prodAge: describeCommitAge(committedAt, now()),
-        stats: index.stats,
-        docs: index.docs,
-        elapsedMs,
-        edits,
-      },
-      style,
-    ),
-  );
   const warnings = warningLines(index, repo.config);
-  if (warnings.length > 0) writeLines(io, ["", ...warnings]);
+  if (input.json) input.collected.push(...warnings);
+  else {
+    const edits =
+      history.kind === "failed"
+        ? { text: history.message }
+        : history.kind === "skipped"
+          ? historySkippedValue(history.reason, style)
+          : historyReadValue(history);
+    printLines(
+      io,
+      indexSummaryLines(
+        {
+          prod: index.prod,
+          prodAge: describeCommitAge(committedAt, now()),
+          stats: index.stats,
+          docs: index.docs,
+          elapsedMs,
+          edits,
+        },
+        style,
+      ),
+    );
+    if (warnings.length > 0) writeLines(io, ["", ...warnings]);
+  }
 
   // Suggested word groups come last and never change the exit code. They are
   // saved quietly: a writer only hears about a problem.
+  let pending: PendingOutcome;
   try {
-    await updatePendingGroups({
-      runner: repo.runner,
-      config: repo.config,
-      groups: repo.groups,
-      rejected: repo.rejected,
-      templates: index.templates,
-    });
+    pending = {
+      kind: "saved",
+      pending: await updatePendingGroups({
+        runner: repo.runner,
+        config: repo.config,
+        groups: repo.groups,
+        rejected: repo.rejected,
+        templates: index.templates,
+      }),
+    };
   } catch (error) {
-    writeLines(io, [pendingFailedMessage(error)]);
+    pending = { kind: "failed", message: pendingFailedMessage(error) };
+    if (input.json) input.collected.push(pending.message);
+    else writeLines(io, [pending.message]);
+  }
+  if (input.json) {
+    printJson(
+      input,
+      input.collected,
+      indexJsonFields({ index, commitDate: committedAt, history, pending }),
+    );
   }
   await recordUsage(input, repo, {
     kind: "index",

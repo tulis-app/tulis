@@ -509,6 +509,7 @@ describe("tulis variants help", () => {
       "  review              Answer the suggested pairs one at a time",
       "  accept <ID>         Add a suggested pair to your word groups",
       "  reject <ID>         Stop suggesting a pair, for your whole team",
+      "  --format <format>   text (default) or json",
       "",
     ]);
   });

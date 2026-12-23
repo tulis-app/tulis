@@ -67,11 +67,13 @@
                 "file": "guides/monitor.md",
                 "line": 5
               }
-            ]
+            ],
+            "text": "Title case with colon (Note:)"
           }
         ],
         "otherValues": 0,
-        "otherObservations": 0
+        "otherObservations": 0,
+        "name": "Note label format"
       },
       {
         "dimension": "admonition.syntax",
@@ -108,11 +110,13 @@
                 "file": "guides/monitor.md",
                 "line": 5
               }
-            ]
+            ],
+            "text": "Blockquote label (> **Note:**)"
           }
         ],
         "otherValues": 0,
-        "otherObservations": 0
+        "otherObservations": 0,
+        "name": "Note syntax"
       },
       {
         "dimension": "code.fence",
@@ -149,11 +153,13 @@
                 "file": "reference/cli.md",
                 "line": 8
               }
-            ]
+            ],
+            "text": "Backticks (```)"
           }
         ],
         "otherValues": 0,
-        "otherObservations": 0
+        "otherObservations": 0,
+        "name": "Code fence style"
       },
       {
         "dimension": "code.lang-name.shell",
@@ -190,11 +196,13 @@
                 "file": "guides/monitor.md",
                 "line": 12
               }
-            ]
+            ],
+            "text": "bash"
           }
         ],
         "otherValues": 0,
-        "otherObservations": 0
+        "otherObservations": 0,
+        "name": "Language name for shell"
       },
       {
         "dimension": "code.lang-tag",
@@ -231,11 +239,13 @@
                 "file": "reference/cli.md",
                 "line": 8
               }
-            ]
+            ],
+            "text": "Present"
           }
         ],
         "otherValues": 0,
-        "otherObservations": 0
+        "otherObservations": 0,
+        "name": "Language tag on code blocks"
       },
       {
         "dimension": "code.shell-prompt",
@@ -272,11 +282,13 @@
                 "file": "guides/monitor.md",
                 "line": 12
               }
-            ]
+            ],
+            "text": "No prompt"
           }
         ],
         "otherValues": 0,
-        "otherObservations": 0
+        "otherObservations": 0,
+        "name": "Shell prompt"
       },
       {
         "dimension": "heading.case.h1",
@@ -313,7 +325,8 @@
                 "file": "guides/monitor.md",
                 "line": 1
               }
-            ]
+            ],
+            "text": "Sentence case"
           },
           {
             "value": "title",
@@ -341,11 +354,13 @@
                 "file": "reference/limits.md",
                 "line": 1
               }
-            ]
+            ],
+            "text": "Title case"
           }
         ],
         "otherValues": 0,
-        "otherObservations": 0
+        "otherObservations": 0,
+        "name": "Page title case"
       },
       {
         "dimension": "heading.case.h2plus",
@@ -382,11 +397,13 @@
                 "file": "guides/monitor.md",
                 "line": 3
               }
-            ]
+            ],
+            "text": "Sentence case"
           }
         ],
         "otherValues": 0,
-        "otherObservations": 0
+        "otherObservations": 0,
+        "name": "Lower heading case"
       },
       {
         "dimension": "heading.end-punct",
@@ -423,11 +440,13 @@
                 "file": "reference/cli.md",
                 "line": 1
               }
-            ]
+            ],
+            "text": "No punctuation"
           }
         ],
         "otherValues": 0,
-        "otherObservations": 0
+        "otherObservations": 0,
+        "name": "Heading end punctuation"
       },
       {
         "dimension": "phrasing.purpose-clause",
@@ -443,11 +462,13 @@
             "observations": 3,
             "docs": 3,
             "share": 1,
-            "evidence": []
+            "evidence": [],
+            "text": "Purpose last"
           }
         ],
         "otherValues": 0,
-        "otherObservations": 0
+        "otherObservations": 0,
+        "name": "Purpose clause position"
       },
       {
         "dimension": "procedure.intro",
@@ -484,11 +505,13 @@
                 "file": "guides/monitor.md",
                 "line": 7
               }
-            ]
+            ],
+            "text": "Heading only"
           }
         ],
         "otherValues": 0,
-        "otherObservations": 0
+        "otherObservations": 0,
+        "name": "Procedure introduction"
       },
       {
         "dimension": "procedure.numbering",
@@ -525,11 +548,13 @@
                 "file": "guides/monitor.md",
                 "line": 9
               }
-            ]
+            ],
+            "text": "Sequential (1. 2. 3.)"
           }
         ],
         "otherValues": 0,
-        "otherObservations": 0
+        "otherObservations": 0,
+        "name": "Step numbering"
       },
       {
         "dimension": "procedure.step-end-punct",
@@ -566,11 +591,13 @@
                 "file": "guides/monitor.md",
                 "line": 9
               }
-            ]
+            ],
+            "text": "Period"
           }
         ],
         "otherValues": 0,
-        "otherObservations": 0
+        "otherObservations": 0,
+        "name": "Step end punctuation"
       },
       {
         "dimension": "procedure.step-start",
@@ -607,11 +634,13 @@
                 "file": "guides/monitor.md",
                 "line": 9
               }
-            ]
+            ],
+            "text": "Imperative verb"
           }
         ],
         "otherValues": 0,
-        "otherObservations": 0
+        "otherObservations": 0,
+        "name": "Step opening"
       },
       {
         "dimension": "shape.heading-skip",
@@ -648,11 +677,13 @@
                 "file": "reference/cli.md",
                 "line": 3
               }
-            ]
+            ],
+            "text": "No skips"
           }
         ],
         "otherValues": 0,
-        "otherObservations": 0
+        "otherObservations": 0,
+        "name": "Heading level jumps"
       },
       {
         "dimension": "shape.intro",
@@ -689,11 +720,13 @@
                 "file": "reference/cli.md",
                 "line": 3
               }
-            ]
+            ],
+            "text": "No"
           }
         ],
         "otherValues": 0,
-        "otherObservations": 0
+        "otherObservations": 0,
+        "name": "Intro paragraph after the title"
       },
       {
         "dimension": "term.sign-in",
@@ -730,7 +763,8 @@
                 "file": "guides/monitor.md",
                 "line": 16
               }
-            ]
+            ],
+            "text": "log in"
           },
           {
             "value": "login",
@@ -758,11 +792,13 @@
                 "file": "reference/errors.md",
                 "line": 12
               }
-            ]
+            ],
+            "text": "login"
           }
         ],
         "otherValues": 0,
-        "otherObservations": 0
+        "otherObservations": 0,
+        "name": "Wording: Sign in"
       },
       {
         "dimension": "ui.format",
@@ -799,11 +835,13 @@
                 "file": "guides/monitor.md",
                 "line": 10
               }
-            ]
+            ],
+            "text": "Bold"
           }
         ],
         "otherValues": 0,
-        "otherObservations": 0
+        "otherObservations": 0,
+        "name": "UI label format"
       }
     ],
     "commonSections": [
@@ -873,11 +911,13 @@
                   "file": "guides/remove.md",
                   "line": 1
                 }
-              ]
+              ],
+              "text": "Sentence case"
             }
           ],
           "otherValues": 0,
-          "otherObservations": 0
+          "otherObservations": 0,
+          "name": "Page title case"
         },
         {
           "dimension": "term.sign-in",
@@ -914,18 +954,21 @@
                   "file": "guides/upgrade.md",
                   "line": 16
                 }
-              ]
+              ],
+              "text": "log in"
             },
             {
               "value": "login",
               "observations": 1,
               "docs": 1,
               "share": 0.1667,
-              "evidence": []
+              "evidence": [],
+              "text": "login"
             }
           ],
           "otherValues": 0,
-          "otherObservations": 0
+          "otherObservations": 0,
+          "name": "Wording: Sign in"
         }
       ],
       "commonSections": [
@@ -988,11 +1031,13 @@
                   "file": "reference/limits.md",
                   "line": 1
                 }
-              ]
+              ],
+              "text": "Title case"
             }
           ],
           "otherValues": 0,
-          "otherObservations": 0
+          "otherObservations": 0,
+          "name": "Page title case"
         }
       ],
       "commonSections": [
@@ -1016,5 +1061,8 @@
       "differences": [],
       "commonSections": []
     }
-  ]
+  ],
+  "command": "report",
+  "elapsedMs": 0,
+  "warnings": []
 }

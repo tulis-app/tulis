@@ -14,6 +14,8 @@ import {
   fixNotUtf8Message,
   fixPageLine,
 } from "../fix-messages.js";
+import type { ErrorCode } from "../error-code.js";
+import { FAILED_EXIT_CODE, failWithJson, printJson } from "../json-output.js";
 import { notCheckedMessage } from "../messages.js";
 import { recordUsage } from "../record-usage.js";
 import { styleFor } from "../style.js";
@@ -23,6 +25,7 @@ import {
   type CheckRun,
   type CheckScopeOption,
 } from "./check-result.js";
+import { fixNotCheckedFields, fixPageFields } from "./fix-json.js";
 import { printLines, writeLines, type CommandInput } from "./command-input.js";
 import { runPageCheck } from "./page-check-run.js";
 
@@ -45,6 +48,10 @@ export async function runFixCommand(
     scope: options.scope,
   });
   if (run.kind === "not-checked") {
+    if (input.json) {
+      printJson(input, run.base.notes, fixNotCheckedFields(run, options));
+      return 0;
+    }
     printLines(io, [
       fixPageLine(run.base.file, styleFor(io.stdout, io.env)),
       notCheckedMessage(run.reason),
@@ -65,7 +72,13 @@ export async function runFixCommand(
       noClearConvention: [],
     },
   };
-  writeLines(io, checkWarningLines(warningRun));
+  const warnings = checkWarningLines(warningRun);
+  // JSON carries them in `warnings`, also when the run stops further on.
+  if (input.json) {
+    input.collected.push(...warnings);
+  } else {
+    writeLines(io, warnings);
+  }
 
   const style = styleFor(io.stdout, io.env);
   const plan = planPageFixes(page, read.text);
@@ -76,26 +89,45 @@ export async function runFixCommand(
     scopeIsFile: options.scope === "file",
   };
   const title = fixPageLine(read.path, style);
+  const printResult = (saved: boolean): void => {
+    const state = { ...options, saved };
+    printJson(input, warnings, fixPageFields(run, plan, state));
+  };
 
   if (count === 0) {
-    printLines(io, [title, fixNothingLine(result, style)]);
+    if (input.json) {
+      printResult(false);
+    } else {
+      printLines(io, [title, fixNothingLine(result, style)]);
+    }
     return 0;
   }
 
   const fixed = applyFixEdits(read.text, plan.edits);
   if (!options.write) {
-    printLines(io, [
-      title,
-      fixNotSavedMessage(count),
-      "",
-      ...fixDiffLines(fixDiffHunks(read.text, fixed), style),
-      "",
-      ...fixNextLines(result, style),
-    ]);
+    if (input.json) {
+      printResult(false);
+    } else {
+      printLines(io, [
+        title,
+        fixNotSavedMessage(count),
+        "",
+        ...fixDiffLines(fixDiffHunks(read.text, fixed), style),
+        "",
+        ...fixNextLines(result, style),
+      ]);
+    }
     await recordUsage(input, run.repo, { kind: "fix-preview" });
     return 0;
   }
 
+  const fail = (code: ErrorCode, message: string): number => {
+    if (input.json) {
+      return failWithJson(input, { code, message }, input.collected);
+    }
+    writeLines(io, [message]);
+    return FAILED_EXIT_CODE;
+  };
   const saved = await writePageFile({
     repoRoot: run.repo.root,
     path: read.path,
@@ -104,18 +136,20 @@ export async function runFixCommand(
   });
   switch (saved.kind) {
     case "written":
-      printLines(io, [title, fixDoneLine(count, result, style)]);
+      if (input.json) {
+        printResult(true);
+      } else {
+        printLines(io, [title, fixDoneLine(count, result, style)]);
+      }
       await recordUsage(input, run.repo, {
         kind: "fix-saved",
         fixedByCheck: plan.fixedByCheck,
       });
       return 0;
     case "changed":
-      writeLines(io, [fixChangedMessage(read.path)]);
-      return 2;
+      return fail("page-changed", fixChangedMessage(read.path));
     case "not-utf8":
-      writeLines(io, [fixNotUtf8Message(read.path)]);
-      return 2;
+      return fail("page-not-utf8", fixNotUtf8Message(read.path));
     case "missing":
     case "not-a-file":
     case "link":

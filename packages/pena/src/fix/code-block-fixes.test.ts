@@ -424,6 +424,14 @@ describe("code fence style", () => {
         fixed: 0,
         fixedByCheck: new Map(),
         left: 1,
+        items: [
+          {
+            subject: flagFor(text, FENCE, "backticks"),
+            status: "left",
+            reason: "no-automatic-fix",
+            edits: [],
+          },
+        ],
       });
     });
   });

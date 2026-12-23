@@ -2,19 +2,18 @@ import {
   collectCheckEvidence,
   createPageLocator,
   evidenceRequestsFor,
+  planPageFixes,
   TEMPLATE_REWRITE_CHECK,
   type CheckEvidence,
+  type FixItem,
   type StatsEvent,
 } from "@tulis/pena";
 import { evidenceHistoryMessage, shallowCloneMessage } from "../messages.js";
 import { recordUsage } from "../record-usage.js";
 import { styleFor } from "../style.js";
 import { readCliVersion } from "../version.js";
-import {
-  breakLogCommands,
-  escapeLogCommandsInJson,
-  inGitHubActions,
-} from "../workflow-log.js";
+import { breakLogCommands, inGitHubActions } from "../workflow-log.js";
+import { elapsedSince, writeJsonText } from "../json-output.js";
 import { githubStderrLines, renderCheckGithub } from "./check-github.js";
 import {
   flagLevel,
@@ -32,6 +31,7 @@ import {
   checkReportWarningLines,
   renderCheckJson,
   renderCheckReportText,
+  type CheckJsonExtras,
 } from "./check-output.js";
 import { writeLines, type CommandInput } from "./command-input.js";
 import {
@@ -143,19 +143,37 @@ function runNotes(
   return notes;
 }
 
+/** Adds the flags and rewrites of a page that `tulis fix` would fix. */
+function addFixable(run: PageCheckRun, fixable: Set<FixItem["subject"]>): void {
+  if (run.kind !== "checked") {
+    return;
+  }
+  for (const item of planPageFixes(run.page, run.read.text).items) {
+    if (item.status === "fixed") {
+      fixable.add(item.subject);
+    }
+  }
+}
+
 function printReport(
   input: CommandInput,
   report: CheckReport,
   format: CheckFormat,
+  json: Pick<CheckJsonExtras, "docsCompared" | "fixable">,
 ): void {
   const { io } = input;
   const inActions = inGitHubActions(io.env);
   switch (format) {
-    case "json": {
-      const json = renderCheckJson(report, { tulisVersion: readCliVersion() });
-      io.stdout.write(inActions ? escapeLogCommandsInJson(json) : json);
+    case "json":
+      writeJsonText(
+        io,
+        renderCheckJson(report, {
+          ...json,
+          tulisVersion: readCliVersion(),
+          elapsedMs: elapsedSince(input.startedAt),
+        }),
+      );
       return;
-    }
     case "github":
       io.stdout.write(renderCheckGithub(report, { inActions }));
       writeLines(io, githubStderrLines(report));
@@ -204,10 +222,14 @@ export async function runCheckCommand(
   });
   const results: PageResult[] = [];
   const historyStatuses = new Set<HistoryStatus>();
+  const fixable = new Set<FixItem["subject"]>();
   for (const read of pages) {
-    const { page, historyStatus } = await pageResult(
-      await checkReadPage(session, read),
-    );
+    const run = await checkReadPage(session, read);
+    // Only the JSON output says what can be fixed.
+    if (options.format === "json") {
+      addFixable(run, fixable);
+    }
+    const { page, historyStatus } = await pageResult(run);
     results.push(page);
     historyStatuses.add(historyStatus);
   }
@@ -221,6 +243,7 @@ export async function runCheckCommand(
       failed,
     },
     options.format,
+    { docsCompared: session.index.counts.repo.docs, fixable },
   );
   await recordUsage(input, session.repo, checkEvent(results));
   return failed ? 1 : 0;

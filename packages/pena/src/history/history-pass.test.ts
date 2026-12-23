@@ -110,6 +110,7 @@ describe("runHistoryPass on a real repo", () => {
       const repo = await newRepo();
       await build(repo);
       const result = await pass(repo);
+      const state = await stored(repo);
       expect(result).toEqual({
         kind: "read",
         continued: false,
@@ -117,8 +118,8 @@ describe("runHistoryPass on a real repo", () => {
         reachedLimit: false,
         groupSwaps: 1,
         otherPairs: 1,
+        swaps: state?.swaps,
       });
-      const state = await stored(repo);
       expect(state?.lastCommit).toBe(await head(repo));
       expect(state?.swaps.groups).toHaveLength(1);
       expect(state?.swaps.candidates).toHaveLength(1);
@@ -141,6 +142,8 @@ describe("runHistoryPass on a real repo", () => {
         groupSwaps: 0,
         otherPairs: 0,
       });
+      // Nothing new was found, but the stored evidence is still returned.
+      expect(result).toHaveProperty("swaps", (await stored(repo))?.swaps);
       expect(readFileSync(stateFile(repo)).equals(before)).toBe(true);
     },
     T,
@@ -180,6 +183,7 @@ describe("runHistoryPass on a real repo", () => {
         otherPairs: 1,
       });
       const second = await stored(repo);
+      expect(result).toHaveProperty("swaps", second?.swaps);
       expect(second?.lastCommit).toBe(await head(repo));
       expect(first.swaps.groups[0]?.commits).toBe(1);
       expect(second?.swaps.groups[0]?.commits).toBe(2);

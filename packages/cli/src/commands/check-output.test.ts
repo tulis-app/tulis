@@ -34,7 +34,7 @@ function renderCheckJson(
 ): string {
   return renderReportJson(
     { run: value, pages: [value], failOn: "none", failed: false },
-    options,
+    { ...options, elapsedMs: 0, docsCompared: 0, fixable: new Set() },
   );
 }
 
@@ -717,6 +717,35 @@ describe("renderCheckJson", () => {
       "failed",
       "warnings",
       "pages",
+      "command",
+      "elapsedMs",
+      "prodBranch",
+      "docsCompared",
+      "totals",
+    ]);
+    // New fields come after the ones scripts already read.
+    const { pages } = JSON.parse(output) as {
+      pages: { flags: object[]; noClearConvention: object[] }[];
+    };
+    const [page] = pages;
+    expect(Object.keys(page ?? {}).slice(-3)).toEqual([
+      "noClearConvention",
+      "docType",
+      "totals",
+    ]);
+    expect(Object.keys(page?.flags[0] ?? {}).slice(-5)).toEqual([
+      "evidence",
+      "foundText",
+      "expectedText",
+      "fixable",
+      "historyFix",
+    ]);
+    expect(Object.keys(page?.noClearConvention[0] ?? {})).toEqual([
+      "checkId",
+      "name",
+      "lines",
+      "counts",
+      "values",
     ]);
     expect(JSON.parse(output)).toEqual({
       schemaVersion: 1,
@@ -754,6 +783,10 @@ describe("renderCheckJson", () => {
               counts: { "log in": 34, login: 6 },
               countsFrom: { kind: "doc-type", docType: "guides" },
               evidence: TWO_EXAMPLES,
+              foundText: "login",
+              expectedText: "log in",
+              fixable: false,
+              historyFix: null,
             },
           ],
           noClearConvention: [
@@ -762,10 +795,28 @@ describe("renderCheckJson", () => {
               name: "Lower heading case",
               lines: [12, 30],
               counts: { sentence: 12, title: 10 },
+              values: [
+                { value: "sentence", text: "Sentence case", docs: 12 },
+                { value: "title", text: "Title case", docs: 10 },
+              ],
             },
           ],
+          docType: "guides",
+          totals: { flags: 1, strong: 0, hint: 1, fixable: 0 },
         },
       ],
+      command: "check",
+      elapsedMs: 0,
+      prodBranch: "main",
+      docsCompared: 0,
+      totals: {
+        pages: 1,
+        pagesChecked: 1,
+        flags: 1,
+        strong: 0,
+        hint: 1,
+        fixable: 0,
+      },
     });
   });
 
@@ -839,8 +890,22 @@ describe("renderCheckJson", () => {
           warnings: [],
           flags: [],
           noClearConvention: [],
+          docType: null,
+          totals: { flags: 0, strong: 0, hint: 0, fixable: 0 },
         },
       ],
+      command: "check",
+      elapsedMs: 0,
+      prodBranch: "main",
+      docsCompared: 0,
+      totals: {
+        pages: 1,
+        pagesChecked: 0,
+        flags: 0,
+        strong: 0,
+        hint: 0,
+        fixable: 0,
+      },
     });
     expect(output).not.toContain("linesChecked");
     expect(output).not.toContain("wholePageReason");
@@ -1069,6 +1134,10 @@ describe("renderCheckJson for a rewrite", () => {
         counts: { [COMMON_TEMPLATE]: 40 },
         countsFrom: { kind: "repo" },
         evidence: [OKTA_EXAMPLE],
+        foundText: "login to the SAP portal to begin",
+        expectedText: "To begin, log in to the SAP portal.",
+        fixable: false,
+        historyFix: null,
       },
     ]);
   });
@@ -1090,6 +1159,10 @@ describe("renderCheckJson for a rewrite", () => {
       "counts",
       "countsFrom",
       "evidence",
+      "foundText",
+      "expectedText",
+      "fixable",
+      "historyFix",
     ]);
   });
 
@@ -1135,6 +1208,69 @@ describe("how sure in the output", () => {
         checked({ flags: [{ ...signIn(confidence), evidence: TWO_EXAMPLES }] }),
       ),
     );
+
+  it("gives foundText and expectedText as people read them", () => {
+    const result = run(
+      checked({
+        flags: [
+          flag({
+            dimension: "heading.case.h2plus",
+            found: "title",
+            winner: "sentence",
+            line: 9,
+            values: [value("sentence", 12), value("title", 1)],
+            docs: 13,
+            scope: DOC_TYPE_SCOPE,
+          }),
+        ],
+      }),
+    );
+    expect(
+      flagsOf(renderCheckJson(result, { tulisVersion: "1" })),
+    ).toMatchObject([
+      {
+        found: "title",
+        expected: "sentence",
+        foundText: "Title case",
+        expectedText: "Sentence case",
+      },
+    ]);
+  });
+
+  it("gives historyFix and fixable in JSON, or null and false", () => {
+    const changed = signIn(strong);
+    const plain = signIn(HINT);
+    if (changed.kind !== "check") {
+      throw new Error("expected a check flag");
+    }
+    const value = run(checked({ flags: [changed, plain] }));
+    const json = renderReportJson(
+      { run: value, pages: [value], failOn: "none", failed: false },
+      {
+        tulisVersion: "1",
+        elapsedMs: 7,
+        docsCompared: 143,
+        fixable: new Set([changed.flag]),
+      },
+    );
+    expect(JSON.parse(json)).toMatchObject({
+      elapsedMs: 7,
+      docsCompared: 143,
+      totals: { flags: 2, strong: 1, hint: 1, fixable: 1 },
+      pages: [
+        {
+          totals: { flags: 2, strong: 1, hint: 1, fixable: 1 },
+          flags: [
+            {
+              fixable: true,
+              historyFix: { from: "login", to: "log in", commits: 4 },
+            },
+            { fixable: false, historyFix: null },
+          ],
+        },
+      ],
+    });
+  });
 
   it("shows the edit and the dismissals between the counts and the examples", () => {
     const lines = textOf({ ...strong, dismissals: 2 }).split("\n");

@@ -10,6 +10,17 @@ import { applyFixEdits } from "./apply-fix-edits.js";
 import { planPageFixes } from "./plan-page-fixes.js";
 
 const BOM = String.fromCodePoint(0xfeff);
+const SUBJECT = expect.any(Object) as unknown;
+
+/** A plan item that is left for a person, whatever its subject. */
+function leftItem(reason: string): object {
+  return { subject: SUBJECT, status: "left", reason, edits: [] };
+}
+
+/** A plan item that the given edits fix. */
+function fixedItem(edits: readonly object[]): object {
+  return { subject: SUBJECT, status: "fixed", reason: undefined, edits };
+}
 
 function slice(text: string, word: string): [number, number] {
   const start = text.indexOf(word);
@@ -35,6 +46,15 @@ describe("planPageFixes", () => {
       fixed: 1,
       fixedByCheck: new Map([["term.sign-in", 1]]),
       left: 0,
+      items: [
+        fixedItem([
+          {
+            range: { start: s, end: e },
+            text: "sign in",
+            checkId: "term.sign-in",
+          },
+        ]),
+      ],
     });
   });
 
@@ -81,6 +101,15 @@ describe("planPageFixes", () => {
       fixed: 1,
       fixedByCheck: new Map([[TEMPLATE_REWRITE_CHECK, 1]]),
       left: 0,
+      items: [
+        fixedItem([
+          {
+            range: { start: 0, end: 19 },
+            text: "Select the button.",
+            checkId: TEMPLATE_REWRITE_CHECK,
+          },
+        ]),
+      ],
     });
   });
 
@@ -169,6 +198,7 @@ describe("planPageFixes", () => {
       fixed: 0,
       fixedByCheck: new Map(),
       left: 1,
+      items: [leftItem("cannot-place")],
     });
   });
 
@@ -186,6 +216,7 @@ describe("planPageFixes", () => {
       fixed: 0,
       fixedByCheck: new Map(),
       left: 1,
+      items: [leftItem("cannot-place")],
     });
   });
 
@@ -219,6 +250,7 @@ describe("planPageFixes", () => {
       fixed: 0,
       fixedByCheck: new Map(),
       left: 1,
+      items: [leftItem("no-automatic-fix")],
     });
   });
 
@@ -233,6 +265,7 @@ describe("planPageFixes", () => {
       fixed: 0,
       fixedByCheck: new Map(),
       left: 1,
+      items: [leftItem("already-written")],
     });
   });
 
@@ -247,6 +280,7 @@ describe("planPageFixes", () => {
       fixed: 0,
       fixedByCheck: new Map(),
       left: 1,
+      items: [leftItem("already-written")],
     });
     const other = planPageFixes(
       { outcome: outcomeOf([wordFlag(7, 13, "sign in")]), rewrites: [] },
@@ -313,6 +347,7 @@ describe("planPageFixes", () => {
       fixed: 0,
       fixedByCheck: new Map(),
       left: 6,
+      items: Array.from({ length: 6 }, () => leftItem("cannot-place")),
     });
   });
 
@@ -330,6 +365,7 @@ describe("planPageFixes", () => {
       fixed: 0,
       fixedByCheck: new Map(),
       left: 1,
+      items: [leftItem("cannot-place")],
     });
   });
 
@@ -499,6 +535,7 @@ describe("planPageFixes", () => {
         fixed: 0,
         fixedByCheck: new Map(),
         left: 1,
+        items: [leftItem("no-automatic-fix")],
       });
     });
 
@@ -515,6 +552,7 @@ describe("planPageFixes", () => {
         fixed: 0,
         fixedByCheck: new Map(),
         left: 1,
+        items: [leftItem("cannot-place")],
       });
     });
 
@@ -638,6 +676,60 @@ describe("planPageFixes", () => {
     });
   });
 
+  describe("items", () => {
+    const text = "Please log in now.\nlog in, log in, sign in.\n";
+
+    it("gives one for each flag and rewrite, in page order, agreeing with the counts", () => {
+      const inside = wordFlag(7, 13, "sign in");
+      const rewrite = rewriteOf(0, 18, "Please log in now.", "R");
+      const late = rewriteOf(10, 18, "in now.", "Q");
+      const word = wordFlag(19, 25, "sign in");
+      const clashing = wordFlag(22, 30, "zzz", "term.other");
+      const written = wordFlag(35, 42, "sign in", "term.same");
+      const noFix = wordFlag(27, 33, undefined, "heading.case");
+      const outside = wordFlag(40, 999, "x", "term.outside");
+      const plan = planPageFixes(
+        {
+          outcome: outcomeOf([outside, written, noFix, clashing, word, inside]),
+          rewrites: [late, rewrite],
+        },
+        text,
+      );
+      const expected = [
+        [rewrite, "fixed", undefined],
+        [inside, "inside-rewrite", undefined],
+        [late, "left", "overlaps-another-fix"],
+        [word, "fixed", undefined],
+        [clashing, "left", "overlaps-another-fix"],
+        [noFix, "left", "no-automatic-fix"],
+        [written, "left", "already-written"],
+        [outside, "left", "cannot-place"],
+      ] as const;
+      expect(plan.items).toHaveLength(expected.length);
+      expected.forEach(([subject, status, reason], index) => {
+        expect(plan.items[index]?.subject).toBe(subject);
+        expect(plan.items[index]?.status).toBe(status);
+        expect(plan.items[index]?.reason).toBe(reason);
+      });
+      const count = (status: string): number =>
+        plan.items.filter((item) => item.status === status).length;
+      expect(plan.fixed).toBe(count("fixed"));
+      expect(plan.left).toBe(count("left"));
+      expect(count("inside-rewrite")).toBe(1);
+      expect(plan.items.flatMap((item) => item.edits)).toEqual(plan.edits);
+    });
+
+    it("lists a flag before a rewrite that starts at the same place", () => {
+      const flag = wordFlag(0, 18, undefined, "heading.case");
+      const rewrite = rewriteOf(0, 18, "Please log in now.", "R");
+      const plan = planPageFixes(
+        { outcome: outcomeOf([flag]), rewrites: [rewrite] },
+        text,
+      );
+      expect(plan.items.map((item) => item.subject)).toEqual([flag, rewrite]);
+    });
+  });
+
   describe("with stand-in fixes", () => {
     afterEach(() => {
       vi.doUnmock("./flag-fixes.js");
@@ -679,6 +771,10 @@ describe("planPageFixes", () => {
       );
       expect(result.edits.map((x) => x.checkId)).toEqual(["a.first"]);
       expect(result.left).toBe(1);
+      expect(result.items).toEqual([
+        fixedItem(result.edits),
+        leftItem("overlaps-another-fix"),
+      ]);
     });
 
     it("accepts a replacement that starts where an accepted insertion is not", async () => {
@@ -826,6 +922,7 @@ describe("planPageFixes", () => {
         fixed: 0,
         fixedByCheck: new Map(),
         left: 1,
+        items: [leftItem("cannot-place")],
       });
     });
 
@@ -897,6 +994,7 @@ describe("planPageFixes", () => {
         fixed: 0,
         fixedByCheck: new Map(),
         left: 1,
+        items: [leftItem("no-automatic-fix")],
       });
     });
   });

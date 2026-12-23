@@ -2,6 +2,7 @@
  * The house style report as JSON for tools. Raw internal names and values,
  * built field by field so a field added to the model later can't leak in.
  */
+import { plainDimensionName, plainValueLabel } from "./display-names.js";
 import {
   REPORT_SCHEMA_VERSION,
   isReportOnly,
@@ -15,13 +16,17 @@ import {
 
 export interface JsonReportMeta {
   readonly tulisVersion: string;
+  /** Whole milliseconds the command took. */
+  readonly elapsedMs: number;
+  /** Already-worded lines about the run, safe for a terminal. */
+  readonly warnings: readonly string[];
 }
 
 function round4(share: number): number {
   return Math.round(share * 10000) / 10000;
 }
 
-function jsonValue(value: ReportValue): object {
+function jsonValue(dimension: string, value: ReportValue): object {
   return {
     value: value.value,
     observations: value.observations,
@@ -31,6 +36,7 @@ function jsonValue(value: ReportValue): object {
       file: pointer.file,
       line: pointer.line,
     })),
+    text: plainValueLabel(dimension, value.value).text,
   };
 }
 
@@ -43,9 +49,12 @@ function jsonDimension(dimension: ReportDimension): object {
     teamChoice: dimension.teamChoice ?? null,
     totalObservations: dimension.totalObservations,
     docs: dimension.docs,
-    values: dimension.values.map(jsonValue),
+    values: dimension.values.map((value) =>
+      jsonValue(dimension.dimension, value),
+    ),
     otherValues: dimension.otherValues,
     otherObservations: dimension.otherObservations,
+    name: plainDimensionName(dimension.dimension),
   };
 }
 
@@ -141,6 +150,9 @@ export function renderReportJson(
       commonSections: report.repo.commonSections.map(jsonSection),
     },
     docTypes: report.docTypes.map(jsonDocType),
+    command: "report",
+    elapsedMs: meta.elapsedMs,
+    warnings: [...meta.warnings],
   };
   return JSON.stringify(value, null, 2) + "\n";
 }

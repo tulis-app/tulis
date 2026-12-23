@@ -2,7 +2,13 @@ import { stripVTControlCharacters } from "node:util";
 import { afterEach, describe, expect, it } from "vitest";
 import type { TestRepo } from "@tulis/testkit";
 import { runCli } from "./run-cli.js";
-import { capture, repoWithDocs } from "./test-support.js";
+import {
+  capture,
+  firstPage,
+  FIX_PAGE,
+  repoForFix,
+  repoWithDocs,
+} from "./test-support.js";
 
 const repos: TestRepo[] = [];
 afterEach(() => {
@@ -176,4 +182,100 @@ describe("tulis report", () => {
       expect(run.stderr()).toBe("");
     }
   });
+});
+
+describe("tulis report --format json", () => {
+  it(
+    "names a check as check does and carries the notes as warnings",
+    { timeout: 30_000 },
+    async () => {
+      const repo = await repoForFix();
+      repos.push(repo);
+      const reported = capture(repo.dir);
+      expect(await runCli(["report", "--format", "json"], reported.io)).toBe(0);
+      const checked = capture(repo.dir);
+      await runCli(["check", FIX_PAGE, "--format", "json"], checked.io);
+      const output = JSON.parse(reported.stdout()) as {
+        command: string;
+        elapsedMs: number;
+        warnings: string[];
+        repo: {
+          dimensions: {
+            dimension: string;
+            name: string;
+            values: { value: string; text: string }[];
+          }[];
+        };
+      };
+      expect(Object.keys(output).slice(-3)).toEqual([
+        "command",
+        "elapsedMs",
+        "warnings",
+      ]);
+      expect(output.command).toBe("report");
+      expect(Number.isInteger(output.elapsedMs)).toBe(true);
+      expect(output.warnings).toEqual([]);
+      const flags = firstPage(checked.stdout())["flags"] as {
+        checkId: string;
+        name: string;
+      }[];
+      for (const flag of flags) {
+        const dimension = output.repo.dimensions.find(
+          (entry) => entry.dimension === flag.checkId,
+        );
+        expect(dimension?.name).toBe(flag.name);
+      }
+      const term = output.repo.dimensions.find(
+        (entry) => entry.dimension === "term.sign-in",
+      );
+      expect(term?.name).toBe("Wording: Sign in");
+      expect(term?.values[0]).toMatchObject({
+        value: "log in",
+        text: "log in",
+      });
+    },
+  );
+
+  it(
+    "carries a config problem and a doc too large to read in warnings",
+    { timeout: 30_000 },
+    async () => {
+      const repo = await repoWithDocs(7, {
+        ".tulis/config.yaml": "nonsense: true\nmaxFileSize: 1KB\n",
+        "docs/big.md": `# Big\n\n${"Run the tool. ".repeat(200)}\n`,
+      });
+      repos.push(repo);
+      const run = capture(repo.dir);
+      expect(await runCli(["report", "--format", "json"], run.io)).toBe(0);
+      const { warnings } = JSON.parse(run.stdout()) as { warnings: string[] };
+      // The same lines as on stderr, where the summary comes last.
+      expect(run.stderr().trimEnd().split("\n").slice(0, -1)).toEqual(warnings);
+      expect(warnings.some((line) => line.includes("nonsense"))).toBe(true);
+      expect(warnings.some((line) => line.includes("docs/big.md"))).toBe(true);
+    },
+  );
+
+  it(
+    "prints nothing GitHub Actions could read as a command",
+    { timeout: 30_000 },
+    async () => {
+      const page = "docs/##[error]x/a.md";
+      const repo = await repoWithDocs(7, {
+        [page]: "# A page\n\nRun the tool.\n",
+      });
+      repos.push(repo);
+      const report = async (actions: string | undefined): Promise<string> => {
+        const env = { ...process.env, GITHUB_ACTIONS: actions };
+        const run = capture(repo.dir, { env });
+        expect(await runCli(["report", "--format", "json"], run.io)).toBe(0);
+        return run.stdout().replace(/"elapsedMs": \d+/, '"elapsedMs": 0');
+      };
+      const plain = await report(undefined);
+      const safe = await report("true");
+      // Control: outside Actions the folder name is there as it is.
+      expect(plain).toContain("##[error]");
+      expect(safe).not.toContain("##[");
+      expect(JSON.parse(safe)).toEqual(JSON.parse(plain));
+    },
+  );
 });

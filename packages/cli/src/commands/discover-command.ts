@@ -18,6 +18,7 @@ import {
   type ReviewDecisions,
 } from "@tulis/pena";
 import { MissingFolderError } from "../error-message.js";
+import { FAILED_EXIT_CODE, failWithJson, printJson } from "../json-output.js";
 import {
   discoverSummaryLines,
   repoTruncatedMessage,
@@ -30,6 +31,7 @@ import { openRepoIn, type RepoContext } from "../repo-context.js";
 import { styleFor } from "../style.js";
 import { printLines, writeLines, type CommandInput } from "./command-input.js";
 import { DiscoverReviewFileError } from "./discover-errors.js";
+import { discoverFields } from "./discover-json.js";
 
 /** Worker threads for reading one repo's docs. */
 const DISCOVER_WORKERS = Math.min(4, availableParallelism());
@@ -97,11 +99,27 @@ async function readEarlierDecisions(
   if (parsed.errors.length === 0) {
     return parsed.decisions;
   }
-  writeLines(input.io, [
+  const lines = [
     reviewFileProblemsMessage(typed),
     ...parsed.errors.map((issue) => reviewFileProblemLine(issue)),
-  ]);
+  ];
+  if (input.json) {
+    const message = lines.join("\n");
+    const problem = { code: "review-file-problem", message } as const;
+    failWithJson(input, problem, input.collected);
+  } else {
+    writeLines(input.io, lines);
+  }
   return null;
+}
+
+/** Notes and warnings go to stderr at once, or with `--format json` are kept. */
+function note(input: CommandInput, lines: readonly string[]): void {
+  if (input.json) {
+    input.collected.push(...lines);
+  } else {
+    writeLines(input.io, lines);
+  }
 }
 
 /** Opens each folder; a folder in a repo already opened is skipped. */
@@ -116,11 +134,11 @@ async function openRepos(
     const context = await openRepoIn(input.io, folder);
     const earlier = roots.get(context.root);
     if (earlier !== undefined) {
-      writeLines(input.io, [sameRepoMessage(folder, earlier)]);
+      note(input, [sameRepoMessage(folder, earlier)]);
       continue;
     }
     roots.set(context.root, folder);
-    writeLines(input.io, context.notes);
+    note(input, context.notes);
     const base = basename(context.root);
     const seen = (nameCounts.get(base) ?? 0) + 1;
     nameCounts.set(base, seen);
@@ -155,9 +173,9 @@ async function collectRepo(
   for (const count of collected.skipped.values()) {
     skipped += count;
   }
-  writeLines(input.io, [
-    collected.truncated ? repoTruncatedMessage(repo.name) : undefined,
-  ]);
+  if (collected.truncated) {
+    note(input, [repoTruncatedMessage(repo.name)]);
+  }
   return { collected, skipped };
 }
 
@@ -203,7 +221,7 @@ export async function runDiscoverCommand(
 
   const earlier = await readEarlierDecisions(input, options.out, outPath);
   if (earlier === null) {
-    return 2;
+    return FAILED_EXIT_CODE;
   }
 
   const repos = await openRepos(input, options.folders);
@@ -246,6 +264,20 @@ export async function runDiscoverCommand(
   const undecided = carried.review.candidates.some(
     (candidate) => !candidate.notFound && candidate.decision === undefined,
   );
+  if (input.json) {
+    const fields = discoverFields({
+      reviewFile: options.out,
+      kept: carried.kept,
+      notFound: carried.notFound,
+      undecided,
+      repos: results,
+      candidates,
+      review: carried.review,
+      exampleLines,
+    });
+    printJson(input, input.collected, fields);
+    return 0;
+  }
   const summary = discoverSummaryLines(
     {
       groups: candidates.length,

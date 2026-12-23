@@ -195,7 +195,9 @@ async function tulis(
     env: { ...process.env, GITHUB_ACTIONS: actions },
   });
   const code = await runCli(args, run.io);
-  return { code, stdout: run.stdout(), stderr: run.stderr() };
+  // The time taken is the one thing in the JSON that varies from run to run.
+  const stdout = run.stdout().replace(/"elapsedMs": \d+,/, '"elapsedMs": 0,');
+  return { code, stdout, stderr: run.stderr() };
 }
 
 type BaseKind = "default" | "branch" | "commit";
@@ -298,13 +300,25 @@ function expectedJson(
   const lines = wholePages(place, base)
     ? { linesChecked: "whole-page", wholePageReason: "no-merge-base" }
     : { linesChecked: "changed" };
-  const checked = (file: string, flags: readonly unknown[]): unknown => ({
+  const totals = (strong: number, hint: number) => ({
+    flags: strong + hint,
+    strong,
+    hint,
+    fixable: strong + hint,
+  });
+  const checked = (
+    file: string,
+    flags: readonly unknown[],
+    strong = 0,
+  ): unknown => ({
     file,
     checked: true,
     ...lines,
     warnings: pageWarnings,
     flags,
     noClearConvention: [],
+    docType: "docs",
+    totals: totals(strong, flags.length - strong),
   });
   const range = (line: number, col: number, endCol: number): unknown => ({
     start: { line, col },
@@ -340,6 +354,10 @@ function expectedJson(
     counts: { "log in": 29, login: 1 },
     countsFrom,
     evidence: evidence(examples, 5, "You log in first."),
+    foundText: "login",
+    expectedText: "log in",
+    fixable: true,
+    historyFix: null,
   });
   const output = {
     schemaVersion: 1,
@@ -352,23 +370,31 @@ function expectedJson(
     failed,
     warnings: place.shallow ? [SHALLOW] : [],
     pages: [
-      checked(STRONG_PAGE, [
-        {
-          file: STRONG_PAGE,
-          range: range(3, 4, 15),
-          checkId: "heading.end-punct",
-          name: "Heading end punctuation",
-          found: "period",
-          expected: "none",
-          teamChoice: null,
-          confidence: place.confidence.strong,
-          level: "strong",
-          dismissals: 0,
-          counts: { none: 30 },
-          countsFrom,
-          evidence: evidence(place.examples.strong, 1, "Set up the agent"),
-        },
-      ]),
+      checked(
+        STRONG_PAGE,
+        [
+          {
+            file: STRONG_PAGE,
+            range: range(3, 4, 15),
+            checkId: "heading.end-punct",
+            name: "Heading end punctuation",
+            found: "period",
+            expected: "none",
+            teamChoice: null,
+            confidence: place.confidence.strong,
+            level: "strong",
+            dismissals: 0,
+            counts: { none: 30 },
+            countsFrom,
+            evidence: evidence(place.examples.strong, 1, "Set up the agent"),
+            foundText: "Period",
+            expectedText: "No punctuation",
+            fixable: true,
+            historyFix: null,
+          },
+        ],
+        1,
+      ),
       checked(HINT_PAGE, [signIn(HINT_PAGE, 6, place.examples.hint)]),
       checked(
         CLEAN_PAGE,
@@ -381,8 +407,19 @@ function expectedJson(
         warnings: [],
         flags: [],
         noClearConvention: [],
+        docType: null,
+        totals: totals(0, 0),
       },
     ],
+    command: "check",
+    elapsedMs: 0,
+    prodBranch: place.branch.replace("origin/", ""),
+    docsCompared: 31,
+    totals: {
+      pages: 4,
+      pagesChecked: 3,
+      ...totals(1, place.shallow ? 2 : 1),
+    },
   };
   return `${JSON.stringify(output, null, 2)}\n`;
 }
@@ -609,15 +646,29 @@ describe("every exit code of tulis check", () => {
     }
   });
 
-  /** A run that can't start: exit code 2 and nothing on stdout. */
-  async function cannotRun(dir: string, say: string): Promise<void> {
+  /** A run that can't start: exit code 2 and, but for JSON, nothing on stdout. */
+  async function cannotRun(
+    dir: string,
+    say: string,
+    code: string,
+  ): Promise<void> {
     for (const actions of ACTIONS) {
       for (const format of ["text", "json", "github"]) {
         const args = ["check", NEW_PAGE, "--fail-on", "hint"];
         const run = await tulis(dir, [...args, "--format", format], actions);
         expect(run.code).toBe(2);
-        expect(run.stdout).toBe("");
         expect(run.stderr).toContain(say);
+        if (format === "json") {
+          expect(JSON.parse(run.stdout)).toEqual({
+            schemaVersion: 1,
+            tulisVersion: readCliVersion(),
+            command: "check",
+            warnings: [],
+            error: { code, message: run.stderr.slice(0, -1) },
+          });
+        } else {
+          expect(run.stdout).toBe("");
+        }
       }
     }
   }
@@ -625,7 +676,7 @@ describe("every exit code of tulis check", () => {
   it("exits 2 outside a git repo", T, async () => {
     const folder = mkdtempSync(join(tmpdir(), "tulis-ci-no-repo-"));
     folders.push(folder);
-    await cannotRun(folder, "Not a git repo.");
+    await cannotRun(folder, "Not a git repo.", "not-a-git-repo");
   });
 
   it("exits 2 with no prod branch", T, async () => {
@@ -634,13 +685,14 @@ describe("every exit code of tulis check", () => {
     await other.commit({ message: "docs", files: { "a.md": "# A\n" } });
     // The prod branch is looked for only after the pages are read.
     other.writeFile(NEW_PAGE, "# A\n");
-    await cannotRun(other.dir, "Can't find your prod branch, main.");
+    const say = "Can't find your prod branch, main.";
+    await cannotRun(other.dir, say, "no-prod-branch");
   });
 
   it("exits 2 with a config it can't use", T, async () => {
     const other = await repoForCheck({ ".tulis/config.yaml": "version: [\n" });
     others.push(other);
-    await cannotRun(other.dir, ".tulis/config.yaml");
+    await cannotRun(other.dir, ".tulis/config.yaml", "team-file-problem");
   });
 
   // Windows can't hold such a name.

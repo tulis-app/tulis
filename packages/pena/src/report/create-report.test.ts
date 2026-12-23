@@ -146,7 +146,11 @@ describe("createHouseStyleReport", () => {
       renderReportMarkdown(report, { now: NOW }),
     ).toMatchFileSnapshot("__snapshots__/house-style-report.md");
     await expect(
-      renderReportJson(report, { tulisVersion: "0.0.0-test" }),
+      renderReportJson(report, {
+        tulisVersion: "0.0.0-test",
+        elapsedMs: 0,
+        warnings: [],
+      }),
     ).toMatchFileSnapshot("__snapshots__/house-style-report.json");
   });
 
@@ -184,6 +188,8 @@ describe("createHouseStyleReport", () => {
       const options = { runner, groups: GROUPS, index, config: CONFIG };
       const before = renderReportJson(await createHouseStyleReport(options), {
         tulisVersion: "0.0.0-test",
+        elapsedMs: 0,
+        warnings: [],
       });
       // Control: the doc is in the evidence while its entry exists.
       expect(before).toContain('"guides/backup.md"');
@@ -205,6 +211,8 @@ describe("createHouseStyleReport", () => {
         expect(report.evidenceUnavailableDocs).toBe(1);
         const after = renderReportJson(report, {
           tulisVersion: "0.0.0-test",
+          elapsedMs: 0,
+          warnings: [],
         });
         expect(after).not.toContain('"guides/backup.md"');
         expect(after).toContain('"guides/configure.md"');

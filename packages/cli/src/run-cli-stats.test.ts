@@ -153,7 +153,7 @@ describe("tulis stats", () => {
     const own = await tulis(["stats", "--help"], tmpdir());
     expect(own.code).toBe(0);
     expect(own.stdout).toBe(
-      "tulis stats\n\nShow your Tulis counts, kept on this computer\n",
+      "tulis stats\n\nShow your Tulis counts, kept on this computer\n\n  --format <format>   text (default) or json\n",
     );
   });
 });

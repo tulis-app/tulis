@@ -123,6 +123,16 @@ describe("scrubJson", () => {
     ).toEqual({ a: { b: 1 } });
   });
 
+  it("drops elapsedMs everywhere", () => {
+    expect(
+      scrubJson({
+        elapsedMs: 12,
+        a: { elapsedMs: 3, b: 1 },
+        c: [{ elapsedMs: 4, d: 2 }],
+      }),
+    ).toEqual({ a: { b: 1 }, c: [{ d: 2 }] });
+  });
+
   it("walks nested arrays and objects", () => {
     const scrubbed = scrubJson({
       flags: [{ evidence: [{ file: "a.md", line: 3, text: SENTENCE }] }],
