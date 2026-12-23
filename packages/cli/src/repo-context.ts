@@ -88,6 +88,18 @@ async function findRoot(runner: GitRunner): Promise<string> {
   return resolve(stripLineBreak(output));
 }
 
+/** Finds git and the repo root, and loads nothing from the repo. */
+export async function findRepo(
+  io: CliIo,
+  where: string = io.cwd,
+  typed?: string,
+): Promise<Pick<RepoContext, "root" | "runner">> {
+  const folder = checkFolder(where, typed);
+  const git = await findGit({ env: io.env });
+  const root = await findRoot(createGitRunner(git, folder, io.env));
+  return { root, runner: createGitRunner(git, root, io.env) };
+}
+
 /** Finds git and the repo root, then loads config, variants and seeds. */
 export async function openRepo(io: CliIo): Promise<RepoContext> {
   return openRepoAt(io, io.cwd);
@@ -109,9 +121,7 @@ async function openRepoAt(
   where: string,
   typed?: string,
 ): Promise<RepoContext> {
-  const folder = checkFolder(where, typed);
-  const git = await findGit({ env: io.env });
-  const root = await findRoot(createGitRunner(git, folder, io.env));
+  const { root, runner } = await findRepo(io, where, typed);
 
   const loadedConfig = await loadConfig(root);
   const loadedVariants = await loadVariants(root);
@@ -126,7 +136,7 @@ async function openRepoAt(
 
   return {
     root,
-    runner: createGitRunner(git, root, io.env),
+    runner,
     config: loadedConfig.config,
     groups: resolved.groups,
     seeds,

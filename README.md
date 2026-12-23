@@ -27,6 +27,13 @@ Run `tulis report` in your docs repo for a short summary of your house style, or
 
 (Rows taken from Tulis's reports on the [GitLab and Kubernetes docs](#tested-on).) The report also lists the sections most pages of each doc type share, such as "Prerequisites" or "What's next".
 
+## Set up and clean up
+
+- `tulis init` finds your prod branch, docs folder and doc types and saves them in `.tulis/config.yaml`, which you can share with your team.
+- `tulis clean` clears what Tulis saved on this computer, and `--all` clears the stats too. Run `tulis clean --all` in each repo before you uninstall Tulis.
+
+What Tulis saves for itself is inside the repo's `.git` folder.
+
 ## Private by design
 
 - Runs on your own machine, reading your local git checkout.
@@ -54,7 +61,7 @@ Tulis is tested on the public docs of six projects, each at a fixed version. Tha
 
 Tulis is in early development and free to use.
 
-- **Works now:** `tulis index`, `tulis report`, and `tulis check`, which checks a page against your house style and suggests a fix where it can. Tested on [six public doc sets](#tested-on).
+- **Works now:** `tulis init`, `tulis index`, `tulis report`, `tulis clean`, and `tulis check`, which checks a page against your house style and suggests a fix where it can. Tested on [six public doc sets](#tested-on).
 - **Coming next:** learning from how your docs changed over time.
 - **Later:** a VS Code extension, so writers see drift as they write.
 

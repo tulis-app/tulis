@@ -132,6 +132,8 @@ const TOP_HELP = [
   "  discover <folders>  Find words spelled more than one way",
   "  index               Read every doc again",
   "  stats               Show your Tulis counts",
+  "  init                Set up Tulis for this repo",
+  "  clean               Clear the cache (--all clears your stats too)",
   "  <flower>            Try typing a flower's name :)",
   "",
   "Options for one command: tulis <command> --help",
@@ -140,6 +142,17 @@ const TOP_HELP = [
 
 /** Each command's help, as lines. */
 const COMMAND_HELP: readonly (readonly [string, readonly string[]])[] = [
+  ["init", ["tulis init", "", "Set up Tulis for this repo"]],
+  [
+    "clean",
+    [
+      "tulis clean",
+      "",
+      "Clear the cache",
+      "",
+      "  --all               clear your stats too",
+    ],
+  ],
   [
     "check",
     [
