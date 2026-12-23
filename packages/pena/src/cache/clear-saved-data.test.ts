@@ -19,7 +19,41 @@ import { CacheError } from "./cache-error.js";
 import { findCacheLocation } from "./cache-location.js";
 import { clearSavedData } from "./clear-saved-data.js";
 
-const hooks = vi.hoisted(() => ({ folderNotEmpty: 0 }));
+const hooks = vi.hoisted(() => ({
+  folderNotEmpty: 0,
+  /** Refusals still to give, and tries seen, for each locked call. */
+  locked: { lstat: 0, unlink: 0, rmdir: 0 },
+  tries: { lstat: 0, unlink: 0, rmdir: 0 },
+}));
+
+// Lets a test act as another program holding the stats or their folder open.
+vi.mock("node:fs/promises", async (importOriginal) => {
+  const original = await importOriginal<typeof import("node:fs/promises")>();
+  const refuse = (call: keyof typeof hooks.locked, path: unknown): void => {
+    const name = call === "rmdir" ? "tulis" : "stats.json";
+    if (!String(path).endsWith(name)) return;
+    hooks.tries[call] += 1;
+    if (hooks.locked[call] > 0) {
+      hooks.locked[call] -= 1;
+      throw Object.assign(new Error("locked"), { code: "EPERM" });
+    }
+  };
+  return {
+    ...original,
+    lstat: async (path: string) => {
+      refuse("lstat", path);
+      return original.lstat(path);
+    },
+    unlink: async (path: string) => {
+      refuse("unlink", path);
+      await original.unlink(path);
+    },
+    rmdir: async (path: string) => {
+      refuse("rmdir", path);
+      await original.rmdir(path);
+    },
+  };
+});
 
 // Lets a test act as another process adding a file during a removal.
 vi.mock("../paths/safe-file.js", async (importOriginal) => {
@@ -43,6 +77,8 @@ const repos: TestRepo[] = [];
 
 afterEach(() => {
   hooks.folderNotEmpty = 0;
+  hooks.locked = { lstat: 0, unlink: 0, rmdir: 0 };
+  hooks.tries = { lstat: 0, unlink: 0, rmdir: 0 };
   for (const repo of repos.splice(0)) repo.cleanup();
   temp.removeAll();
 });
@@ -148,6 +184,51 @@ describe("clearSavedData", () => {
     hooks.folderNotEmpty = 1;
     expect(await clear(root)).toEqual({ ...NOTHING, cache: true });
     expect(existsSync(join(root, "tulis"))).toBe(false);
+  });
+
+  it("tries again while the stats are locked", async () => {
+    const root = folder(STATS);
+    hooks.locked.unlink = 1;
+    expect(await clear(root, true)).toEqual({ ...NOTHING, stats: true });
+    expect(hooks.tries.unlink).toBe(2);
+    expect(existsSync(join(root, "tulis"))).toBe(false);
+  });
+
+  it("gives up on stats that stay locked", async () => {
+    const root = folder(STATS);
+    hooks.locked.unlink = Infinity;
+    await expect(clear(root, true)).rejects.toMatchObject({
+      name: "CacheError",
+      problem: "unreadable",
+    });
+    expect(hooks.tries.unlink).toBe(4);
+    expect(existsSync(join(root, STATS))).toBe(true);
+  });
+
+  it("tries again while the empty folder is locked", async () => {
+    const root = folder(STATS);
+    hooks.locked.rmdir = 1;
+    await clear(root, true);
+    expect(hooks.tries.rmdir).toBe(2);
+    expect(existsSync(join(root, "tulis"))).toBe(false);
+  });
+
+  it("gives up on an empty folder that stays locked", async () => {
+    const root = folder(STATS);
+    hooks.locked.rmdir = Infinity;
+    await expect(clear(root, true)).rejects.toMatchObject({
+      name: "CacheError",
+      problem: "unreadable",
+    });
+    expect(hooks.tries.rmdir).toBe(4);
+    expect(readdirSync(join(root, "tulis"))).toEqual([]);
+  });
+
+  it("tries again while looking for locked stats", async () => {
+    const root = folder(STATS);
+    hooks.locked.lstat = 1;
+    expect(await clear(root)).toEqual({ ...NOTHING, statsKept: true });
+    expect(hooks.tries.lstat).toBe(2);
   });
 
   it("works when two runs overlap", async () => {
