@@ -1,6 +1,10 @@
 import { rmdir } from "node:fs/promises";
 import { join } from "node:path";
-import { removeFile, removeFolderTree } from "../paths/safe-file.js";
+import {
+  removeFile,
+  removeFolderTree,
+  retryWhileLocked,
+} from "../paths/safe-file.js";
 import {
   errorCode,
   resolveForRead,
@@ -25,7 +29,9 @@ const SAVED_FOLDER = "tulis";
 
 /** A link at `path` or on the way to it throws. */
 async function exists(root: string, path: RelativePath): Promise<boolean> {
-  const found = await resolveForRead(root, path, { allowLinks: false });
+  const found = await retryWhileLocked(() =>
+    resolveForRead(root, path, { allowLinks: false }),
+  );
   return found !== undefined;
 }
 
@@ -51,7 +57,7 @@ async function removeSavedFile(
 
 async function removeFolderIfEmpty(root: string): Promise<void> {
   try {
-    await rmdir(join(root, SAVED_FOLDER));
+    await retryWhileLocked(() => rmdir(join(root, SAVED_FOLDER)));
   } catch (error) {
     const code = errorCode(error);
     if (code !== "ENOENT" && code !== "ENOTEMPTY" && code !== "EEXIST") {
