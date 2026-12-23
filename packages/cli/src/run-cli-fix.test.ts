@@ -344,7 +344,7 @@ describe("tulis fix", () => {
     expect(none.stdout()).toBe("");
 
     const format = capture(repo.dir);
-    expect(await runCli(["fix", FIX_PAGE, "--format", "json"], format.io)).toBe(
+    expect(await runCli(["fix", FIX_PAGE, "--format", "yaml"], format.io)).toBe(
       2,
     );
     expect(format.stderr()).toContain("--format");
@@ -361,6 +361,7 @@ describe("tulis fix", () => {
       "",
       "  --scope <lines>     changed (default) or file",
       "  --write             save the fixes",
+      "  --format <format>   text (default) or json",
       "",
     ]);
   });

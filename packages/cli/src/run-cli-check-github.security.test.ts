@@ -156,9 +156,9 @@ describe("text from the repo in GitHub Actions logs", () => {
     const safe = await tulis(checkArgs("json"));
     expect(commandsOf(safe.run)).toEqual([]);
     expect(safe.run.stdout()).not.toContain("##[");
-    expect(JSON.parse(safe.run.stdout())).toEqual(
-      JSON.parse(plain.run.stdout()),
-    );
+    const timeless = (json: string): unknown =>
+      JSON.parse(json.replace(/"elapsedMs": \d+/, '"elapsedMs": 0'));
+    expect(timeless(safe.run.stdout())).toEqual(timeless(plain.run.stdout()));
   });
 
   it("runs only Tulis's own notes in github format", T, async () => {

@@ -92,12 +92,15 @@ function hasCounts(counts: CheckStats): boolean {
   );
 }
 
-function compareRows(a: Row, b: Row): number {
-  const shown = (row: Row): number => row.counts.strong + row.counts.hint;
+/** The order of the checks: busiest first, then by the name shown. */
+export function compareCheckRows(
+  a: CheckStats & { readonly name: string },
+  b: CheckStats & { readonly name: string },
+): number {
   const byCounts =
-    shown(b) - shown(a) ||
-    b.counts.fixed - a.counts.fixed ||
-    b.counts.dismissed - a.counts.dismissed;
+    b.strong + b.hint - (a.strong + a.hint) ||
+    b.fixed - a.fixed ||
+    b.dismissed - a.dismissed;
   if (byCounts !== 0) return byCounts;
   if (a.name === b.name) return 0;
   return a.name < b.name ? -1 : 1;
@@ -111,7 +114,12 @@ function tableRows(stats: LocalStats): Row[] {
       counts,
     }))
     .filter((row) => hasCounts(row.counts))
-    .sort(compareRows);
+    .sort((a, b) =>
+      compareCheckRows(
+        { name: a.name, ...a.counts },
+        { name: b.name, ...b.counts },
+      ),
+    );
   if (hasCounts(stats.teamGroups)) {
     rows.push({ name: TEAM_ROW_NAME, counts: stats.teamGroups });
   }

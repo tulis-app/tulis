@@ -4,14 +4,18 @@
  */
 import {
   TEMPLATE_REWRITE_CHECK,
+  plainValueLabel,
   toSafeText,
   type Confidence,
+  type FixItem,
   type PageRange,
   type UndecidedCheck,
 } from "@tulis/pena";
 import type {
   CheckReport,
   CheckRun,
+  LinesChecked,
+  NotCheckedReason,
   PageResult,
   ReportedFlag,
 } from "./check-result.js";
@@ -341,7 +345,7 @@ function countsOf(
   return Object.fromEntries(values.map((entry) => [entry.value, entry.docs]));
 }
 
-function jsonRange(range: PageRange) {
+export function jsonRange(range: PageRange) {
   return {
     start: { line: range.start.line, col: range.start.column },
     end: { line: range.end.line, col: range.end.column },
@@ -357,8 +361,48 @@ function jsonConfidence(confidence: Confidence) {
   };
 }
 
+/** What the JSON output needs beyond the report itself. */
+export interface CheckJsonExtras {
+  readonly tulisVersion: string;
+  readonly elapsedMs: number;
+  /** Analysed prod docs, which the counts come from. */
+  readonly docsCompared: number;
+  /**
+   * The flags and rewrites that `tulis fix` can fix, on the lines checked.
+   * With `--base` those can be other lines than `tulis fix` looks at, because
+   * it always compares with prod.
+   */
+  readonly fixable: ReadonlySet<FixItem["subject"]>;
+}
+
+/** The fields about one flag that come last, after the ones first shipped. */
+function jsonFlagTexts(
+  texts: { readonly found: string; readonly expected: string },
+  subject: FixItem["subject"],
+  fixable: CheckJsonExtras["fixable"],
+) {
+  const { historyFix } = subject.confidence;
+  return {
+    foundText: texts.found,
+    expectedText: texts.expected,
+    fixable: fixable.has(subject),
+    historyFix:
+      historyFix === undefined
+        ? null
+        : {
+            from: historyFix.from,
+            to: historyFix.to,
+            commits: historyFix.commits,
+          },
+  };
+}
+
 /** One entry of `flags` in the JSON output, for either kind of flag. */
-function jsonFlag(file: string, reported: ReportedFlag) {
+function jsonFlag(
+  file: string,
+  reported: ReportedFlag,
+  fixable: CheckJsonExtras["fixable"],
+) {
   const evidence = reported.evidence.map((line) => ({
     file: line.file,
     line: line.line,
@@ -381,6 +425,11 @@ function jsonFlag(file: string, reported: ReportedFlag) {
       ]),
       countsFrom: REPO_COUNTS_FROM,
       evidence,
+      ...jsonFlagTexts(
+        { found: rewrite.text, expected: rewrite.rewrite },
+        rewrite,
+        fixable,
+      ),
     };
   }
   const { observation, winner, verdict } = reported.flag;
@@ -397,55 +446,92 @@ function jsonFlag(file: string, reported: ReportedFlag) {
     counts: countsOf(verdict.decision.values),
     countsFrom: verdict.scope,
     evidence,
+    ...jsonFlagTexts(
+      {
+        found: plainValueLabel(observation.dimension, observation.value).text,
+        expected: plainValueLabel(observation.dimension, winner).text,
+      },
+      reported.flag,
+      fixable,
+    ),
+  };
+}
+
+/** Why a page was not checked, as `check` and `fix` give it in JSON. */
+export function jsonNotChecked(reason: NotCheckedReason) {
+  return { reason: reason.kind, message: notCheckedMessage(reason) };
+}
+
+/** Which lines were looked at, in the JSON words for it. */
+export function jsonLinesChecked(linesChecked: LinesChecked) {
+  return linesChecked.kind === "whole-page-fallback"
+    ? { linesChecked: "whole-page", wholePageReason: linesChecked.reason }
+    : { linesChecked: linesChecked.kind, wholePageReason: undefined };
+}
+
+/** The flag counts of one page or of several. */
+function jsonTotals(
+  flags: readonly ReportedFlag[],
+  fixable: CheckJsonExtras["fixable"],
+) {
+  const { strong, hints } = countLevels(flags);
+  return {
+    flags: flags.length,
+    strong,
+    hint: hints,
+    fixable: flags.filter((reported) =>
+      fixable.has(reported.kind === "check" ? reported.flag : reported.rewrite),
+    ).length,
   };
 }
 
 /** One entry of `pages` in the JSON output. */
-function jsonPage(run: CheckRun, page: PageResult) {
+function jsonPage(
+  run: CheckRun,
+  page: PageResult,
+  fixable: CheckJsonExtras["fixable"],
+) {
   const { result } = page;
   const checked = result.kind === "checked" ? result : undefined;
   const notChecked = result.kind === "not-checked" ? result : undefined;
-  const linesChecked = checked?.linesChecked;
+  const lines =
+    checked === undefined ? undefined : jsonLinesChecked(checked.linesChecked);
   return {
     file: page.file,
     checked: checked !== undefined,
-    linesChecked:
-      linesChecked?.kind === "whole-page-fallback"
-        ? "whole-page"
-        : linesChecked?.kind,
-    wholePageReason:
-      linesChecked?.kind === "whole-page-fallback"
-        ? linesChecked.reason
-        : undefined,
+    linesChecked: lines?.linesChecked,
+    wholePageReason: lines?.wholePageReason,
     notChecked:
-      notChecked === undefined
-        ? undefined
-        : {
-            reason: notChecked.reason.kind,
-            message: notCheckedMessage(notChecked.reason),
-          },
+      notChecked === undefined ? undefined : jsonNotChecked(notChecked.reason),
     warnings: pageWarningLines(run),
     flags: (checked?.flags ?? []).map((reported) =>
-      jsonFlag(page.file, reported),
+      jsonFlag(page.file, reported, fixable),
     ),
     noClearConvention: (checked?.noClearConvention ?? []).map((check) => ({
       checkId: check.verdict.dimension,
       name: plainCheckName(check.verdict.dimension),
       lines: observationLines(check.observations),
       counts: countsOf(check.verdict.decision.values),
+      values: check.verdict.decision.values.map((entry) => ({
+        value: entry.value,
+        text: plainValueLabel(check.verdict.dimension, entry.value).text,
+        docs: entry.docs,
+      })),
     })),
+    docType: checked?.docType ?? null,
+    totals: jsonTotals(checked?.flags ?? [], fixable),
   };
 }
 
 /** stdout for --format json: two-space indent and one line break. */
 export function renderCheckJson(
   report: CheckReport,
-  options: { readonly tulisVersion: string },
+  extras: CheckJsonExtras,
 ): string {
   const { run } = report;
   const output = {
     schemaVersion: CHECK_SCHEMA_VERSION,
-    tulisVersion: options.tulisVersion,
+    tulisVersion: extras.tulisVersion,
     prodRef: shortRef(run.prodRef),
     prodCommit: run.prodCommit,
     base: run.baseCommit ?? null,
@@ -453,7 +539,23 @@ export function renderCheckJson(
     failOn: report.failOn,
     failed: report.failed,
     warnings: run.notes,
-    pages: report.pages.map((page) => jsonPage({ ...run, ...page }, page)),
+    pages: report.pages.map((page) =>
+      jsonPage({ ...run, ...page }, page, extras.fixable),
+    ),
+    command: "check",
+    elapsedMs: extras.elapsedMs,
+    prodBranch: run.prodBranch,
+    docsCompared: extras.docsCompared,
+    totals: {
+      pages: report.pages.length,
+      pagesChecked: countReport(report).checked,
+      ...jsonTotals(
+        report.pages.flatMap(({ result }) =>
+          result.kind === "checked" ? result.flags : [],
+        ),
+        extras.fixable,
+      ),
+    },
   };
   return `${JSON.stringify(output, null, 2)}\n`;
 }

@@ -152,9 +152,15 @@ const ONE_JSON = {
         line: 5,
         text: "You log in first.",
       })),
+      foundText: "login",
+      expectedText: "log in",
+      fixable: true,
+      historyFix: null,
     },
   ],
   noClearConvention: [],
+  docType: "docs",
+  totals: { flags: 1, strong: 0, hint: 1, fixable: 1 },
 };
 
 const NOTES_JSON = {
@@ -167,7 +173,14 @@ const NOTES_JSON = {
   warnings: [],
   flags: [],
   noClearConvention: [],
+  docType: null,
+  totals: { flags: 0, strong: 0, hint: 0, fixable: 0 },
 };
+
+/** The output with the time taken, which varies, set to 0. */
+function timeless(stdout: string): string {
+  return stdout.replace(/"elapsedMs": \d+,/, '"elapsedMs": 0,');
+}
 
 /** The whole JSON output for the given pages, as printed. */
 async function expectedJson(
@@ -186,6 +199,18 @@ async function expectedJson(
     failed: false,
     warnings: [],
     pages,
+    command: "check",
+    elapsedMs: 0,
+    prodBranch: "main",
+    docsCompared: 8,
+    totals: {
+      pages: pages.length,
+      pagesChecked: 1,
+      flags: 1,
+      strong: 0,
+      hint: 1,
+      fixable: 1,
+    },
   };
   return `${JSON.stringify(output, null, 2)}\n`;
 }
@@ -196,7 +221,9 @@ describe("tulis check with several pages", () => {
     const text = await check(repo.dir, [ONE]);
     expect(text.run.stdout()).toBe(ONE_TEXT);
     const json = await check(repo.dir, [ONE, "--format", "json"]);
-    expect(json.run.stdout()).toBe(await expectedJson(repo, [ONE_JSON]));
+    expect(timeless(json.run.stdout())).toBe(
+      await expectedJson(repo, [ONE_JSON]),
+    );
   });
 
   it(
@@ -227,7 +254,7 @@ describe("tulis check with several pages", () => {
       `${notes}\n${ONE_TEXT}\n2 pages: 1 checked, 1 not checked, 1 flag (1 hint)\n`,
     );
     const json = await check(repo.dir, [ONE, NOTES, "--format", "json"]);
-    expect(json.run.stdout()).toBe(
+    expect(timeless(json.run.stdout())).toBe(
       await expectedJson(repo, [ONE_JSON, NOTES_JSON]),
     );
     repo.writeFile("more.txt", "x\n");
@@ -278,9 +305,19 @@ describe("tulis check with several pages", () => {
           format,
         ]);
         expect(code, page).toBe(2);
-        expect(run.stdout()).toBe("");
         expect(run.stderr()).toContain(message);
         expect(run.stderr().trimEnd().split("\n")).toHaveLength(1);
+        if (format === "json") {
+          expect(JSON.parse(run.stdout())).toEqual({
+            schemaVersion: 1,
+            tulisVersion: readCliVersion(),
+            command: "check",
+            warnings: [],
+            error: { code: "page-not-usable", message },
+          });
+        } else {
+          expect(run.stdout()).toBe("");
+        }
       }
     }
     expect(built.count).toBe(0);

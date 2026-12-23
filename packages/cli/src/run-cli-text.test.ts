@@ -156,6 +156,7 @@ function seen(text: string): string {
     .replaceAll("\r", "");
   return stripVTControlCharacters(kept)
     .replace(/\d+\.\d s/g, "0.0 s")
+    .replace(/"elapsedMs": \d+/g, '"elapsedMs": 0')
     .replace(/^ {2}Edits .*$/m, "  Edits");
 }
 

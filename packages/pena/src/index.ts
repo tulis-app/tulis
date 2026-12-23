@@ -542,7 +542,13 @@ export type {
   PageFileWrite,
   WritePageFileOptions,
 } from "./checker/write-page-file.js";
-export type { FixEdit, FixHunk, PageFixPlan } from "./fix/fix-model.js";
+export type {
+  FixEdit,
+  FixHunk,
+  FixItem,
+  FixLeftReason,
+  PageFixPlan,
+} from "./fix/fix-model.js";
 export { planPageFixes } from "./fix/plan-page-fixes.js";
 export { flagFixEdits } from "./fix/flag-fixes.js";
 export { applyFixEdits } from "./fix/apply-fix-edits.js";
@@ -573,6 +579,7 @@ export {
   categoryOf,
   categoryTitle,
   plainDimensionLabel,
+  plainDimensionName,
   plainValueLabel,
 } from "./report/display-names.js";
 export type { ReportCategory } from "./report/display-names.js";
@@ -737,6 +744,14 @@ export { fillBackTemplate } from "./templates/fill-back.js";
 export type { SlotValue } from "./templates/fill-back.js";
 export { readHistoryState } from "./cache/history-state.js";
 export type { HistoryState } from "./cache/history-state.js";
+export type {
+  CandidatePair,
+  GroupSwaps,
+  SwapDirection,
+  SwapEvidence,
+  SwapPlace,
+  SwapResult,
+} from "./history/history-model.js";
 export { runHistoryPass, usableHistoryState } from "./history/history-pass.js";
 export type {
   HistoryPassOptions,

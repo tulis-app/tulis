@@ -280,7 +280,7 @@ describe("tulis dismiss", () => {
     const sub = capture(tmpdir());
     expect(await runCli(["dismiss", "--help"], sub.io)).toBe(0);
     expect(sub.stdout()).toBe(
-      "tulis dismiss <check>\n\nSay a check is wrong for your docs. 5 dismissals hide it\n",
+      "tulis dismiss <check>\n\nSay a check is wrong for your docs. 5 dismissals hide it\n\n  --format <format>   text (default) or json\n",
     );
   });
 });

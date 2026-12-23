@@ -8,6 +8,15 @@ export interface CommandInput {
   readonly now: () => Date;
   /** performance.now() when the subcommand started. */
   readonly startedAt: number;
+  /** The command's name without "tulis", for example "variants accept". */
+  readonly command: string;
+  /** True with `--format json`: the result is one JSON object on stdout. */
+  readonly json: boolean;
+  /**
+   * Warning lines a JSON run has collected so far. They are printed with the
+   * error when the run stops early; a finished run prints its own list.
+   */
+  readonly collected: string[];
 }
 
 /** Writes each line to stderr with a line break. */

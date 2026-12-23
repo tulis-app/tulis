@@ -1160,6 +1160,13 @@ describe("history messages", () => {
     reachedLimit: false,
     groupSwaps: 5,
     otherPairs: 3,
+    swaps: {
+      groups: [],
+      candidates: [],
+      pairsOverLimit: 0,
+      inCode: 0,
+      inMarkup: 0,
+    },
   } as const;
 
   it("shows the status line", () => {

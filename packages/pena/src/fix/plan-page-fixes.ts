@@ -1,8 +1,17 @@
 import { TEMPLATE_REWRITE_CHECK } from "../checker/check-model.js";
-import type { CheckOutcome, TemplateRewrite } from "../checker/check-model.js";
+import type {
+  CheckFlag,
+  CheckOutcome,
+  TemplateRewrite,
+} from "../checker/check-model.js";
 import type { SourceRange } from "../markdown/ignored-ranges.js";
 import { flagFixEdits } from "./flag-fixes.js";
-import type { FixEdit, PageFixPlan } from "./fix-model.js";
+import type {
+  FixEdit,
+  FixItem,
+  FixLeftReason,
+  PageFixPlan,
+} from "./fix-model.js";
 import { isUsableRange } from "./source-range.js";
 
 const BOM = "\uFEFF";
@@ -82,6 +91,25 @@ class AcceptedEdits {
   }
 }
 
+type Subject = FixItem["subject"];
+
+function isFlag(subject: Subject): subject is CheckFlag {
+  return "observation" in subject;
+}
+
+function rangeOf(subject: Subject): SourceRange {
+  return isFlag(subject) ? subject.observation.range : subject.range;
+}
+
+/** By start; on a tie a flag comes before a rewrite, as `tulis check` lists them. */
+function inPageOrder(items: readonly FixItem[]): FixItem[] {
+  const rank = (item: FixItem): number => (isFlag(item.subject) ? 0 : 1);
+  return [...items].sort(
+    (a, b) =>
+      rangeOf(a.subject).start - rangeOf(b.subject).start || rank(a) - rank(b),
+  );
+}
+
 /**
  * Turns the flags and rewrites that carry replacement text into edits. Every
  * other flag stays for a person to decide.
@@ -95,6 +123,13 @@ export function planPageFixes(
 ): PageFixPlan {
   const source = text.startsWith(BOM) ? text.slice(BOM.length) : text;
   const total = check.outcome.flags.length + check.rewrites.length;
+  const items: FixItem[] = [];
+  const leave = (subject: Subject, reason: FixLeftReason): void => {
+    items.push({ subject, status: "left", reason, edits: [] });
+  };
+  const fix = (subject: Subject, edits: readonly FixEdit[]): void => {
+    items.push({ subject, status: "fixed", reason: undefined, edits });
+  };
 
   // Rewrites, in page order; one that overlaps an accepted one is left.
   const rewrites: { readonly range: SourceRange; readonly edit: FixEdit }[] =
@@ -104,18 +139,26 @@ export function planPageFixes(
     (a, b) => a.range.start - b.range.start,
   );
   for (const rewrite of orderedRewrites) {
-    if (!isUsableRange(rewrite.range, source.length)) continue;
-    if (rewrite.range.start < lastRewriteEnd) continue;
+    if (!isUsableRange(rewrite.range, source.length)) {
+      leave(rewrite, "cannot-place");
+      continue;
+    }
+    if (rewrite.range.start < lastRewriteEnd) {
+      leave(rewrite, "overlaps-another-fix");
+      continue;
+    }
     const written = source.slice(rewrite.range.start, rewrite.range.end);
-    if (hasLineBreak(written) || collapse(written) !== rewrite.text) continue;
-    rewrites.push({
+    if (hasLineBreak(written) || collapse(written) !== rewrite.text) {
+      leave(rewrite, "cannot-place");
+      continue;
+    }
+    const edit = {
       range: rewrite.range,
-      edit: {
-        range: rewrite.range,
-        text: rewrite.rewrite,
-        checkId: TEMPLATE_REWRITE_CHECK,
-      },
-    });
+      text: rewrite.rewrite,
+      checkId: TEMPLATE_REWRITE_CHECK,
+    };
+    rewrites.push({ range: rewrite.range, edit });
+    fix(rewrite, [edit]);
     lastRewriteEnd = rewrite.range.end;
   }
 
@@ -137,6 +180,7 @@ export function planPageFixes(
   for (const flag of words) {
     const range = flag.observation.range;
     if (flag.suggestion === undefined || !isUsableRange(range, source.length)) {
+      leave(flag, "cannot-place");
       continue;
     }
     const inside = rewrites.some(
@@ -144,13 +188,29 @@ export function planPageFixes(
     );
     if (inside) {
       absorbed += 1;
+      items.push({
+        subject: flag,
+        status: "inside-rewrite",
+        reason: undefined,
+        edits: [],
+      });
       continue;
     }
-    if (accepted.clashes(range)) continue;
-    if (flag.suggestion === source.slice(range.start, range.end)) continue;
-    accepted.add([
-      { range, text: flag.suggestion, checkId: flag.observation.dimension },
-    ]);
+    if (accepted.clashes(range)) {
+      leave(flag, "overlaps-another-fix");
+      continue;
+    }
+    if (flag.suggestion === source.slice(range.start, range.end)) {
+      leave(flag, "already-written");
+      continue;
+    }
+    const edit = {
+      range,
+      text: flag.suggestion,
+      checkId: flag.observation.dimension,
+    };
+    accepted.add([edit]);
+    fix(flag, [edit]);
     countFixed(flag.observation.dimension);
   }
 
@@ -165,11 +225,21 @@ export function planPageFixes(
         compareText(a.observation.dimension, b.observation.dimension),
     );
   for (const flag of small) {
-    if (!isUsableRange(flag.observation.range, source.length)) continue;
+    if (!isUsableRange(flag.observation.range, source.length)) {
+      leave(flag, "cannot-place");
+      continue;
+    }
     const edits = flagFixEdits(flag, source);
-    if (edits === undefined || edits.length === 0) continue;
-    if (edits.some((edit) => accepted.clashes(edit.range))) continue;
+    if (edits === undefined || edits.length === 0) {
+      leave(flag, "no-automatic-fix");
+      continue;
+    }
+    if (edits.some((edit) => accepted.clashes(edit.range))) {
+      leave(flag, "overlaps-another-fix");
+      continue;
+    }
     accepted.add(edits);
+    fix(flag, edits);
     countFixed(flag.observation.dimension);
   }
 
@@ -178,5 +248,6 @@ export function planPageFixes(
     fixed,
     fixedByCheck,
     left: total - fixed - absorbed,
+    items: inPageOrder(items),
   };
 }

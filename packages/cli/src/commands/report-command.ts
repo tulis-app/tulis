@@ -6,6 +6,7 @@ import {
   renderReportMarkdown,
   type HouseStyleReport,
 } from "@tulis/pena";
+import { elapsedSince, writeJsonText } from "../json-output.js";
 import { reportSummaryMessage } from "../messages.js";
 import { createProgress } from "../progress.js";
 import { openRepo } from "../repo-context.js";
@@ -30,12 +31,10 @@ function endWithOneNewline(text: string): string {
 function renderReport(
   input: CommandInput,
   report: HouseStyleReport,
-  format: ReportFormat,
+  format: Exclude<ReportFormat, "json">,
 ): string {
   const { io, now } = input;
   switch (format) {
-    case "json":
-      return renderReportJson(report, { tulisVersion: readCliVersion() });
     case "markdown":
       return renderReportMarkdown(report, { now: now() });
     case "text": {
@@ -77,8 +76,18 @@ export async function runReportCommand(
     index,
     config: repo.config,
   });
-  io.stdout.write(endWithOneNewline(renderReport(input, report, format)));
-  writeLines(io, warningLines(index, repo.config));
+  const warnings = warningLines(index, repo.config);
+  if (format === "json") {
+    const json = renderReportJson(report, {
+      tulisVersion: readCliVersion(),
+      elapsedMs: elapsedSince(input.startedAt),
+      warnings: [...repo.notes, ...warnings],
+    });
+    writeJsonText(io, json);
+  } else {
+    io.stdout.write(endWithOneNewline(renderReport(input, report, format)));
+  }
+  writeLines(io, warnings);
   // Someone saving the document to a file still sees what happened.
   if (format !== "text") {
     const prodAge = describeCommitAge(report.prod.committedAt, now());

@@ -481,3 +481,49 @@ describe("tulis fix end to end, small fixes", () => {
     expect(await flaggedChecks(repo)).toEqual([]);
   });
 });
+
+describe("tulis fix --format json on a page with a sentence rewrite", () => {
+  it(
+    "lists the word the rewrite covers as inside it, and check agrees",
+    { timeout: 30_000 },
+    async () => {
+      const repo = await repoWithPage(LF_PAGE);
+      const json = await run(repo, ["fix", PAGE, "--format", "json"]);
+      const covered = {
+        checkId: "term.log-in.verb",
+        name: "Wording: Log in (verb)",
+        range: { start: { line: 7, col: 1 }, end: { line: 7, col: 6 } },
+      };
+      expect(JSON.parse(json.stdout)).toMatchObject({
+        fixed: 2,
+        left: 1,
+        insideRewrite: [covered],
+        fixes: [
+          { checkId: "term.log-in.verb" },
+          {
+            checkId: "template.rewrite",
+            name: "Common sentence pattern",
+            edits: [
+              {
+                oldText: "login to the SAP portal to begin",
+                newText: "To begin, log in to the SAP portal.",
+              },
+            ],
+          },
+        ],
+        notFixed: [{ reason: "no-automatic-fix" }],
+      });
+      const check = await run(repo, ["check", PAGE, "--format", "json"]);
+      const flags = firstPage(check.stdout)["flags"] as {
+        checkId: string;
+        fixable: boolean;
+      }[];
+      expect(flags.map((flag) => [flag.checkId, flag.fixable])).toEqual([
+        ["heading.case.h2plus", false],
+        ["term.log-in.verb", true],
+        ["term.log-in.verb", false],
+        ["template.rewrite", true],
+      ]);
+    },
+  );
+});

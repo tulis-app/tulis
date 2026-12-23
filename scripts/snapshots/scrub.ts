@@ -90,7 +90,8 @@ function scrubObject(object: Record<string, unknown>): object {
   const result = {};
   const taken = new Set<string>();
   for (const [key, value] of Object.entries(object)) {
-    if (key === "tulisVersion") {
+    // Both change from run to run, so a snapshot can't hold them.
+    if (key === "tulisVersion" || key === "elapsedMs") {
       continue;
     }
     const outKey = uniqueKey(taken, scrubKey(key));
