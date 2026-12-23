@@ -212,7 +212,8 @@ describe("tulis fix", () => {
     },
   );
 
-  it.each([
+  // Windows doesn't allow a colon in a file name.
+  it.skipIf(process.platform === "win32").each([
     ["true", ": :error::x.txt"],
     ["", "::error::x.txt"],
   ])(
