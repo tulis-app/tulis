@@ -782,3 +782,9 @@ export type {
   CheckStats,
   StatsEvent,
 } from "./stats/stats-model.js";
+export { detectSetup } from "./setup/detect-setup.js";
+export { configFileExists, writeSetup } from "./setup/write-setup.js";
+export { UnclearProdBranchError } from "./setup/setup-model.js";
+export type { DetectedDocTypes, DetectedSetup } from "./setup/setup-model.js";
+export { clearSavedData } from "./cache/clear-saved-data.js";
+export type { ClearedData } from "./cache/clear-saved-data.js";

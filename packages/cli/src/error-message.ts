@@ -3,6 +3,7 @@ import {
   GitSetupError,
   NoProdRefError,
   TeamFileUseError,
+  UnclearProdBranchError,
 } from "@tulis/pena";
 import { CheckFileError } from "./commands/check-result.js";
 import { DiscoverReviewFileError } from "./commands/discover-errors.js";
@@ -18,6 +19,7 @@ import {
   teamFileMessage,
   unexpectedErrorMessage,
 } from "./messages.js";
+import { unclearProdBranchMessage } from "./setup-messages.js";
 import { PLAIN_STYLE, type Style } from "./style.js";
 
 /** The current folder, or a folder given on the command line, is missing or is not a folder. */
@@ -74,6 +76,9 @@ export function errorMessage(
   }
   if (error instanceof TeamFileUseError) {
     return teamFileMessage(error);
+  }
+  if (error instanceof UnclearProdBranchError) {
+    return unclearProdBranchMessage();
   }
   return unexpectedErrorMessage(error);
 }

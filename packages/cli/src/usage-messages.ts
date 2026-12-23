@@ -49,6 +49,8 @@ export function topHelp(style: Style): string {
     ["discover", "<folders>", "Find words spelled more than one way"],
     ["index", "", "Read every doc again"],
     ["stats", "", "Show your Tulis counts"],
+    ["init", "", "Set up Tulis for this repo"],
+    ["clean", "", "Clear the cache (--all clears your stats too)"],
   ];
   const rows = commands.map(([name, rest, description]) =>
     helpRow(name, rest, description, style),

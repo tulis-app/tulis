@@ -8,6 +8,7 @@ import {
 } from "commander";
 import type { CliIo } from "./cli-io.js";
 import { runCheckCommand } from "./commands/check-command.js";
+import { runCleanCommand } from "./commands/clean-command.js";
 import type {
   CheckFormat,
   CheckScopeOption,
@@ -17,6 +18,7 @@ import { runFixCommand } from "./commands/fix-command.js";
 import { runDismissCommand } from "./commands/dismiss-command.js";
 import { runDiscoverCommand } from "./commands/discover-command.js";
 import { runIndexCommand } from "./commands/index-command.js";
+import { runInitCommand } from "./commands/init-command.js";
 import { runStatsCommand } from "./commands/stats-command.js";
 import { runVariantsReviewCommand } from "./commands/variants-review.js";
 import {
@@ -306,6 +308,28 @@ function buildProgram(
       const input = start();
       await guarded(() => runStatsCommand(input));
     });
+
+  program
+    .command("init")
+    .description("Set up Tulis for this repo")
+    .helpOption("-h, --help", "Show this help.")
+    .configureOutput(outputFor(io, "tulis init", {}))
+    .action(async () => {
+      const input = start();
+      await guarded(() => runInitCommand(input));
+    });
+
+  const clean = program
+    .command("clean")
+    .description("Clear the cache")
+    .helpOption("-h, --help", "Show this help.")
+    .configureOutput(outputFor(io, "tulis clean", {}))
+    .addOption(new Option("--all", "clear your stats too"));
+  clean.action(async () => {
+    const input = start();
+    const all = clean.opts<{ all?: boolean }>().all === true;
+    await guarded(() => runCleanCommand(input, all));
+  });
 
   // Left out of help and of the suggestions for a mistyped command.
   program
