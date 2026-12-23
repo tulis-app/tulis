@@ -19,7 +19,7 @@ import {
 } from "./safe-path.js";
 
 const MAX_CHUNK_BYTES = 64 * 1024;
-const RENAME_RETRY_DELAYS_MS: readonly number[] = [50, 100, 200];
+const LOCKED_RETRY_DELAYS_MS: readonly number[] = [50, 100, 200];
 
 /** O_NONBLOCK does not exist on Windows. */
 const optionalConstants: Partial<typeof constants> = constants;
@@ -170,15 +170,16 @@ function delay(ms: number): Promise<void> {
   });
 }
 
-/** Windows can refuse a rename while another program has the file open. */
-async function renameWithRetry(from: string, to: string): Promise<void> {
+/** Windows can refuse to rename or delete a file while another program has it open. */
+export async function retryWhileLocked<T>(
+  action: () => Promise<T>,
+): Promise<T> {
   for (let attempt = 0; ; attempt += 1) {
     try {
-      await rename(from, to);
-      return;
+      return await action();
     } catch (error) {
       const code = errorCode(error);
-      const wait = RENAME_RETRY_DELAYS_MS[attempt];
+      const wait = LOCKED_RETRY_DELAYS_MS[attempt];
       if ((code !== "EPERM" && code !== "EBUSY") || wait === undefined) {
         throw error;
       }
@@ -220,7 +221,7 @@ export async function writeFileAtomic(
     } finally {
       await handle.close();
     }
-    await renameWithRetry(temp, join(folder, name));
+    await retryWhileLocked(() => rename(temp, join(folder, name)));
   } catch (error) {
     await rm(temp, { force: true }).catch(() => undefined);
     throw error;
@@ -237,18 +238,21 @@ export async function removeFolderTree(
   path: RelativePath,
 ): Promise<void> {
   checkRelativePath(path);
-  let current = realRoot;
-  for (const name of path) {
-    current = join(current, name);
-    const state = await checkFolder(current);
-    if (state === null) {
-      return;
+  // The checks repeat on every try: a link may appear during the wait.
+  await retryWhileLocked(async () => {
+    let current = realRoot;
+    for (const name of path) {
+      current = join(current, name);
+      const state = await checkFolder(current);
+      if (state === null) {
+        return;
+      }
+      if (!state) {
+        throw new SafePathError("not-a-real-folder");
+      }
     }
-    if (!state) {
-      throw new SafePathError("not-a-real-folder");
-    }
-  }
-  await rm(current, { recursive: true, force: true });
+    await rm(current, { recursive: true, force: true });
+  });
 }
 
 /**
@@ -266,31 +270,34 @@ export async function removeFile(
   if (fileName === undefined) {
     throw new SafePathError("bad-name");
   }
-  let current = realRoot;
-  for (const name of path.slice(0, -1)) {
-    current = join(current, name);
-    const state = await checkFolder(current);
-    if (state === null) {
-      return false;
+  // The checks repeat on every try: a link may appear during the wait.
+  return retryWhileLocked(async () => {
+    let current = realRoot;
+    for (const name of path.slice(0, -1)) {
+      current = join(current, name);
+      const state = await checkFolder(current);
+      if (state === null) {
+        return false;
+      }
+      if (!state) {
+        throw new SafePathError("not-a-real-folder");
+      }
     }
-    if (!state) {
-      throw new SafePathError("not-a-real-folder");
+    const file = join(current, fileName);
+    try {
+      const info = await lstat(file);
+      if (!info.isFile()) {
+        throw new SafePathError("not-a-file");
+      }
+      await unlink(file);
+      return true;
+    } catch (error) {
+      if (isMissingError(error)) {
+        return false;
+      }
+      throw error;
     }
-  }
-  const file = join(current, fileName);
-  try {
-    const info = await lstat(file);
-    if (!info.isFile()) {
-      throw new SafePathError("not-a-file");
-    }
-    await unlink(file);
-    return true;
-  } catch (error) {
-    if (isMissingError(error)) {
-      return false;
-    }
-    throw error;
-  }
+  });
 }
 
 /**
