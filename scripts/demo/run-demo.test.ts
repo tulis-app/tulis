@@ -72,7 +72,7 @@ describe("runDemo, text format", () => {
     expect(out.stdout.startsWith(`$ tulis check ${DEMO_PAGE_PATH}\n\n`)).toBe(
       true,
     );
-    expect(out.stdout).toContain("Check name: template.rewrite");
+    expect(out.stdout).toContain("  template.rewrite\n");
     expect(out.stdout).toContain(
       "Demo check passed: 2 places flagged, 1 rewrite suggestion, each with counts and examples from the docs.\n",
     );

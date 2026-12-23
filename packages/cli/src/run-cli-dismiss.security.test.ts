@@ -63,9 +63,7 @@ describe("tulis dismiss: hostile names", () => {
         expect(await runCli(["dismiss", "--", name], run.io)).toBe(2);
         expect(run.stdout()).toBe("");
         expect(hasControl(run.stderr(), true)).toBe(false);
-        expect(
-          run.stderr().startsWith("Tulis doesn't know a check named"),
-        ).toBe(true);
+        expect(run.stderr().startsWith("No check named")).toBe(true);
       }
       expect(existsSync(join(repo.dir, ".tulis", "decisions"))).toBe(false);
     },
@@ -83,7 +81,7 @@ describe("tulis dismiss: hostile names", () => {
         const after = capture(repo.dir, { env });
         expect(await runCli(["dismiss", "--", name], after.io)).toBe(2);
         expect(after.stderr()).toBe(
-          `Tulis doesn't know a check named "${name}". Copy the name from the "Check name:" line of a flag in tulis check.\n`,
+          `No check named "${name}". Copy the name from a flag in tulis check.\n`,
         );
       }
       expect(existsSync(join(repo.dir, ".tulis", "decisions"))).toBe(false);

@@ -19,12 +19,7 @@ import {
 } from "@tulis/pena";
 import { MissingFolderError } from "../error-message.js";
 import {
-  discoverFoundMessage,
-  discoverNextMessage,
-  discoverNotFoundMessage,
-  discoverSavedMessage,
-  discoverTookMessage,
-  repoReadMessage,
+  discoverSummaryLines,
   repoTruncatedMessage,
   reviewFileProblemLine,
   reviewFileProblemsMessage,
@@ -32,7 +27,8 @@ import {
 } from "../messages.js";
 import { createProgress } from "../progress.js";
 import { openRepoIn, type RepoContext } from "../repo-context.js";
-import { writeLines, type CommandInput } from "./command-input.js";
+import { styleFor } from "../style.js";
+import { printLines, writeLines, type CommandInput } from "./command-input.js";
 import { DiscoverReviewFileError } from "./discover-errors.js";
 
 /** Worker threads for reading one repo's docs. */
@@ -139,7 +135,7 @@ async function openRepos(
 async function collectRepo(
   input: CommandInput,
   repo: OpenedRepo,
-): Promise<CollectedRepo> {
+): Promise<{ collected: CollectedRepo; skipped: number }> {
   const progress = createProgress(input.io.stderr);
   let collected: CollectedRepo;
   try {
@@ -160,10 +156,9 @@ async function collectRepo(
     skipped += count;
   }
   writeLines(input.io, [
-    repoReadMessage(repo.name, collected.docsCounted, skipped),
     collected.truncated ? repoTruncatedMessage(repo.name) : undefined,
   ]);
-  return collected;
+  return { collected, skipped };
 }
 
 /** Every example ref the candidates hold for one repo. */
@@ -200,7 +195,7 @@ export async function runDiscoverCommand(
   input: CommandInput,
   options: DiscoverOptions,
 ): Promise<number> {
-  const { io, now, startedAt } = input;
+  const { io, now } = input;
   if (io.cwd === "") {
     throw new MissingFolderError();
   }
@@ -212,10 +207,11 @@ export async function runDiscoverCommand(
   }
 
   const repos = await openRepos(input, options.folders);
-  const collected: CollectedRepo[] = [];
+  const results = [];
   for (const repo of repos) {
-    collected.push(await collectRepo(input, repo));
+    results.push(await collectRepo(input, repo));
   }
+  const collected = results.map((result) => result.collected);
 
   const candidates = findCandidates(collected);
   const exampleLines = new Map<string, Map<string, string>>();
@@ -250,17 +246,21 @@ export async function runDiscoverCommand(
   const undecided = carried.review.candidates.some(
     (candidate) => !candidate.notFound && candidate.decision === undefined,
   );
-  const lines = [
-    discoverFoundMessage(candidates.length, repos.length),
-    discoverSavedMessage(options.out, carried.kept),
-    carried.notFound > 0
-      ? discoverNotFoundMessage(carried.notFound)
-      : undefined,
-    undecided ? discoverNextMessage() : undefined,
-    discoverTookMessage(performance.now() - startedAt),
-  ];
-  for (const line of lines) {
-    if (line !== undefined) io.stdout.write(`${line}\n`);
-  }
+  const summary = discoverSummaryLines(
+    {
+      groups: candidates.length,
+      repos: results.map(({ collected: repo, skipped }) => ({
+        name: repo.repo,
+        docs: repo.docsCounted,
+        skipped,
+      })),
+      path: options.out,
+      kept: carried.kept,
+      notFound: carried.notFound,
+      undecided,
+    },
+    styleFor(io.stdout, io.env),
+  );
+  printLines(io, summary);
   return 0;
 }

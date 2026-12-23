@@ -49,63 +49,50 @@ function word(
   values: readonly (readonly [string, number])[],
   extra: { readonly docType?: string; readonly teamChoice?: string } = {},
 ): string {
-  return githubCheckMessage(
-    TERM,
-    "login",
-    "log in",
-    verdict(TERM, values, extra),
-  );
+  return githubCheckMessage(TERM, "log in", verdict(TERM, values, extra));
 }
 
 describe("githubCheckMessage", () => {
-  it("counts the docs for the house style, then for this page", () => {
+  it("gives the house style and how many docs follow it", () => {
     expect(
       word([
         ["log in", 34],
         ["login", 6],
       ]),
-    ).toBe('34 docs write "log in", 6 write "login"');
-    expect(
-      word([
-        ["log in", 1],
-        ["login", 1],
-      ]),
-    ).toBe('1 doc writes "log in", 1 writes "login"');
+    ).toBe('House style: "log in" (34 of 40 docs)');
+    expect(word([["log in", 1]])).toBe('House style: "log in" (1 of 1 doc)');
   });
 
-  it("says what this page writes when no doc writes it", () => {
-    expect(word([["log in", 34]])).toBe(
-      '34 docs write "log in". This page writes "login"',
-    );
+  it("counts none when no doc writes the house style", () => {
+    expect(word([["login", 6]])).toBe('House style: "log in" (0 of 6 docs)');
   });
 
   it("names the doc type the counts came from", () => {
     expect(word([["log in", 34]], { docType: "guide" })).toBe(
-      '34 "guide" docs write "log in". This page writes "login"',
+      'House style: "log in" (34 of 34 "guide" docs)',
     );
     expect(word([["log in", 1]], { docType: "guide" })).toBe(
-      '1 "guide" doc writes "log in". This page writes "login"',
+      'House style: "log in" (1 of 1 "guide" doc)',
     );
   });
 
   it("says the team chose the term", () => {
     expect(word([["login", 6]], { teamChoice: "log in" })).toBe(
-      'Your team chose "log in". This page writes "login"',
+      'House style: "log in" (chosen by your team)',
     );
   });
 
-  it("says use for other checks, with their plain values", () => {
-    const say = (values: readonly (readonly [string, number])[]): string =>
-      githubCheckMessage(CASE, "title", "sentence", verdict(CASE, values));
+  it("gives other checks their plain values", () => {
     expect(
-      say([
-        ["sentence", 34],
-        ["title", 6],
-      ]),
-    ).toBe("34 docs use Sentence case, 6 use Title case");
-    expect(say([["sentence", 1]])).toBe(
-      "1 doc uses Sentence case. This page uses Title case",
-    );
+      githubCheckMessage(
+        CASE,
+        "sentence",
+        verdict(CASE, [
+          ["sentence", 34],
+          ["title", 6],
+        ]),
+      ),
+    ).toBe("House style: Sentence case (34 of 40 docs)");
   });
 
   it("keeps doc text safe", () => {
@@ -113,45 +100,52 @@ describe("githubCheckMessage", () => {
     const message = githubCheckMessage(
       TERM,
       hostile,
-      hostile,
       verdict(TERM, [[hostile, 2]], { docType: hostile }),
     );
-    expect(message).toContain('"a??b"');
-    expect(message).not.toContain("\n");
+    expect(message).toBe('House style: "a??b" (2 of 2 "a??b" docs)');
   });
 });
 
 describe("the other note wording", () => {
   it("gives the suggested sentence and its docs", () => {
     expect(githubRewriteMessage("To begin, log in.", 12)).toBe(
-      '12 of your docs write this kind of sentence this way: "To begin, log in."',
+      "House style: To begin, log in. (12 docs)",
     );
-    expect(githubRewriteMessage("a\nb", 1)).toBe(
-      '1 of your docs writes this kind of sentence this way: "a?b"',
-    );
+    expect(githubRewriteMessage("a\nb", 1)).toBe("House style: a?b (1 doc)");
   });
 
   it("gives a long suggested sentence in full", () => {
     const sentence = "word ".repeat(50).trim();
-    expect(githubRewriteMessage(sentence, 2)).toContain(`"${sentence}"`);
+    expect(githubRewriteMessage(sentence, 2)).toBe(
+      `House style: ${sentence} (2 docs)`,
+    );
   });
 
-  it("titles a note with the check name, made safe", () => {
-    expect(githubTitleMessage(TERM)).toBe("Tulis term.sign-in");
-    expect(githubTitleMessage(`a${String.fromCodePoint(0x1b)}b`)).toBe(
-      "Tulis a?b",
+  it("titles a note with the check name and ID, made safe", () => {
+    expect(githubTitleMessage(TERM)).toBe(
+      "Tulis: Wording: Sign in (term.sign-in)",
+    );
+    expect(githubTitleMessage("template.rewrite")).toBe(
+      "Tulis: Common sentence pattern (template.rewrite)",
+    );
+    expect(githubTitleMessage(`term.${String.fromCodePoint(0x1b)}b`)).toBe(
+      "Tulis: Wording: ?b (term.?b)",
     );
   });
 
   it("adds GitHub's limit to the summary only when over it", () => {
-    expect(githubSummaryMessage(2, 3, 0, false)).toBe(
-      "Tulis checked 2 pages and found 3 places that differ from your house style.",
+    const counts = { checked: 1, notChecked: 0, strong: 8, hints: 2 };
+    expect(githubSummaryMessage(counts, false)).toBe(
+      "1 page: 1 checked, 10 flags (8 strong, 2 hints)",
     );
-    expect(githubSummaryMessage(1, 11, 1, true)).toBe(
-      "Tulis checked 1 page and found 11 places that differ from your house style. 1 page wasn't checked. GitHub may show only the first 10 of each kind on the pull request.",
+    expect(githubSummaryMessage(counts, true)).toBe(
+      "1 page: 1 checked, 10 flags (8 strong, 2 hints). GitHub may show only the first 10 of each kind on the pull request.",
     );
-    expect(githubSummaryMessage(0, 0, 2, false)).toBe(
-      "Tulis checked no pages. 2 pages weren't checked.",
-    );
+    expect(
+      githubSummaryMessage(
+        { checked: 0, notChecked: 2, strong: 0, hints: 0 },
+        false,
+      ),
+    ).toBe("2 pages: 0 checked, 2 not checked, no flags");
   });
 });

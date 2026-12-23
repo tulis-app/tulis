@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from "node:util";
 import {
   existsSync,
   mkdtempSync,
@@ -113,12 +114,12 @@ describe("tulis check: flags", () => {
 
     const text = capture(repo.dir);
     expect(await runCli(["check", GUIDE], text.io)).toBe(0);
-    expect(text.stdout()).toContain("Line 9:");
-    expect(text.stdout()).toContain('You wrote:    "login"');
-    expect(text.stdout()).toContain('House style:  "log in"');
-    expect(text.stdout()).toContain("Used in 7 of the 7");
+    expect(text.stdout()).toContain("  Line 9 ");
+    expect(text.stdout()).toContain('You wrote    "login"');
+    expect(text.stdout()).toContain('House style  "log in"');
+    expect(text.stdout()).toContain("Used in      7 of 7");
     expect(text.stdout()).toContain(
-      'docs/guides/guide-2.md, line 5: "You log in first."',
+      'docs/guides/guide-2.md:5  "You log in first."',
     );
 
     const json = capture(repo.dir);
@@ -151,9 +152,9 @@ describe("tulis check: flags", () => {
     const example = text
       .stdout()
       .split("\n")
-      .find((line) => line.includes("guide-0.md, line 3:"));
+      .find((line) => line.includes("guide-0.md:3  "));
     expect(example).toBeDefined();
-    expect(example).toContain('line 3: "...');
+    expect(example).toContain(':3  "...');
     expect(example).toContain("log in");
   });
 
@@ -184,10 +185,10 @@ describe("tulis check: flags", () => {
     });
     const run = capture(repo.dir);
     expect(await runCli(["check", "docs/guides/fresh.md"], run.io)).toBe(0);
-    expect(run.stdout()).toContain("This is a new page");
-    expect(run.stdout()).toContain("found 2 places");
-    expect(run.stdout()).toContain("Line 5:");
-    expect(run.stdout()).toContain("Line 7:");
+    expect(run.stdout()).toContain("New page, every line checked.");
+    expect(run.stdout()).toContain("2 flags: ");
+    expect(run.stdout()).toContain("  Line 5 ");
+    expect(run.stdout()).toContain("  Line 7 ");
   });
 
   it("checks the whole page and warns when the branch has no merge base", async () => {
@@ -197,9 +198,9 @@ describe("tulis check: flags", () => {
 
     const text = capture(repo.dir);
     expect(await runCli(["check", GUIDE], text.io)).toBe(0);
-    expect(text.stdout()).toContain("looked at the whole page");
-    expect(text.stdout()).toContain("Line 7:");
-    expect(text.stderr()).toContain("find where your branch split off");
+    expect(text.stdout()).toContain("Whole page checked.");
+    expect(text.stdout()).toContain("  Line 7 ");
+    expect(text.stderr()).toContain("find where your branch left main");
 
     const json = capture(repo.dir);
     expect(await runCli(["check", GUIDE, "--format", "json"], json.io)).toBe(0);
@@ -208,7 +209,7 @@ describe("tulis check: flags", () => {
     expect(parsed["linesChecked"]).toBe("whole-page");
     expect(parsed["wholePageReason"]).toBe("no-merge-base");
     expect(JSON.stringify(parsed["warnings"])).toContain(
-      "find where your branch split off",
+      "find where your branch left main",
     );
   });
 
@@ -220,7 +221,7 @@ describe("tulis check: flags", () => {
     const run = capture(repo.dir);
     expect(await runCli(["check", GUIDE], run.io)).toBe(0);
     expect(run.stderr()).toContain(
-      "Line 7: tulis-ignore-end has no tulis-ignore-start before it",
+      "Line 7: tulis-ignore-end has no start, no effect.",
     );
   });
 
@@ -232,7 +233,71 @@ describe("tulis check: flags", () => {
     const run = capture(repo.dir);
     expect(await runCli(["check", GUIDE], run.io)).toBe(0);
     expect(run.stderr()).toContain(".tulis/decisions/bad.yaml line 2:");
-    expect(run.stdout()).toContain("Line 9:");
+    expect(run.stdout()).toContain("  Line 9 ");
+  });
+});
+
+const ESC = String.fromCodePoint(0x1b);
+
+/** Runs check on a repo with one flag and one warning, on the given streams. */
+async function checkOnStreams(
+  repo: TestRepo,
+  terminals: { readonly stdout: boolean; readonly stderr: boolean },
+): Promise<{ stdout: string; stderr: string }> {
+  const run = capture(repo.dir);
+  const written = { stdout: "", stderr: "" };
+  const stream = (name: "stdout" | "stderr") => ({
+    isTTY: terminals[name],
+    write: (text: string) => {
+      // The progress line is not part of what is being looked at.
+      if (!text.startsWith("\r")) {
+        written[name] += text;
+      }
+    },
+  });
+  const io = {
+    ...run.io,
+    env: {
+      ...process.env,
+      // Each of these would turn colour off, whatever machine runs the test.
+      NO_COLOR: undefined,
+      CI: undefined,
+      GITHUB_ACTIONS: undefined,
+      TERM: undefined,
+    },
+    stdout: stream("stdout"),
+    stderr: stream("stderr"),
+  };
+  expect(await runCli(["check", GUIDE], io)).toBe(0);
+  return written;
+}
+
+describe("tulis check: colour", () => {
+  it("dims warnings after an empty line and judges each stream alone", async () => {
+    const repo = await checkRepo({
+      ".tulis/decisions/bad.yaml": "version: [\n",
+    });
+    await commitEdit(repo, { [GUIDE]: editedGuide() });
+    // Fills the cache, so later runs print the same warnings.
+    await checkOnStreams(repo, { stdout: false, stderr: false });
+
+    const plain = await checkOnStreams(repo, { stdout: false, stderr: false });
+    expect(plain.stdout).not.toContain(ESC);
+    expect(plain.stderr).not.toContain(ESC);
+    const [blank, warning] = plain.stderr.split("\n");
+    expect(blank).toBe("");
+    expect(warning).toContain(".tulis/decisions/bad.yaml line 2:");
+
+    const errors = await checkOnStreams(repo, { stdout: false, stderr: true });
+    expect(errors.stdout).toBe(plain.stdout);
+    expect(errors.stderr).toContain(`\n${ESC}[2m${String(warning)}`);
+
+    const output = await checkOnStreams(repo, { stdout: true, stderr: false });
+    expect(output.stderr).toBe(plain.stderr);
+    expect(output.stdout.startsWith(`${ESC}[1m${GUIDE}${ESC}[22m\n`)).toBe(
+      true,
+    );
+    expect(stripVTControlCharacters(output.stdout)).toBe(plain.stdout);
   });
 });
 
@@ -244,15 +309,15 @@ describe("tulis check: warnings", () => {
     // read the example docs.
     const first = capture(repo.dir);
     expect(await runCli(["check", GUIDE], first.io)).toBe(0);
-    expect(first.stderr()).not.toContain("from its cache");
+    expect(first.stderr()).not.toContain("from the cache");
     const blobs = join(repo.dir, ".git", "tulis", "cache", "blobs");
     expect(readdirSync(blobs).length).toBeGreaterThan(0);
     rmSync(blobs, { recursive: true, force: true });
 
     const run = capture(repo.dir);
     expect(await runCli(["check", GUIDE], run.io)).toBe(0);
-    expect(run.stderr()).toContain("from its cache");
-    expect(run.stdout()).toContain("Line 9:");
+    expect(run.stderr()).toContain("from the cache");
+    expect(run.stdout()).toContain("  Line 9 ");
   });
 });
 
@@ -268,8 +333,8 @@ describe("tulis check: pages that are not checked", () => {
       "docs/guides/big.md": `# Big\n\n${"word ".repeat(400)}\n`,
     });
     const expected: Record<string, string> = {
-      "notes.txt": "only checks Markdown pages",
-      "docs/skip/page.md": "docs/skip/page.md isn't part of your docs set",
+      "notes.txt": "Not checked: not a Markdown page.",
+      "docs/skip/page.md": "Not checked: outside your docs set",
       "docs/guides/big.md": "1 KB",
     };
     for (const [file, line] of Object.entries(expected)) {
@@ -285,7 +350,7 @@ describe("tulis check: usage errors", () => {
     const repo = await checkRepo();
     const missing = capture(repo.dir);
     expect(await runCli(["check", "docs/nope.md"], missing.io)).toBe(2);
-    expect(missing.stderr()).toContain("Tulis can't find docs/nope.md.");
+    expect(missing.stderr()).toContain("Can't find docs/nope.md.");
     expect(missing.stdout()).toBe("");
 
     const folder = capture(repo.dir);
@@ -295,9 +360,7 @@ describe("tulis check: usage errors", () => {
 
     const scope = capture(repo.dir);
     expect(await runCli(["check", GUIDE, "--scope", "nope"], scope.io)).toBe(2);
-    expect(scope.stderr()).toContain(
-      `"nope" isn't a choice for --scope. Use changed or file.`,
-    );
+    expect(scope.stderr()).toContain(`--scope is changed or file, not "nope".`);
     expect(scope.stdout()).toBe("");
   });
 
@@ -305,7 +368,7 @@ describe("tulis check: usage errors", () => {
     const run = capture(tmpdir());
     expect(await runCli(["check"], run.io)).toBe(2);
     expect(run.stderr()).toContain(
-      "Tell Tulis which page to check, for example: tulis check docs/index.md",
+      "Which page? For example: tulis check docs/index.md",
     );
     expect(run.stdout()).toBe("");
   });
@@ -328,8 +391,8 @@ describe("tulis check: where it runs from", () => {
     await commitEdit(repo, { [GUIDE]: editedGuide() });
     const run = capture(join(repo.dir, "docs", "guides"));
     expect(await runCli(["check", "guide-1.md"], run.io)).toBe(0);
-    expect(run.stdout()).toContain("Tulis checked docs/guides/guide-1.md");
-    expect(run.stdout()).toContain("Line 9:");
+    expect(run.stdout()).toContain("docs/guides/guide-1.md\n");
+    expect(run.stdout()).toContain("  Line 9 ");
   });
 
   it.skipIf(!isCaseInsensitive)(
@@ -417,16 +480,14 @@ describe("tulis check: sentence rewrites", () => {
     expect(await runCli(["check", REWRITE_PAGE], text.io)).toBe(0);
     const out = text.stdout();
     expect(out).toContain("Common sentence pattern");
-    expect(out).toContain("   You wrote:    login to the SAP portal to begin");
+    expect(out).toContain("    You wrote    login to the SAP portal to begin");
     expect(out).toContain(
-      "   Suggestion:   To begin, log in to the SAP portal.",
+      "    Suggestion   To begin, log in to the SAP portal.",
     );
-    expect(out).toContain(
-      "   Why:          8 of your docs write this kind of sentence this way.",
-    );
-    expect(out).toContain("   Examples from your docs:");
+    expect(out).toContain("    Used in      8 docs\n");
+    expect(out).toContain("    Examples     ");
     expect(out).toContain('"To begin, log in to the SAP portal."');
-    expect(out).toContain("   Check name: template.rewrite");
+    expect(out).toContain("  template.rewrite\n");
     expect(out.indexOf("Wording: Log in")).toBeLessThan(
       out.indexOf("Common sentence pattern"),
     );

@@ -15,7 +15,8 @@ import {
 import { localDay } from "../local-day.js";
 import { recordUsage } from "../record-usage.js";
 import { openRepo } from "../repo-context.js";
-import { writeLines, type CommandInput } from "./command-input.js";
+import { styleFor } from "../style.js";
+import { printLines, writeLines, type CommandInput } from "./command-input.js";
 
 const FAILED_EXIT_CODE = 2;
 
@@ -60,9 +61,15 @@ export async function runDismissCommand(
     case "saved": {
       const after = await loadDecisions(repo.root);
       const total = sumDismissals(after.writers).get(name) ?? 0;
-      for (const line of dismissSavedMessages(name, total, outcome.fileName)) {
-        io.stdout.write(`${line}\n`);
-      }
+      printLines(
+        io,
+        dismissSavedMessages(
+          name,
+          total,
+          outcome.fileName,
+          styleFor(io.stdout, io.env),
+        ),
+      );
       await recordUsage(input, repo, { kind: "dismiss", check: name });
       return 0;
     }

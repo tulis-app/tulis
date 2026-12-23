@@ -78,9 +78,10 @@ describe("tulis dismiss", () => {
       expect(first.code).toBe(0);
       expect(first.run.stdout()).toBe(
         [
-          'Tulis saved your dismissal of "Wording: Sign in" (term.sign-in).',
-          "Your team has dismissed it 1 time, so its flags show as less sure. At 5, Tulis stops showing them.",
-          "Saved in .tulis/decisions/ada-writer.yaml. Commit that file to share it with your team.",
+          "Dismissed Wording: Sign in (term.sign-in)",
+          "",
+          "  Team total  1. At 5, these flags are hidden.",
+          "  Saved in    .tulis/decisions/ada-writer.yaml. Commit it to share.",
           "",
         ].join("\n"),
       );
@@ -94,10 +95,10 @@ describe("tulis dismiss", () => {
       const second = await dismiss(repo, [SIGN_IN]);
       expect(second.code).toBe(0);
       expect(second.run.stdout()).toContain(
-        "Your team has dismissed it 2 times, so its flags show as less sure.",
+        "  Team total  2. At 5, these flags are hidden.\n",
       );
       expect(second.run.stdout()).toContain(
-        "Saved in .tulis/decisions/ben-writer.yaml.",
+        "  Saved in    .tulis/decisions/ben-writer.yaml.",
       );
 
       repo.writeFile(
@@ -108,8 +109,8 @@ describe("tulis dismiss", () => {
       expect(await runCli(["check", PAGE, "--scope", "file"], shown.io)).toBe(
         0,
       );
-      expect(shown.stdout()).toContain("Check name: term.sign-in");
-      expect(shown.stdout()).toContain("Your team dismissed this 2 times.");
+      expect(shown.stdout()).toContain("  term.sign-in\n");
+      expect(shown.stdout()).toContain("    Dismissed    2 times\n");
 
       // Three more, 5 in all.
       let last = second;
@@ -117,16 +118,16 @@ describe("tulis dismiss", () => {
         last = await dismiss(repo, [SIGN_IN]);
         expect(last.code).toBe(0);
       }
-      expect(last.run.stdout().split("\n")[1]).toBe(
-        "Your team has dismissed it 5 times, so Tulis no longer shows these flags.",
+      expect(last.run.stdout().split("\n")[2]).toBe(
+        "  Team total  5. These flags are now hidden.",
       );
 
       const hidden = capture(repo.dir);
       expect(await runCli(["check", PAGE, "--scope", "file"], hidden.io)).toBe(
         0,
       );
-      expect(hidden.stdout()).not.toContain("Check name: term.sign-in");
-      expect(hidden.stdout()).toContain("nothing that differs");
+      expect(hidden.stdout()).not.toContain("term.sign-in");
+      expect(hidden.stdout()).toContain("No flags.");
     },
   );
 
@@ -171,7 +172,7 @@ describe("tulis dismiss", () => {
       expect(code).toBe(2);
       expect(run.stdout()).toBe("");
       expect(run.stderr()).toBe(
-        `Tulis couldn't save this dismissal because your git user name isn't set. Set it with git config --global user.name "Your Name" and dismiss again.\n`,
+        `Not saved: your git user name isn't set. Run git config --global user.name "Your Name".\n`,
       );
       expect(existsSync(join(repo.dir, ".tulis", "decisions"))).toBe(false);
     },
@@ -193,7 +194,7 @@ describe("tulis dismiss", () => {
         expect(code).toBe(2);
         expect(run.stdout()).toBe("");
         expect(run.stderr()).toBe(
-          `Tulis doesn't know a check named "${name}". Copy the name from the "Check name:" line of a flag in tulis check.\n`,
+          `No check named "${name}". Copy the name from a flag in tulis check.\n`,
         );
       }
       expect(existsSync(join(repo.dir, ".tulis", "decisions"))).toBe(false);
@@ -245,7 +246,7 @@ describe("tulis dismiss", () => {
       const lines = run.stderr().split("\n");
       expect(lines[0]).toContain(".tulis/decisions/ada.yaml");
       expect(run.stderr().trimEnd().split("\n").pop()).toBe(
-        "Tulis can't save to .tulis/decisions/ada.yaml because the file has problems (listed above). Fix them and dismiss again.",
+        "Not saved: fix the problems above in .tulis/decisions/ada.yaml first.",
       );
       expect(readFileSync(decisionsPath(repo, "ada.yaml"), "utf8")).toBe(bad);
     },
@@ -259,7 +260,7 @@ describe("tulis dismiss", () => {
       const none = await dismiss(repo, []);
       expect(none.code).toBe(2);
       expect(none.run.stderr()).toBe(
-        "Tell Tulis which check to dismiss, for example: tulis dismiss term.sign-in\n",
+        "Which check? Copy the name from a flag in tulis check.\n",
       );
       const many = await dismiss(repo, ["a.b", "c.d"]);
       expect(many.code).toBe(2);
@@ -274,12 +275,12 @@ describe("tulis dismiss", () => {
     const run = capture(tmpdir());
     expect(await runCli(["--help"], run.io)).toBe(0);
     expect(run.stdout().replace(/\s+/g, " ")).toContain(
-      "dismiss <check name> Stop showing a check you disagree with as often",
+      "dismiss <check> Say a check is wrong for your docs",
     );
     const sub = capture(tmpdir());
     expect(await runCli(["dismiss", "--help"], sub.io)).toBe(0);
-    expect(sub.stdout().replace(/\s+/g, " ")).toContain(
-      "Usage: tulis dismiss [options] <check name>",
+    expect(sub.stdout()).toBe(
+      "tulis dismiss <check>\n\nSay a check is wrong for your docs. 5 dismissals hide it\n",
     );
   });
 });

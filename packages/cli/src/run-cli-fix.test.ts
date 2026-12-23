@@ -38,11 +38,6 @@ const FIXED_PAGE = [
   "",
 ].join("\n");
 
-/** The page's text with the elapsed time and commit hidden, so tests can compare whole outputs. */
-function withoutTook(out: string): string {
-  return out.replace(/Took [0-9.]+ s \(commit [0-9a-f]+\)\./, "TOOK");
-}
-
 function checkFlagIds(stdout: string): string[] {
   const flags = firstPage(stdout)["flags"];
   if (!Array.isArray(flags)) return [];
@@ -62,28 +57,20 @@ describe("tulis fix", () => {
       const before = readFileSync(join(repo.dir, FIX_PAGE), "utf8");
       const run = capture(repo.dir);
       expect(await runCli(["fix", FIX_PAGE], run.io)).toBe(0);
-      expect(withoutTook(run.stdout())).toBe(
+      expect(run.stdout()).toBe(
         [
-          `Tulis can fix 2 places in ${FIX_PAGE}.`,
+          FIX_PAGE,
+          "2 fixes, not saved yet",
           "",
-          `--- ${FIX_PAGE}`,
-          `+++ ${FIX_PAGE} (fixed)`,
-          "@@ line 5 @@",
-          "-You login first.",
-          "+You log in first.",
-          "@@ line 7 @@",
-          "-Then login again.",
-          "+Then log in again.",
+          "  Line 5    - You login first.",
+          "            + You log in first.",
+          "  Line 7    - Then login again.",
+          "            + Then log in again.",
           "",
-          "Nothing has changed yet. To make these changes, run:",
-          `  tulis fix ${FIX_PAGE} --write`,
-          `1 other place needs a person: run tulis check ${FIX_PAGE} to see it.`,
-          "TOOK",
+          `  Save them     tulis fix ${FIX_PAGE} --write`,
+          `  See the rest  tulis check ${FIX_PAGE}  (1 flag needs a person)`,
           "",
         ].join("\n"),
-      );
-      expect(run.stdout()).toMatch(
-        /Took [0-9.]+ s \(commit [0-9a-f]{7}\)\.\n$/,
       );
       expect(readFileSync(join(repo.dir, FIX_PAGE), "utf8")).toBe(before);
     },
@@ -96,11 +83,10 @@ describe("tulis fix", () => {
       const repo = await fixRepo();
       const run = capture(repo.dir);
       expect(await runCli(["fix", FIX_PAGE, "--write"], run.io)).toBe(0);
-      expect(withoutTook(run.stdout())).toBe(
+      expect(run.stdout()).toBe(
         [
-          `Tulis fixed 2 places in ${FIX_PAGE}.`,
-          `1 other place needs a person: run tulis check ${FIX_PAGE} to see it.`,
-          "TOOK",
+          FIX_PAGE,
+          `2 fixes saved. 1 flag needs a person: tulis check ${FIX_PAGE}`,
           "",
         ].join("\n"),
       );
@@ -129,9 +115,7 @@ describe("tulis fix", () => {
     ]) {
       const run = capture(repo.dir);
       expect(await runCli(args, run.io)).toBe(0);
-      expect(withoutTook(run.stdout())).toBe(
-        `Tulis found nothing to fix in ${page}.\nTOOK\n`,
-      );
+      expect(run.stdout()).toBe(`${page}\nNothing to fix.\n`);
     }
     expect(readFileSync(join(repo.dir, page), "utf8")).toBe(
       checkPageText("log in", []),
@@ -154,13 +138,8 @@ describe("tulis fix", () => {
       });
       const run = capture(repo.dir);
       expect(await runCli(["fix", page], run.io)).toBe(0);
-      expect(withoutTook(run.stdout())).toBe(
-        [
-          `Tulis found nothing to fix in ${page}.`,
-          `1 other place needs a person: run tulis check ${page} to see it.`,
-          "TOOK",
-          "",
-        ].join("\n"),
+      expect(run.stdout()).toBe(
+        `${page}\nNothing to fix. 1 flag needs a person: tulis check ${page}\n`,
       );
     },
   );
@@ -187,19 +166,19 @@ describe("tulis fix", () => {
 
       const changed = capture(repo.dir);
       expect(await runCli(["fix", guide], changed.io)).toBe(0);
-      expect(changed.stdout()).toContain("Tulis can fix 1 place in");
+      expect(changed.stdout()).toContain("1 fix, not saved yet");
       expect(changed.stdout()).not.toContain("Old drift");
       expect(changed.stdout()).toContain(
-        "  tulis fix docs/guides/guide-1.md --write\n",
+        "  Save them  tulis fix docs/guides/guide-1.md --write\n",
       );
 
       const whole = capture(repo.dir);
       expect(await runCli(["fix", guide, "--scope", "file"], whole.io)).toBe(0);
-      expect(whole.stdout()).toContain("Tulis can fix 2 places in");
-      expect(whole.stdout()).toContain("-Old drift: please login again.");
-      expect(whole.stdout()).toContain("+Old drift: please log in again.");
+      expect(whole.stdout()).toContain("2 fixes, not saved yet");
+      expect(whole.stdout()).toContain("- Old drift: please login again.");
+      expect(whole.stdout()).toContain("+ Old drift: please log in again.");
       expect(whole.stdout()).toContain(
-        "  tulis fix docs/guides/guide-1.md --scope file --write\n",
+        "  Save them  tulis fix docs/guides/guide-1.md --scope file --write\n",
       );
     },
   );
@@ -213,9 +192,74 @@ describe("tulis fix", () => {
       const run = capture(repo.dir);
       expect(await runCli(["fix", "notes.txt"], run.io)).toBe(0);
       expect(run.stdout()).toBe(
-        "Tulis only checks Markdown pages (.md and .mdx files), so it didn't check notes.txt.\n",
+        "notes.txt\nNot checked: not a Markdown page.\n",
       );
       expect(readFileSync(join(repo.dir, "notes.txt"), "utf8")).toBe("login\n");
+    },
+  );
+
+  it(
+    "makes the path of a page it did not check safe",
+    { timeout: 30_000 },
+    async () => {
+      // Turns the text after it around, so a name can look like another one.
+      const override = String.fromCodePoint(0x202e);
+      const repo = await repoForCheck({ [`a${override}b.txt`]: "login\n" });
+      repos.push(repo);
+      const run = capture(repo.dir);
+      expect(await runCli(["fix", `a${override}b.txt`], run.io)).toBe(0);
+      expect(run.stdout()).toBe("a?b.txt\nNot checked: not a Markdown page.\n");
+    },
+  );
+
+  // Windows doesn't allow a colon in a file name.
+  it.skipIf(process.platform === "win32").each([
+    ["true", ": :error::x.txt"],
+    ["", "::error::x.txt"],
+  ])(
+    "keeps the path of a page it did not check from reading as a command, GITHUB_ACTIONS: %j",
+    { timeout: 30_000 },
+    async (actions, shown) => {
+      const page = "::error::x.txt";
+      const repo = await repoForCheck({ [page]: "login\n" });
+      repos.push(repo);
+      const env = { ...process.env, GITHUB_ACTIONS: actions };
+      const run = capture(repo.dir, { env });
+      expect(await runCli(["fix", page], run.io)).toBe(0);
+      expect(run.stdout()).toBe(
+        `${shown}\nNot checked: not a Markdown page.\n`,
+      );
+    },
+  );
+
+  it(
+    "bolds the path of a page it did not check, on a terminal",
+    { timeout: 30_000 },
+    async () => {
+      const repo = await repoForCheck({ "notes.txt": "login\n" });
+      repos.push(repo);
+      const run = capture(repo.dir);
+      let written = "";
+      const stdout = {
+        isTTY: true,
+        write: (text: string) => {
+          written += text;
+        },
+      };
+      const env = {
+        ...process.env,
+        // Each of these would turn colour off, whatever machine runs the test.
+        NO_COLOR: undefined,
+        CI: undefined,
+        GITHUB_ACTIONS: undefined,
+        TERM: undefined,
+      };
+      const io = { ...run.io, env, stdout };
+      expect(await runCli(["fix", "notes.txt"], io)).toBe(0);
+      const esc = String.fromCodePoint(0x1b);
+      expect(written).toBe(
+        `${esc}[1mnotes.txt${esc}[22m\nNot checked: not a Markdown page.\n`,
+      );
     },
   );
 
@@ -239,9 +283,9 @@ describe("tulis fix", () => {
       expect(await runCli(["fix", page], run.io)).toBe(0);
       expect(run.stderr()).toContain(".tulis/decisions/bad.yaml line 2:");
       expect(run.stderr()).toContain(
-        "Line 7: tulis-ignore-end has no tulis-ignore-start before it",
+        "Line 7: tulis-ignore-end has no start, no effect.",
       );
-      expect(run.stdout()).toContain("Tulis can fix 1 place in");
+      expect(run.stdout()).toContain("1 fix, not saved yet");
     },
   );
 
@@ -259,8 +303,8 @@ describe("tulis fix", () => {
       });
       const run = capture(repo.dir);
       expect(await runCli(["fix", "docs/guides/lonely.md"], run.io)).toBe(0);
-      expect(run.stderr()).toContain("find where your branch split off");
-      expect(run.stdout()).toContain("Tulis can fix 1 place in");
+      expect(run.stderr()).toContain("find where your branch left main");
+      expect(run.stdout()).toContain("1 fix, not saved yet");
     },
   );
 
@@ -279,15 +323,6 @@ describe("tulis fix", () => {
     },
   );
 
-  it("reports the time the command took", { timeout: 30_000 }, async () => {
-    const repo = await fixRepo();
-    const run = capture(repo.dir);
-    expect(await runCli(["fix", FIX_PAGE], run.io)).toBe(0);
-    // Building the index takes well over 50 ms, so a time of 0.0 s means the
-    // elapsed time was lost.
-    expect(run.stdout()).not.toContain("Took 0.0 s");
-  });
-
   it("refuses a missing page with exit 2", { timeout: 30_000 }, async () => {
     const repo = await fixRepo();
     const run = capture(repo.dir);
@@ -305,7 +340,7 @@ describe("tulis fix", () => {
 
     const none = capture(repo.dir);
     expect(await runCli(["fix"], none.io)).toBe(2);
-    expect(none.stderr()).toContain("Tell Tulis which page");
+    expect(none.stderr()).toContain("Which page?");
     expect(none.stdout()).toBe("");
 
     const format = capture(repo.dir);
@@ -319,18 +354,14 @@ describe("tulis fix", () => {
   it("shows help", async () => {
     const run = capture(process.cwd());
     expect(await runCli(["fix", "--help"], run.io)).toBe(0);
-    const help = run.stdout().replace(/\s+/g, " ");
-    expect(help).toContain("Usage: tulis fix [options] <file>");
-    expect(help).toContain(
-      "Fix the places in one page that Tulis can fix on its own.",
-    );
-    expect(help).toContain("file The Markdown page to fix.");
-    expect(help).toContain(
-      "--scope <scope> Which lines to fix: changed (only the lines you changed, the default) or file (the whole page).",
-    );
-    expect(help).toContain(
-      "--write Save the fixes to the page. Without it, Tulis only shows them.",
-    );
-    expect(help).not.toContain("--format");
+    expect(run.stdout().split("\n")).toEqual([
+      "tulis fix <page>",
+      "",
+      "Show fixes for a page",
+      "",
+      "  --scope <lines>     changed (default) or file",
+      "  --write             save the fixes",
+      "",
+    ]);
   });
 });

@@ -53,11 +53,6 @@ async function repoWithPage(page: string): Promise<TestRepo> {
   return repo;
 }
 
-/** The elapsed time and commit are the only parts that change from run to run. */
-function steady(out: string): string {
-  return out.replace(/Took [0-9.]+ s \(commit [0-9a-f]+\)\./, "Took 0.0 s.");
-}
-
 async function run(repo: TestRepo, args: readonly string[]) {
   const out = capture(repo.dir);
   const code = await runCli([...args], out.io);
@@ -90,24 +85,20 @@ const LF_FIXED = [
   "",
 ].join("\n");
 
-const LEFT_LINE = `1 other place needs a person: run tulis check ${PAGE} --scope file to see it.`;
+const SEE = `tulis check ${PAGE} --scope file`;
+const LEFT_TEXT = `1 flag needs a person: ${SEE}`;
 
 const SHOWN = [
-  `Tulis can fix 2 places in ${PAGE}.`,
+  PAGE,
+  "2 fixes, not saved yet",
   "",
-  `--- ${PAGE}`,
-  `+++ ${PAGE} (fixed)`,
-  "@@ line 5 @@",
-  "-Next, login to the app.",
-  "+Next, log in to the app.",
-  "@@ line 7 @@",
-  "-login to the SAP portal to begin",
-  "+To begin, log in to the SAP portal.",
+  "  Line 5    - Next, login to the app.",
+  "            + Next, log in to the app.",
+  "  Line 7    - login to the SAP portal to begin",
+  "            + To begin, log in to the SAP portal.",
   "",
-  "Nothing has changed yet. To make these changes, run:",
-  `  tulis fix ${PAGE} --scope file --write`,
-  LEFT_LINE,
-  "Took 0.0 s.",
+  `  Save them     tulis fix ${PAGE} --scope file --write`,
+  `  See the rest  ${SEE}  (1 flag needs a person)`,
   "",
 ].join("\n");
 
@@ -119,7 +110,7 @@ describe("tulis fix end to end", () => {
       const repo = await repoWithPage(LF_PAGE);
       const result = await run(repo, ["fix", "--scope", "file", PAGE]);
       expect(result.code).toBe(0);
-      expect(steady(result.stdout)).toBe(SHOWN);
+      expect(result.stdout).toBe(SHOWN);
       expect(result.stderr).toBe("");
       expect(pageBytes(repo)).toBe(LF_PAGE);
     },
@@ -138,11 +129,7 @@ describe("tulis fix end to end", () => {
         PAGE,
       ]);
       expect(result.code).toBe(0);
-      expect(steady(result.stdout)).toBe(
-        [`Tulis fixed 2 places in ${PAGE}.`, LEFT_LINE, "Took 0.0 s.", ""].join(
-          "\n",
-        ),
-      );
+      expect(result.stdout).toBe(`${PAGE}\n2 fixes saved. ${LEFT_TEXT}\n`);
       expect(pageBytes(repo)).toBe(LF_FIXED);
 
       const check = await run(repo, [
@@ -174,7 +161,7 @@ describe("tulis fix end to end", () => {
       const repo = await repoWithPage(crlf(LF_PAGE));
       const shown = await run(repo, ["fix", "--scope", "file", PAGE]);
       expect(shown.code).toBe(0);
-      expect(steady(shown.stdout)).toBe(SHOWN);
+      expect(shown.stdout).toBe(SHOWN);
       expect(shown.stdout).not.toContain("\r");
       expect(pageBytes(repo)).toBe(crlf(LF_PAGE));
 
@@ -220,9 +207,9 @@ describe("tulis fix end to end", () => {
         PAGE,
       ]);
       expect(result.code).toBe(0);
-      const out = steady(result.stdout);
-      expect(out).toContain(`Tulis fixed 2 places in ${PAGE}.`);
-      expect(out).toContain("1 other place needs a person");
+      const out = result.stdout;
+      expect(out).toContain(`${PAGE}\n2 fixes saved.`);
+      expect(out).toContain("1 flag needs a person");
       // The wrapped sentence keeps its line break; only the words changed.
       expect(pageBytes(repo)).toBe(
         [
@@ -255,14 +242,7 @@ describe("tulis fix end to end", () => {
         PAGE,
       ]);
       expect(second.code).toBe(0);
-      expect(steady(second.stdout)).toBe(
-        [
-          `Tulis found nothing to fix in ${PAGE}.`,
-          LEFT_LINE,
-          "Took 0.0 s.",
-          "",
-        ].join("\n"),
-      );
+      expect(second.stdout).toBe(`${PAGE}\nNothing to fix. ${LEFT_TEXT}\n`);
       expect(pageBytes(repo)).toBe(first);
       expect(first).toBe(LF_FIXED);
     },
@@ -362,36 +342,27 @@ const HABITS_FIXED = [
 ].join("\n");
 
 const HABITS_SHOWN = [
-  `Tulis can fix 7 places in ${PAGE}.`,
+  PAGE,
+  "7 fixes, not saved yet",
   "",
-  `--- ${PAGE}`,
-  `+++ ${PAGE} (fixed)`,
-  "@@ line 3 @@",
-  "-## Install the tool:",
-  "+## Install the tool",
-  "@@ line 5 @@",
-  "-> **NOTE:** Back up your data.",
-  "+> **Note:** Back up your data.",
-  "@@ line 8 @@",
-  '-2. Select "Save" in the menu',
-  "+2. Select **Save** in the menu.",
-  "@@ lines 10 to 12 @@",
-  "-```sh",
-  "-$ npm install",
-  "-$ npm test",
-  "+```shell",
-  "+npm install",
-  "+npm test",
-  "@@ line 17 @@",
-  "-~~~",
-  "+```",
-  "@@ line 19 @@",
-  "-~~~",
-  "+```",
+  "  Line 3    - ## Install the tool:",
+  "            + ## Install the tool",
+  "  Line 5    - > **NOTE:** Back up your data.",
+  "            + > **Note:** Back up your data.",
+  '  Line 8    - 2. Select "Save" in the menu',
+  "            + 2. Select **Save** in the menu.",
+  "  Line 10   - ```sh",
+  "            + ```shell",
+  "  Line 11   - $ npm install",
+  "            + npm install",
+  "  Line 12   - $ npm test",
+  "            + npm test",
+  "  Line 17   - ~~~",
+  "            + ```",
+  "  Line 19   - ~~~",
+  "            + ```",
   "",
-  "Nothing has changed yet. To make these changes, run:",
-  `  tulis fix ${PAGE} --scope file --write`,
-  "Took 0.0 s.",
+  `  Save them  tulis fix ${PAGE} --scope file --write`,
   "",
 ].join("\n");
 
@@ -449,7 +420,7 @@ describe("tulis fix end to end, small fixes", () => {
 
       const shown = await run(repo, ["fix", "--scope", "file", PAGE]);
       expect(shown.code).toBe(0);
-      expect(shown.stdout).toContain(`Tulis found nothing to fix in ${PAGE}.`);
+      expect(shown.stdout).toContain(`${PAGE}\nNothing to fix.`);
       const saved = await run(repo, [
         "fix",
         "--scope",
@@ -474,7 +445,7 @@ describe("tulis fix end to end, small fixes", () => {
 
       const shown = await run(repo, ["fix", "--scope", "file", PAGE]);
       expect(shown.code).toBe(0);
-      expect(steady(shown.stdout)).toBe(HABITS_SHOWN);
+      expect(shown.stdout).toBe(HABITS_SHOWN);
       expect(shown.stderr).toBe("");
       expect(pageBytes(repo)).toBe(HABITS_PAGE);
 
@@ -486,9 +457,7 @@ describe("tulis fix end to end, small fixes", () => {
         PAGE,
       ]);
       expect(saved.code).toBe(0);
-      expect(steady(saved.stdout)).toBe(
-        [`Tulis fixed 7 places in ${PAGE}.`, "Took 0.0 s.", ""].join("\n"),
-      );
+      expect(saved.stdout).toBe(`${PAGE}\n7 fixes saved.\n`);
       expect(pageBytes(repo)).toBe(HABITS_FIXED);
       expect(await flaggedChecks(repo)).toEqual([]);
     },
@@ -501,7 +470,7 @@ describe("tulis fix end to end, small fixes", () => {
       [...SMALL_CHECKS].sort(),
     );
     const shown = await run(repo, ["fix", "--scope", "file", PAGE]);
-    expect(steady(shown.stdout)).toBe(HABITS_SHOWN);
+    expect(shown.stdout).toBe(HABITS_SHOWN);
     expect(shown.stdout).not.toContain("\r");
 
     const saved = await run(repo, ["fix", "--scope", "file", "--write", PAGE]);

@@ -133,8 +133,7 @@ const THREE: readonly Pair[] = [
   { id: "open-view", words: ["open", "view"], templates: true },
 ];
 
-const QUESTION =
-  "Check these as one word group? (y = yes, n = no, Enter = not now, q = stop) ";
+const QUESTION = "One word group? (y, n, Enter = later, q = stop) ";
 
 describe("tulis variants review without a terminal", () => {
   it("needs a prompt, and never opens the repo", async () => {
@@ -144,7 +143,7 @@ describe("tulis variants review without a terminal", () => {
     expect(await runCli(["variants", "review"], none.io)).toBe(2);
     expect(none.stdout()).toBe("");
     const message =
-      "tulis variants review asks you questions, so it needs a terminal. In a script, use tulis variants accept <ID> or tulis variants reject <ID>.\n";
+      "tulis variants review needs a terminal. In a script, use accept or reject with an ID.\n";
     expect(none.stderr()).toBe(message);
 
     const prompt = fakePrompt(["y"], false);
@@ -174,17 +173,13 @@ describe("tulis variants review", () => {
     expect(
       await runCli(["variants", "review"], withPrompt(none.io, prompt)),
     ).toBe(0);
-    expect(none.stdout()).toBe(
-      "Tulis hasn't looked for word pairs yet. Run tulis index first; it looks for them at the end.\n",
-    );
+    expect(none.stdout()).toBe("No word pairs yet. Run tulis index first.\n");
     savePending(repo, JSON.stringify({ groups: [], overLimit: 0 }));
     const empty = capture(repo.dir);
     expect(
       await runCli(["variants", "review"], withPrompt(empty.io, prompt)),
     ).toBe(0);
-    expect(empty.stdout()).toBe(
-      "Tulis has no word pairs to suggest right now. It looks again each time you run tulis index.\n",
-    );
+    expect(empty.stdout()).toBe("No word pairs to suggest.\n");
     expect(prompt.questions).toEqual([]);
     expect(prompt.closed).toBe(2);
   });
@@ -199,28 +194,21 @@ describe("tulis variants review", () => {
     ).toBe(0);
     expect(run.stdout()).toBe(
       [
-        '1 of 3: "click" and "select"   (ID: click-select)',
-        "   3 pairs of sentence patterns differ only by these words, across 4 pages. For example:",
-        "     Click the {UI} button.",
-        "     Select it.",
-        "   Editors swapped one for the other in 2 commits. For example:",
-        "     abababa  docs/a.md, line 12",
-        'Added the word group "click-select" (click, select) to .tulis/variants.yaml.',
+        "1 of 3  click, select",
+        '  3 sentences, 4 pages: "Click the {UI} button.", "Select it."',
+        "  2 edits: docs/a.md:12 (abababa)",
+        "  Added",
         "",
-        '2 of 3: "tap" and "touch"   (ID: tap-touch)',
-        "   Editors swapped one for the other in 3 commits. For example:",
-        "     abababa  docs/a.md, line 12",
-        'Tulis won\'t suggest "tap" and "touch" again.',
+        "2 of 3  tap, touch",
+        "  3 edits: docs/a.md:12 (abababa)",
+        "  Rejected",
         "",
-        '3 of 3: "open" and "view"   (ID: open-view)',
-        "   3 pairs of sentence patterns differ only by these words, across 4 pages. For example:",
-        "     Click the {UI} button.",
-        "     Select it.",
-        "Left for later.",
+        "3 of 3  open, view",
+        '  3 sentences, 4 pages: "Click the {UI} button.", "Select it."',
+        "  Later",
         "",
-        "Done: 1 added, 1 rejected, 1 left for later.",
-        "Your next run reads every doc again, because your word groups changed.",
-        "Commit .tulis/variants.yaml so your team gets your answers too.",
+        "1 added, 1 rejected, 1 left.",
+        "Commit .tulis/variants.yaml to share. The next run reads every doc again.",
         "",
       ].join("\n"),
     );
@@ -242,10 +230,9 @@ describe("tulis variants review", () => {
       await runCli(["variants", "review"], withPrompt(run.io, prompt)),
     ).toBe(0);
     const lines = run.stdout().trimEnd().split("\n");
-    expect(lines.slice(-3)).toEqual([
-      "Stopped: 1 added, 0 rejected, 2 left for later.",
-      "Your next run reads every doc again, because your word groups changed.",
-      "Commit .tulis/variants.yaml so your team gets your answers too.",
+    expect(lines.slice(-2)).toEqual([
+      "1 added, 0 rejected, 2 left.",
+      "Commit .tulis/variants.yaml to share. The next run reads every doc again.",
     ]);
     expect(variantsFile(repo)).toContain("  - id: click-select");
     expect(prompt.closed).toBe(1);
@@ -260,11 +247,9 @@ describe("tulis variants review", () => {
       await runCli(["variants", "review"], withPrompt(run.io, prompt)),
     ).toBe(0);
     const out = run.stdout();
-    expect(
-      out.endsWith("\nStopped: 0 added, 0 rejected, 3 left for later.\n"),
-    ).toBe(true);
+    expect(out.endsWith("\n0 added, 0 rejected, 3 left.\n")).toBe(true);
     expect(out).not.toContain("Commit .tulis");
-    expect(out).not.toContain("Your next run");
+    expect(out).not.toContain("next run");
     expect(existsSync(join(repo.dir, ".tulis"))).toBe(false);
     expect(prompt.closed).toBe(1);
   });
@@ -278,18 +263,12 @@ describe("tulis variants review", () => {
       await runCli(["variants", "review"], withPrompt(run.io, prompt)),
     ).toBe(0);
     const lines = run.stdout().split("\n");
-    const unclear = lines.indexOf(
-      "Please type y, n or q, or press Enter to leave it for later.",
-    );
+    const unclear = lines.indexOf("Type y, n, q or Enter.");
     expect(unclear).toBeGreaterThan(0);
-    expect(lines[unclear + 1]).toBe(
-      'Added the word group "click-select" (click, select) to .tulis/variants.yaml.',
-    );
+    expect(lines[unclear + 1]).toBe("  Added");
     expect(prompt.questions).toHaveLength(2);
     expect(run.stdout()).not.toContain("maybe");
-    expect(run.stdout()).toContain(
-      "Done: 1 added, 0 rejected, 0 left for later.",
-    );
+    expect(run.stdout()).toContain("1 added, 0 rejected, 0 left.");
   });
 
   it("names only the shipped groups each accept switches off itself", async () => {
@@ -310,13 +289,11 @@ describe("tulis variants review", () => {
     const switches = run
       .stdout()
       .split("\n")
-      .filter((line) => line.startsWith("This switches off"));
+      .filter((line) => line.startsWith("  This switches off"));
     expect(switches).toHaveLength(2);
     expect(switches[0]).toContain('"login" (login, log in)');
     expect(switches[1]).toContain('"signin" (sign-in, sign in)');
-    expect(run.stdout()).toContain(
-      "Done: 3 added, 0 rejected, 0 left for later.",
-    );
+    expect(run.stdout()).toContain("3 added, 0 rejected, 0 left.");
   });
 
   it.skipIf(process.platform === "win32")(
@@ -334,11 +311,9 @@ describe("tulis variants review", () => {
         await runCli(["variants", "review"], withPrompt(run.io, prompt)),
       ).toBe(2);
       expect(run.stderr()).toBe(
-        "Tulis couldn't change .tulis/variants.yaml: The file is not a regular file.\n",
+        "Not saved: can't change .tulis/variants.yaml (The file is not a regular file).\n",
       );
-      expect(run.stdout()).toContain(
-        "Stopped: 0 added, 0 rejected, 3 left for later.\n",
-      );
+      expect(run.stdout()).toContain("0 added, 0 rejected, 3 left.\n");
       expect(prompt.questions).toHaveLength(1);
       expect(prompt.closed).toBe(1);
       expect(readFileSync(outside, "utf8")).toBe("version: 1\n");
@@ -370,7 +345,7 @@ describe("tulis variants with a pair the file can't hold", () => {
     );
     const list = capture(repo.dir);
     expect(await runCli(["variants"], list.io)).toBe(0);
-    expect(list.stdout()).toContain("Tulis found 1 word pair");
+    expect(list.stdout()).toContain("1 suggested word pair\n");
     expect(list.stdout()).not.toContain("long-word");
     expect(list.stdout()).not.toContain(long);
     const accept = capture(repo.dir);
@@ -378,7 +353,7 @@ describe("tulis variants with a pair the file can't hold", () => {
       2,
     );
     expect(accept.stderr()).toBe(
-      'There\'s no suggested word pair with the ID "long-word". Run tulis variants to see the list.\n',
+      'No pair with the ID "long-word". See the list: tulis variants\n',
     );
     expect(existsSync(join(repo.dir, ".tulis"))).toBe(false);
   });

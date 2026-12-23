@@ -25,9 +25,29 @@ describe("could not run", () => {
     expect(await runCli(["index"], run.io)).toBe(2);
     expect(run.stdout()).toBe("");
     expect(run.stderr()).toContain(
-      "this folder isn't a git repo. Run Tulis from inside a git repo.",
+      "Not a git repo. Run Tulis inside your docs repo.\n",
     );
-    expect(run.stderr()).toContain("Details from git: ");
+    expect(run.stderr()).toContain("\ngit: fatal: ");
+  });
+
+  it("dims git's own words on a terminal", async () => {
+    const folder = mkdtempSync(join(tmpdir(), "tulis-cli-"));
+    folders.push(folder);
+    const env = {
+      ...process.env,
+      // Each of these would turn colour off, whatever machine runs the test.
+      NO_COLOR: undefined,
+      CI: undefined,
+      GITHUB_ACTIONS: undefined,
+      TERM: undefined,
+    };
+    const run = capture(folder, { tty: true, env });
+    expect(await runCli(["index"], run.io)).toBe(2);
+    const [first = "", second = ""] = run.stderr().split("\n");
+    expect(first).toBe("Not a git repo. Run Tulis inside your docs repo.");
+    const esc = String.fromCodePoint(0x1b);
+    expect(second.startsWith(`${esc}[2mgit: fatal: `)).toBe(true);
+    expect(second.endsWith(`${esc}[22m`)).toBe(true);
   });
 
   it("says so when the folder is missing, before git runs", async () => {
@@ -38,7 +58,7 @@ describe("could not run", () => {
     expect(await runCli(["index"], run.io)).toBe(2);
     expect(run.stdout()).toBe("");
     expect(run.stderr()).toBe(
-      "Tulis can't open the current folder. It may have been moved or deleted.\n",
+      "Can't open the current folder. It may have been moved or deleted.\n",
     );
   });
 
@@ -50,7 +70,7 @@ describe("could not run", () => {
     for (const cwd of ["", file]) {
       const run = capture(cwd, { env: { PATH: "" } });
       expect(await runCli(["report"], run.io)).toBe(2);
-      expect(run.stderr()).toContain("Tulis can't open the current folder.");
+      expect(run.stderr()).toContain("Can't open the current folder.");
     }
   });
 
@@ -79,11 +99,9 @@ describe("could not run", () => {
     const run = capture(repo.dir);
     expect(await runCli(["index"], run.io)).toBe(2);
     expect(run.stdout()).toBe("");
-    expect(run.stderr()).toContain(
-      `Tulis learns your house style from your prod branch, main, but couldn't find it in this repo.`,
+    expect(run.stderr()).toBe(
+      "Can't find your prod branch, main. Run git fetch origin main, or set prodBranch in .tulis/config.yaml.\n",
     );
-    expect(run.stderr()).toContain("(It looked for origin/main and main.)");
-    expect(run.stderr()).toContain(`Download it with "git fetch origin main"`);
   });
 
   it("prints one unexpected-problem line and no stack when something throws", async () => {
@@ -99,9 +117,7 @@ describe("could not run", () => {
       },
     };
     expect(await runCli(["index"], io)).toBe(2);
-    expect(run.stderr()).toContain(
-      "Tulis stopped because something went wrong that it didn't expect. Details: disk is full\n",
-    );
+    expect(run.stderr()).toContain("Unexpected error: disk is full\n");
     expect(run.stderr()).not.toContain("    at ");
   });
 });

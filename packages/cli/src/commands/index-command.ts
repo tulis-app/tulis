@@ -7,20 +7,19 @@ import {
 } from "@tulis/pena";
 import { openRepo } from "../repo-context.js";
 import {
-  cacheRebuiltMessage,
-  historyFailedMessage,
-  historyReadMessage,
-  historySkippedMessage,
-  indexSummaryMessage,
+  historyFailedValue,
+  historyReadValue,
+  historySkippedValue,
+  indexSummaryLines,
   pendingFailedMessage,
-  prunedMessage,
 } from "../messages.js";
 import { recordUsage } from "../record-usage.js";
 import { createProgress, showHistoryStatus } from "../progress.js";
-import { writeLines, type CommandInput } from "./command-input.js";
+import { styleFor } from "../style.js";
+import { printLines, writeLines, type CommandInput } from "./command-input.js";
 import { warningLines } from "./index-notes.js";
 
-/** `tulis index`: rebuilds the index and prints one summary line on stdout. */
+/** `tulis index`: rebuilds the index and prints what it read on stdout. */
 export async function runIndexCommand(input: CommandInput): Promise<number> {
   const { io, now, startedAt } = input;
   const repo = await openRepo(io);
@@ -44,23 +43,11 @@ export async function runIndexCommand(input: CommandInput): Promise<number> {
 
   const committedAt = await readCommitDate(repo.runner, index.prod.commit);
   const elapsedMs = performance.now() - startedAt;
-  const summary = indexSummaryMessage({
-    prod: index.prod,
-    prodAge: describeCommitAge(committedAt, now()),
-    stats: index.stats,
-    elapsedMs,
-  });
-
-  writeLines(io, [
-    ...warningLines(index, repo.config),
-    index.cacheRebuilt ? cacheRebuiltMessage() : undefined,
-    index.pruned === undefined ? undefined : prunedMessage(index.pruned),
-  ]);
-  io.stdout.write(`${summary}\n`);
+  const style = styleFor(io.stdout, io.env);
 
   // The index is saved, so a history problem is a note, never a failure.
   const clearStatus = showHistoryStatus(io.stderr);
-  const historyStartedAt = performance.now();
+  let edits;
   try {
     const result = await runHistoryPass({
       runner: repo.runner,
@@ -68,17 +55,31 @@ export async function runIndexCommand(input: CommandInput): Promise<number> {
       groups: repo.groups,
       prodCommit: index.prod.commit,
     });
-    clearStatus();
-    if (result.kind === "skipped") {
-      writeLines(io, [historySkippedMessage(result.reason)]);
-    } else {
-      const historyMs = performance.now() - historyStartedAt;
-      io.stdout.write(`${historyReadMessage(result, historyMs)}\n`);
-    }
+    edits =
+      result.kind === "skipped"
+        ? historySkippedValue(result.reason, style)
+        : historyReadValue(result);
   } catch (error) {
-    clearStatus();
-    writeLines(io, [historyFailedMessage(error)]);
+    edits = historyFailedValue(error);
   }
+  clearStatus();
+
+  printLines(
+    io,
+    indexSummaryLines(
+      {
+        prod: index.prod,
+        prodAge: describeCommitAge(committedAt, now()),
+        stats: index.stats,
+        docs: index.docs,
+        elapsedMs,
+        edits,
+      },
+      style,
+    ),
+  );
+  const warnings = warningLines(index, repo.config);
+  if (warnings.length > 0) writeLines(io, ["", ...warnings]);
 
   // Suggested word groups come last and never change the exit code. They are
   // saved quietly: a writer only hears about a problem.

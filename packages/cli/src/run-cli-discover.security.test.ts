@@ -74,9 +74,7 @@ describe("tulis discover: the review file path", () => {
         await runCli(["discover", a.dir, "--out", "link.yaml"], run.io),
       ).toBe(2);
       expect(run.stdout()).toBe("");
-      expect(run.stderr()).toMatch(
-        /^Tulis could not use the review file at link\.yaml: .+\n$/,
-      );
+      expect(run.stderr()).toMatch(/^Can't use link\.yaml: .+\n$/);
       expect(readFileSync(target, "utf8")).toBe("keep me\n");
       expect(readlinkSync(join(cwd, "link.yaml"))).toBe(target);
 
@@ -94,9 +92,7 @@ describe("tulis discover: the review file path", () => {
       2,
     );
     expect(run.stdout()).toBe("");
-    expect(run.stderr()).toMatch(
-      /^Tulis could not use the review file at out-folder: .+\n$/,
-    );
+    expect(run.stderr()).toMatch(/^Can't use out-folder: .+\n$/);
   });
 
   it("refuses --out in a missing folder before reading any repo, and creates nothing", async () => {
@@ -111,7 +107,7 @@ describe("tulis discover: the review file path", () => {
     ).toBe(2);
     expect(run.stdout()).toBe("");
     expect(run.stderr()).toBe(
-      "Tulis could not use the review file at missing/review.yaml: The folder for the review file does not exist, so nothing was written.\n",
+      "Can't use missing/review.yaml: The folder for the review file does not exist, so nothing was written.\n",
     );
     expect(() => readFileSync(join(cwd, "missing", "review.yaml"))).toThrow();
   });
@@ -125,9 +121,7 @@ describe("tulis discover: the review file path", () => {
       const run = capture(cwd);
       expect(await runCli(["discover", cwd, "--out", name], run.io)).toBe(2);
       expect(isClean(run.stderr())).toBe(true);
-      expect(run.stderr()).toContain(
-        "Tulis could not use the review file at r?[31m?.yaml: ",
-      );
+      expect(run.stderr()).toContain("Can't use r?[31m?.yaml: ");
 
       // Control: the raw name does hold the characters.
       expect(name).toContain(ESC);
@@ -144,7 +138,7 @@ describe("tulis discover: the review file path", () => {
       const run = capture(cwd);
       expect(await runCli(["discover", cwd, "--out", name], run.io)).toBe(2);
       expect(isClean(run.stderr())).toBe(true);
-      expect(run.stderr()).toContain("review file at d?[31m:");
+      expect(run.stderr()).toContain("Can't use d?[31m:");
     },
   );
 });
@@ -157,12 +151,12 @@ describe("tulis discover: folders", () => {
 
     const run = capture(parent);
     expect(await runCli(["discover", "--", "-docs"], run.io)).toBe(0);
-    expect(run.stdout()).toContain("Saved them to discovery-review.yaml");
-    expect(run.stderr()).toContain("-docs: read 3 docs.");
+    expect(run.stdout()).toContain("  Saved in  discovery-review.yaml");
+    expect(run.stdout()).toContain("  Read      -docs, 3 docs\n");
 
     const option = capture(parent);
     expect(await runCli(["discover", "-docs"], option.io)).toBe(2);
-    expect(option.stderr()).toContain('doesn\'t know the option "-docs"');
+    expect(option.stderr()).toContain('No option "-docs"');
     expect(option.stdout()).toBe("");
   });
 
@@ -179,7 +173,7 @@ describe("tulis discover: folders", () => {
       expect(await runCli(["discover", name], run.io)).toBe(0);
       expect(isClean(run.stderr())).toBe(true);
       expect(isClean(run.stdout())).toBe(true);
-      expect(run.stderr()).toContain("x?[31m?y: read 3 docs.");
+      expect(run.stdout()).toContain("  Read      x?[31m?y, 3 docs\n");
     },
   );
 
@@ -202,7 +196,7 @@ describe("tulis discover: folders", () => {
         ),
       ).toBe(0);
       expect(isClean(run.stderr())).toBe(true);
-      expect(run.stderr()).toContain("is in the same repo as");
+      expect(run.stderr()).toContain("are in the same repo, read once.");
       expect(run.stderr()).toContain("other?");
     },
   );
@@ -213,8 +207,6 @@ describe("tulis discover: folders", () => {
     const run = capture(a.dir);
     expect(await runCli(["discover", "."], run.io)).toBe(2);
     expect(run.stdout()).toBe("");
-    expect(run.stderr()).toContain(
-      "Tulis learns your house style from your prod branch, main, but couldn't find it in this repo.",
-    );
+    expect(run.stderr()).toContain("Can't find your prod branch, main.");
   });
 });

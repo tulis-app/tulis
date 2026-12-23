@@ -2,16 +2,14 @@ import { describe, expect, it } from "vitest";
 import type { FixHunk } from "@tulis/pena";
 import {
   fixArgumentText,
-  fixCanFixMessage,
   fixChangedMessage,
   fixDiffLines,
-  fixDoneMessage,
-  fixHowToSaveLines,
-  fixHunkHeader,
-  fixLeftMessage,
+  fixDoneLine,
+  fixNextLines,
+  fixNothingLine,
+  fixNotSavedMessage,
   fixNotUtf8Message,
-  fixNothingMessage,
-  fixTookMessage,
+  fixPageLine,
 } from "./fix-messages.js";
 
 const ESC = String.fromCodePoint(0x1b);
@@ -34,74 +32,109 @@ function hasUnsafe(text: string): boolean {
 }
 
 describe("fix messages", () => {
-  it("says how many places it can fix, one and many", () => {
-    expect(fixCanFixMessage(1, "docs/a.md")).toBe(
-      "Tulis can fix 1 place in docs/a.md.",
+  const page = (left: number, argument = "a.md", scopeIsFile = false) => ({
+    left,
+    argument,
+    scopeIsFile,
+  });
+
+  it("counts the fixes, one and many", () => {
+    expect(fixNotSavedMessage(1)).toBe("1 fix, not saved yet");
+    expect(fixNotSavedMessage(1234)).toBe("1,234 fixes, not saved yet");
+    expect(fixDoneLine(1, page(0))).toBe("1 fix saved.");
+    expect(fixDoneLine(7, page(3))).toBe(
+      "7 fixes saved. 3 flags need a person: tulis check a.md",
     );
-    expect(fixCanFixMessage(2, "docs/a.md")).toBe(
-      "Tulis can fix 2 places in docs/a.md.",
-    );
-    expect(fixCanFixMessage(1234, "a.md")).toBe(
-      "Tulis can fix 1,234 places in a.md.",
+    expect(fixNothingLine(page(0))).toBe("Nothing to fix.");
+    expect(fixNothingLine(page(1, "a b.md", true))).toBe(
+      'Nothing to fix. 1 flag needs a person: tulis check "a b.md" --scope file',
     );
   });
 
-  it("says how many places it fixed, one and many", () => {
-    expect(fixDoneMessage(1, "a.md")).toBe("Tulis fixed 1 place in a.md.");
-    expect(fixDoneMessage(3, "a.md")).toBe("Tulis fixed 3 places in a.md.");
-  });
-
-  it("says when there is nothing to fix", () => {
-    expect(fixNothingMessage("a.md")).toBe(
-      "Tulis found nothing to fix in a.md.",
-    );
-  });
-
-  it("writes the hunk headers", () => {
-    expect(fixHunkHeader(hunk(40, ["a"], ["b"]))).toBe("@@ line 40 @@");
-    expect(fixHunkHeader(hunk(52, ["a", "b"], ["c"]))).toBe(
-      "@@ lines 52 to 53 @@",
-    );
-    expect(fixHunkHeader(hunk(10, [], ["x"]))).toBe("@@ after line 9 @@");
-    expect(fixHunkHeader(hunk(1, [], ["x"]))).toBe("@@ at the start @@");
-    expect(fixHunkHeader(hunk(2, [], ["x"]))).toBe("@@ after line 1 @@");
-  });
-
-  it("lays out the diff", () => {
+  it("puts the line number beside the lines taken out and put in", () => {
     expect(
-      fixDiffLines("docs/a.md", [
+      fixDiffLines([
         hunk(
           40,
           ["To login, open the portal."],
           ["To log in, open the portal."],
         ),
         hunk(52, ["old one", "old two"], ["new"]),
+        hunk(60, [], ["added"]),
       ]),
     ).toEqual([
-      "--- docs/a.md",
-      "+++ docs/a.md (fixed)",
-      "@@ line 40 @@",
-      "-To login, open the portal.",
-      "+To log in, open the portal.",
-      "@@ lines 52 to 53 @@",
-      "-old one",
-      "-old two",
-      "+new",
+      "  Line 40   - To login, open the portal.",
+      "            + To log in, open the portal.",
+      "  Line 52   - old one",
+      "            - old two",
+      "            + new",
+      "  Line 60   + added",
+    ]);
+  });
+
+  it("shows neighbouring changed lines one at a time", () => {
+    expect(fixDiffLines([hunk(17, ["a", "b"], ["A", "B"])])).toEqual([
+      "  Line 17   - a",
+      "            + A",
+      "  Line 18   - b",
+      "            + B",
+    ]);
+    expect(fixDiffLines([hunk(5, ["a", "b", "c"], ["A", "B", "C"])])).toEqual([
+      "  Line 5    - a",
+      "            + A",
+      "  Line 6    - b",
+      "            + B",
+      "  Line 7    - c",
+      "            + C",
+    ]);
+  });
+
+  it("keeps a hunk that adds or removes a line together", () => {
+    expect(fixDiffLines([hunk(3, ["a"], ["A", "new"])])).toEqual([
+      "  Line 3    - a",
+      "            + A",
+      "            + new",
+    ]);
+    expect(fixDiffLines([hunk(8, ["a", "gone"], ["A"])])).toEqual([
+      "  Line 8    - a",
+      "            - gone",
+      "            + A",
+    ]);
+  });
+
+  it("leaves out a line that did not change, and keeps the numbers", () => {
+    expect(
+      fixDiffLines([hunk(9, ["a", "same", "c"], ["A", "same", "C"])]),
+    ).toEqual([
+      "  Line 9    - a",
+      "            + A",
+      "  Line 11   - c",
+      "            + C",
+    ]);
+  });
+
+  it("lines up line numbers over 1,000", () => {
+    expect(
+      fixDiffLines([hunk(7, ["x"], ["X"]), hunk(1233, ["a", "b"], ["A", "B"])]),
+    ).toEqual([
+      "  Line 7      - x",
+      "              + X",
+      "  Line 1,233  - a",
+      "              + A",
+      "  Line 1,234  - b",
+      "              + B",
     ]);
   });
 
   it("makes terminal codes and bidi characters in a diff line and the path safe", () => {
-    const lines = fixDiffLines(`d${ESC}[31m${RLO}.md`, [
-      hunk(1, [`a${ESC}[2Jb${RLO}`], [`c${ESC}d`]),
-    ]);
+    const lines = fixDiffLines([hunk(1, [`a${ESC}[2Jb${RLO}`], [`c${ESC}d`])]);
     for (const line of lines) expect(hasUnsafe(line)).toBe(false);
-    expect(lines.join("\n")).toContain("-a");
+    expect(lines.join("\n")).toContain("- a");
+    expect(hasUnsafe(fixPageLine(`d${ESC}[31m${RLO}.md`))).toBe(false);
   });
 
   it("cuts a very long diff line", () => {
-    const [, , , removed] = fixDiffLines("a.md", [
-      hunk(1, ["x".repeat(5000)], ["y"]),
-    ]);
+    const [removed] = fixDiffLines([hunk(1, ["x".repeat(5000)], ["y"])]);
     expect(removed?.length).toBeLessThan(2100);
   });
 
@@ -123,75 +156,43 @@ describe("fix messages", () => {
 
   it("keeps a long diff line whole up to 2000 characters", () => {
     const long = "x".repeat(1500);
-    expect(
-      fixDiffLines("a.md", [
-        { beforeStart: 1, before: [long], afterStart: 1, after: ["y"] },
-      ])[3],
-    ).toBe(`-${long}`);
+    expect(fixDiffLines([hunk(1, [long], ["y"])])[0]).toBe(
+      `  Line 1    - ${long}`,
+    );
   });
 
-  it("tells how to save the fixes, carrying --scope file", () => {
-    expect(fixHowToSaveLines("docs/a.md", false)).toEqual([
-      "Nothing has changed yet. To make these changes, run:",
-      "  tulis fix docs/a.md --write",
+  it("tells how to save the fixes and see the rest, carrying --scope file", () => {
+    expect(fixNextLines(page(0, "docs/a.md"))).toEqual([
+      "  Save them  tulis fix docs/a.md --write",
     ]);
-    expect(fixHowToSaveLines("my a.md", true)[1]).toBe(
-      '  tulis fix "my a.md" --scope file --write',
-    );
+    expect(fixNextLines(page(3, "my a.md", true))).toEqual([
+      '  Save them     tulis fix "my a.md" --scope file --write',
+      '  See the rest  tulis check "my a.md" --scope file  (3 flags need a person)',
+    ]);
   });
 
   it("puts options first and -- before a page name that starts with a dash", () => {
-    expect(fixHowToSaveLines("--write.md", false)[1]).toBe(
-      "  tulis fix --write -- --write.md",
-    );
-    expect(fixHowToSaveLines("-a.md", true)[1]).toBe(
-      "  tulis fix --scope file --write -- -a.md",
-    );
-    expect(fixLeftMessage(1, "--write.md", false)).toBe(
-      "1 other place needs a person: run tulis check -- --write.md to see it.",
-    );
-    expect(fixLeftMessage(2, "--write.md", true)).toBe(
-      "2 other places need a person: run tulis check --scope file -- --write.md to see them.",
-    );
-    expect(fixLeftMessage(1, "a-b.md", false)).toBe(
-      "1 other place needs a person: run tulis check a-b.md to see it.",
-    );
-  });
-
-  it("tells about the other places, one and many", () => {
-    expect(fixLeftMessage(0, "a.md", false)).toBeUndefined();
-    expect(fixLeftMessage(1, "a.md", false)).toBe(
-      "1 other place needs a person: run tulis check a.md to see it.",
-    );
-    expect(fixLeftMessage(3, "a.md", true)).toBe(
-      "3 other places need a person: run tulis check a.md --scope file to see them.",
-    );
-    expect(fixLeftMessage(1, "a b.md", true)).toBe(
-      '1 other place needs a person: run tulis check "a b.md" --scope file to see it.',
-    );
-  });
-
-  it("writes the took line", () => {
-    expect(
-      fixTookMessage(
-        { branch: "main", ref: "refs/heads/main", commit: "9f2c1e4aaaa" },
-        600,
-      ),
-    ).toBe("Took 0.6 s (commit 9f2c1e4).");
+    expect(fixNextLines(page(1, "--write.md"))).toEqual([
+      "  Save them     tulis fix --write -- --write.md",
+      "  See the rest  tulis check -- --write.md  (1 flag needs a person)",
+    ]);
+    expect(fixNextLines(page(0, "-a.md", true))).toEqual([
+      "  Save them  tulis fix --scope file --write -- -a.md",
+    ]);
   });
 
   it("explains a refused save and makes the path safe", () => {
     expect(fixChangedMessage("a.md")).toBe(
-      "Tulis didn't save a.md because it changed while Tulis was checking it. Run the command again.",
+      "Not saved: a.md changed during the check. Run it again.",
     );
     expect(fixNotUtf8Message("a.md")).toBe(
-      "Tulis didn't save a.md because it has characters that aren't valid UTF-8, and saving would change them. Fix the page by hand, or save it as UTF-8 first.",
+      "Not saved: a.md isn't valid UTF-8, and saving would change it. Save it as UTF-8 first.",
     );
     const bad = `a${ESC}${RLO}.md`;
     expect(hasUnsafe(fixChangedMessage(bad))).toBe(false);
     expect(hasUnsafe(fixNotUtf8Message(bad))).toBe(false);
-    expect(hasUnsafe(fixDoneMessage(1, bad))).toBe(false);
-    expect(hasUnsafe(fixNothingMessage(bad))).toBe(false);
-    expect(hasUnsafe(fixCanFixMessage(1, bad))).toBe(false);
+    expect(hasUnsafe(fixDoneLine(1, page(1, bad)))).toBe(false);
+    expect(hasUnsafe(fixNothingLine(page(1, bad)))).toBe(false);
+    expect(hasUnsafe(fixNextLines(page(1, bad)).join(" "))).toBe(false);
   });
 });

@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from "node:util";
 import { afterEach, describe, expect, it } from "vitest";
 import type { TestRepo } from "@tulis/testkit";
 import { runCli } from "./run-cli.js";
@@ -19,26 +20,26 @@ async function makeRepo(
   return repo;
 }
 
-const SUMMARY_LINE =
-  /^Tulis read 7 docs from your prod branch, main, as it was 3 days ago\. 7 were read fresh and 0 were reused from the last run\. Took \d+\.\d s \(commit [0-9a-f]{7}\)\.\n$/;
+const SUMMARY_LINE = /^Indexed 7 docs on main in \d+\.\d s\n$/;
 
-// The summary comes after any "no clear style" sentence, so it is matched loosely.
 const REPORT_SUMMARY =
-  /^Tulis found \d+ conventions? in 7 docs on main, as it was 3 days ago\. (For \d+ more, your docs are split, so there's no clear style\. )?Took \d+\.\d s \(commit [0-9a-f]{7}\)\.$/;
+  /^\d+ conventions? from 7 docs on main, 3 days ago \([0-9a-f]{7}\)$/;
 
 describe("tulis index", () => {
-  it("prints the summary then the history line on stdout", async () => {
+  it("prints what it read on stdout, with nothing on stderr", async () => {
     const repo = await makeRepo();
     const run = capture(repo.dir);
     expect(await runCli(["index"], run.io)).toBe(0);
-    const [summary = "", history = ""] = run.stdout().split(/(?<=\n)/);
-    expect(summary).toMatch(SUMMARY_LINE);
-    expect(history).toMatch(/^Tulis read 1 commit of history\. /);
-    // A fresh repo has no cache yet, so Pena reports a new cache.
-    expect(run.stderr()).toBe(
-      "Tulis had nothing saved from an earlier run that it could use, so it read every doc this time.\n",
-    );
-    expect(run.stderr()).not.toContain("Reading your docs");
+    expect(run.stdout().split("\n")).toEqual([
+      expect.stringMatching(/^Indexed 7 docs on main in \d+\.\d s$/),
+      "",
+      expect.stringMatching(/^ {2}Commit {2}[0-9a-f]{7}, 3 days ago$/),
+      "  Read    7 docs",
+      "  Edits   1 commit",
+      "",
+    ]);
+    // A new cache is not worth a line, and there is no terminal for progress.
+    expect(run.stderr()).toBe("");
   });
 
   it("shows progress only on a TTY, and clears it before the summary", async () => {
@@ -46,7 +47,7 @@ describe("tulis index", () => {
     const run = capture(repo.dir, { tty: true });
     expect(await runCli(["index"], run.io)).toBe(0);
     const writes = run.stderrWrites();
-    expect(run.stderr()).toContain("Reading your docs: ");
+    expect(run.stderr()).toContain("Reading docs: ");
     const progressWrites = writes.filter((text) => text.startsWith("\r"));
     expect(progressWrites[progressWrites.length - 1]).toBe("\r\u001b[K");
     const clearAt = writes.lastIndexOf("\r\u001b[K");
@@ -64,31 +65,44 @@ describe("tulis index", () => {
 });
 
 describe("tulis report", () => {
-  it("prints Markdown on stdout and the summary last on stderr", async () => {
+  it("prints the short text by default, with --format text the same", async () => {
     const repo = await makeRepo();
     const run = capture(repo.dir);
     expect(await runCli(["report"], run.io)).toBe(0);
+    const out = run.stdout();
+    expect(out).toMatch(/^House style on main, 3 days ago \([0-9a-f]{7}\)\n/);
+    expect(out.endsWith("\n")).toBe(true);
+    expect(out.endsWith("\n\n")).toBe(false);
+    expect(run.stderr()).toBe("");
+    const named = capture(repo.dir);
+    expect(await runCli(["report", "--format", "text"], named.io)).toBe(0);
+    expect(named.stdout()).toBe(out);
+    expect(named.stderr()).toBe("");
+  });
+
+  it("prints Markdown with --format markdown and one summary line on stderr", async () => {
+    const repo = await makeRepo();
+    const run = capture(repo.dir);
+    expect(await runCli(["report", "--format", "markdown"], run.io)).toBe(0);
     const out = run.stdout();
     expect(out.startsWith("# House style report")).toBe(true);
     expect(out.endsWith("\n")).toBe(true);
     expect(out.endsWith("\n\n")).toBe(false);
     const lines = run.stderr().trimEnd().split("\n");
-    expect(lines[lines.length - 1]).toMatch(REPORT_SUMMARY);
-    expect(run.stderr()).toContain(
-      "Tulis read all your docs on main again: 7 read, 0 reused from the last run.",
-    );
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(REPORT_SUMMARY);
   });
 
   it("clears the progress line before the report summary", async () => {
     const repo = await makeRepo();
     const run = capture(repo.dir, { tty: true });
-    expect(await runCli(["report"], run.io)).toBe(0);
+    expect(await runCli(["report", "--format", "markdown"], run.io)).toBe(0);
     const writes = run.stderrWrites();
-    expect(run.stderr()).toContain("Reading your docs: ");
+    expect(run.stderr()).toContain("Reading docs: ");
     const clearAt = writes.lastIndexOf("\r\u001b[K");
     expect(clearAt).toBeGreaterThan(0);
     expect(writes.slice(clearAt + 1).join("")).not.toContain("\r");
-    expect(writes[writes.length - 1]).toContain("Tulis found ");
+    expect(writes[writes.length - 1]).toContain(" docs on main, ");
   });
 
   it("prints JSON with --format json and keeps stderr out of stdout", async () => {
@@ -98,19 +112,68 @@ describe("tulis report", () => {
     const parsed: unknown = JSON.parse(run.stdout());
     expect(parsed).toMatchObject({ schemaVersion: 1 });
     expect(parsed).toHaveProperty("prodCommitDate");
-    expect(run.stdout()).not.toContain("Tulis found");
+    expect(run.stdout()).not.toContain("docs on main");
     expect(run.stdout().endsWith("\n")).toBe(true);
     expect(run.stdout().endsWith("\n\n")).toBe(false);
-    expect(run.stderr()).toContain("Tulis found ");
+    expect(run.stderr().trimEnd()).toMatch(REPORT_SUMMARY);
   });
 
-  it("prints no refresh line when the index is unchanged", async () => {
+  it("colours the text on a terminal, unless NO_COLOR is set", async () => {
     const repo = await makeRepo();
-    expect(await runCli(["report"], capture(repo.dir).io)).toBe(0);
-    const second = capture(repo.dir);
-    expect(await runCli(["report"], second.io)).toBe(0);
-    expect(second.stderr()).not.toContain("caught up");
-    expect(second.stderr()).not.toContain("again");
-    expect(second.stderr().trimEnd().split("\n")).toHaveLength(1);
+    const esc = String.fromCodePoint(0x1b);
+    const report = async (
+      isTTY: boolean,
+      settings: NodeJS.ProcessEnv,
+    ): Promise<string> => {
+      let written = "";
+      const env = {
+        ...process.env,
+        // Each of these would turn colour off, whatever machine runs the test.
+        NO_COLOR: undefined,
+        CI: undefined,
+        GITHUB_ACTIONS: undefined,
+        TERM: undefined,
+        ...settings,
+      };
+      const stdout = {
+        isTTY,
+        write: (text: string) => {
+          written += text;
+        },
+      };
+      const io = { ...capture(repo.dir).io, env, stdout };
+      expect(await runCli(["report"], io)).toBe(0);
+      return written;
+    };
+    const piped = await report(false, {});
+    const painted = await report(true, {});
+    expect(piped).not.toContain(esc);
+    expect(painted).toContain(esc);
+    expect(stripVTControlCharacters(painted)).toBe(piped);
+    expect(await report(true, { NO_COLOR: "1" })).toBe(piped);
+  });
+
+  it("keeps a chosen term from reading as a command in GitHub Actions", async () => {
+    const repo = await makeRepo(undefined, {
+      ".tulis/variants.yaml":
+        'version: 1\ngroups:\n  - id: zorp\n    kind: synonym\n    variants: ["::error::zorp", "zorpify"]\n    preferred: "::error::zorp"\n',
+    });
+    const report = async (actions: string): Promise<string> => {
+      const env = { ...process.env, GITHUB_ACTIONS: actions };
+      const run = capture(repo.dir, { env });
+      expect(await runCli(["report"], run.io)).toBe(0);
+      return run.stdout();
+    };
+    expect(await report("")).toContain("\n    ::error::zorp ");
+    expect(await report("true")).toContain("\n    : :error::zorp ");
+  });
+
+  it("says nothing about what was read again or reused", async () => {
+    const repo = await makeRepo();
+    for (let i = 0; i < 2; i++) {
+      const run = capture(repo.dir);
+      expect(await runCli(["report"], run.io)).toBe(0);
+      expect(run.stderr()).toBe("");
+    }
   });
 });

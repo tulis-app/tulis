@@ -5,25 +5,25 @@ import {
   writePageFile,
 } from "@tulis/pena";
 import {
-  fixCanFixMessage,
   fixChangedMessage,
   fixDiffLines,
-  fixDoneMessage,
-  fixHowToSaveLines,
-  fixLeftMessage,
+  fixDoneLine,
+  fixNextLines,
+  fixNothingLine,
+  fixNotSavedMessage,
   fixNotUtf8Message,
-  fixNothingMessage,
-  fixTookMessage,
+  fixPageLine,
 } from "../fix-messages.js";
-import { notCheckedMessages } from "../messages.js";
+import { notCheckedMessage } from "../messages.js";
 import { recordUsage } from "../record-usage.js";
+import { styleFor } from "../style.js";
 import { checkWarningLines } from "./check-output.js";
 import {
   CheckFileError,
   type CheckRun,
   type CheckScopeOption,
 } from "./check-result.js";
-import { writeLines, type CommandInput } from "./command-input.js";
+import { printLines, writeLines, type CommandInput } from "./command-input.js";
 import { runPageCheck } from "./page-check-run.js";
 
 export interface FixCommandOptions {
@@ -45,9 +45,10 @@ export async function runFixCommand(
     scope: options.scope,
   });
   if (run.kind === "not-checked") {
-    io.stdout.write(
-      `${notCheckedMessages(run.base.file, run.reason).join("\n")}\n`,
-    );
+    printLines(io, [
+      fixPageLine(run.base.file, styleFor(io.stdout, io.env)),
+      notCheckedMessage(run.reason),
+    ]);
     writeLines(io, run.base.notes);
     return 0;
   }
@@ -66,34 +67,30 @@ export async function runFixCommand(
   };
   writeLines(io, checkWarningLines(warningRun));
 
-  const scopeIsFile = options.scope === "file";
+  const style = styleFor(io.stdout, io.env);
   const plan = planPageFixes(page, read.text);
   const count = plan.fixed;
-  const tail = (): string[] => {
-    const left = fixLeftMessage(plan.left, options.file, scopeIsFile);
-    return [
-      ...(left === undefined ? [] : [left]),
-      fixTookMessage(run.index.prod, performance.now() - input.startedAt),
-    ];
+  const result = {
+    left: plan.left,
+    argument: options.file,
+    scopeIsFile: options.scope === "file",
   };
-  const print = (lines: readonly string[]): void => {
-    io.stdout.write(`${lines.join("\n")}\n`);
-  };
+  const title = fixPageLine(read.path, style);
 
   if (count === 0) {
-    print([fixNothingMessage(read.path), ...tail()]);
+    printLines(io, [title, fixNothingLine(result, style)]);
     return 0;
   }
 
   const fixed = applyFixEdits(read.text, plan.edits);
   if (!options.write) {
-    print([
-      fixCanFixMessage(count, read.path),
+    printLines(io, [
+      title,
+      fixNotSavedMessage(count),
       "",
-      ...fixDiffLines(read.path, fixDiffHunks(read.text, fixed)),
+      ...fixDiffLines(fixDiffHunks(read.text, fixed), style),
       "",
-      ...fixHowToSaveLines(options.file, scopeIsFile),
-      ...tail(),
+      ...fixNextLines(result, style),
     ]);
     await recordUsage(input, run.repo, { kind: "fix-preview" });
     return 0;
@@ -107,7 +104,7 @@ export async function runFixCommand(
   });
   switch (saved.kind) {
     case "written":
-      print([fixDoneMessage(count, read.path), ...tail()]);
+      printLines(io, [title, fixDoneLine(count, result, style)]);
       await recordUsage(input, run.repo, {
         kind: "fix-saved",
         fixedByCheck: plan.fixedByCheck,

@@ -23,7 +23,8 @@ import {
   variantsReviewRepeatMessage,
   variantsReviewSummaryLines,
 } from "../variants-messages.js";
-import { writeLines, type CommandInput } from "./command-input.js";
+import { styleFor } from "../style.js";
+import { printLines, writeLines, type CommandInput } from "./command-input.js";
 import { readCurrent } from "./variants-command.js";
 
 const FAILED_EXIT_CODE = 2;
@@ -78,8 +79,9 @@ async function review(
   }
 
   const say = (lines: readonly string[]): void => {
-    io.stdout.write(`${lines.join("\n")}\n`);
+    printLines(io, lines);
   };
+  const style = styleFor(io.stdout, io.env);
   // Earlier answers count when the next accept works out which shipped groups it switches off.
   let team: TeamVariants = repo.team;
   let added = 0;
@@ -89,7 +91,7 @@ async function review(
 
   for (const [index, group] of pairs.entries()) {
     if (index > 0) say([""]);
-    say(variantsReviewPairLines(group, index + 1, pairs.length));
+    say(variantsReviewPairLines(group, index + 1, pairs.length, style));
 
     let answer: Answer = "unclear";
     while (answer === "unclear") {
@@ -116,7 +118,6 @@ async function review(
   say([""]);
   say(
     variantsReviewSummaryLines({
-      stopped: stopped || refused,
       added,
       rejected,
       left: pairs.length - added - rejected,
@@ -136,14 +137,14 @@ async function review(
       return "refused";
     }
     if (outcome.status === "already-present") {
-      say([variantsIdTakenMessage(group.id)]);
+      say([`  ${variantsIdTakenMessage(group.id)}`]);
       return "present";
     }
     team = {
       ...team,
       groups: [...team.groups, { ...confirmed, source: "discovered" }],
     };
-    say(variantsAddedLines(group, switchedOff));
+    say(variantsAddedLines(switchedOff));
     await recordUsage(input, repo, { kind: "pair-accepted" });
     return "added";
   }
@@ -157,10 +158,10 @@ async function review(
       return "refused";
     }
     if (outcome.status === "already-present") {
-      say([variantsAlreadyRejectedMessage(group.words)]);
+      say([`  ${variantsAlreadyRejectedMessage(group.words)}`]);
       return "present";
     }
-    say([variantsReviewRejectedMessage(group)]);
+    say([variantsReviewRejectedMessage()]);
     await recordUsage(input, repo, { kind: "pair-rejected" });
     return "rejected";
   }

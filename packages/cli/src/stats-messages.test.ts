@@ -54,17 +54,13 @@ describe("statsReportLines", () => {
       teamGroups: { strong: 4, hint: 2, fixed: 4, dismissed: 1 },
     });
     expect(lines).toEqual([
-      "Tulis stats for this repo",
-      "",
       "  Used                 9 days, from 22 Dec 2026 to 14 Jan 2027",
-      "  Pages checked        48, in 31 runs of tulis check",
+      "  Pages checked        48 in 31 runs",
       "  Pages with no flags  20",
       "  Fixes                12 previewed, 7 saved",
       "  Suggested pairs      5 accepted, 3 rejected",
       "  Last full index      6.2 s for 1,240 docs",
       "  Tulis version        0.1.0",
-      "",
-      "Flags by check",
       "",
       "  Check                 Strong  Hint  Fixed  Dismissed",
       "  ----------------------------------------------------",
@@ -74,13 +70,21 @@ describe("statsReportLines", () => {
       "  ----------------------------------------------------",
       "  Total                     14    14     13          3",
       "",
-      "  Strong, Hint  Flags tulis check showed. A flag counts each time it is shown.",
-      "  Fixed         Flags fixed with tulis fix --write. Edits you make by hand don't count.",
-      "  Dismissed     Times you used tulis dismiss.",
-      "",
-      "These are counts only: no text from your docs, no file names, and no words from your team's list.",
-      "They stay on this computer unless you share them.",
+      "Counts only, kept on this computer. A flag counts each time it is shown.",
     ]);
+  });
+
+  it("makes a check name and the version safe", () => {
+    const esc = String.fromCodePoint(0x1b);
+    const bidi = String.fromCodePoint(0x202e);
+    const checks = new Map([[`x${esc}[31m${bidi}y`, { ...NONE, strong: 1 }]]);
+    const text = statsReportLines(
+      { ...EMPTY, checks },
+      `1.0${esc}[2J${bidi}`,
+    ).join("\n");
+    expect(text).not.toContain(esc);
+    expect(text).not.toContain(bidi);
+    expect(text).toContain("  Tulis version        1.0?[2J?\n");
   });
 
   it("says one day, one run and one doc", () => {
@@ -89,22 +93,18 @@ describe("statsReportLines", () => {
       lastIndex: { elapsedMs: 40, docs: 1 },
     });
     expect(lines).toContain("  Used                 1 day, 22 Dec 2026");
-    expect(lines).toContain(
-      "  Pages checked        0, in 1 run of tulis check",
-    );
+    expect(lines).toContain("  Pages checked        0 in 1 run");
     expect(lines).toContain("  Last full index      0.0 s for 1 doc");
   });
 
   it("says when there is no index and no flag yet", () => {
     const lines = report({});
     expect(lines).toContain("  Last full index      not run yet");
-    const at = lines.indexOf("Flags by check");
-    expect(lines.slice(at, at + 5)).toEqual([
-      "Flags by check",
+    expect(lines.slice(-4)).toEqual([
       "",
       "  None yet.",
       "",
-      "These are counts only: no text from your docs, no file names, and no words from your team's list.",
+      "Counts only, kept on this computer. A flag counts each time it is shown.",
     ]);
     expect(lines.join("\n")).not.toContain("Dismissed");
   });

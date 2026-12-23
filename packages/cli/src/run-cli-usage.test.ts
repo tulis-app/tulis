@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from "node:util";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { runCli } from "./run-cli.js";
@@ -32,75 +33,78 @@ async function usageError(args: readonly string[]): Promise<string> {
 describe("usage errors", () => {
   it("words an unknown command, without a suggestion", async () => {
     expect(await usageError(["foo"])).toBe(
-      'Tulis has no command called "foo". Run tulis --help to see the commands.\n',
+      'No command "foo". See tulis --help\n',
     );
   });
 
   it("adds commander's suggestion for an unknown command", async () => {
-    expect(await usageError(["indx"])).toBe(
-      'Tulis has no command called "indx". Did you mean "index"? Run tulis --help to see the commands.\n',
+    expect(await usageError(["chek"])).toBe(
+      'No command "chek". Did you mean check?\n',
     );
   });
 
   it("words an unknown option on a subcommand with its real name", async () => {
     expect(await usageError(["index", "--nope"])).toBe(
-      'Tulis doesn\'t know the option "--nope". Run tulis index --help to see the options.\n',
+      'No option "--nope". See tulis index --help\n',
     );
-    expect(await usageError(["check", "--nope"])).toContain(
-      "Run tulis check --help to see the options.",
+    expect(await usageError(["variants", "accept", "--nope"])).toBe(
+      'No option "--nope". See tulis variants accept --help\n',
     );
   });
 
   it("adds commander's suggestion for an unknown option", async () => {
-    expect(await usageError(["report", "--forma", "json"])).toBe(
-      'Tulis doesn\'t know the option "--forma". Did you mean "--format"? Run tulis report --help to see the options.\n',
+    expect(await usageError(["check", "--scop", "file"])).toBe(
+      'No option "--scop". Did you mean --scope?\n',
     );
   });
 
   it("words an unknown option on the top level", async () => {
     expect(await usageError(["--nope"])).toBe(
-      'Tulis doesn\'t know the option "--nope". Run tulis --help to see the options.\n',
+      'No option "--nope". See tulis --help\n',
     );
   });
 
   it("words an invalid choice", async () => {
-    expect(await usageError(["report", "--format", "x"])).toBe(
-      '"x" isn\'t a choice for --format. Use markdown or json.\n',
+    expect(await usageError(["check", "a.md", "--scope", "all"])).toBe(
+      '--scope is changed or file, not "all".\n',
     );
-    expect(await usageError(["check", "a.md", "--format", "html"])).toBe(
-      '"html" isn\'t a choice for --format. Use text, json or github.\n',
+    expect(await usageError(["report", "--format", "x"])).toBe(
+      '--format is text, markdown or json, not "x".\n',
+    );
+    expect(await usageError(["check", "a.md", "--format", "x"])).toBe(
+      '--format is text, json or github, not "x".\n',
     );
   });
 
   it("words a missing option value", async () => {
-    expect(await usageError(["report", "--format"])).toBe(
-      "--format needs a value. Use markdown or json.\n",
+    expect(await usageError(["check", "a.md", "--format"])).toBe(
+      "--format needs a value: text, json or github.\n",
     );
     expect(await usageError(["check", "a.md", "--scope"])).toBe(
-      "--scope needs a value. Use changed or file.\n",
+      "--scope needs a value: changed or file.\n",
     );
   });
 
-  it("words a missing argument", async () => {
-    expect(await usageError(["check"])).toBe(
-      "Tell Tulis which page to check, for example: tulis check docs/index.md\n",
-    );
-  });
-
-  it("asks for the pair ID of variants accept and reject", async () => {
-    for (const action of ["accept", "reject"]) {
-      expect(await usageError(["variants", action])).toBe(
-        `Tell Tulis which pair to ${action}, for example: tulis variants ${action} <id>. Run tulis variants to see the IDs.\n`,
-      );
-    }
+  it.each<[readonly string[], string]>([
+    [["check"], "Which page? For example: tulis check docs/index.md"],
+    [["fix"], "Which page? For example: tulis fix docs/index.md"],
+    [["dismiss"], "Which check? Copy the name from a flag in tulis check."],
+    [["variants", "accept"], "Which pair? See the list: tulis variants"],
+    [["variants", "reject"], "Which pair? See the list: tulis variants"],
+    [["discover"], "Which folders? For example: tulis discover docs-repo"],
+  ])("words the argument %j is missing", async (args, message) => {
+    expect(await usageError(args)).toBe(`${message}\n`);
   });
 
   it("words extra arguments, one or several", async () => {
-    expect(await usageError(["index", "extra"])).toBe(
-      `tulis index doesn't take anything after it, but got "extra".\n`,
+    expect(await usageError(["stats", "now"])).toBe(
+      'tulis stats takes no arguments, but got "now".\n',
     );
     expect(await usageError(["report", "a", "b"])).toBe(
-      `tulis report doesn't take anything after it, but got "a b".\n`,
+      'tulis report takes no arguments, but got "a b".\n',
+    );
+    expect(await usageError(["fix", "a.md", "b.md"])).toBe(
+      'tulis fix takes one page, but got "a.md b.md".\n',
     );
     for (const command of ["accept", "reject"]) {
       expect(await usageError(["variants", command, "a", "b"])).toBe(
@@ -113,96 +117,173 @@ describe("usage errors", () => {
     const run = capture(HERE);
     expect(await runCli([], run.io)).toBe(2);
     expect(run.stdout()).toBe("");
-    expect(run.stderr()).toContain("Usage: tulis");
-    expect(run.stderr().replace(/\s+/g, " ")).toContain(
-      "Read every doc on your prod branch again, from scratch.",
-    );
+    expect(run.stderr()).toBe(TOP_HELP);
   });
 });
+
+const TOP_HELP = [
+  "tulis <command>",
+  "",
+  "  check <pages>       Check pages against your house style",
+  "  fix <page>          Show fixes for a page (--write saves them)",
+  "  report              Show your house style",
+  "  dismiss <check>     Say a check is wrong for your docs",
+  "  variants            See suggested word pairs",
+  "  discover <folders>  Find words spelled more than one way",
+  "  index               Read every doc again",
+  "  stats               Show your Tulis counts",
+  "  <flower>            Try typing a flower's name :)",
+  "",
+  "Options for one command: tulis <command> --help",
+  "",
+].join("\n");
+
+/** Each command's help, as lines. */
+const COMMAND_HELP: readonly (readonly [string, readonly string[]])[] = [
+  [
+    "check",
+    [
+      "tulis check <pages>",
+      "",
+      "  --scope <lines>     changed (default) or file",
+      "  --base <commit>     Compare with this commit or branch",
+      "  --fail-on <level>   Exit code 1 on: none (default), strong or hint",
+      "  --format <format>   text (default), json or github",
+    ],
+  ],
+  [
+    "fix",
+    [
+      "tulis fix <page>",
+      "",
+      "Show fixes for a page",
+      "",
+      "  --scope <lines>     changed (default) or file",
+      "  --write             save the fixes",
+    ],
+  ],
+  [
+    "report",
+    [
+      "tulis report",
+      "",
+      "Show your house style",
+      "",
+      "  --format <format>   text (default), markdown or json",
+    ],
+  ],
+  [
+    "dismiss",
+    [
+      "tulis dismiss <check>",
+      "",
+      "Say a check is wrong for your docs. 5 dismissals hide it",
+    ],
+  ],
+  [
+    "discover",
+    [
+      "tulis discover <folders>",
+      "",
+      "Find words spelled more than one way",
+      "",
+      "  --out <file>        review file (default discovery-review.yaml)",
+    ],
+  ],
+  [
+    "variants",
+    [
+      "tulis variants",
+      "",
+      "See suggested word pairs",
+      "",
+      "  review              Answer the suggested pairs one at a time",
+      "  accept <ID>         Add a suggested pair to your word groups",
+      "  reject <ID>         Stop suggesting a pair, for your whole team",
+    ],
+  ],
+  [
+    "variants review",
+    ["tulis variants review", "", "Answer the suggested pairs one at a time"],
+  ],
+  [
+    "variants accept",
+    [
+      "tulis variants accept <ID>",
+      "",
+      "Add a suggested pair to your word groups",
+    ],
+  ],
+  [
+    "variants reject",
+    [
+      "tulis variants reject <ID>",
+      "",
+      "Stop suggesting a pair, for your whole team",
+    ],
+  ],
+  ["index", ["tulis index", "", "Read every doc on your prod branch again"]],
+  [
+    "stats",
+    ["tulis stats", "", "Show your Tulis counts, kept on this computer"],
+  ],
+];
 
 describe("help and version", () => {
   async function helpText(args: readonly string[]): Promise<string> {
     const run = capture(HERE);
     expect(await runCli(args, run.io)).toBe(0);
     expect(run.stderr()).toBe("");
-    // Help wraps long descriptions, so compare with single spaces.
-    return run.stdout().replace(/\s+/g, " ");
+    return run.stdout();
   }
 
-  it.each([["--help"], ["-h"]])("%s prints help on stdout", async (flag) => {
-    const text = await helpText([flag]);
-    expect(text).toContain("Usage: tulis");
-    expect(text).toContain("Learns your docs' house style from git.");
-    expect(text).toContain(
-      "Read every doc on your prod branch again, from scratch.",
-    );
-    expect(text).toContain(
-      "Show the house style Tulis learned from your docs.",
-    );
-    expect(text).toContain("Check one or more pages against your house style.");
-    expect(text).toContain(
-      "Find words your docs spell more than one way, in one or more repos, and save them to a review file.",
-    );
-    expect(text).toContain("Show the Tulis version.");
-    expect(text).toContain("Show this help.");
-    expect(text).toContain("Show help for a command.");
-    expect(text).not.toContain("choices:");
-    expect(text).not.toContain("default:");
-    expect(text).not.toContain("output the version number");
-    expect(text).not.toContain("display help");
+  it.each([["--help"], ["-h"], ["help"]])(
+    "%s prints the list of commands on stdout",
+    async (word) => {
+      expect(await helpText([word])).toBe(TOP_HELP);
+    },
+  );
+
+  it.each(COMMAND_HELP)("describes tulis %s", async (command, lines) => {
+    const words = command.split(" ");
+    expect(await helpText([...words, "--help"])).toBe(`${lines.join("\n")}\n`);
   });
 
-  it("describes the index command", async () => {
-    const text = await helpText(["index", "--help"]);
-    expect(text).toContain(
-      "Read every doc on your prod branch again, from scratch.",
+  it("shows a command's help through tulis help too", async () => {
+    expect(await helpText(["help", "check"])).toBe(
+      await helpText(["check", "-h"]),
     );
-    expect(text).toContain("Show this help.");
-    expect(text).not.toContain("display help");
   });
 
-  it("describes the report command and its format option", async () => {
-    const text = await helpText(["report", "--help"]);
-    expect(text).toContain(
-      "Show the house style Tulis learned from your docs.",
-    );
-    expect(text).toContain("Report format: markdown (the default) or json.");
-    expect(text).toContain("Show this help.");
-    expect(text).not.toContain("choices:");
-    expect(text).not.toContain("default:");
-  });
-
-  it("describes the check command and its options", async () => {
-    const text = await helpText(["check", "--help"]);
-    expect(text).toContain("Check one or more pages against your house style.");
-    expect(text).toContain("The Markdown pages to check.");
-    expect(text).toContain(
-      "When to exit with code 1: none (never, the default), strong (a Strong flag) or hint (any flag).",
-    );
-    expect(text).toContain(
-      "Which lines to check: changed (only the lines you changed, the default) or file (the whole page).",
-    );
-    expect(text).toContain(
-      "Output format: text (the default), json, or github (notes on a GitHub pull request).",
-    );
-    expect(text).toContain("Show this help.");
-    expect(text).not.toContain("choices:");
-    expect(text).not.toContain("default:");
-  });
-
-  it("describes the discover command and its option", async () => {
-    const text = await helpText(["discover", "--help"]);
-    expect(text).toContain("Usage: tulis discover [options] <folders...>");
-    expect(text).toContain(
-      "Find words your docs spell more than one way, in one or more repos, and save them to a review file.",
-    );
-    expect(text).toContain("The docs repos to read, one folder in each.");
-    expect(text).toContain(
-      "Where to save the review file. Default: discovery-review.yaml in this folder.",
-    );
-    expect(text).toContain("Show this help.");
-    expect(text).not.toContain("choices:");
-    expect(text).not.toContain("default:");
+  it("paints names and the usage line bold on a terminal, and nothing else", async () => {
+    const bold = (text: string): string => `\u001b[1m${text}\u001b[22m`;
+    const write = async (args: readonly string[]): Promise<string> => {
+      const run = capture(HERE);
+      let out = "";
+      const stdout = {
+        isTTY: true,
+        write: (text: string) => {
+          out += text;
+        },
+      };
+      const env = {
+        ...process.env,
+        NO_COLOR: undefined,
+        CI: undefined,
+        TERM: undefined,
+        GITHUB_ACTIONS: undefined,
+      };
+      expect(await runCli(args, { ...run.io, env, stdout })).toBe(0);
+      return out;
+    };
+    const top = await write(["--help"]);
+    expect(top).toContain(`${bold("tulis <command>")}\n`);
+    expect(top).toContain(`  ${bold("check")} <pages>       Check pages`);
+    expect(top).toContain("  <flower>            Try");
+    const check = await write(["check", "--help"]);
+    expect(check).toContain(`${bold("tulis check <pages>")}\n`);
+    expect(check).toContain(`  ${bold("--scope")} <lines>     changed`);
+    expect(stripVTControlCharacters(top)).toBe(TOP_HELP);
   });
 
   it.each([["--version"], ["-V"]])(

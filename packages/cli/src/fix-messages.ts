@@ -4,9 +4,13 @@
  */
 import { toSafeText, type FixHunk } from "@tulis/pena";
 import { formatPlural } from "./format.js";
-import { REF_OPTIONS, safePath, tookSentence } from "./messages.js";
+import { labelledLines } from "./layout.js";
+import { checkLineMessage, REF_OPTIONS, safePath } from "./messages.js";
+import { PLAIN_STYLE, type Style } from "./style.js";
 
 const DIFF_LINE_OPTIONS = { maxLength: 2000 };
+/** Room for "Line 100" and every shorter line number. */
+const LINE_LABEL_WIDTH = 8;
 
 /** Characters that can be typed in a shell command without quotes. */
 const PLAIN_ARGUMENT_CHARACTERS = new Set(
@@ -46,87 +50,133 @@ function commandFor(
     : `tulis ${name} ${page}${options}`;
 }
 
-export function fixCanFixMessage(count: number, file: string): string {
-  return `Tulis can fix ${formatPlural(count, "place")} in ${safePath(file)}.`;
+/** Under the page name when the fixes are only shown. */
+export function fixNotSavedMessage(count: number): string {
+  return `${formatPlural(count, "fix", "fixes")}, not saved yet`;
 }
 
-export function fixDoneMessage(count: number, file: string): string {
-  return `Tulis fixed ${formatPlural(count, "place")} in ${safePath(file)}.`;
+/** "3 flags need a person" */
+function needPersonText(left: number): string {
+  return `${formatPlural(left, "flag")} ${left === 1 ? "needs" : "need"} a person`;
 }
 
-export function fixNothingMessage(file: string): string {
-  return `Tulis found nothing to fix in ${safePath(file)}.`;
+export interface FixResultInput {
+  /** Flags that no fix covers. */
+  readonly left: number;
+  /** The page as the writer typed it. */
+  readonly argument: string;
+  readonly scopeIsFile: boolean;
 }
 
-/** "@@ line 40 @@", "@@ lines 52 to 53 @@", "@@ after line 9 @@" or "@@ at the start @@". */
-export function fixHunkHeader(hunk: FixHunk): string {
-  if (hunk.before.length === 0) {
-    const after = hunk.beforeStart - 1;
-    return after <= 0
-      ? "@@ at the start @@"
-      : `@@ after line ${String(after)} @@`;
-  }
-  if (hunk.before.length === 1) {
-    return `@@ line ${String(hunk.beforeStart)} @@`;
-  }
-  const last = hunk.beforeStart + hunk.before.length - 1;
-  return `@@ lines ${String(hunk.beforeStart)} to ${String(last)} @@`;
-}
-
-function diffLine(sign: "-" | "+", line: string): string {
-  return `${sign}${toSafeText(line, DIFF_LINE_OPTIONS)}`;
-}
-
-/** The changed lines as a diff: two heading lines, then each hunk. */
-export function fixDiffLines(
-  file: string,
-  hunks: readonly FixHunk[],
-): string[] {
-  const page = safePath(file);
-  const lines = [`--- ${page}`, `+++ ${page} (fixed)`];
-  for (const hunk of hunks) {
-    lines.push(fixHunkHeader(hunk));
-    for (const line of hunk.before) lines.push(diffLine("-", line));
-    for (const line of hunk.after) lines.push(diffLine("+", line));
-  }
-  return lines;
-}
-
-/** What to run to save the fixes. */
-export function fixHowToSaveLines(
-  argument: string,
-  scopeIsFile: boolean,
-): string[] {
-  return [
-    "Nothing has changed yet. To make these changes, run:",
-    `  ${commandFor("fix", argument, scopeIsFile, true)}`,
-  ];
-}
-
-/** The places no fix covers, or undefined when there are none. */
-export function fixLeftMessage(
-  left: number,
-  argument: string,
-  scopeIsFile: boolean,
-): string | undefined {
-  if (left <= 0) return undefined;
-  const command = commandFor("check", argument, scopeIsFile, false);
-  return left === 1
-    ? `1 other place needs a person: run ${command} to see it.`
-    : `${formatPlural(left, "other place")} need a person: run ${command} to see them.`;
-}
-
-export function fixTookMessage(
-  prod: { readonly branch: string; readonly ref: string; commit: string },
-  elapsedMs: number,
+/** The first sentence, then the flags left over and how to see them. */
+function resultLine(
+  sentence: string,
+  { left, argument, scopeIsFile }: FixResultInput,
+  style: Style,
 ): string {
-  return tookSentence(prod, elapsedMs);
+  if (left <= 0) return sentence;
+  const command = commandFor("check", argument, scopeIsFile, false);
+  return `${sentence} ${needPersonText(left)}: ${style.accent(command)}`;
+}
+
+export function fixDoneLine(
+  count: number,
+  input: FixResultInput,
+  style: Style = PLAIN_STYLE,
+): string {
+  return resultLine(
+    `${formatPlural(count, "fix", "fixes")} saved.`,
+    input,
+    style,
+  );
+}
+
+export function fixNothingLine(
+  input: FixResultInput,
+  style: Style = PLAIN_STYLE,
+): string {
+  return resultLine("Nothing to fix.", input, style);
+}
+
+/** A page name, safe for a terminal, as the first line. */
+export function fixPageLine(file: string, style: Style = PLAIN_STYLE): string {
+  return style.bold(safePath(file));
+}
+
+interface DiffEntry {
+  readonly line: number;
+  readonly removed: readonly string[];
+  readonly added: readonly string[];
+}
+
+/**
+ * One entry for each line when a hunk takes out as many lines as it puts in,
+ * and one for the whole hunk otherwise. A line that did not change is left out.
+ */
+function diffEntries(hunk: FixHunk): DiffEntry[] {
+  const { beforeStart, before, after } = hunk;
+  if (before.length !== after.length) {
+    return [{ line: beforeStart, removed: before, added: after }];
+  }
+  return before.flatMap((removed, i) => {
+    const added = after[i];
+    if (added === undefined || added === removed) return [];
+    return [{ line: beforeStart + i, removed: [removed], added: [added] }];
+  });
+}
+
+/** Each entry: its line number, then the lines taken out and put in. */
+export function fixDiffLines(
+  hunks: readonly FixHunk[],
+  style: Style = PLAIN_STYLE,
+): string[] {
+  const cell = (
+    sign: "-" | "+",
+    line: string,
+    paint: (text: string) => string,
+  ) => ({ text: `${sign} ${toSafeText(line, DIFF_LINE_OPTIONS)}`, paint });
+  return labelledLines(
+    hunks.flatMap(diffEntries).map(({ line, removed, added }) => ({
+      label: { text: checkLineMessage(line), paint: style.dim },
+      values: [
+        ...removed.map((text) => cell("-", text, style.removed)),
+        ...added.map((text) => cell("+", text, style.added)),
+      ],
+    })),
+    { labelWidth: LINE_LABEL_WIDTH },
+  );
+}
+
+/** What to run to save the fixes, and to see the flags that are left. */
+export function fixNextLines(
+  { left, argument, scopeIsFile }: FixResultInput,
+  style: Style = PLAIN_STYLE,
+): string[] {
+  const save = commandFor("fix", argument, scopeIsFile, true);
+  const see = commandFor("check", argument, scopeIsFile, false);
+  const note = `  (${needPersonText(left)})`;
+  const row = (label: string, value: string, paint: (t: string) => string) => ({
+    label: { text: label, paint: style.dim },
+    values: [{ text: value, paint }],
+  });
+  return labelledLines([
+    row("Save them", save, style.accent),
+    ...(left <= 0
+      ? []
+      : [
+          row(
+            "See the rest",
+            `${see}${note}`,
+            () => style.accent(see) + style.dim(note),
+          ),
+        ]),
+  ]);
 }
 
 export function fixChangedMessage(file: string): string {
-  return `Tulis didn't save ${safePath(file)} because it changed while Tulis was checking it. Run the command again.`;
+  return `Not saved: ${safePath(file)} changed during the check. Run it again.`;
 }
 
 export function fixNotUtf8Message(file: string): string {
-  return `Tulis didn't save ${safePath(file)} because it has characters that aren't valid UTF-8, and saving would change them. Fix the page by hand, or save it as UTF-8 first.`;
+  return `Not saved: ${safePath(file)} isn't valid UTF-8, and saving would change it. Save it as UTF-8 first.`;
 }

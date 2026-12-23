@@ -34,7 +34,7 @@ describe("team files", () => {
     const run = capture(repo.dir);
     expect(await runCli(["index"], run.io)).toBe(0);
     expect(run.stderr()).toContain('Unknown key "bogusKey" is ignored.');
-    expect(run.stdout()).toContain("Tulis read 7 docs");
+    expect(run.stdout()).toContain("Indexed 7 docs");
   });
 
   it("exits 2 for a variants file that is not valid", async () => {
@@ -75,9 +75,9 @@ describe("team files", () => {
     const run = capture(repo.dir);
     expect(await runCli(["index"], run.io)).toBe(0);
     expect(run.stderr()).toContain(
-      `.tulis/variants.yaml chooses a term for a built-in word group called "no-such-group", but Tulis isn't using a built-in group with that name`,
+      `Note: .tulis/variants.yaml picks a term for "no-such-group", but no built-in group with that name is in use.`,
     );
-    expect(run.stdout()).toContain("Tulis read 7 docs");
+    expect(run.stdout()).toContain("Indexed 7 docs");
   });
 
   it("does not stop for a wrong chosen term in a newer file", async () => {
@@ -101,8 +101,8 @@ describe("team files", () => {
     const run = capture(repo.dir);
     expect(await runCli(["index"], run.io)).toBe(0);
     expect(run.stderr()).toContain(
-      `.tulis/variants.yaml turns off a word group called "no-such-group", but Tulis has no group with that name`,
+      `Note: .tulis/variants.yaml turns off "no-such-group", but there is no built-in group with that name.`,
     );
-    expect(run.stdout()).toContain("Tulis read 7 docs");
+    expect(run.stdout()).toContain("Indexed 7 docs");
   });
 });

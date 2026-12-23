@@ -34,7 +34,7 @@ function workFolder(): string {
   return made.dir;
 }
 
-const TOOK = /^Took \d+\.\d s\.$/;
+const NEXT = "  Next      write accept or reject for each group in that file";
 
 function lines(text: string): string[] {
   return text.split("\n").filter((line) => line !== "");
@@ -48,24 +48,15 @@ describe("tulis discover", () => {
     const run = capture(cwd);
     expect(await runCli(["discover", a.dir, b.dir], run.io)).toBe(0);
 
-    const out = lines(run.stdout());
-    expect(out).toHaveLength(4);
-    expect(out[0]).toBe(
-      "Found 2 word groups spelled more than one way in 2 repos.",
-    );
-    expect(out[1]).toBe("Saved them to discovery-review.yaml.");
-    expect(out[2]).toBe(
-      "Next: open the file and write accept or reject for each group.",
-    );
-    expect(out[3]).toMatch(TOOK);
-
-    expect(lines(run.stderr())).toEqual(
-      expect.arrayContaining([
-        // Both test repos sit in a folder called "repo".
-        "repo: read 3 docs.",
-        "repo (2): read 3 docs.",
-      ]),
-    );
+    // Both test repos sit in a folder called "repo".
+    expect(lines(run.stdout())).toEqual([
+      "2 word groups spelled more than one way, in 2 repos",
+      "  Read      repo, 3 docs",
+      "            repo (2), 3 docs",
+      "  Saved in  discovery-review.yaml",
+      NEXT,
+    ]);
+    expect(run.stderr()).toBe("");
 
     const text = readFileSync(join(cwd, "discovery-review.yaml"), "utf8");
     const parsed = parseReviewFile(text);
@@ -90,8 +81,8 @@ describe("tulis discover", () => {
         run.io,
       ),
     ).toBe(0);
-    expect(lines(run.stdout())[1]).toBe(
-      "Saved them to notes/review/words.yaml.",
+    expect(lines(run.stdout())).toContain(
+      "  Saved in  notes/review/words.yaml",
     );
     const text = readFileSync(
       join(cwd, "notes", "review", "words.yaml"),
@@ -104,7 +95,7 @@ describe("tulis discover", () => {
     expect(
       await runCli(["discover", a.dir, b.dir, "--out", absolute], second.io),
     ).toBe(0);
-    expect(lines(second.stdout())[1]).toBe(`Saved them to ${absolute}.`);
+    expect(lines(second.stdout())).toContain(`  Saved in  ${absolute}`);
   });
 
   it(
@@ -129,8 +120,8 @@ describe("tulis discover", () => {
       const second = capture(cwd);
       expect(await runCli(["discover", a.dir, b.dir], second.io)).toBe(0);
       const secondOut = lines(second.stdout());
-      expect(secondOut[1]).toBe(
-        "Saved them to discovery-review.yaml, keeping 1 earlier decision.",
+      expect(secondOut).toContain(
+        "  Saved in  discovery-review.yaml (1 earlier decision kept)",
       );
       const kept = parseReviewFile(readFileSync(file, "utf8"));
       expect(kept.errors).toEqual([]);
@@ -138,9 +129,7 @@ describe("tulis discover", () => {
         kept.decisions.candidates.filter((c) => c.decision === "accept"),
       ).toHaveLength(1);
       // One group is still undecided.
-      expect(secondOut).toContain(
-        "Next: open the file and write accept or reject for each group.",
-      );
+      expect(secondOut).toContain(NEXT);
 
       // Decide the other group too, then make the repos lose all variation.
       const both = readFileSync(file, "utf8").replace(
@@ -157,17 +146,13 @@ describe("tulis discover", () => {
       const third = capture(cwd);
       expect(await runCli(["discover", a.dir, b.dir], third.io)).toBe(0);
       const thirdOut = lines(third.stdout());
-      expect(thirdOut[0]).toBe(
+      expect(thirdOut).toEqual([
         "Found no words spelled more than one way in 2 repos.",
-      );
-      expect(thirdOut[1]).toBe(
-        "Saved them to discovery-review.yaml, keeping 2 earlier decisions.",
-      );
-      expect(thirdOut[2]).toBe(
-        "2 of those decisions are for groups this run didn't find. They stay at the end of the file.",
-      );
-      expect(thirdOut).toHaveLength(4);
-      expect(thirdOut[3]).toMatch(TOOK);
+        "  Read      repo, 3 docs",
+        "            repo (2), 3 docs",
+        "  Saved in  discovery-review.yaml (2 earlier decisions kept)",
+        "2 earlier decisions had no match. They stay at the end of the file.",
+      ]);
       const stays = parseReviewFile(readFileSync(file, "utf8"));
       expect(stays.errors).toEqual([]);
       expect(stays.decisions.candidates).toHaveLength(2);
@@ -205,11 +190,11 @@ describe("tulis discover", () => {
       expect(out[0]).toBe(
         "Found no words spelled more than one way in 2 repos.",
       );
-      expect(out[1]).toBe(
-        "Saved them to discovery-review.yaml, keeping 1 earlier decision.",
+      expect(out).toContain(
+        "  Saved in  discovery-review.yaml (1 earlier decision kept)",
       );
-      expect(out[2]).toBe(
-        "1 of those decisions is for a group this run didn't find. It stays at the end of the file.",
+      expect(out.at(-1)).toBe(
+        "1 earlier decision had no match. It stays at the end of the file.",
       );
     },
   );
@@ -225,9 +210,7 @@ describe("tulis discover", () => {
     expect(await runCli(["discover", missing], run.io)).toBe(2);
     expect(run.stdout()).toBe("");
     const err = lines(run.stderr());
-    expect(err[0]).toBe(
-      "The review file at discovery-review.yaml has problems, so Tulis left it as it is:",
-    );
+    expect(err[0]).toBe("Not saved: discovery-review.yaml has problems:");
     expect(err.length).toBeGreaterThan(1);
     for (const line of err.slice(1)) {
       expect(line).toMatch(/^ {2}(Line \d+: )?\S/);
@@ -245,9 +228,8 @@ describe("tulis discover", () => {
     expect(await runCli(["discover", a.dir, b.dir], run.io)).toBe(0);
     const out = lines(run.stdout());
     expect(out[0]).toBe("Found no words spelled more than one way in 2 repos.");
-    expect(out[1]).toBe("Saved them to discovery-review.yaml.");
-    expect(out).toHaveLength(3);
-    expect(out[2]).toMatch(TOOK);
+    expect(out.at(-1)).toBe("  Saved in  discovery-review.yaml");
+    expect(out).toHaveLength(4);
     const text = readFileSync(join(cwd, "discovery-review.yaml"), "utf8");
     expect(parseReviewFile(text).errors).toEqual([]);
   });
@@ -262,7 +244,7 @@ describe("tulis discover", () => {
     const run = capture(workFolder());
     expect(await runCli(["discover", a.dir], run.io)).toBe(0);
     expect(lines(run.stdout())[0]).toBe(
-      "Found 1 word group spelled more than one way in 1 repo.",
+      "1 word group spelled more than one way, in 1 repo",
     );
   });
 
@@ -273,9 +255,9 @@ describe("tulis discover", () => {
     const writes = run.stderrWrites();
     const clearAt = writes.lastIndexOf("\r\u001b[K");
     expect(clearAt).toBeGreaterThan(0);
-    expect(writes.slice(0, clearAt).join("")).toContain("Reading your docs");
+    expect(writes.slice(0, clearAt).join("")).toContain("Reading docs");
     expect(writes.slice(clearAt + 1).join("")).not.toContain("\r");
-    expect(writes.slice(clearAt + 1).join("")).toContain("repo: read 3 docs.");
+    expect(run.stdout()).toContain("  Read      repo, 3 docs\n");
   });
 
   it("reports a missing folder before writing anything", async () => {
@@ -283,9 +265,7 @@ describe("tulis discover", () => {
     const run = capture(cwd);
     expect(await runCli(["discover", "nope"], run.io)).toBe(2);
     expect(run.stdout()).toBe("");
-    expect(run.stderr()).toBe(
-      "Tulis can't open the folder nope. Check the name and try again.\n",
-    );
+    expect(run.stderr()).toBe("Can't open the folder nope.\n");
     expect(() => readFileSync(join(cwd, "discovery-review.yaml"))).toThrow();
   });
 
@@ -294,7 +274,7 @@ describe("tulis discover", () => {
     const run = capture(cwd);
     expect(await runCli(["discover", "."], run.io)).toBe(2);
     expect(run.stdout()).toBe("");
-    expect(run.stderr()).toContain("isn't a git repo");
+    expect(run.stderr()).toContain("Not a git repo.");
   });
 
   it("reads two folders of one repo once", async () => {
@@ -307,10 +287,10 @@ describe("tulis discover", () => {
       ),
     ).toBe(0);
     expect(run.stderr()).toContain(
-      `${join(a.dir, "guides")} is in the same repo as ${join(a.dir, "docs")}, so Tulis reads it once.\n`,
+      `${join(a.dir, "guides")} and ${join(a.dir, "docs")} are in the same repo, read once.\n`,
     );
-    expect(lines(run.stdout())[0]).toContain("in 1 repo.");
-    expect(run.stderr().match(/: read /g)).toHaveLength(1);
+    expect(lines(run.stdout())[0]).toContain("in 1 repo");
+    expect(run.stdout().match(/ {2}Read /g)).toHaveLength(1);
   });
 
   it("needs at least one folder, in plain words", async () => {
@@ -318,7 +298,7 @@ describe("tulis discover", () => {
     expect(await runCli(["discover"], run.io)).toBe(2);
     expect(run.stdout()).toBe("");
     expect(run.stderr()).toBe(
-      "Tell Tulis which docs folder to read, for example: tulis discover ../docs\n",
+      "Which folders? For example: tulis discover docs-repo\n",
     );
   });
 });
