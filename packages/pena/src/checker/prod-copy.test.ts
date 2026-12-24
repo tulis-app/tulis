@@ -15,6 +15,7 @@ import { findGit } from "../git/find-git.js";
 import { createGitRunner, type GitRunner } from "../git/git-runner.js";
 import type * as BlobReaderModule from "../git/blob-reader.js";
 import type * as AnalyseDocModule from "../indexer/analyse-doc.js";
+import type * as WarmUpModule from "../language/warm-up-tagger.js";
 import { analyseDoc } from "../indexer/analyse-doc.js";
 import {
   buildIndex,
@@ -22,6 +23,8 @@ import {
   type IndexedDoc,
 } from "../indexer/build-index.js";
 import { SafePathError } from "../paths/safe-path.js";
+import { PREPARE_TIME_LIMIT_MS } from "../prepare/doc-preparer.js";
+import type * as TimeLimitModule from "../prepare/time-limit.js";
 import { createTemplateTerms } from "../templates/build-templates.js";
 import { loadProdCopy, type LoadProdCopyOptions } from "./prod-copy.js";
 import { subtractDoc } from "./subtract-doc.js";
@@ -32,6 +35,32 @@ const probe = vi.hoisted(() => ({
   failAnalysis: false,
   failClose: false,
 }));
+
+/** What loadProdCopy did before and around its time limit, in order. */
+const steps = vi.hoisted(() => {
+  const list: string[] = [];
+  return list;
+});
+
+vi.mock("../language/warm-up-tagger.js", async (importOriginal) => {
+  const original = await importOriginal<typeof WarmUpModule>();
+  return {
+    warmUpTagger: () => {
+      steps.push("warm up");
+      original.warmUpTagger();
+    },
+  };
+});
+
+vi.mock("../prepare/time-limit.js", async (importOriginal) => {
+  const original = await importOriginal<typeof TimeLimitModule>();
+  return {
+    runWithTimeLimit: <T>(run: () => T, timeLimitMs: number) => {
+      steps.push(`limit ${String(timeLimitMs)}`);
+      return original.runWithTimeLimit(run, timeLimitMs);
+    },
+  };
+});
 
 vi.mock("../git/blob-reader.js", async (importOriginal) => {
   const original = await importOriginal<typeof BlobReaderModule>();
@@ -430,4 +459,61 @@ describe("loadProdCopy", () => {
       },
     );
   });
+});
+
+describe("loadProdCopy time limit", () => {
+  // The parser's time grows with the square of the size of this page: several
+  // seconds at this size, hours at the size limit.
+  const CRAFTED = "> :::note\n".repeat(1600);
+  const ORDINARY = "Plain words here.\n".repeat(900).slice(0, CRAFTED.length);
+  const SHORT_MS = 200;
+
+  /** The index, saying the page's prod copy is a blob holding `text`. */
+  async function indexWith(name: string, text: string): Promise<BuiltIndex> {
+    repo.writeFile(name, text);
+    const blobId = (await repo.git(["hash-object", "-w", "--", name])).trim();
+    return withDoc(TARGET, { blobId });
+  }
+
+  it(
+    "gives up on a copy that takes too long to read",
+    { timeout: T },
+    async () => {
+      const crafted = await indexWith("crafted.txt", CRAFTED);
+      probe.opened = 0;
+      probe.closed = 0;
+      const started = performance.now();
+      expect(
+        await load(TARGET, { index: crafted, timeLimitMs: SHORT_MS }),
+      ).toEqual({ kind: "unavailable", problem: "skipped" });
+      expect(performance.now() - started).toBeLessThan(20 * SHORT_MS);
+      expect(probe.closed).toBe(probe.opened);
+    },
+  );
+
+  it(
+    "reads ordinary text of the same size under the normal limit",
+    { timeout: T },
+    async () => {
+      const ordinary = await indexWith("ordinary.txt", ORDINARY);
+      expect(ORDINARY).toHaveLength(CRAFTED.length);
+      expect((await load(TARGET, { index: ordinary })).kind).toBe("found");
+    },
+  );
+});
+
+describe("loadProdCopy and its time limit", () => {
+  it(
+    "warms the tagger up, then reads under the indexer's limit",
+    { timeout: T },
+    async () => {
+      rmSync(entryFile(docOf(TARGET).blobId), { force: true });
+      steps.length = 0;
+      expect((await load(TARGET)).kind).toBe("found");
+      expect(steps).toEqual([
+        "warm up",
+        `limit ${String(PREPARE_TIME_LIMIT_MS)}`,
+      ]);
+    },
+  );
 });

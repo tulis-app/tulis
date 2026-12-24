@@ -24,6 +24,7 @@ import {
   type UndecidedCheck,
   type WholeFileReason,
 } from "@tulis/pena";
+import { commandArgument } from "./command-argument.js";
 import type {
   CheckFileProblem,
   CheckWarning,
@@ -66,7 +67,9 @@ export function notGitRepoMessage(
 
 export function noProdRefMessage(error: NoProdRefError): string {
   const branch = toSafeText(error.branch);
-  return `Can't find your prod branch, ${branch}. Run git fetch origin ${branch}, or set prodBranch in .tulis/config.yaml.`;
+  // git allows names that a shell would run, so the command has its own rule.
+  const typed = commandArgument(error.branch, "<branch>");
+  return `Can't find your prod branch, ${branch}. Run git fetch origin ${typed}, or set prodBranch in .tulis/config.yaml.`;
 }
 
 export function gitMissingMessage(error: GitSetupError): string {

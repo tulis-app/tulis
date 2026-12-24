@@ -435,7 +435,7 @@ describe("tulis dismiss --format json", () => {
       result,
       "dismiss",
       "team-choice",
-      'Not dismissed: your team chose "log in" ("preferred" in .tulis/variants.yaml). To skip one place, put <!-- tulis-ignore term.sign-in --> above it.',
+      'Not dismissed: your team chose "log in" ("preferred" in .tulis/variants.yaml). To skip one place, put <!-- tulis-ignore term.sign-in --> above it, or {/* tulis-ignore term.sign-in */} in an .mdx page.',
       notes,
     );
   });

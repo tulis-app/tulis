@@ -206,7 +206,6 @@ export async function readLastChangedDates(
         "--no-renames",
         "--no-relative",
         "--no-color",
-        "--no-show-signature",
         "--raw",
         "--no-abbrev",
         "-z",

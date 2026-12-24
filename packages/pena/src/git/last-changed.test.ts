@@ -646,7 +646,6 @@ describe("readLastChangedDates with a stand-in git", () => {
       "--no-renames",
       "--no-relative",
       "--no-color",
-      "--no-show-signature",
       "--raw",
       "--no-abbrev",
       "-z",

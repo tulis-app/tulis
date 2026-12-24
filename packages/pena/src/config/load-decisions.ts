@@ -26,6 +26,8 @@ export interface LoadedDecisions {
   readonly writers: readonly WriterDecisions[];
   /** Writer-ready lines, each starting with ".tulis/decisions/<fileName>". */
   readonly warnings: readonly string[];
+  /** Files Tulis won't change whose problem is among `warnings`. */
+  readonly filesWithProblems: ReadonlySet<string>;
 }
 
 export interface DecisionsFile {
@@ -209,6 +211,7 @@ export async function loadDecisions(
     if (error instanceof TeamFileError) {
       return {
         writers: [],
+        filesWithProblems: new Set(),
         warnings: [
           formatTeamIssue(DECISIONS_FILE_PREFIX, {
             key: "",
@@ -223,6 +226,13 @@ export async function loadDecisions(
 
   const writers: WriterDecisions[] = [];
   const warnings: string[] = [];
+  const filesWithProblems = new Set<string>();
+  // Called before a file's problem is added: past the limit it is not shown.
+  const nameProblemFile = (fileName: string): void => {
+    if (warnings.length < MAX_DECISIONS_WARNINGS) {
+      filesWithProblems.add(fileName);
+    }
+  };
   for (const fileName of [...names].sort()) {
     if (!isDecisionsFileName(fileName)) {
       warnings.push(
@@ -239,6 +249,7 @@ export async function loadDecisions(
       continue;
     }
     if (result.kind === "read-failed") {
+      nameProblemFile(fileName);
       warnings.push(
         formatFor(fileName, {
           key: "",
@@ -249,6 +260,7 @@ export async function loadDecisions(
       continue;
     }
     if (result.kind === "not-yaml") {
+      nameProblemFile(fileName);
       warnings.push(
         formatFor(fileName, {
           ...result.issue,
@@ -260,6 +272,9 @@ export async function loadDecisions(
 
     const { check, parsed } = result;
     writers.push({ fileName, dismissals: check.dismissals });
+    if (isNewer(check) || check.errors.length > 0) {
+      nameProblemFile(fileName);
+    }
     if (isNewer(check) && check.fileVersion !== undefined) {
       warnings.push(
         formatFor(fileName, {
@@ -275,5 +290,5 @@ export async function loadDecisions(
     }
   }
 
-  return { writers, warnings: capWarnings(warnings) };
+  return { writers, warnings: capWarnings(warnings), filesWithProblems };
 }

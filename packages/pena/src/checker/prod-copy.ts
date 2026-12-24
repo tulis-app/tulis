@@ -12,11 +12,14 @@ import {
   type ObservationCounts,
 } from "../indexer/aggregate.js";
 import { analyseDoc } from "../indexer/analyse-doc.js";
+import { warmUpTagger } from "../language/warm-up-tagger.js";
 import { parseDocAnalysis } from "../indexer/analysis-entry.js";
 import type { BuiltIndex, IndexedDoc } from "../indexer/build-index.js";
 import type { AnalysedDoc } from "../indexer/doc-analysis.js";
 import type { ProductNameMatcher } from "../markdown/product-names.js";
 import { checkRelativePath } from "../paths/safe-path.js";
+import { PREPARE_TIME_LIMIT_MS } from "../prepare/doc-preparer.js";
+import { runWithTimeLimit } from "../prepare/time-limit.js";
 import { settleTemplate } from "../templates/count-templates.js";
 import { createTemplateTerms } from "../templates/build-templates.js";
 import type { ProdCopyResult } from "./scope-model.js";
@@ -32,6 +35,8 @@ export interface LoadProdCopyOptions {
   readonly productNames?: ProductNameMatcher;
   /** Repo-relative with forward slashes, as in index.docs. */
   readonly path: string;
+  /** Milliseconds reading the copy may take. Default PREPARE_TIME_LIMIT_MS. */
+  readonly timeLimitMs?: number;
 }
 
 function settled(
@@ -56,7 +61,8 @@ async function closeQuietly(reader: BlobReader): Promise<void> {
 /**
  * Finds the page's prod copy in the index and loads its settled counts: from
  * the blob's cache entry when it is usable, otherwise by analysing the blob
- * again. Writes nothing to the cache.
+ * again, under the same time limit as the page check. Writes nothing to the
+ * cache.
  *
  * @throws SafePathError("bad-name") when the path is not a clean repo-relative
  * path, before any cache or git access. GitCommandError and CacheError pass
@@ -112,17 +118,24 @@ export async function loadProdCopy(
     const registry = createExtractorRegistry(
       createBuiltInExtractors({ groups: options.groups }),
     );
-    const analysis = analyseDoc(blob.content.toString("utf8"), doc.syntax, {
-      registry,
-      templateTerms: createTemplateTerms(options.groups),
-      ...(options.productNames === undefined
-        ? {}
-        : { productNames: options.productNames }),
-    });
-    if (analysis.kind === "skipped") {
+    const templateTerms = createTemplateTerms(options.groups);
+    // The tagger's first use must not be stopped, so it comes before the limit.
+    warmUpTagger();
+    const analysed = runWithTimeLimit(
+      () =>
+        analyseDoc(blob.content.toString("utf8"), doc.syntax, {
+          registry,
+          templateTerms,
+          ...(options.productNames === undefined
+            ? {}
+            : { productNames: options.productNames }),
+        }),
+      options.timeLimitMs ?? PREPARE_TIME_LIMIT_MS,
+    );
+    if (analysed.kind === "time-limit" || analysed.value.kind === "skipped") {
       return { kind: "unavailable", problem: "skipped" };
     }
-    return found(analysis);
+    return found(analysed.value);
   } finally {
     await closeQuietly(reader);
   }

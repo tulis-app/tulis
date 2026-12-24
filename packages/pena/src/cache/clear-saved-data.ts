@@ -1,6 +1,8 @@
 import { rmdir } from "node:fs/promises";
 import { join } from "node:path";
 import {
+  isTempFileName,
+  listFolder,
   removeFile,
   removeFolderTree,
   retryWhileLocked,
@@ -8,6 +10,7 @@ import {
 import {
   errorCode,
   resolveForRead,
+  SafePathError,
   type RelativePath,
 } from "../paths/safe-path.js";
 import { STATS_PATH } from "../stats/stats-file.js";
@@ -16,7 +19,7 @@ import { retryOnRace, toCacheError } from "./cache-retry.js";
 import { PENDING_PATH } from "./pending-state.js";
 
 export interface ClearedData {
-  /** The cache or the saved suggestions were there and were removed. */
+  /** The cache, the saved suggestions or a temp file were removed. */
   readonly cache: boolean;
   /** The local stats were removed. */
   readonly stats: boolean;
@@ -55,6 +58,33 @@ async function removeSavedFile(
   return removed;
 }
 
+/** Like removeSavedFile, but a link or folder of that name is left alone. */
+async function removeTempFile(root: string, name: string): Promise<boolean> {
+  try {
+    return await removeSavedFile(root, [SAVED_FOLDER, name]);
+  } catch (error) {
+    if (error instanceof SafePathError && error.problem === "not-a-file") {
+      return false;
+    }
+    throw error;
+  }
+}
+
+/**
+ * Removes the temp files that a run stopped in the middle of a write can leave
+ * in the saved folder. They may hold saved words or counts.
+ */
+async function removeTempFiles(root: string): Promise<boolean> {
+  const names = (await listFolder(root, [SAVED_FOLDER])) ?? [];
+  let removed = false;
+  for (const name of names.filter(isTempFileName)) {
+    if (await removeTempFile(root, name)) {
+      removed = true;
+    }
+  }
+  return removed;
+}
+
 async function removeFolderIfEmpty(root: string): Promise<void> {
   try {
     await retryWhileLocked(() => rmdir(join(root, SAVED_FOLDER)));
@@ -67,8 +97,8 @@ async function removeFolderIfEmpty(root: string): Promise<void> {
 }
 
 /**
- * Deletes the cache and the saved suggestions, and the local stats when
- * `options.stats` is true. The stats are never read, so a damaged file or one
+ * Deletes the cache, the saved suggestions and leftover temp files, and the
+ * local stats when `options.stats` is true. The stats are never read, so a damaged file or one
  * from a newer version goes too. A link on the way throws CacheError.
  */
 export async function clearSavedData(
@@ -81,8 +111,10 @@ export async function clearSavedData(
     const suggestions = await removeSavedFile(root, PENDING_PATH);
     const stats = options.stats && (await removeSavedFile(root, STATS_PATH));
     const statsKept = !options.stats && (await exists(root, STATS_PATH));
+    const tempFiles = await removeTempFiles(root);
     await removeFolderIfEmpty(root);
-    return { cache: cacheFolder || suggestions, stats, statsKept };
+    const cache = cacheFolder || suggestions || tempFiles;
+    return { cache, stats, statsKept };
   } catch (error) {
     throw toCacheError(error);
   }

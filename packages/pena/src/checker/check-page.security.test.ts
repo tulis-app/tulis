@@ -1,12 +1,58 @@
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { DEFAULT_CONFIG } from "../config/config-defaults.js";
 import type { TulisConfig } from "../config/config-types.js";
 import { findGit } from "../git/find-git.js";
+import type * as WarmUpModule from "../language/warm-up-tagger.js";
 import { createGitRunner } from "../git/git-runner.js";
 import { SafePathError } from "../paths/safe-path.js";
+import { PREPARE_TIME_LIMIT_MS } from "../prepare/doc-preparer.js";
+import type * as TimeLimitModule from "../prepare/time-limit.js";
 import { buildIndex, type BuiltIndex } from "../indexer/build-index.js";
 import { checkPage, type PageCheck } from "./check-page.js";
+import type * as PageRewritesModule from "./page-rewrites.js";
+
+/** What checkPage did before and around its time limit, in order. */
+const steps = vi.hoisted(() => {
+  const list: string[] = [];
+  return list;
+});
+const rewrites = vi.hoisted(() => ({ neverEnd: false }));
+
+vi.mock("../language/warm-up-tagger.js", async (importOriginal) => {
+  const original = await importOriginal<typeof WarmUpModule>();
+  return {
+    warmUpTagger: () => {
+      steps.push("warm up");
+      original.warmUpTagger();
+    },
+  };
+});
+
+vi.mock("../prepare/time-limit.js", async (importOriginal) => {
+  const original = await importOriginal<typeof TimeLimitModule>();
+  return {
+    runWithTimeLimit: <T>(run: () => T, timeLimitMs: number) => {
+      steps.push(`limit ${String(timeLimitMs)}`);
+      return original.runWithTimeLimit(run, timeLimitMs);
+    },
+  };
+});
+
+vi.mock("./page-rewrites.js", async (importOriginal) => {
+  const original = await importOriginal<typeof PageRewritesModule>();
+  return {
+    ...original,
+    findPageRewrites: (
+      ...args: Parameters<typeof original.findPageRewrites>
+    ) => {
+      while (rewrites.neverEnd) {
+        // Stopped only by the time limit.
+      }
+      return original.findPageRewrites(...args);
+    },
+  };
+});
 
 // The setup indexes a real repo through a worker thread; give it 60 seconds.
 const T = 60_000;
@@ -121,5 +167,83 @@ describe("checkPage paths", () => {
     const result = check("__proto__/new.md", "# Title\n\nText.\n");
     if (result.kind !== "checked") throw new Error("expected checked");
     expect(result.docType).toEqual({ from: "folder", type: "__proto__" });
+  });
+});
+
+describe("checkPage time limit", () => {
+  // The parser's time grows with the square of the size of this page: several
+  // seconds at this size, hours at the size limit.
+  const CRAFTED = "> :::note\n".repeat(1600);
+  const SHORT_MS = 200;
+
+  function checkWithin(text: string, timeLimitMs?: number): PageCheck {
+    return checkPage({
+      index,
+      config: DEFAULT_CONFIG,
+      groups: [],
+      path: "guides/new.md",
+      text,
+      syntax: "markdown",
+      ...(timeLimitMs === undefined ? {} : { timeLimitMs }),
+    });
+  }
+
+  it("skips a page that takes too long to read", { timeout: T }, () => {
+    const started = performance.now();
+    expect(checkWithin(CRAFTED, SHORT_MS)).toEqual({
+      kind: "skipped",
+      analysis: {
+        kind: "skipped",
+        syntax: "markdown",
+        reason: "time-limit",
+        message: undefined,
+        line: undefined,
+        column: undefined,
+      },
+    });
+    expect(performance.now() - started).toBeLessThan(20 * SHORT_MS);
+  });
+
+  it("checks ordinary text of the same size under the normal limit", () => {
+    const text = "Plain words here.\n".repeat(900).slice(0, CRAFTED.length);
+    expect(text).toHaveLength(CRAFTED.length);
+    expect(checkWithin(text).kind).toBe("checked");
+  });
+});
+
+describe("checkPage and its one time limit", () => {
+  function checkShortPage(timeLimitMs?: number): PageCheck {
+    return checkPage({
+      index,
+      config: DEFAULT_CONFIG,
+      groups: [],
+      path: "guides/new.md",
+      text: "# Title\n\nOpen the page.\n",
+      syntax: "markdown",
+      ...(timeLimitMs === undefined ? {} : { timeLimitMs }),
+    });
+  }
+
+  it("warms the tagger up, then checks under the indexer's limit", () => {
+    steps.length = 0;
+    expect(checkShortPage().kind).toBe("checked");
+    expect(steps).toEqual([
+      "warm up",
+      `limit ${String(PREPARE_TIME_LIMIT_MS)}`,
+    ]);
+  });
+
+  it("stops work that comes after reading the page", { timeout: T }, () => {
+    // Control: the page itself is read and checked well within the limit.
+    expect(checkShortPage(2000).kind).toBe("checked");
+    rewrites.neverEnd = true;
+    try {
+      expect(checkShortPage(2000)).toMatchObject({
+        kind: "skipped",
+        analysis: { reason: "time-limit" },
+      });
+    } finally {
+      rewrites.neverEnd = false;
+    }
   });
 });

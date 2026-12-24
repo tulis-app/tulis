@@ -24,6 +24,10 @@ const HARDENING = [
   "core.fsmonitor=false",
   "-c",
   "protocol.allow=never",
+  "-c",
+  "safe.bareRepository=explicit",
+  "-c",
+  "core.precomposeUnicode=false",
 ];
 
 function build(command: GitCommand, args: string[], paths?: string[]) {
@@ -40,30 +44,38 @@ describe("buildGitArgs", () => {
       "core.fsmonitor=false",
       "-c",
       "protocol.allow=never",
+      "-c",
+      "safe.bareRepository=explicit",
+      "-c",
+      "core.precomposeUnicode=false",
       "rev-parse",
       "HEAD",
     ]);
   });
 
-  it("adds the diff flags only to diff-tree, log and show", () => {
-    const diffCommands = ["diff-tree", "log", "show"];
+  it("adds the fixed diff and log flags only to the commands they fit", () => {
+    const diff = ["--no-ext-diff", "--no-textconv", "--ignore-submodules=none"];
+    const log = [
+      "--no-show-signature",
+      "--root",
+      "-O/dev/null",
+      "--encoding=UTF-8",
+    ];
     for (const command of GIT_COMMANDS) {
-      const result = build(
-        command,
+      const args =
         command === "config"
           ? [...GIT_CONFIG_QUERIES.partialCloneExtension]
-          : ["x"],
-      );
-      if (diffCommands.includes(command)) {
-        expect(result.slice(7, 10)).toEqual([
-          command,
-          "--no-ext-diff",
-          "--no-textconv",
-        ]);
-      } else {
-        expect(result).not.toContain("--no-ext-diff");
-        expect(result).not.toContain("--no-textconv");
-      }
+          : ["x"];
+      const added = [
+        ...(["diff-tree", "log", "show"].includes(command) ? diff : []),
+        ...(["log", "show"].includes(command) ? log : []),
+      ];
+      expect(build(command, args)).toEqual([
+        ...HARDENING,
+        command,
+        ...added,
+        ...args,
+      ]);
     }
   });
 
@@ -73,7 +85,9 @@ describe("buildGitArgs", () => {
         command === "config"
           ? [...GIT_CONFIG_QUERIES.partialCloneExtension]
           : [];
-      expect(build(command, args).slice(0, 7)).toEqual(HARDENING);
+      expect(build(command, args).slice(0, HARDENING.length)).toEqual(
+        HARDENING,
+      );
     }
   });
 

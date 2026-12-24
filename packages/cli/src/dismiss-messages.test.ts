@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   dismissNoWriterNameMessage,
+  dismissNotSavedMessage,
   dismissRefusedMessage,
   dismissSavedMessages,
   dismissTeamChoiceMessage,
@@ -69,12 +70,30 @@ describe("the other dismiss messages", () => {
     );
     expect(dismissRefusedMessage(`a${ESC}b.yaml`)).not.toContain(ESC);
   });
+
+  it("words a refused save with its reason and makes both safe", () => {
+    expect(
+      dismissNotSavedMessage(
+        "ada.yaml",
+        "The change could not be written safely.",
+      ),
+    ).toBe(
+      "Not saved in .tulis/decisions/ada.yaml: The change could not be written safely.",
+    );
+    const message = dismissNotSavedMessage(
+      `a${ESC}b.yaml`,
+      `bad${BIDI}\nreason`,
+    );
+    for (const unsafe of [ESC, BIDI, "\n"]) {
+      expect(message).not.toContain(unsafe);
+    }
+  });
 });
 
 describe("dismissTeamChoiceMessage", () => {
   it("names the term and the ignore comment", () => {
     expect(dismissTeamChoiceMessage("term.project", "project")).toBe(
-      'Not dismissed: your team chose "project" ("preferred" in .tulis/variants.yaml). To skip one place, put <!-- tulis-ignore term.project --> above it.',
+      'Not dismissed: your team chose "project" ("preferred" in .tulis/variants.yaml). To skip one place, put <!-- tulis-ignore term.project --> above it, or {/* tulis-ignore term.project */} in an .mdx page.',
     );
   });
 

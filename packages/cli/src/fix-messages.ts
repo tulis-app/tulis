@@ -3,29 +3,25 @@
  * through `toSafeText`, so a page can't send terminal codes to the writer.
  */
 import { toSafeText, type FixHunk } from "@tulis/pena";
+import { commandArgument } from "./command-argument.js";
 import { formatPlural } from "./format.js";
 import { labelledLines } from "./layout.js";
-import { checkLineMessage, REF_OPTIONS, safePath } from "./messages.js";
+import { checkLineMessage, safePath } from "./messages.js";
 import { PLAIN_STYLE, type Style } from "./style.js";
 
 const DIFF_LINE_OPTIONS = { maxLength: 2000 };
 /** Room for "Line 100" and every shorter line number. */
 const LINE_LABEL_WIDTH = 8;
 
-/** Characters that can be typed in a shell command without quotes. */
-const PLAIN_ARGUMENT_CHARACTERS = new Set(
-  "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-/\\",
-);
+/** Stands in for a page name that no command can carry safely. */
+const PAGE_PLACEHOLDER = "<page>";
 
-/** The page as the writer typed it, safe for a terminal, in quotes when it needs them. */
+/**
+ * The page as the writer typed it, in quotes when it needs them, or "<page>"
+ * when a pasted command could not carry it safely.
+ */
 export function fixArgumentText(argument: string): string {
-  const safe = toSafeText(argument, REF_OPTIONS);
-  for (const character of safe) {
-    if (!PLAIN_ARGUMENT_CHARACTERS.has(character)) {
-      return `"${safe}"`;
-    }
-  }
-  return safe;
+  return commandArgument(argument, PAGE_PLACEHOLDER);
 }
 
 /** The scope the writer asked for, as it is typed in a command. */

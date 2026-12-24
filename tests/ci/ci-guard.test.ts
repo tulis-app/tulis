@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
+  findAuditProblems,
   findUnpinnedActions,
   findWritePermissions,
   hasTopLevelReadPermissions,
@@ -57,6 +58,10 @@ describe("CI guard", () => {
 
   it("grants no write permissions", () => {
     expect(collect(findWritePermissions, "write permission")).toEqual([]);
+  });
+
+  it("fails the build when a dependency audit fails", () => {
+    expect(findAuditProblems(readWorkflow("ci.yml"))).toEqual([]);
   });
 
   it("sets read-only permissions at the top level", () => {

@@ -1,11 +1,11 @@
 import { statSync } from "node:fs";
 import { resolve } from "node:path";
 import {
-  GitCommandError,
   TeamFileUseError,
   VARIANTS_FILE,
   createGitRunner,
   findGit,
+  findRepoRoot,
   loadConfig,
   loadSeedGroups,
   loadVariants,
@@ -22,9 +22,6 @@ import {
   unmatchedDisabledMessage,
   unusedPreferenceMessage,
 } from "./messages.js";
-
-/** git's exit code for "not a git repository". */
-const NOT_A_REPO_EXIT_CODE = 128;
 
 export interface RepoContext {
   /** The working tree root. */
@@ -59,35 +56,6 @@ function checkFolder(cwd: string, typed?: string): string {
   throw new MissingFolderError(typed);
 }
 
-function firstLine(text: string): string | undefined {
-  const line = text.split(/\r?\n/, 1)[0] ?? "";
-  return line === "" ? undefined : line;
-}
-
-/** Drops the one line break git ends its answer with; a path may end in spaces. */
-function stripLineBreak(text: string): string {
-  if (text.endsWith("\r\n")) {
-    return text.slice(0, -2);
-  }
-  return text.endsWith("\n") ? text.slice(0, -1) : text;
-}
-
-async function findRoot(runner: GitRunner): Promise<string> {
-  let output: string;
-  try {
-    output = await runner.run("rev-parse", ["--show-toplevel"]);
-  } catch (error) {
-    if (
-      error instanceof GitCommandError &&
-      error.exitCode === NOT_A_REPO_EXIT_CODE
-    ) {
-      throw new NotGitRepoError(firstLine(error.stderr));
-    }
-    throw error;
-  }
-  return resolve(stripLineBreak(output));
-}
-
 /** Finds git and the repo root, and loads nothing from the repo. */
 export async function findRepo(
   io: CliIo,
@@ -96,7 +64,11 @@ export async function findRepo(
 ): Promise<Pick<RepoContext, "root" | "runner">> {
   const folder = checkFolder(where, typed);
   const git = await findGit({ env: io.env });
-  const root = await findRoot(createGitRunner(git, folder, io.env));
+  const found = await findRepoRoot(createGitRunner(git, folder, io.env));
+  if (found.kind === "not-a-repo") {
+    throw new NotGitRepoError(found.gitMessage);
+  }
+  const { root } = found;
   return { root, runner: createGitRunner(git, root, io.env) };
 }
 

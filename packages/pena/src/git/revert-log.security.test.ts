@@ -273,8 +273,6 @@ describe("listRevertCommits broken output", () => {
     expect(args).toEqual([
       "--no-merges",
       "--no-color",
-      "--no-show-signature",
-      "--encoding=UTF-8",
       "--extended-regexp",
       '--grep=^Revert "',
       "--grep=^This reverts commit [0-9a-f]{40}",

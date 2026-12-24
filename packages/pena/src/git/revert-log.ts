@@ -222,8 +222,6 @@ export async function listRevertCommits(
       child = runner.start("log", [
         "--no-merges",
         "--no-color",
-        "--no-show-signature",
-        "--encoding=UTF-8",
         "--extended-regexp",
         `--grep=^${REVERT_TITLE_START}`,
         `--grep=^${REVERTS_LINE_START}[0-9a-f]{${String(idLength)}}`,

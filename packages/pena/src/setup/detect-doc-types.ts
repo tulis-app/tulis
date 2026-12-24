@@ -9,6 +9,7 @@ import {
   readFrontmatter,
 } from "../markdown/frontmatter-data.js";
 import { parseMarkdown } from "../markdown/parse-markdown.js";
+import { runWithTimeLimit } from "../prepare/time-limit.js";
 import {
   countNames,
   includeGlobs,
@@ -33,14 +34,41 @@ const TYPE_KEYS: readonly string[] = [
 ];
 const MIN_TYPES = 2;
 const MAX_TYPES = 20;
+/**
+ * Milliseconds reading one page's settings may take. A real block takes a few,
+ * and many crafted pages add up.
+ */
+const PAGE_SETTINGS_TIME_LIMIT_MS = 1_000;
 
 const BYTE_ORDER_MARK = String.fromCodePoint(0xfeff);
-const FENCE = /^(---|\+\+\+)[ \t]*\r?$/;
+const FENCE = /^(---|\+\+\+)[ \t]*$/;
+/** Line endings as the Markdown parser reads them. */
+const LINE_END = /\r\n?|\n/g;
 
 /** The valid type values one page has, by key. */
 type PageValues = ReadonlyMap<string, string>;
 
 const NO_VALUES: PageValues = new Map();
+
+interface Line {
+  readonly text: string;
+  /** Where the next line starts. */
+  readonly after: number;
+  /** False for a last line with no line ending. */
+  readonly ended: boolean;
+}
+
+function* linesFrom(text: string, from: number): Generator<Line> {
+  let start = from;
+  for (const ending of text.matchAll(LINE_END)) {
+    const after = ending.index + ending[0].length;
+    yield { text: text.slice(start, ending.index), after, ended: true };
+    start = after;
+  }
+  if (start < text.length) {
+    yield { text: text.slice(start), after: text.length, ended: false };
+  }
+}
 
 /**
  * The frontmatter block at the top of a page, fences included, or undefined
@@ -49,47 +77,61 @@ const NO_VALUES: PageValues = new Map();
 export function leadingBlock(content: Buffer): string | undefined {
   const whole = content.length <= MAX_FRONTMATTER_BYTES;
   const text = content.subarray(0, MAX_FRONTMATTER_BYTES).toString("utf8");
-  let start = text.startsWith(BYTE_ORDER_MARK) ? 1 : 0;
+  const from = text.startsWith(BYTE_ORDER_MARK) ? 1 : 0;
   let opening: string | undefined;
-  while (start < text.length) {
-    const newline = text.indexOf("\n", start);
+  for (const line of linesFrom(text, from)) {
     // A last line with no ending may have been cut short.
-    if (newline === -1 && !whole) {
+    if (!line.ended && !whole) {
       return undefined;
     }
-    const end = newline === -1 ? text.length : newline;
-    const fence = FENCE.exec(text.slice(start, end))?.[1];
+    const fence = FENCE.exec(line.text)?.[1];
     if (opening === undefined) {
       if (fence === undefined) {
         return undefined;
       }
       opening = fence;
     } else if (fence === opening) {
-      return text.slice(0, end + 1);
+      return text.slice(0, line.after);
     }
-    start = end + 1;
   }
   return undefined;
 }
 
-function pageValues(content: Buffer): PageValues {
-  const block = leadingBlock(content);
-  if (block === undefined) {
-    return NO_VALUES;
-  }
+/** The frontmatter fields of a leading block, or undefined when it has none. */
+function blockFields(block: string): ReadonlyMap<string, string> | undefined {
   const parsed = parseMarkdown(block, "markdown");
   if (parsed.kind !== "parsed" || parsed.frontmatter === undefined) {
+    return undefined;
+  }
+  return readFrontmatter(parsed.frontmatter).fields;
+}
+
+/**
+ * The type values in a leading block. A block the parser does not take as page
+ * settings is read as Markdown, which a crafted page can make very slow, so
+ * this stops after `timeLimitMs` and finds no values.
+ */
+export function blockValues(
+  block: string,
+  timeLimitMs: number = PAGE_SETTINGS_TIME_LIMIT_MS,
+): PageValues {
+  const read = runWithTimeLimit(() => blockFields(block), timeLimitMs);
+  if (read.kind === "time-limit" || read.value === undefined) {
     return NO_VALUES;
   }
-  const { fields } = readFrontmatter(parsed.frontmatter);
   const values = new Map<string, string>();
   for (const key of TYPE_KEYS) {
-    const value = fields.get(key)?.trim();
+    const value = read.value.get(key)?.trim();
     if (value !== undefined && isDocTypeName(value)) {
       values.set(key, value);
     }
   }
   return values;
+}
+
+function pageValues(content: Buffer): PageValues {
+  const block = leadingBlock(content);
+  return block === undefined ? NO_VALUES : blockValues(block);
 }
 
 /** One entry for each page, in order. A blob shared by pages is read once. */

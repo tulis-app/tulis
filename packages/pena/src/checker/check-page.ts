@@ -9,6 +9,7 @@ import {
 import { createBuiltInExtractors } from "../extract/built-in-extractors.js";
 import { createExtractorRegistry } from "../extract/registry.js";
 import { analyseDocWithWarnings } from "../indexer/analyse-doc.js";
+import { warmUpTagger } from "../language/warm-up-tagger.js";
 import { frontmatterData, type BuiltIndex } from "../indexer/build-index.js";
 import type {
   SkippedAnalysis,
@@ -19,6 +20,8 @@ import type { IgnoreWarning } from "../markdown/ignored-ranges.js";
 import type { MarkdownSyntax } from "../markdown/parse-markdown.js";
 import type { ProductNameMatcher } from "../markdown/product-names.js";
 import { checkRelativePath } from "../paths/safe-path.js";
+import { PREPARE_TIME_LIMIT_MS } from "../prepare/doc-preparer.js";
+import { runWithTimeLimit } from "../prepare/time-limit.js";
 import { createTemplateTerms } from "../templates/build-templates.js";
 import { checkObservations } from "./check-observations.js";
 import type { CheckOutcome, TemplateRewrite } from "./check-model.js";
@@ -58,6 +61,8 @@ export interface CheckPageOptions {
   readonly levelCutoffs?: LevelCutoffs;
   /** The team's dismissals per check ID; absent means none. */
   readonly dismissals?: DismissalTotals;
+  /** Milliseconds the check may take. Default PREPARE_TIME_LIMIT_MS. */
+  readonly timeLimitMs?: number;
 }
 
 export type PageCheck =
@@ -98,18 +103,26 @@ function resolvePageDocType(
   return merged[merged.length - 1] ?? pageType;
 }
 
-/**
- * Checks one page's text against a built index. The text is what is checked,
- * never the prod copy of the path. Does no file system, git or network access.
- *
- * @throws SafePathError("bad-name") when the path is not a clean repo-relative
- * path: empty, an empty segment, `.`, `..`, a backslash or a control character.
- */
-export function checkPage(options: CheckPageOptions): PageCheck {
-  checkRelativePath(options.path.split("/"));
-  const size = Buffer.byteLength(options.text, "utf8");
-  if (size > options.config.maxFileSize) return { kind: "too-large", size };
+/** The result for a page that takes too long to read. */
+function tooSlow(syntax: MarkdownSyntax): PageCheck {
+  return {
+    kind: "skipped",
+    analysis: {
+      kind: "skipped",
+      syntax,
+      reason: "time-limit",
+      message: undefined,
+      line: undefined,
+      column: undefined,
+    },
+  };
+}
 
+/**
+ * The check of a page that is not too large. It runs under the time limit, so
+ * it must not change anything that outlives it.
+ */
+function checkText(options: CheckPageOptions): PageCheck {
   const registry = createExtractorRegistry(
     createBuiltInExtractors({ groups: options.groups }),
   );
@@ -192,4 +205,27 @@ export function checkPage(options: CheckPageOptions): PageCheck {
     ),
     moreIgnoreWarnings: prepared.moreIgnoreWarnings,
   };
+}
+
+/**
+ * Checks one page's text against a built index. The text is what is checked,
+ * never the prod copy of the path. Does no file system, git or network access.
+ *
+ * @throws SafePathError("bad-name") when the path is not a clean repo-relative
+ * path: empty, an empty segment, `.`, `..`, a backslash or a control character.
+ */
+export function checkPage(options: CheckPageOptions): PageCheck {
+  checkRelativePath(options.path.split("/"));
+  const size = Buffer.byteLength(options.text, "utf8");
+  if (size > options.config.maxFileSize) return { kind: "too-large", size };
+
+  // The tagger's first use must not be stopped, so it comes before the limit.
+  warmUpTagger();
+  // A crafted page, or a crowd of saved sentences in a hostile repo, can make
+  // the check take hours, and this thread has no other limit.
+  const checked = runWithTimeLimit(
+    () => checkText(options),
+    options.timeLimitMs ?? PREPARE_TIME_LIMIT_MS,
+  );
+  return checked.kind === "done" ? checked.value : tooSlow(options.syntax);
 }

@@ -37,6 +37,8 @@ jobs:
         run: pnpm lint
       - name: Audit production dependencies
         run: pnpm audit --prod --audit-level high
+      - name: Audit development tools
+        run: pnpm audit --audit-level high
 
   test:
     # Lint stays on Linux: Windows checkouts use CRLF, which Prettier would flag.

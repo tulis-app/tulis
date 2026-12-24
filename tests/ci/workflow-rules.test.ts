@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  findAuditProblems,
   findUnpinnedActions,
   findWritePermissions,
   hasTopLevelReadPermissions,
@@ -131,5 +132,126 @@ describe("hasTopLevelReadPermissions", () => {
       hasTopLevelReadPermissions("permissions:\r\n  contents: read\r\n"),
     ).toBe(true);
     expect(hasTopLevelReadPermissions("permissions: read-all\r\n")).toBe(true);
+  });
+});
+
+describe("findAuditProblems", () => {
+  const production = [
+    "      - name: Audit production dependencies",
+    "        run: pnpm audit --prod --audit-level high",
+  ].join("\n");
+  const development = [
+    "      - name: Audit development tools",
+    "        run: pnpm audit --audit-level high",
+  ].join("\n");
+  const workflow = [
+    "name: CI",
+    "jobs:",
+    "  checks:",
+    "    name: Lint and audit",
+    "    runs-on: ubuntu-latest",
+    "    steps:",
+    production,
+    "",
+    "      # A comment between the steps.",
+    development,
+    "  test:",
+    "    name: Test",
+    "    if: false",
+    "",
+  ].join("\n");
+
+  const onlyProduction =
+    'step "Audit production dependencies" must hold only: ' +
+    "run: pnpm audit --prod --audit-level high";
+  const onlyDevelopment =
+    'step "Audit development tools" must hold only: ' +
+    "run: pnpm audit --audit-level high";
+  const command = "run: pnpm audit --audit-level high";
+
+  it("accepts both steps as they are, with LF or CRLF", () => {
+    expect(findAuditProblems(workflow)).toEqual([]);
+    expect(findAuditProblems(workflow.replace(/\n/g, "\r\n"))).toEqual([]);
+  });
+
+  const bad: [string, string, string, string[]][] = [
+    [
+      "the production step is gone",
+      production,
+      "",
+      ['no step "Audit production dependencies"'],
+    ],
+    [
+      "the development step is gone",
+      development,
+      "",
+      ['no step "Audit development tools"'],
+    ],
+    [
+      "a command ignores failure",
+      command,
+      `${command} || true`,
+      [onlyDevelopment],
+    ],
+    [
+      "a command goes on to a second line",
+      command,
+      `${command}\n          || true`,
+      [onlyDevelopment],
+    ],
+    [
+      "a command checks less",
+      "--prod ",
+      "--prod --no-optional ",
+      [onlyProduction],
+    ],
+    [
+      "a step may fail",
+      command,
+      `${command}\n        continue-on-error: true`,
+      [onlyDevelopment],
+    ],
+    [
+      "a step is conditional",
+      command,
+      `if: false\n        ${command}`,
+      [onlyDevelopment],
+    ],
+    [
+      "the job may fail",
+      "    runs-on: ubuntu-latest",
+      "    continue-on-error: true",
+      ["can let a failed audit pass: continue-on-error: true"],
+    ],
+    [
+      "the job is conditional",
+      "    runs-on: ubuntu-latest",
+      '    "if": github.ref == 1',
+      ['can let a failed audit pass: "if": github.ref == 1'],
+    ],
+    [
+      "the job waits for one that can be skipped",
+      "    runs-on: ubuntu-latest",
+      "    needs: test",
+      ["can let a failed audit pass: needs: test"],
+    ],
+    [
+      "every command gets another shell",
+      "jobs:",
+      "defaults:\n  run:\n    shell: bash {0} || true\njobs:",
+      ["can let a failed audit pass: defaults:"],
+    ],
+    [
+      "the steps are in another job",
+      "    name: Lint and audit",
+      "    name: Lint",
+      ['no job named "Lint and audit"'],
+    ],
+  ];
+  it.each(bad)("reports when %s", (_why, from, to, problems) => {
+    const changed = workflow.replace(from, to);
+    expect(changed).not.toBe(workflow);
+    expect(findAuditProblems(changed)).toEqual(problems);
+    expect(findAuditProblems(changed.replace(/\n/g, "\r\n"))).toEqual(problems);
   });
 });
