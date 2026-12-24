@@ -19,3 +19,4 @@ export type {
   FasterThanOptions,
   LinearTimeCheck,
 } from "./timing.js";
+export { isGitAtLeast } from "./git-version.js";

@@ -37,7 +37,12 @@ import {
   runHistoryPass,
   type GitRunner,
 } from "@tulis/pena";
-import { cloneTestRepo, createTestRepo, type TestRepo } from "@tulis/testkit";
+import {
+  cloneTestRepo,
+  createTestRepo,
+  isGitAtLeast,
+  type TestRepo,
+} from "@tulis/testkit";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { notGitRepoMessage } from "./messages.js";
 import { runCli } from "./run-cli.js";
@@ -236,13 +241,14 @@ interface Reachable {
   readonly config: (traps: Traps, mark: string) => Config;
   /** Plain git arguments that start the program. */
   readonly control: (ids: Ids) => readonly string[];
+  /** The first git with the plain git feature the control needs. */
+  readonly since?: readonly [number, number];
   /** A planted key that would win over this one, unset for the control. */
   readonly rival?: string;
 }
 
 /** Fetches the missing content, as git does on its own in a partial clone. */
 const readMissing = (ids: Ids): string[] => ["cat-file", "-p", ids.missing];
-// Needs git 2.36 or later, the first with --remerge-diff.
 const showMerge = (ids: Ids): string[] => ["show", "--remerge-diff", ids.merge];
 const checkSignature = (id: string): string[] => [
   "log",
@@ -337,6 +343,8 @@ const LOCAL: readonly Reachable[] = [
       ["filter.clean.clean", program(traps, mark)],
       ["merge.renormalize", "true"],
     ],
+    // git 2.36 is the first with --remerge-diff.
+    since: [2, 36],
     control: showMerge,
   },
   {
@@ -347,6 +355,8 @@ const LOCAL: readonly Reachable[] = [
   {
     name: "merge.<driver>.driver",
     config: (traps, mark) => [["merge.probe.driver", program(traps, mark)]],
+    // git 2.36 is the first with --remerge-diff.
+    since: [2, 36],
     control: showMerge,
   },
   {
@@ -382,6 +392,8 @@ const LOCAL: readonly Reachable[] = [
       // Git checks an SSH signature only when this file is there.
       ["gpg.ssh.allowedSignersFile", program(traps, "signers")],
     ],
+    // git 2.34 is the first that checks SSH signatures.
+    since: [2, 34],
     control: (ids) => checkSignature(ids.ssh),
   },
 ];
@@ -625,10 +637,19 @@ describe.skipIf(isWindows)("a repo whose settings name programs", () => {
     rmSync(traps.folder, { recursive: true, force: true });
   });
 
-  it.each(REACHABLE)(
+  it.for(REACHABLE)(
     "plain git starts the program named by $name",
-    async ({ name, control, rival }) => {
-      writeFileSync(configPath(), partialClone);
+    async (setting, { skip }) => {
+      const { name, control, rival, since } = setting;
+      skip(since !== undefined && !isGitAtLeast(...since));
+      // Older git stops at the first remote it fails to fetch from, so each
+      // fetching setting is planted on its own.
+      if (FETCHING.includes(setting)) {
+        writeFileSync(configPath(), fullClone);
+        await addConfig(repo, setting.config(traps, name));
+      } else {
+        writeFileSync(configPath(), partialClone);
+      }
       if (rival !== undefined) {
         await repo.git(["config", "--unset", rival]);
       }
@@ -781,7 +802,7 @@ describe.skipIf(isWindows)(
       expect(marksLeft(traps)).toEqual(["planted"]);
     });
 
-    // Needs git 2.38 or later: git's own refusal is part of the message.
+    // git before 2.38 has no refusal of its own to add to the message.
     it(
       "is refused by tulis index run inside it",
       { timeout: TIMEOUT },
@@ -794,7 +815,9 @@ describe.skipIf(isWindows)(
         expect(run.stdout()).toBe("");
         const said = notGitRepoMessage(undefined, PLAIN_STYLE);
         expect(run.stderr()).toContain(said.split("\n")[0]);
-        expect(run.stderr()).toContain("safe.bareRepository");
+        expect(run.stderr().includes("safe.bareRepository")).toBe(
+          isGitAtLeast(2, 38),
+        );
         expect(existsSync(join(inside, "tulis"))).toBe(false);
       },
     );

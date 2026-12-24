@@ -1,3 +1,4 @@
+import { isPartialClone } from "./clone-kind.js";
 import {
   GitCommandError,
   type GitExit,
@@ -11,6 +12,8 @@ export const DEFAULT_READ_TIMEOUT_MS = 30_000;
 
 const MAX_HEADER_BYTES = 1024;
 const LF = 0x0a;
+/** git's exit code when it dies, as it can on an object it may not download. */
+const GIT_FATAL_EXIT = 128;
 
 export interface BlobReaderOptions {
   /** Content larger than this is skipped ("too-large"). Integer, 0 or more. Default DEFAULT_MAX_BLOB_BYTES. */
@@ -86,7 +89,15 @@ function exitError(exit: GitExit): Error {
   );
 }
 
-/** Starts git cat-file --batch through runner.start(). Throws Error on bad options. */
+/**
+ * Starts git cat-file --batch through runner.start(). Throws Error on bad
+ * options.
+ *
+ * Some git versions, asked for an object a partial clone does not have, try to
+ * download it even when told not to. Tulis blocks the download, so git exits
+ * with an error instead of answering "missing". The reader then answers that
+ * read as missing, starts git again and sends the other pending reads again.
+ */
 export function openBlobReader(
   runner: GitRunner,
   options?: BlobReaderOptions,
@@ -95,13 +106,18 @@ export function openBlobReader(
   const timeoutMs = options?.timeoutMs ?? DEFAULT_READ_TIMEOUT_MS;
   checkOptions(maxBlobBytes, timeoutMs);
 
-  const proc: GitProcess = runner.start("cat-file", ["--batch"]);
+  let proc: GitProcess;
   const pending: Request[] = [];
   let phase: Phase = { name: "header", bytes: Buffer.alloc(0) };
   let broken: Error | undefined;
   let closed = false;
   let closePromise: Promise<void> | undefined;
   let timer: NodeJS.Timeout | undefined;
+  let closeTimer: NodeJS.Timeout | undefined;
+  /** Asked at most once. */
+  let partialCheck: Promise<boolean> | undefined;
+  /** True from the moment git has exited until a new git takes its place. */
+  let restarting = false;
 
   function isBroken(): boolean {
     return broken !== undefined;
@@ -129,7 +145,7 @@ export function openBlobReader(
 
   function armTimer(): void {
     clearTimer();
-    if (pending.length === 0 || broken !== undefined) {
+    if (pending.length === 0 || broken !== undefined || restarting) {
       return;
     }
     timer = setTimeout(() => {
@@ -269,24 +285,103 @@ export function openBlobReader(
     }
   }
 
-  proc.stdout.on("data", (chunk: Buffer | string) => {
-    onData(typeof chunk === "string" ? Buffer.from(chunk, "latin1") : chunk);
-  });
-  proc.stdout.on("error", () => {
-    fail(new Error("Could not read from git cat-file"));
-  });
-  const exitedPromise = proc.exited.then((exit) => {
-    if (broken === undefined && !(closed && pending.length === 0)) {
-      fail(exitError(exit));
+  function startProcess(): void {
+    const started = runner.start("cat-file", ["--batch"]);
+    proc = started;
+    // Late events from an earlier git must not touch the reader.
+    started.stdout.on("data", (chunk: Buffer | string) => {
+      if (proc === started) {
+        onData(
+          typeof chunk === "string" ? Buffer.from(chunk, "latin1") : chunk,
+        );
+      }
+    });
+    started.stdout.on("error", () => {
+      if (proc === started) {
+        fail(new Error("Could not read from git cat-file"));
+      }
+    });
+  }
+
+  function send(blobId: string): void {
+    proc.stdin.write(`${blobId}\n`);
+  }
+
+  /** True when git died between answers, the way it does on a missing object. */
+  function diedBeforeAnswer(exit: GitExit): boolean {
+    return (
+      exit.exitCode === GIT_FATAL_EXIT &&
+      pending.length > 0 &&
+      phase.name === "header" &&
+      phase.bytes.length === 0
+    );
+  }
+
+  /** False when the check itself fails, so git's own exit is reported. */
+  function checkPartialClone(): Promise<boolean> {
+    partialCheck ??= isPartialClone(runner).catch(() => false);
+    return partialCheck;
+  }
+
+  /** Answers the first pending read as missing and carries on with a new git. */
+  function restartAfterMissing(): void {
+    // A close() already waiting gives the new git its full time.
+    closeTimer?.refresh();
+    // A closing reader with no other read left needs no new git.
+    if (!closed || pending.length > 1) {
+      startProcess();
     }
+    const request = takeRequest();
+    for (const waiting of pending) {
+      send(waiting.id);
+    }
+    if (closed) {
+      proc.stdin.end();
+    }
+    request.resolve({ kind: "missing", blobId: request.id });
+  }
+
+  /** Deals with git having exited, by starting a new one or failing. */
+  async function handleExit(exit: GitExit): Promise<void> {
+    if (isBroken() || (closed && pending.length === 0)) {
+      return;
+    }
+    if (diedBeforeAnswer(exit)) {
+      restarting = true;
+      clearTimer();
+      const partial = await checkPartialClone();
+      if (isBroken()) {
+        return;
+      }
+      if (partial) {
+        restarting = false;
+        restartAfterMissing();
+        armTimer();
+        return;
+      }
+    }
+    fail(exitError(exit));
+  }
+
+  /** Resolves once the last git has exited and nothing will replace it. */
+  async function watchProcesses(): Promise<void> {
+    let watching: GitProcess;
+    do {
+      watching = proc;
+      await handleExit(await watching.exited);
+    } while (proc !== watching);
+  }
+
+  startProcess();
+  const finished = watchProcesses().catch(() => {
+    fail(new Error("Could not restart git cat-file"));
   });
 
   async function doClose(): Promise<void> {
     closed = true;
     proc.stdin.end();
-    let closeTimer: NodeJS.Timeout | undefined;
     const timedOut = await Promise.race([
-      exitedPromise.then(() => false),
+      finished.then(() => false),
       new Promise<boolean>((resolve) => {
         closeTimer = setTimeout(() => {
           resolve(true);
@@ -302,6 +397,8 @@ export function openBlobReader(
           `git cat-file did not exit within ${String(timeoutMs)} ms and was stopped.`,
         ),
       );
+      // The partial clone check runs git too: leave nothing running.
+      await partialCheck;
     }
   }
 
@@ -319,7 +416,10 @@ export function openBlobReader(
         if (timer === undefined) {
           armTimer();
         }
-        proc.stdin.write(`${blobId}\n`);
+        // While git is being replaced, the restart sends every pending read.
+        if (!restarting) {
+          send(blobId);
+        }
       });
     },
     close() {

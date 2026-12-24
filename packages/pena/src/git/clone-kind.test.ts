@@ -170,7 +170,8 @@ describe("isPartialClone config handling", () => {
       const repo = await newSource();
       const env = {
         ...process.env,
-        GIT_CONFIG_PARAMETERS: "'remote.y.promisor'='true'",
+        // The quoting every git version reads.
+        GIT_CONFIG_PARAMETERS: "'remote.y.promisor=true'",
       };
       expect(await isPartialClone(createGitRunner(git, repo.dir, env))).toBe(
         false,

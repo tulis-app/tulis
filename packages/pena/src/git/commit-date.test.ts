@@ -86,8 +86,22 @@ describe("readCommitDate", () => {
         date: new Date("2026-03-05T10:20:30Z"),
       });
       const runner = createGitRunner(git, repo.dir);
-      expect(await readCommitDate(runner, id)).toMatch(
-        /^2026-03-05T10:20:30(Z|\+00:00)$/,
+      expect(await readCommitDate(runner, id)).toBe("2026-03-05T10:20:30Z");
+    },
+  );
+
+  it(
+    "ends a UTC date in Z when git writes it as +00:00",
+    { timeout: TIMEOUT },
+    async () => {
+      const repo = await emptyRepo();
+      // Stands in for an older git, so this runs on any version.
+      const runner: GitRunner = {
+        ...createGitRunner(git, repo.dir),
+        run: () => Promise.resolve("2026-03-05T10:20:30+00:00\n"),
+      };
+      expect(await readCommitDate(runner, "a".repeat(40))).toBe(
+        "2026-03-05T10:20:30Z",
       );
     },
   );
@@ -146,6 +160,13 @@ describe("parseCommitDate", () => {
     expect(parseCommitDate("2026-11-26T14:03:11Z\n")).toBe(
       "2026-11-26T14:03:11Z",
     );
+  });
+
+  it("leaves every other offset as it is", () => {
+    for (const offset of ["-00:00", "+00:30", "+10:00", "-12:00"]) {
+      const date = `2026-11-26T14:03:11${offset}`;
+      expect(parseCommitDate(date)).toBe(date);
+    }
   });
 
   it.each([

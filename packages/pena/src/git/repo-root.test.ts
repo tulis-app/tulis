@@ -8,7 +8,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { createTestRepo, type TestRepo } from "@tulis/testkit";
+import { createTestRepo, isGitAtLeast, type TestRepo } from "@tulis/testkit";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { readCommitDate } from "./commit-date.js";
 import { findGit, type GitExecutable } from "./find-git.js";
@@ -179,7 +179,8 @@ describe("findRepoRoot", () => {
     );
   });
 
-  // Needs git 2.38 or later: older git has no safe.bareRepository.
+  // git before 2.38 has no safe.bareRepository: it takes the folder as a repo
+  // and Tulis refuses the root it names, with no line from git.
   it("refuses a folder that is only laid out as a repo", async () => {
     const repo = await repoWithDoc();
     const planted = plantFolder(repo, ".");
@@ -197,7 +198,9 @@ describe("findRepoRoot", () => {
     expect(found.kind).toBe("not-a-repo");
     expect(found).toHaveProperty(
       "gitMessage",
-      expect.stringContaining("safe.bareRepository"),
+      isGitAtLeast(2, 38)
+        ? expect.stringContaining("safe.bareRepository")
+        : undefined,
     );
   });
 

@@ -114,6 +114,12 @@ export function buildGitArgs(
     // this on by itself in repos made on a Mac.
     "-c",
     "core.precomposeUnicode=false",
+    // A repo's settings could limit diffs to one folder or change how merges
+    // are compared. Set here, not with options that older git does not know.
+    "-c",
+    "diff.relative=false",
+    "-c",
+    "log.diffMerges=separate",
     command,
     ...(DIFF_COMMANDS.includes(command) ? DIFF_FLAGS : []),
     ...(LOG_COMMANDS.includes(command) ? LOG_FLAGS : []),

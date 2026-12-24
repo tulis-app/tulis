@@ -17,7 +17,11 @@ import { DEFAULT_CONFIG } from "../config/config-defaults.js";
 import type { TulisConfig } from "../config/config-types.js";
 import type { VariantGroup } from "../config/variants-types.js";
 import { findGit, type GitExecutable } from "../git/find-git.js";
-import { createGitRunner, type GitRunner } from "../git/git-runner.js";
+import {
+  createGitRunner,
+  type GitRunner,
+  GitCommandError,
+} from "../git/git-runner.js";
 import {
   buildIndex,
   type BuildIndexOptions,
@@ -297,6 +301,38 @@ describe("buildIndex freshness", () => {
       expect(second.freshness).toBe("full");
       const full = await run(runner, { refresh: "full" });
       expect(results(second)).toEqual(results(full));
+    },
+  );
+
+  it(
+    "lists everything when git cannot compare the two commits",
+    { timeout: T },
+    async () => {
+      const { repo, runner } = await makeRepo();
+      await run(runner);
+      await repo.commit({
+        message: "more",
+        files: { "docs/new.md": doc("New guide", "Brand new.") },
+      });
+      let compared = 0;
+      const failing: GitRunner = {
+        ...runner,
+        run: (command, args, options) => {
+          if (command !== "diff-tree") {
+            return runner.run(command, args, options);
+          }
+          compared += 1;
+          return Promise.reject(
+            new GitCommandError("diff-tree", "exit", "failed", {
+              exitCode: 128,
+            }),
+          );
+        },
+      };
+      const second = await run(failing);
+      expect(compared).toBe(1);
+      expect(second.freshness).toBe("full");
+      expect(second.docs.map((d) => d.path)).toContain("docs/new.md");
     },
   );
 

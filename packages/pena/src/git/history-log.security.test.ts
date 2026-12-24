@@ -4,6 +4,7 @@ import {
   expectFasterThanAsync,
   expectLinearTime,
   type TestRepo,
+  isGitAtLeast,
 } from "@tulis/testkit";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import type { HistoryCommit } from "../history/history-model.js";
@@ -175,9 +176,19 @@ describe("listHistoryCommits paths in real repos", () => {
       const before = await countMissing();
       expect(before).toBeGreaterThan(0);
 
-      const commits = await listAll(clone);
-      expect(commits).toHaveLength(4);
-      expect(commits.map((c) => c.docChanges.length)).toEqual([2, 1, 1, 2]);
+      // git 2.45 and later can be told not to download. Some older versions try
+      // to download file contents before comparing, which Tulis blocks. Then
+      // the answer is an error, never part of a list.
+      try {
+        const commits = await listAll(clone);
+        expect(commits).toHaveLength(4);
+        expect(commits.map((c) => c.docChanges.length)).toEqual([2, 1, 1, 2]);
+      } catch (error) {
+        if (isGitAtLeast(2, 45) || !(error instanceof GitCommandError)) {
+          throw error;
+        }
+        expect(error).toMatchObject({ failure: "exit", exitCode: 128 });
+      }
       expect(await countMissing()).toBe(before);
     },
     T,

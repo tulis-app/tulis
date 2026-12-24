@@ -326,7 +326,6 @@ export async function listHistoryCommits(
       child = runner.start("log", [
         "--no-merges",
         "--no-renames",
-        "--no-relative",
         "--no-color",
         "--raw",
         "--no-abbrev",

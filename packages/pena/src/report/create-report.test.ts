@@ -113,9 +113,12 @@ describe("createHouseStyleReport", () => {
       index,
       config: CONFIG,
     });
+    // Older git writes UTC as "+00:00"; Tulis always writes "Z".
     const expected = (
       await repo.git(["log", "-1", "--format=%cI", index.prod.commit])
-    ).trim();
+    )
+      .trim()
+      .replace(/\+00:00$/, "Z");
     expect(expected).toMatch(/^2026-01-01T/);
     expect(report.prod.committedAt).toBe(expected);
   });

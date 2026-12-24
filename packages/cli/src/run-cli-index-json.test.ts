@@ -116,7 +116,10 @@ describe("tulis index --format json", () => {
     { timeout: 30_000 },
     async () => {
       const repo = await outcomeRepo();
-      const date = (await repo.git(["log", "-1", "--format=%cI"])).trim();
+      // Older git writes UTC as "+00:00"; Tulis always writes "Z".
+      const date = (await repo.git(["log", "-1", "--format=%cI"]))
+        .trim()
+        .replace(/\+00:00$/, "Z");
       const { json } = await indexJson(repo.dir);
       expect(json).toEqual({
         schemaVersion: 1,
