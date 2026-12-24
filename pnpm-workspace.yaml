@@ -8,6 +8,8 @@ engineStrict: true
 # Fail the install if a dependency has an install script that is not allowed.
 strictDepBuilds: true
 # No dependency may run build scripts.
-allowBuilds: {}
+allowBuilds:
+  # esbuild's script only speeds up its command line start; it works without it.
+  esbuild: false
 # Only install versions published at least 7 days ago (minutes).
 minimumReleaseAge: 10080
