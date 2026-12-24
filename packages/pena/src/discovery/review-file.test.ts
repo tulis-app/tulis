@@ -5,6 +5,7 @@ import type {
   ExampleRef,
   RepoCount,
 } from "./discovery-types.js";
+import { parseYaml } from "../config/parse-yaml.js";
 import { buildReview } from "./build-review.js";
 import { carryDecisions } from "./review-carry.js";
 import { parseReviewFile } from "./review-parse.js";
@@ -581,6 +582,34 @@ describe("renderReviewFile", () => {
       review.candidates[1]?.group,
     );
     expect(result.decisions.added).toEqual(review.added);
+  });
+
+  it("reads back a page path with line breaks", () => {
+    // Over 40 characters, so the yaml package would split it over lines.
+    const path =
+      "guides/a folder name long enough\nto be split\n\nover lines.md";
+    const lines = new Map([["alpha", new Map([["b:1:1", "A line."]])]]);
+    const review = build(
+      [
+        group("kolo", [
+          spelling("kolo", [count("alpha", 3, 3, [ref(path, 1, "b")])]),
+          spelling("ko lo", [count("alpha", 1, 1)]),
+        ]),
+      ],
+      lines,
+    );
+    const text = render(review);
+    expect(parseReviewFile(text).errors).toEqual([]);
+    expect(parseYaml(text, { maxBytes: 100_000 }).value).toMatchObject({
+      candidates: [
+        {
+          spellings: [
+            { repos: [{ examples: [`${path}:1: A line.`] }] },
+            { repos: [{ examples: [] }] },
+          ],
+        },
+      ],
+    });
   });
 
   it("round trips a built review", () => {

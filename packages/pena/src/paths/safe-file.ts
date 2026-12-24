@@ -21,6 +21,20 @@ import {
 const MAX_CHUNK_BYTES = 64 * 1024;
 const LOCKED_RETRY_DELAYS_MS: readonly number[] = [50, 100, 200];
 
+// The name of writeFileAtomic's temp file, and the test for such a name. A
+// fixed short prefix, so a long target name can't push the temp name past the
+// file system's limit.
+const TEMP_NAME = /^\.tulis-write-[0-9a-f]{16}\.tmp$/;
+
+function tempName(): string {
+  return `.tulis-write-${randomBytes(8).toString("hex")}.tmp`;
+}
+
+/** True when `name` is the whole name of a temp file writeFileAtomic makes. */
+export function isTempFileName(name: string): boolean {
+  return TEMP_NAME.test(name);
+}
+
 /** O_NONBLOCK does not exist on Windows. */
 const optionalConstants: Partial<typeof constants> = constants;
 
@@ -200,12 +214,7 @@ export async function writeFileAtomic(
   options?: { readonly durable?: boolean },
 ): Promise<void> {
   const durable = options?.durable ?? true;
-  // A fixed short prefix, so a long target name can't push the temp name past
-  // the file system's limit.
-  const temp = join(
-    folder,
-    `.tulis-write-${randomBytes(8).toString("hex")}.tmp`,
-  );
+  const temp = join(folder, tempName());
   try {
     const handle = await open(temp, "wx", mode);
     try {

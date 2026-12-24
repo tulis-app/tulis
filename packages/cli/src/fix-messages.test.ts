@@ -1,5 +1,9 @@
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { FixHunk } from "@tulis/pena";
+import { NoProdRefError, type FixHunk } from "@tulis/pena";
 import {
   fixArgumentText,
   fixChangedMessage,
@@ -11,6 +15,7 @@ import {
   fixNotUtf8Message,
   fixPageLine,
 } from "./fix-messages.js";
+import { noProdRefMessage } from "./messages.js";
 
 const ESC = String.fromCodePoint(0x1b);
 const RLO = String.fromCodePoint(0x202e);
@@ -31,13 +36,13 @@ function hasUnsafe(text: string): boolean {
   return false;
 }
 
-describe("fix messages", () => {
-  const page = (left: number, argument = "a.md", scopeIsFile = false) => ({
-    left,
-    argument,
-    scopeIsFile,
-  });
+const page = (left: number, argument = "a.md", scopeIsFile = false) => ({
+  left,
+  argument,
+  scopeIsFile,
+});
 
+describe("fix messages", () => {
   it("counts the fixes, one and many", () => {
     expect(fixNotSavedMessage(1)).toBe("1 fix, not saved yet");
     expect(fixNotSavedMessage(1234)).toBe("1,234 fixes, not saved yet");
@@ -142,16 +147,69 @@ describe("fix messages", () => {
     expect(fixArgumentText("docs/a_b-c.md")).toBe("docs/a_b-c.md");
     expect(fixArgumentText("docs\\a.md")).toBe("docs\\a.md");
     expect(fixArgumentText("my docs/a.md")).toBe('"my docs/a.md"');
-    expect(fixArgumentText("a&b.md")).toBe('"a&b.md"');
+    expect(fixArgumentText("a&b.md")).toBe("<page>");
     const accent = String.fromCodePoint(0xe9);
     expect(fixArgumentText(`${accent}.md`)).toBe(`"${accent}.md"`);
     expect(fixArgumentText("")).toBe("");
   });
 
-  it("makes the argument safe before quoting it", () => {
-    const text = fixArgumentText(`a${ESC}[31m${RLO}.md`);
-    expect(hasUnsafe(text)).toBe(false);
-    expect(text.startsWith('"')).toBe(true);
+  it("puts no name in a command when printing it would change it", () => {
+    expect(fixArgumentText(`a${ESC}[31m${RLO}.md`)).toBe("<page>");
+    expect(fixArgumentText(`${"a".repeat(300)}.md`)).toBe("<page>");
+    const longest = `${"a".repeat(297)}.md`;
+    expect(fixArgumentText(longest)).toBe(longest);
+  });
+
+  it.each(" ()[]{};,'+=@#~:".split(""))(
+    "quotes a name that holds %j",
+    (character) => {
+      const name = `a${character}b.md`;
+      expect(fixArgumentText(name)).toBe(`"${name}"`);
+    },
+  );
+
+  it.each([
+    "&",
+    "$",
+    "`",
+    '"',
+    "!",
+    "%",
+    "^",
+    "*",
+    "?",
+    "|",
+    "<",
+    ">",
+    String.fromCodePoint(0x201c),
+    String.fromCodePoint(0x201d),
+    String.fromCodePoint(0x201e),
+  ])("puts no name that holds %j in a command", (character) => {
+    expect(fixArgumentText(`a${character}b.md`)).toBe("<page>");
+  });
+
+  it("quotes letters, marks and digits of any script", () => {
+    // Greek, a Devanagari letter with its mark, and an Arabic-Indic digit.
+    const name = `${String.fromCodePoint(0x3a9, 0x915, 0x93f, 0x663)}.md`;
+    expect(fixArgumentText(name)).toBe(`"${name}"`);
+  });
+
+  it("never lets a name end with a backslash", () => {
+    expect(fixArgumentText("a b\\")).toBe("<page>");
+    expect(fixArgumentText("a\\")).toBe("<page>");
+    expect(fixArgumentText("a \\b.md")).toBe('"a \\b.md"');
+  });
+
+  it("prints <page> in every command, with the flags it would have had", () => {
+    expect(fixNextLines(page(1, "$x.md", true))).toEqual([
+      "  Save them     tulis fix <page> --scope file --write",
+      "  See the rest  tulis check <page> --scope file  (1 flag needs a person)",
+    ]);
+    expect(fixNextLines(page(0, "-$x.md"))).toEqual([
+      "  Save them  tulis fix --write -- <page>",
+    ]);
+    expect(fixNothingLine(page(1, "$x.md"))).toContain("tulis check <page>");
+    expect(fixDoneLine(1, page(1, "$x.md"))).toContain("tulis check <page>");
   });
 
   it("keeps a long diff line whole up to 2000 characters", () => {
@@ -196,3 +254,116 @@ describe("fix messages", () => {
     expect(hasUnsafe(fixNextLines(page(1, bad)).join(" "))).toBe(false);
   });
 });
+
+describe.skipIf(process.platform === "win32")(
+  "a printed command pasted into sh",
+  () => {
+    // Every name here would run "touch pwned", write a file or read one if the
+    // shell took part of it as more than text.
+    const QUOTED = [
+      "a;touch pwned;.md",
+      "(touch pwned).md",
+      "a\\ ; touch pwned.md",
+      "it's; touch pwned '.md",
+      "#touch pwned.md",
+      "{a,b} ~ [ab] = @ + ,.md",
+      "-a;touch pwned.md",
+    ];
+    const WITHHELD = [
+      "a&touch pwned&.md",
+      "a && touch pwned.md",
+      "$(touch pwned).md",
+      "`touch pwned`.md",
+      'a";touch pwned;".md',
+      'a"$(touch pwned)".md',
+      "-$(touch pwned).md",
+      "a|touch pwned.md",
+      "a>pwned.md",
+      "${IFS}a.md",
+      "a.md\ntouch pwned",
+      "a.md\\",
+    ];
+
+    /** What `tulis` got, and the files left in an empty folder afterwards. */
+    function paste(command: string): { args: string[]; files: string[] } {
+      const folder = mkdtempSync(join(tmpdir(), "tulis-paste-"));
+      try {
+        // Stand-ins that print their arguments, each ended by a NUL.
+        const script = `tulis() { printf '%s\\0' "$@"; }\ngit() { tulis "$@"; }\n${command}\n`;
+        const run = spawnSync("sh", ["-c", script], {
+          cwd: folder,
+          encoding: "utf8",
+        });
+        return {
+          args: run.stdout.split("\0").slice(0, -1),
+          files: readdirSync(folder),
+        };
+      } finally {
+        rmSync(folder, { recursive: true, force: true });
+      }
+    }
+
+    function saveCommand(name: string): string {
+      const [line = ""] = fixNextLines(page(0, name));
+      return line.slice(line.indexOf("tulis "));
+    }
+
+    function fetchCommand(branch: string): string {
+      const message = noProdRefMessage(new NoProdRefError(branch, []));
+      return message.slice(
+        message.indexOf("git fetch"),
+        message.lastIndexOf(", or set"),
+      );
+    }
+
+    // git accepts every one of these as a branch name.
+    const QUOTED_BRANCHES = ["a;b", "(a)", "a;b'", "#a", "{a,b}", "a=b@c+d,e"];
+    const WITHHELD_BRANCHES = [
+      "a;$(>pwned)",
+      "a;`>pwned`",
+      'a";>pwned;"',
+      "a&&b",
+      "a&>pwned",
+      "a|>pwned",
+      "a;>pwned",
+    ];
+
+    it("runs a branch name that is pasted as it stands", () => {
+      expect(paste("git fetch origin a;>pwned").files).toEqual(["pwned"]);
+    });
+
+    it.each(QUOTED_BRANCHES)(
+      "passes the branch %j on as one name",
+      (branch) => {
+        expect(paste(fetchCommand(branch))).toEqual({
+          args: ["fetch", "origin", branch],
+          files: [],
+        });
+      },
+    );
+
+    it.each(WITHHELD_BRANCHES)("runs nothing for the branch %j", (branch) => {
+      const command = fetchCommand(branch);
+      expect(command).toBe("git fetch origin <branch>");
+      expect(paste(command).files).toEqual([]);
+    });
+
+    it("runs what it quotes when the quoting is only double quotes", () => {
+      const { files } = paste('tulis fix "$(touch pwned).md" --write');
+      expect(files).toEqual(["pwned"]);
+    });
+
+    it.each(QUOTED)("passes %j on as one name and runs nothing", (name) => {
+      const expected = name.startsWith("-")
+        ? ["fix", "--write", "--", name]
+        : ["fix", name, "--write"];
+      expect(paste(saveCommand(name))).toEqual({ args: expected, files: [] });
+    });
+
+    it.each(WITHHELD)("runs nothing for %j", (name) => {
+      const command = saveCommand(name);
+      expect(command).toContain("<page>");
+      expect(paste(command).files).toEqual([]);
+    });
+  },
+);

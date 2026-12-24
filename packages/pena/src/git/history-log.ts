@@ -328,7 +328,6 @@ export async function listHistoryCommits(
         "--no-renames",
         "--no-relative",
         "--no-color",
-        "--no-show-signature",
         "--raw",
         "--no-abbrev",
         "-z",

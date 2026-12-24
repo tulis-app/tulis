@@ -4,10 +4,11 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import type { TestRepo } from "@tulis/testkit";
 import { afterEach, describe, expect, it } from "vitest";
 import { runCli } from "./run-cli.js";
@@ -249,6 +250,100 @@ describe("tulis dismiss", () => {
         "Not saved: fix the problems above in .tulis/decisions/ada.yaml first.",
       );
       expect(readFileSync(decisionsPath(repo, "ada.yaml"), "utf8")).toBe(bad);
+    },
+  );
+
+  // Refusals that nothing printed before explains, so the reason is given.
+  const unexplained = (reason: string): string =>
+    `Not saved in .tulis/decisions/ada.yaml: ${reason}`;
+
+  it.each([
+    [
+      "a list written as an alias",
+      "version: 1\nx: &a []\ndismissals: *a\n",
+      "The change could not be written safely.",
+    ],
+    [
+      "a file too full to grow",
+      `version: 1\ndismissals: []\n# ${"x".repeat(64 * 1024 - 40)}\n`,
+      "The change would make the file larger than 64 KB, so it was not written.",
+    ],
+  ])(
+    "gives the reason when a save is refused: %s",
+    { timeout: 120_000 },
+    async (_name, text, reason) => {
+      const repo = await newRepo("Ada");
+      mkdirSync(join(repo.dir, ".tulis", "decisions"), { recursive: true });
+      writeFileSync(decisionsPath(repo, "ada.yaml"), text);
+      const { code, run } = await dismiss(repo, [SIGN_IN]);
+      expect(code).toBe(2);
+      expect(run.stderr().trimEnd().split("\n").pop()).toBe(
+        unexplained(reason),
+      );
+      const json = await dismiss(repo, [SIGN_IN, "--format", "json"]);
+      expect(JSON.parse(json.run.stdout())).toMatchObject({
+        error: { code: "not-saved", message: unexplained(reason) },
+      });
+      expect(readFileSync(decisionsPath(repo, "ada.yaml"), "utf8")).toBe(text);
+    },
+  );
+
+  it(
+    "gives the reason when the problems above are another writer's",
+    { timeout: 120_000 },
+    async () => {
+      const repo = await newRepo("Ada");
+      mkdirSync(join(repo.dir, ".tulis", "decisions"), { recursive: true });
+      writeFileSync(decisionsPath(repo, "bob.yaml"), "dismissals: 1\n");
+      writeFileSync(
+        decisionsPath(repo, "ada.yaml"),
+        "version: 1\nx: &a []\ndismissals: *a\n",
+      );
+      const { code, run } = await dismiss(repo, [SIGN_IN]);
+      expect(code).toBe(2);
+      expect(run.stderr()).toContain(".tulis/decisions/bob.yaml");
+      expect(run.stderr().trimEnd().split("\n").pop()).toBe(
+        unexplained("The change could not be written safely."),
+      );
+    },
+  );
+
+  it(
+    "gives the reason when the file's problem is past the warnings shown",
+    { timeout: 120_000 },
+    async () => {
+      const repo = await newRepo("Zed");
+      mkdirSync(join(repo.dir, ".tulis", "decisions"), { recursive: true });
+      for (let i = 0; i < 50; i += 1) {
+        writeFileSync(decisionsPath(repo, `a${String(i)}.yaml`), "nope: 1\n");
+      }
+      writeFileSync(decisionsPath(repo, "zed.yaml"), "dismissals: 1\n");
+      const { code, run } = await dismiss(repo, [SIGN_IN]);
+      expect(code).toBe(2);
+      expect(run.stderr()).not.toContain("decisions/zed.yaml line");
+      expect(run.stderr().trimEnd().split("\n").pop()).toBe(
+        "Not saved in .tulis/decisions/zed.yaml: The file has errors, so Tulis won't change it. Fix them first.",
+      );
+    },
+  );
+
+  it.skipIf(process.platform === "win32")(
+    "gives the reason for a file that is a link out of the repo",
+    { timeout: 120_000 },
+    async () => {
+      // A file link needs a right that Windows accounts often lack.
+      const repo = await newRepo("Ada");
+      const outside = join(mkdtempSync(join(tmpdir(), "tulis-out-")), "a.yaml");
+      folders.push(dirname(outside));
+      writeFileSync(outside, "version: 1\n");
+      mkdirSync(join(repo.dir, ".tulis", "decisions"), { recursive: true });
+      symlinkSync(outside, decisionsPath(repo, "ada.yaml"));
+      const { code, run } = await dismiss(repo, [SIGN_IN]);
+      expect(code).toBe(2);
+      expect(run.stderr()).toBe(
+        `${unexplained("The file points outside the repository, so it was not read.")}\n`,
+      );
+      expect(readFileSync(outside, "utf8")).toBe("version: 1\n");
     },
   );
 

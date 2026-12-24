@@ -259,7 +259,19 @@ describe("noProdRefMessage", () => {
 
   it("makes the branch safe", () => {
     expect(noProdRefMessage(new NoProdRefError(HOSTILE, []))).toBe(
-      `Can't find your prod branch, ${HOSTILE_SAFE}. Run git fetch origin ${HOSTILE_SAFE}, or set prodBranch in .tulis/config.yaml.`,
+      `Can't find your prod branch, ${HOSTILE_SAFE}. Run git fetch origin <branch>, or set prodBranch in .tulis/config.yaml.`,
+    );
+  });
+
+  it.each([
+    ["release/2.x", "release/2.x"],
+    ["docs;notes", '"docs;notes"'],
+    ["docs&notes", "<branch>"],
+    ["main;$(x)", "<branch>"],
+    ["a|b", "<branch>"],
+  ])("types the branch %s in the command as %s", (branch, typed) => {
+    expect(noProdRefMessage(new NoProdRefError(branch, []))).toBe(
+      `Can't find your prod branch, ${branch}. Run git fetch origin ${typed}, or set prodBranch in .tulis/config.yaml.`,
     );
   });
 });

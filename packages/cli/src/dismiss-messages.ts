@@ -28,7 +28,7 @@ export function dismissSavedMessages(
   style: Style = PLAIN_STYLE,
 ): string[] {
   const plain = toSafeText(plainCheckName(check), NAME_OPTIONS);
-  const file = `.tulis/decisions/${toSafeText(fileName, NAME_OPTIONS)}`;
+  const file = decisionsPath(fileName);
   const row = (label: string, value: string) => ({
     label: { text: label, paint: style.dim },
     values: [{ text: value }],
@@ -53,9 +53,22 @@ export function dismissUnknownNameMessage(name: string): string {
 
 /** Why a check with a term the team chose can't be dismissed. */
 export function dismissTeamChoiceMessage(name: string, term: string): string {
-  return `Not dismissed: your team chose "${toSafeText(term, NAME_OPTIONS)}" ("preferred" in .tulis/variants.yaml). To skip one place, put <!-- tulis-ignore ${safeName(name)} --> above it.`;
+  return `Not dismissed: your team chose "${toSafeText(term, NAME_OPTIONS)}" ("preferred" in .tulis/variants.yaml). To skip one place, put <!-- tulis-ignore ${safeName(name)} --> above it, or {/* tulis-ignore ${safeName(name)} */} in an .mdx page.`;
 }
 
+function decisionsPath(fileName: string): string {
+  return `.tulis/decisions/${toSafeText(fileName, NAME_OPTIONS)}`;
+}
+
+/** For a file whose problems were printed just before. */
 export function dismissRefusedMessage(fileName: string): string {
-  return `Not saved: fix the problems above in .tulis/decisions/${toSafeText(fileName, NAME_OPTIONS)} first.`;
+  return `Not saved: fix the problems above in ${decisionsPath(fileName)} first.`;
+}
+
+/** For a refusal that nothing printed before explains; `reason` is one sentence. */
+export function dismissNotSavedMessage(
+  fileName: string,
+  reason: string,
+): string {
+  return `Not saved in ${decisionsPath(fileName)}: ${toSafeText(reason, NAME_OPTIONS)}`;
 }

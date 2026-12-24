@@ -326,7 +326,6 @@ describe("listHistoryCommits with crafted output", () => {
         "--no-renames",
         "--no-relative",
         "--no-color",
-        "--no-show-signature",
         "--raw",
         "--no-abbrev",
         "-z",

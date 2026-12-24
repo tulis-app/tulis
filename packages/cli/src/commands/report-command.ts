@@ -39,9 +39,7 @@ function renderReport(
       return renderReportMarkdown(report, { now: now() });
     case "text": {
       const style = styleFor(io.stdout, io.env);
-      const text = renderReportText(report, { now: now(), style });
-      // A chosen term starts its line, so it must not read as a command.
-      return inGitHubActions(io.env) ? breakLogCommands(text) : text;
+      return renderReportText(report, { now: now(), style });
     }
   }
 }
@@ -85,7 +83,10 @@ export async function runReportCommand(
     });
     writeJsonText(io, json);
   } else {
-    io.stdout.write(endWithOneNewline(renderReport(input, report, format)));
+    const text = renderReport(input, report, format);
+    // Text from the repo can start a line, so it must not read as a command.
+    const safe = inGitHubActions(io.env) ? breakLogCommands(text) : text;
+    io.stdout.write(endWithOneNewline(safe));
   }
   writeLines(io, warnings);
   // Someone saving the document to a file still sees what happened.

@@ -58,6 +58,13 @@ function printed(line: string) {
 }
 
 describe("tulis clean", () => {
+  it("removes a temp file that a stopped run left behind", T, async () => {
+    mkdirSync(saved(), { recursive: true });
+    writeFileSync(saved(".tulis-write-0123456789abcdef.tmp"), "words");
+    expect(await tulis(["clean"])).toEqual(printed("Cleared the cache."));
+    expect(existsSync(saved())).toBe(false);
+  });
+
   it("clears the cache and keeps the stats unchanged", T, async () => {
     plantCache();
     plantStats();

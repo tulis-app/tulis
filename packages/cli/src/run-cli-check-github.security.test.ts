@@ -2,6 +2,7 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { commandsIn, type Command } from "./github-rule-test-support.js";
 import { runCli } from "./run-cli.js";
 import { capture, type Captured } from "./test-support.js";
 
@@ -15,48 +16,6 @@ const OTHER = `docs/${TYPE}/other.md`;
 /** Names Windows can't hold: each starts a line with two colons. */
 const COLON_DOC = "::error::/guide.md";
 const COLON_PAGE = "::add-mask::,x.md";
-
-interface Command {
-  readonly name: string;
-  readonly properties: Readonly<Record<string, string>>;
-}
-
-function unescapeProperty(text: string): string {
-  return text
-    .replaceAll("%0D", "\r")
-    .replaceAll("%0A", "\n")
-    .replaceAll("%3A", ":")
-    .replaceAll("%2C", ",")
-    .replaceAll("%25", "%");
-}
-
-/**
- * The commands GitHub's runner would find in a step's output: `::name ...::`
- * at the start of a line after white space, else `##[name]` anywhere in it.
- * Stricter than the runner, which only acts on the names it knows.
- */
-function commandsIn(output: string): Command[] {
-  const found: Command[] = [];
-  for (const line of output.split(/\r\n|\r|\n/)) {
-    const start = line.replace(/^[\s\u0085]+/, "");
-    const end = start.indexOf("::", 2);
-    if (start.startsWith("::") && end >= 0) {
-      const head = start.slice(2, end);
-      const space = head.indexOf(" ");
-      const properties: Record<string, string> = {};
-      const listed = space < 0 ? [] : head.slice(space + 1).split(",");
-      for (const entry of listed) {
-        const at = entry.indexOf("=");
-        properties[entry.slice(0, at)] = unescapeProperty(entry.slice(at + 1));
-      }
-      const name = space < 0 ? head : head.slice(0, space);
-      found.push({ name, properties });
-    } else if (line.includes("##[")) {
-      found.push({ name: `old form in: ${line}`, properties: {} });
-    }
-  }
-  return found;
-}
 
 let repo: TestRepo;
 

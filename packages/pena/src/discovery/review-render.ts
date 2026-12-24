@@ -18,6 +18,9 @@ function quote(text: string): string {
   return stringify(text, {
     defaultStringType: "QUOTE_DOUBLE",
     lineWidth: 0,
+    // A string split over lines would lack the indent of the line it goes on,
+    // and the file would not read back.
+    doubleQuotedMinMultiLineLength: Number.MAX_SAFE_INTEGER,
   }).trimEnd();
 }
 

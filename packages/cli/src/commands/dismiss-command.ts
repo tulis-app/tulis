@@ -7,6 +7,7 @@ import {
 } from "@tulis/pena";
 import {
   dismissNoWriterNameMessage,
+  dismissNotSavedMessage,
   dismissRefusedMessage,
   dismissSavedMessages,
   dismissTeamChoiceMessage,
@@ -78,7 +79,10 @@ export async function runDismissCommand(
       return FAILED_EXIT_CODE;
     }
     case "refused": {
-      const message = dismissRefusedMessage(outcome.fileName);
+      // The warnings above name the files whose problems they hold.
+      const message = before.filesWithProblems.has(outcome.fileName)
+        ? dismissRefusedMessage(outcome.fileName)
+        : dismissNotSavedMessage(outcome.fileName, outcome.reason);
       if (input.json) {
         const code = "not-saved";
         return failWithJson(input, { code, message }, warnings);

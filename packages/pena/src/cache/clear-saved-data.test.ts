@@ -14,17 +14,29 @@ import { DEFAULT_CONFIG } from "../config/config-defaults.js";
 import { findGit } from "../git/find-git.js";
 import { createGitRunner } from "../git/git-runner.js";
 import { buildIndex } from "../indexer/build-index.js";
+import { writeFileAtomic } from "../paths/safe-file.js";
+import { recordStats } from "../stats/stats-file.js";
 import { createTempFolders } from "../test-support/temp-folders.js";
 import { CacheError } from "./cache-error.js";
+import { createCacheKey } from "./cache-key.js";
 import { findCacheLocation } from "./cache-location.js";
 import { clearSavedData } from "./clear-saved-data.js";
+import { openCache } from "./open-cache.js";
+import { writePendingGroups } from "./pending-state.js";
 
-const hooks = vi.hoisted(() => ({
-  folderNotEmpty: 0,
-  /** Refusals still to give, and tries seen, for each locked call. */
-  locked: { lstat: 0, unlink: 0, rmdir: 0 },
-  tries: { lstat: 0, unlink: 0, rmdir: 0 },
-}));
+const hooks = vi.hoisted(() => {
+  /** Run once, just before the next temp file is renamed into place. */
+  const beforeRename: (() => Promise<unknown>)[] = [];
+  return {
+    beforeRename,
+    /** Error codes of the renames that failed. */
+    renameFailures: [] as unknown[],
+    folderNotEmpty: 0,
+    /** Refusals still to give, and tries seen, for each locked call. */
+    locked: { lstat: 0, unlink: 0, rmdir: 0 },
+    tries: { lstat: 0, unlink: 0, rmdir: 0 },
+  };
+});
 
 // Lets a test act as another program holding the stats or their folder open.
 vi.mock("node:fs/promises", async (importOriginal) => {
@@ -52,6 +64,17 @@ vi.mock("node:fs/promises", async (importOriginal) => {
       refuse("rmdir", path);
       await original.rmdir(path);
     },
+    rename: async (from: string, to: string) => {
+      await hooks.beforeRename.shift()?.();
+      try {
+        await original.rename(from, to);
+      } catch (error) {
+        hooks.renameFailures.push(
+          error instanceof Error && "code" in error ? error.code : error,
+        );
+        throw error;
+      }
+    },
   };
 });
 
@@ -77,6 +100,8 @@ const repos: TestRepo[] = [];
 
 afterEach(() => {
   hooks.folderNotEmpty = 0;
+  hooks.beforeRename.length = 0;
+  hooks.renameFailures.length = 0;
   hooks.locked = { lstat: 0, unlink: 0, rmdir: 0 };
   hooks.tries = { lstat: 0, unlink: 0, rmdir: 0 };
   for (const repo of repos.splice(0)) repo.cleanup();
@@ -235,6 +260,121 @@ describe("clearSavedData", () => {
     const root = folder(CACHE_FILE, PENDING, STATS);
     await Promise.all([clear(root, true), clear(root, true)]);
     expect(existsSync(join(root, "tulis"))).toBe(false);
+  });
+});
+
+const HEX = "0123456789abcdef";
+const TEMP = `tulis/.tulis-write-${HEX}.tmp`;
+
+describe("clearSavedData and leftover temp files", () => {
+  it.each([false, true])(
+    "removes them and counts them as cache, with stats %s",
+    async (stats) => {
+      const root = folder(TEMP, "tulis/.tulis-write-ffffffffffffffff.tmp");
+      expect(await clear(root, stats)).toEqual({ ...NOTHING, cache: true });
+      expect(existsSync(join(root, "tulis"))).toBe(false);
+    },
+  );
+
+  it("keeps the stats when they should stay", async () => {
+    const root = folder(TEMP, STATS);
+    expect(await clear(root)).toEqual({
+      cache: true,
+      stats: false,
+      statsKept: true,
+    });
+    expect(readdirSync(join(root, "tulis"))).toEqual(["stats.json"]);
+  });
+
+  it("removes one that a writer makes", async () => {
+    const root = folder("tulis/notes.txt");
+    let made: string[] = [];
+    hooks.beforeRename.push(async () => {
+      made = readdirSync(join(root, "tulis")).filter((n) => n !== "notes.txt");
+      expect(await clear(root)).toEqual({ ...NOTHING, cache: true });
+    });
+    await writeFileAtomic(join(root, "tulis"), "out", "x", 0o644).catch(
+      () => undefined,
+    );
+    expect(made).toHaveLength(1);
+    expect(hooks.renameFailures).toEqual(["ENOENT"]);
+  });
+
+  it.each([
+    ".tulis-write-xyz.tmp",
+    `.tulis-write-${HEX.slice(1)}.tmp`,
+    `.tulis-write-${HEX}0.tmp`,
+    `.tulis-write-${HEX.toUpperCase()}.tmp`,
+    `.tulis-write-${HEX}.tmp.bak`,
+    `.tulis-write-${HEX}.TMP`,
+    `x.tulis-write-${HEX}.tmp`,
+    `tulis-write-${HEX}.tmp`,
+  ])("leaves %s", async (name) => {
+    const root = folder(`tulis/${name}`);
+    expect(await clear(root, true)).toEqual(NOTHING);
+    expect(readdirSync(join(root, "tulis"))).toEqual([name]);
+  });
+
+  it("leaves one in a folder below the saved folder", async () => {
+    const path = `tulis/other/.tulis-write-${HEX}.tmp`;
+    const root = folder(path);
+    expect(await clear(root, true)).toEqual(NOTHING);
+    expect(existsSync(join(root, path))).toBe(true);
+  });
+
+  it("leaves a folder of that name, without failing", async () => {
+    const root = folder(`${TEMP}/keep.txt`, PENDING);
+    expect(await clear(root, true)).toEqual({ ...NOTHING, cache: true });
+    expect(existsSync(join(root, TEMP, "keep.txt"))).toBe(true);
+  });
+
+  it("leaves a folder link of that name and its target", async () => {
+    const root = folder(PENDING);
+    const outside = folder("keep.txt");
+    symlinkSync(outside, join(root, TEMP), "junction");
+    const before = snapshot(outside);
+    expect(await clear(root, true)).toEqual({ ...NOTHING, cache: true });
+    expect(lstatSync(join(root, TEMP)).isSymbolicLink()).toBe(true);
+    expect(snapshot(outside)).toEqual(before);
+  });
+
+  it.skipIf(isWindows)(
+    "leaves a file link of that name and its target",
+    async () => {
+      const root = folder(PENDING);
+      const target = join(folder("keep.txt"), "keep.txt");
+      symlinkSync(target, join(root, TEMP));
+      expect(await clear(root, true)).toEqual({ ...NOTHING, cache: true });
+      expect(lstatSync(join(root, TEMP)).isSymbolicLink()).toBe(true);
+      expect(readFileSync(target, "utf8")).toBe("{}");
+    },
+  );
+});
+
+describe("a write while the saved data is cleared", () => {
+  it("still saves the suggested words", async () => {
+    const root = temp.make();
+    const cache = await openCache({ gitCommonDir: root }, createCacheKey([]));
+    hooks.beforeRename.push(() => clear(root, true));
+    await writePendingGroups(cache, { groups: [], overLimit: 0 });
+    expect(hooks.renameFailures).toEqual(["ENOENT"]);
+    expect(readdirSync(join(root, "tulis"))).toEqual(["pending.json"]);
+  });
+
+  it("still saves the stats", async () => {
+    const root = folder(PENDING);
+    const location = { gitCommonDir: root };
+    hooks.beforeRename.push(() => clear(root, true));
+    expect(
+      await recordStats({
+        location,
+        seeds: [],
+        day: "2026-01-01",
+        event: { kind: "fix-preview" },
+      }),
+    ).toBe("saved");
+    expect(hooks.renameFailures).toEqual(["ENOENT"]);
+    expect(readdirSync(join(root, "tulis"))).toEqual(["stats.json"]);
   });
 });
 

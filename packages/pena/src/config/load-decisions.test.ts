@@ -41,13 +41,21 @@ afterEach(() => {
 describe("loadDecisions", () => {
   it("gives nothing when there is no .tulis folder", async () => {
     const repo = makeRepo();
-    expect(await loadDecisions(repo)).toEqual({ writers: [], warnings: [] });
+    expect(await loadDecisions(repo)).toEqual({
+      writers: [],
+      warnings: [],
+      filesWithProblems: new Set(),
+    });
   });
 
   it("gives nothing when there is no decisions folder", async () => {
     const repo = makeRepo();
     mkdirSync(join(repo, ".tulis"));
-    expect(await loadDecisions(repo)).toEqual({ writers: [], warnings: [] });
+    expect(await loadDecisions(repo)).toEqual({
+      writers: [],
+      warnings: [],
+      filesWithProblems: new Set(),
+    });
   });
 
   it("loads two good files sorted by file name", async () => {
@@ -198,7 +206,42 @@ dismissals:
     expect(loaded).toEqual({
       writers: [{ fileName: "amy.yaml", dismissals: [] }],
       warnings: [],
+      filesWithProblems: new Set(),
     });
+  });
+
+  it("names the files whose blocking problem is among the warnings", async () => {
+    const repo = makeRepo();
+    writeDecision(repo, "errors.yaml", "dismissals: 1\n");
+    writeDecision(repo, "newer.yaml", "version: 99\n");
+    writeDecision(repo, "notyaml.yaml", "a: [\n");
+    writeDecision(repo, "large.yaml", `# ${"x".repeat(70_000)}\n`);
+    // Warned about, but Tulis would still write to it.
+    writeDecision(repo, "warned.yaml", "version: 1\nextra: 1\n");
+    writeDecision(repo, "fine.yaml", "version: 1\n");
+    const loaded = await loadDecisions(repo);
+    expect(loaded.warnings.join("\n")).toContain("warned.yaml");
+    expect([...loaded.filesWithProblems].sort()).toEqual([
+      "errors.yaml",
+      "large.yaml",
+      "newer.yaml",
+      "notyaml.yaml",
+    ]);
+  });
+
+  it("names no file whose problem is past the warnings shown", async () => {
+    const repo = makeRepo();
+    for (let i = 0; i <= MAX_DECISIONS_WARNINGS; i += 1) {
+      writeDecision(
+        repo,
+        `w${String(i).padStart(2, "0")}.yaml`,
+        "version: 1\ndismissals: 1\n",
+      );
+    }
+    const loaded = await loadDecisions(repo);
+    expect(loaded.filesWithProblems.size).toBe(MAX_DECISIONS_WARNINGS);
+    const last = `w${String(MAX_DECISIONS_WARNINGS)}.yaml`;
+    expect(loaded.filesWithProblems.has(last)).toBe(false);
   });
 
   it("uses the shared prefix", () => {

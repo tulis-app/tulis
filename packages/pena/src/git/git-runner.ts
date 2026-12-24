@@ -53,6 +53,25 @@ function isFixedConfigQuery(args: readonly string[]): boolean {
 }
 
 const DIFF_COMMANDS: readonly string[] = ["diff-tree", "log", "show"];
+/** Commands that print commits, so git's log settings apply to them. */
+const LOG_COMMANDS: readonly string[] = ["log", "show"];
+
+const DIFF_FLAGS = [
+  "--no-ext-diff",
+  "--no-textconv",
+  // A repo's settings or its .gitmodules file could hide submodule changes.
+  "--ignore-submodules=none",
+];
+
+const LOG_FLAGS = [
+  // Checking a signature starts a program that the repo's settings can name.
+  "--no-show-signature",
+  // The rest keep the answer the same whatever the repo's settings say: the
+  // first commit lists its files, files keep git's order, and text is UTF-8.
+  "--root",
+  "-O/dev/null",
+  "--encoding=UTF-8",
+];
 
 /** The full argument list given to the git program. Throws Error on a bad command, a locked-down config call, a "--" in args, or a NUL in any arg or path. */
 export function buildGitArgs(
@@ -86,10 +105,18 @@ export function buildGitArgs(
     "core.fsmonitor=false",
     "-c",
     "protocol.allow=never",
+    // A folder that is only laid out like a repo brings its own settings, so
+    // git must not use it (git 2.38 and later).
+    "-c",
+    "safe.bareRepository=explicit",
+    // On macOS git can compose the accents of a path it is given, and then not
+    // find a file whose name the tree stores with separate accents. git turns
+    // this on by itself in repos made on a Mac.
+    "-c",
+    "core.precomposeUnicode=false",
     command,
-    ...(DIFF_COMMANDS.includes(command)
-      ? ["--no-ext-diff", "--no-textconv"]
-      : []),
+    ...(DIFF_COMMANDS.includes(command) ? DIFF_FLAGS : []),
+    ...(LOG_COMMANDS.includes(command) ? LOG_FLAGS : []),
     ...args,
     ...(filePaths.length > 0 ? ["--", ...filePaths] : []),
   ];
