@@ -11,6 +11,13 @@ export default defineConfig({
       "@tulis/testkit": fileURLToPath(
         new URL("./packages/testkit/src/index.ts", import.meta.url),
       ),
+      // VS Code provides "vscode" only inside its own window.
+      vscode: fileURLToPath(
+        new URL(
+          "./packages/vscode/src/test-support/vscode.ts",
+          import.meta.url,
+        ),
+      ),
     },
   },
   test: {

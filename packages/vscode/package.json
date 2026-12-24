@@ -1,15 +1,80 @@
 {
-  "name": "tulis-vscode",
+  "name": "tulis",
+  "displayName": "Tulis",
+  "publisher": "tulis-app",
+  "description": "See where a page drifts from your docs' house style.",
   "version": "0.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
-  "exports": {
-    ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+  "main": "./dist/bundle/extension.js",
+  "engines": {
+    "vscode": "^1.107.0"
+  },
+  "categories": [
+    "Linters"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onLanguage:markdown",
+    "onLanguage:mdx"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Tulis is paused until you trust this folder."
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "Tulis needs the folder and its git history on disk."
     }
   },
-  "dependencies": {
-    "@tulis/pena": "workspace:*"
+  "contributes": {
+    "languages": [
+      {
+        "id": "mdx",
+        "aliases": [
+          "MDX"
+        ],
+        "extensions": [
+          ".mdx"
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "tulis.showLog",
+        "title": "Show Log",
+        "category": "Tulis"
+      }
+    ],
+    "colors": [
+      {
+        "id": "tulis.driftBackground",
+        "description": "Background of text that drifts from the house style.",
+        "defaults": {
+          "light": "#5B6B8C26",
+          "dark": "#9FB0D633",
+          "highContrast": "#9FB0D64D",
+          "highContrastLight": "#3B4F7A33"
+        }
+      },
+      {
+        "id": "tulis.hintBorder",
+        "description": "Underline of text that may drift from the house style.",
+        "defaults": {
+          "light": "#5B6B8C",
+          "dark": "#9FB0D6",
+          "highContrast": "#FFFFFF",
+          "highContrastLight": "#1F2A44"
+        }
+      }
+    ]
+  },
+  "devDependencies": {
+    "@tulis/pena": "workspace:*",
+    "@types/vscode": "1.107.0"
   }
 }

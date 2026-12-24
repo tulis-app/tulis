@@ -4,13 +4,17 @@
     "rootDir": ".",
     "outDir": "dist",
     "rewriteRelativeImportExtensions": true,
-    "erasableSyntaxOnly": true
+    "erasableSyntaxOnly": true,
+    "paths": {
+      "vscode": ["../packages/vscode/node_modules/@types/vscode/index.d.ts"]
+    }
   },
   "include": ["**/*.ts"],
   "exclude": ["dist"],
   "references": [
     { "path": "../packages/cli" },
     { "path": "../packages/pena" },
-    { "path": "../packages/testkit" }
+    { "path": "../packages/testkit" },
+    { "path": "../tests" }
   ]
 }

@@ -20,7 +20,9 @@
     "precision:score": "node scripts/precision/main.ts score",
     "precision:export": "node scripts/precision/main.ts export",
     "precision:import": "node scripts/precision/main.ts import",
-    "seeds:apply": "node scripts/seeds/main.ts"
+    "seeds:apply": "node scripts/seeds/main.ts",
+    "build:extension": "node scripts/extension/main.ts",
+    "check:extension": "node scripts/extension/check-main.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -28,6 +30,7 @@
     "@tulis/pena": "workspace:*",
     "@tulis/testkit": "workspace:*",
     "@types/node": "22.20.5",
+    "esbuild": "0.28.2",
     "eslint": "10.15.0",
     "prettier": "3.10.1",
     "typescript": "6.0.3",
