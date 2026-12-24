@@ -321,8 +321,9 @@ const CASES: readonly (readonly [string, Case])[] = [
   ["check github", { args: CHECK, format: "github" }],
   ["check json", { args: CHECK, format: "json" }],
   [
+    // On Windows the name is plain text, so the page is checked as usual.
     "check, a name with codes in it",
-    { args: ["check", `${PROD_FOLDER}/guide-1.md`], exit: 2 },
+    { args: ["check", `${PROD_FOLDER}/guide-1.md`], exit: onWindows ? 0 : 2 },
   ],
   [
     "check, a path that is missing",
