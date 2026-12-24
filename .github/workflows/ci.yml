@@ -100,3 +100,51 @@ jobs:
         run: pnpm corpora
       - name: Compare corpus snapshots with the approved ones
         run: pnpm snapshots
+
+  oldest-git:
+    # A git option newer than this version fails here before a writer meets it.
+    # Developer scripts are left out: writers never run them.
+    name: Test (oldest git)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up pnpm (version from package.json)
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Set up Node (version from .node-version)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      # Only the download is kept, never the built program, so the source is
+      # checked again on every run.
+      - name: Cache the git 2.25.0 source
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/git-2.25.0.tar.xz
+          key: git-source-c060291a3ffb43d7c99f4aa5c4d37d3751cf6bca683e7344ea407ea504d9a8d0
+      - name: Download the git 2.25.0 source (does nothing when cached)
+        run: |
+          mkdir -p .cache
+          test -f .cache/git-2.25.0.tar.xz || curl --fail --silent --show-error --proto '=https' --retry 5 --retry-all-errors --max-time 300 --output .cache/git-2.25.0.tar.xz https://mirrors.edge.kernel.org/pub/software/scm/git/git-2.25.0.tar.xz
+      # The SHA-256 git's maintainers published for this file.
+      - name: Check the git 2.25.0 source
+        run: echo "c060291a3ffb43d7c99f4aa5c4d37d3751cf6bca683e7344ea407ea504d9a8d0  .cache/git-2.25.0.tar.xz" | sha256sum --check --strict
+      - name: Build git 2.25.0
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends zlib1g-dev
+          mkdir "$RUNNER_TEMP/git-source"
+          tar -xJf .cache/git-2.25.0.tar.xz -C "$RUNNER_TEMP/git-source" --strip-components=1
+          make -C "$RUNNER_TEMP/git-source" -j4 prefix="$RUNNER_TEMP/oldest-git" NO_GETTEXT=1 NO_TCLTK=1 NO_PERL=1 NO_PYTHON=1 NO_OPENSSL=1 NO_CURL=1 NO_EXPAT=1 CFLAGS="-O2 -w -std=gnu99" install
+      - name: Use git 2.25.0 from here on
+        run: echo "$RUNNER_TEMP/oldest-git/bin" >> "$GITHUB_PATH"
+      - name: Check that git is 2.25.0
+        run: test "$(git --version)" = "git version 2.25.0"
+      - name: Run the engine and command tests
+        run: pnpm exec vitest run packages

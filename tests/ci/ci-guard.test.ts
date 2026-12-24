@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   findAuditProblems,
+  findOldestGitProblems,
   findUnpinnedActions,
   findWritePermissions,
   hasTopLevelReadPermissions,
@@ -62,6 +63,10 @@ describe("CI guard", () => {
 
   it("fails the build when a dependency audit fails", () => {
     expect(findAuditProblems(readWorkflow("ci.yml"))).toEqual([]);
+  });
+
+  it("runs the tests on the oldest git that is accepted", () => {
+    expect(findOldestGitProblems(readWorkflow("ci.yml"))).toEqual([]);
   });
 
   it("sets read-only permissions at the top level", () => {
