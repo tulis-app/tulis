@@ -42,7 +42,7 @@ What Tulis saves for itself is inside the repo's `.git` folder.
 
 ## How often it's right
 
-We checked 600 Tulis flags across [six public doc sets](#tested-on) by hand, and 80% were right (likely between 76% and 83%). [Rerun the check yourself](scripts/precision/README.md).
+We checked 600 Tulis flags across [six public doc sets](#tested-on) by hand, and 85% were right (likely between 82% and 87%). [Rerun the check yourself](scripts/precision/README.md).
 
 ## Tested on
 
