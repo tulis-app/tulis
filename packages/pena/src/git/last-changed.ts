@@ -202,9 +202,9 @@ export async function readLastChangedDates(
     try {
       child = runner.start("log", [
         "--first-parent",
-        "--diff-merges=first-parent",
+        // With --first-parent, each merge is compared with its first parent.
+        "-m",
         "--no-renames",
-        "--no-relative",
         "--no-color",
         "--raw",
         "--no-abbrev",

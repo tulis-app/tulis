@@ -28,6 +28,10 @@ const HARDENING = [
   "safe.bareRepository=explicit",
   "-c",
   "core.precomposeUnicode=false",
+  "-c",
+  "diff.relative=false",
+  "-c",
+  "log.diffMerges=separate",
 ];
 
 function build(command: GitCommand, args: string[], paths?: string[]) {
@@ -48,6 +52,10 @@ describe("buildGitArgs", () => {
       "safe.bareRepository=explicit",
       "-c",
       "core.precomposeUnicode=false",
+      "-c",
+      "diff.relative=false",
+      "-c",
+      "log.diffMerges=separate",
       "rev-parse",
       "HEAD",
     ]);

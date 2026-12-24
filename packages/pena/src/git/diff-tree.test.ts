@@ -1,10 +1,15 @@
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { cloneTestRepo, createTestRepo, type TestRepo } from "@tulis/testkit";
+import {
+  cloneTestRepo,
+  createTestRepo,
+  type TestRepo,
+  isGitAtLeast,
+} from "@tulis/testkit";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { diffTrees, parseDiffTree } from "./diff-tree.js";
 import { findGit, type GitExecutable } from "./find-git.js";
-import { createGitRunner } from "./git-runner.js";
+import { createGitRunner, GitCommandError } from "./git-runner.js";
 
 const T = 30_000;
 const ID1 = "a".repeat(40);
@@ -443,12 +448,22 @@ describe("diffTrees with a real repo", () => {
       const before = await countMissing();
       expect(before).toBeGreaterThan(0);
 
-      const diff = await diffTrees(createGitRunner(git, clone.dir), c1, c2);
-      expect(diff.changes.map((c) => [c.path, c.kind])).toEqual([
-        ["a.md", "modified"],
-        ["b.md", "deleted"],
-        ["c.md", "added"],
-      ]);
+      // git 2.45 and later can be told not to download. Some older versions try
+      // to download file contents before comparing, which Tulis blocks. Then
+      // the answer is an error, never part of a list.
+      try {
+        const diff = await diffTrees(createGitRunner(git, clone.dir), c1, c2);
+        expect(diff.changes.map((c) => [c.path, c.kind])).toEqual([
+          ["a.md", "modified"],
+          ["b.md", "deleted"],
+          ["c.md", "added"],
+        ]);
+      } catch (error) {
+        if (isGitAtLeast(2, 45) || !(error instanceof GitCommandError)) {
+          throw error;
+        }
+        expect(error).toMatchObject({ failure: "exit", exitCode: 128 });
+      }
       expect(await countMissing()).toBe(before);
     },
     T,

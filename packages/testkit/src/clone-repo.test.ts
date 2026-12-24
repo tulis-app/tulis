@@ -78,6 +78,8 @@ describe("cloneTestRepo", () => {
     ]);
     const missing = listing.split("\n").filter((l) => l.startsWith("?"));
     expect(missing.length).toBeGreaterThanOrEqual(1);
+    // The checkout got the current contents.
+    expect(clone.readFile("a.md").toString("utf8")).toBe("one\ntwo\nthree\n");
   });
 
   it("checks out the requested branch", async () => {

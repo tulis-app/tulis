@@ -1,10 +1,19 @@
-import { createTestRepo, cloneTestRepo, type TestRepo } from "@tulis/testkit";
+import {
+  createTestRepo,
+  cloneTestRepo,
+  type TestRepo,
+  isGitAtLeast,
+} from "@tulis/testkit";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { findCacheLocation } from "../cache/cache-location.js";
 import { findGit, type GitExecutable } from "../git/find-git.js";
-import { createGitRunner, type GitRunner } from "../git/git-runner.js";
+import {
+  createGitRunner,
+  type GitRunner,
+  GitCommandError,
+} from "../git/git-runner.js";
 import type { HistoryRead } from "./history-model.js";
 import { readHistory } from "./read-history.js";
 
@@ -358,12 +367,24 @@ describe("readHistory", () => {
       const before = await countMissing();
       expect(before).toBeGreaterThan(0);
 
-      const result = await read(await setup(clone));
-      expect(result.commits).toHaveLength(3);
-      // The newest edit compares the checked-out copy with an old, missing one.
-      expect(result.commits.map((c) => c.skipped.map((s) => s.reason))).toEqual(
-        [["missing"], ["missing"], []],
-      );
+      const ready = await setup(clone);
+      // git 2.45 and later can be told not to download. Some older versions try
+      // to download file contents before comparing, which Tulis blocks. Then
+      // the read fails, never giving part of it.
+      try {
+        const result = await read(ready);
+        expect(result.commits).toHaveLength(3);
+        // The newest edit compares the checked-out copy with an old, missing
+        // one.
+        expect(
+          result.commits.map((c) => c.skipped.map((s) => s.reason)),
+        ).toEqual([["missing"], ["missing"], []]);
+      } catch (error) {
+        if (isGitAtLeast(2, 45) || !(error instanceof GitCommandError)) {
+          throw error;
+        }
+        expect(error).toMatchObject({ failure: "exit", exitCode: 128 });
+      }
       expect(await countMissing()).toBe(before);
     },
     T,

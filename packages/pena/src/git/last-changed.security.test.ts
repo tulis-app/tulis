@@ -6,6 +6,7 @@ import {
   createTestRepo,
   expectFasterThanAsync,
   type TestRepo,
+  isGitAtLeast,
 } from "@tulis/testkit";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { findGit, type GitExecutable } from "./find-git.js";
@@ -180,14 +181,20 @@ describe("readLastChangedDates security", () => {
       mkdirSync(subfolder, { recursive: true });
       const runner = createGitRunner(git, subfolder);
       const commit = await head(repo);
-      // Control: plain git from the subfolder follows the config.
-      const plain = await runner.run("log", [
-        "--raw",
-        "-z",
-        "--format=%ct",
-        commit,
-      ]);
-      expect(plain).not.toContain("top.md");
+      // Control: plain git from the subfolder follows the config. Older git has
+      // no diff.relative setting, so there is nothing to show there.
+      if (isGitAtLeast(2, 32)) {
+        const plain = await repo.git([
+          "-C",
+          "docs",
+          "log",
+          "--raw",
+          "-z",
+          "--format=%ct",
+          commit,
+        ]);
+        expect(plain).not.toContain("top.md");
+      }
 
       const result = await readLastChangedDates(
         runner,
@@ -297,9 +304,16 @@ describe("readLastChangedDates security", () => {
         new Set(["a.md", "b.md"]),
         { timeLimitMs: 20_000 },
       );
-      expect(result.status).toBe("complete");
-      expect(result.dates.get("a.md")).toBe(at(2));
-      expect(result.dates.get("b.md")).toBe(at(0));
+      // git 2.45 and later can be told not to download. Some older versions try
+      // to download file contents before comparing, which Tulis blocks. Then
+      // there are no dates at all, never some.
+      if (!isGitAtLeast(2, 45) && result.status === "unavailable") {
+        expect(result.dates.size).toBe(0);
+      } else {
+        expect(result.status).toBe("complete");
+        expect(result.dates.get("a.md")).toBe(at(2));
+        expect(result.dates.get("b.md")).toBe(at(0));
+      }
       expect(await countMissing()).toBe(before);
     },
     T,

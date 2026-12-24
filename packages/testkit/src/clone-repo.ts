@@ -36,9 +36,12 @@ export async function cloneTestRepo(
   }
   checkConfig(config);
 
-  // The source must allow filters or git sends every blob.
+  // The source must allow filters or git sends every blob. Older git also
+  // needs to be told to hand out single objects, or the checkout's download of
+  // the file contents fails with "bad pack header".
   if (partial === true) {
     await source.git(["config", "uploadpack.allowFilter", "true"]);
+    await source.git(["config", "uploadpack.allowAnySHA1InWant", "true"]);
   }
 
   const args = ["clone", "-q"];

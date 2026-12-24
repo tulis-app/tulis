@@ -642,9 +642,8 @@ describe("readLastChangedDates with a stand-in git", () => {
     await pending;
     expect(fake.args()).toEqual([
       "--first-parent",
-      "--diff-merges=first-parent",
+      "-m",
       "--no-renames",
-      "--no-relative",
       "--no-color",
       "--raw",
       "--no-abbrev",

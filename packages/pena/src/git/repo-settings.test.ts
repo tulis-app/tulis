@@ -1,6 +1,6 @@
 import { mkdirSync, realpathSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { createTestRepo, type TestRepo } from "@tulis/testkit";
+import { createTestRepo, isGitAtLeast, type TestRepo } from "@tulis/testkit";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { findCacheLocation } from "../cache/cache-location.js";
 import { detectSetup } from "../setup/detect-setup.js";
@@ -265,6 +265,106 @@ describe("answers under unusual repo settings", () => {
         expect(await answers()).toEqual(plain);
       } finally {
         await repo.git(["config", "--unset", key]);
+      }
+    },
+  );
+});
+
+// git before 2.32 does not have both settings, so plain git can't show their
+// effect there.
+const lacksDiffSettings = !isGitAtLeast(2, 32);
+
+describe("repo settings that narrow diffs or change merge diffs", () => {
+  let built: Fixture;
+  let merge: string;
+  let plain: Record<string, unknown>;
+
+  async function historyAnswers(
+    runner: GitRunner,
+  ): Promise<Record<string, unknown>> {
+    const { root, tip } = built;
+    return {
+      history: await listHistoryCommits(runner, {
+        prodCommit: tip,
+        isDoc: (path) => path.endsWith(".md"),
+        maxCommits: 100,
+      }),
+      lastChanged: await readLastChangedDates(
+        runner,
+        tip,
+        new Set(["docs/a.md", "docs/moved.md", "docs/side.md", ODD_NAME]),
+        { timeLimitMs: 30_000 },
+      ),
+      changes: await diffTrees(runner, root, merge),
+    };
+  }
+
+  async function subfolderRunner(): Promise<GitRunner> {
+    return createGitRunner(await findGit(), join(built.repo.dir, "docs"));
+  }
+
+  beforeAll(async () => {
+    built = await buildFixture(await createTestRepo());
+    merge = (await built.repo.git(["rev-parse", `${built.tip}~1`])).trim();
+    plain = await historyAnswers(built.runner);
+  }, TIMEOUT);
+
+  afterAll(() => {
+    built.repo.cleanup();
+  });
+
+  // For the changes from diffTrees these rows are a guard, not a proof: git's
+  // diff-tree ignores both settings, so they pass with or without the runner's.
+  it.each([
+    { key: "diff.relative", value: "true" },
+    { key: "log.diffMerges", value: "combined" },
+    { key: "log.diffMerges", value: "off" },
+  ])(
+    "gives the same history, dates and changes with $key=$value",
+    { timeout: TIMEOUT },
+    async ({ key, value }) => {
+      await built.repo.git(["config", key, value]);
+      try {
+        expect(await historyAnswers(built.runner)).toEqual(plain);
+        expect(await historyAnswers(await subfolderRunner())).toEqual(plain);
+      } finally {
+        await built.repo.git(["config", "--unset", key]);
+      }
+    },
+  );
+
+  it.skipIf(lacksDiffSettings)(
+    "has settings that do change what plain git prints",
+    { timeout: TIMEOUT },
+    async () => {
+      const narrowed = [
+        "-C",
+        "docs",
+        "log",
+        "--raw",
+        "--format=%H",
+        built.root,
+      ];
+      const merged = [
+        "log",
+        "--first-parent",
+        "-m",
+        "--raw",
+        "--format=%H",
+        "--max-count=1",
+        merge,
+      ];
+      for (const [key, value, args] of [
+        ["diff.relative", "true", narrowed],
+        ["log.diffMerges", "combined", merged],
+      ] as const) {
+        const before = await built.repo.git(args);
+        await built.repo.git(["config", key, value]);
+        try {
+          expect(await built.repo.git(args)).not.toBe(before);
+        } finally {
+          await built.repo.git(["config", "--unset", key]);
+        }
       }
     },
   );

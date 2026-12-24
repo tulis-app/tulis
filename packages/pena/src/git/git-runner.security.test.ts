@@ -3,7 +3,12 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { cloneTestRepo, createTestRepo, type TestRepo } from "@tulis/testkit";
+import {
+  cloneTestRepo,
+  createTestRepo,
+  type TestRepo,
+  isGitAtLeast,
+} from "@tulis/testkit";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { findGit, type GitExecutable } from "./find-git.js";
 import { buildGitEnv } from "./git-env.js";
@@ -333,13 +338,16 @@ describe("git runner security", () => {
     const viaPena = Buffer.concat(chunks).toString("utf8").trim();
     expect(viaPena.length).toBeLessThan(20);
 
-    // Control: plain git with the same environment honours the setting.
-    const { stdout } = await execFileAsync(
-      git.path,
-      ["rev-parse", "--short", "HEAD"],
-      { cwd: repo.dir, env: injected },
-    );
-    expect(stdout.trim()).toHaveLength(20);
+    // Control: plain git with the same environment honours the setting. git
+    // before 2.31 does not read these variables, so there is nothing to show.
+    if (isGitAtLeast(2, 31)) {
+      const { stdout } = await execFileAsync(
+        git.path,
+        ["rev-parse", "--short", "HEAD"],
+        { cwd: repo.dir, env: injected },
+      );
+      expect(stdout.trim()).toHaveLength(20);
+    }
   });
 
   // Proves a path is matched literally, never as a glob.
