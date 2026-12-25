@@ -2,6 +2,12 @@
 // built twice at once. Runs in the worker.
 import type { FolderIndexer } from "./folder-indexer.js";
 
+/**
+ * The one key for every save of a decision. The dismisser and the answerer
+ * share it, so that two decisions are never written at once.
+ */
+export const SAVES_KEY = "saves";
+
 export interface FolderTurns {
   /**
    * Runs `work` once the folder is learned and all work asked for before it in

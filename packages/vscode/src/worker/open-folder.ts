@@ -9,6 +9,7 @@ import {
   findRepoRoot,
   loadTeamSetup,
   type PageCheckRepo,
+  type TeamVariants,
   type VariantGroup,
 } from "@tulis/pena";
 import {
@@ -23,6 +24,8 @@ export interface OpenedRepo {
   readonly repo: PageCheckRepo;
   /** The shipped word groups. */
   readonly seeds: readonly VariantGroup[];
+  /** The team's own word groups file. */
+  readonly team: TeamVariants;
 }
 
 export type Failed = Extract<IndexOutcome, { kind: "failed" }>;
@@ -71,7 +74,7 @@ export async function openFolder(
   if (found.kind === "not-a-repo") {
     return undefined;
   }
-  const { config, groups, seeds } = await loadTeamSetup(found.root);
+  const { config, groups, seeds, team } = await loadTeamSetup(found.root);
   const runner = createGitRunner(git, found.root);
-  return { repo: { root: found.root, runner, config, groups }, seeds };
+  return { repo: { root: found.root, runner, config, groups }, seeds, team };
 }

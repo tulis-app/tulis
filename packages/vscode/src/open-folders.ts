@@ -16,6 +16,12 @@ export type OpenFolders = Pick<Disposable, "dispose"> & {
    * Settles when the folder's learning ends. Undefined when none is running.
    */
   readonly learning: (folder: string) => Promise<void> | undefined;
+  /**
+   * Asks for an open folder to be learned again, even while it is being
+   * learned: the team's files may have changed since that began. Undefined for
+   * a folder that isn't open.
+   */
+  readonly relearn: (folder: string) => Promise<void> | undefined;
 };
 
 export function indexOpenFolders(
@@ -24,14 +30,13 @@ export function indexOpenFolders(
 ): OpenFolders {
   // The latest request for each open folder. A removed folder has none, so
   // its result is not logged.
-  const latest = new Map<string, symbol>();
+  const latest = new Map<string, { readonly name: string }>();
   // The folders that are being learned now.
   const running = new Map<string, Promise<void>>();
 
   async function learn(
-    name: string,
     path: string,
-    request: symbol,
+    request: { readonly name: string },
   ): Promise<void> {
     let outcome: HostOutcome | undefined;
     try {
@@ -41,7 +46,7 @@ export function indexOpenFolders(
     }
     if (latest.get(path) !== request) return;
     if (outcome === undefined || outcome.kind === "stopped") return;
-    const line = outcomeLine(name, outcome);
+    const line = outcomeLine(request.name, outcome);
     log[line.level](line.text);
   }
 
@@ -50,15 +55,18 @@ export function indexOpenFolders(
     const path = folder.uri.fsPath;
     // VS Code can list a folder and then report it as added as well.
     if (latest.has(path)) return;
-    const request = Symbol();
+    void begin(path, folder.name);
+  }
+
+  function begin(path: string, name: string): Promise<void> {
+    const request = { name };
     latest.set(path, request);
-    const done: Promise<void> = learn(folder.name, path, request).finally(
-      () => {
-        // A folder that was removed and added again has a newer one.
-        if (running.get(path) === done) running.delete(path);
-      },
-    );
+    const done: Promise<void> = learn(path, request).finally(() => {
+      // A newer request may have taken this one's place.
+      if (running.get(path) === done) running.delete(path);
+    });
     running.set(path, done);
+    return done;
   }
 
   const listener = workspace.onDidChangeWorkspaceFolders((change) => {
@@ -74,6 +82,10 @@ export function indexOpenFolders(
 
   return {
     learning: (folder) => running.get(folder),
+    relearn: (folder) => {
+      const open = latest.get(folder);
+      return open === undefined ? undefined : begin(folder, open.name);
+    },
     dispose: () => {
       latest.clear();
       running.clear();

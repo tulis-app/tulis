@@ -58,7 +58,7 @@ const sizeFormat = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 1,
 });
 
-function counted(n: number, noun: string): string {
+export function counted(n: number, noun: string): string {
   return `${n.toLocaleString("en-US")} ${n === 1 ? noun : `${noun}s`}`;
 }
 

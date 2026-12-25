@@ -1,5 +1,5 @@
 // Runs inside the VS Code window the check opens. VS Code calls run().
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Worker } from "node:worker_threads";
@@ -23,8 +23,10 @@ import {
   judgeGivenPage,
   judgeLearned,
   judgeNothingRan,
+  judgeSaved,
   judgeValidateBeforeTrust,
   learnedLine,
+  PAIR_TEXT,
   parseFlags,
   PAUSED_LINE,
   type Place,
@@ -181,6 +183,115 @@ async function learnsFromPages(): Promise<Judgement> {
     60_000,
   );
   return judgeLearned(log, pages);
+}
+
+/** The part of a value with this name, or undefined. */
+function partOf(value: unknown, name: string): unknown {
+  return typeof value === "object" && value !== null
+    ? new Map(Object.entries(value)).get(name)
+    : undefined;
+}
+
+function itemsOf(value: unknown, name: string): readonly unknown[] {
+  const found = partOf(value, name);
+  return Array.isArray(found) ? found : [];
+}
+
+/** Sends the worker one request and resolves with the outcome of its reply. */
+function outcomeOf(
+  worker: Worker,
+  request: Readonly<Record<string, unknown>> & { id: number },
+): Promise<unknown> {
+  return new Promise((resolve, reject) => {
+    const done = (reply: unknown): void => {
+      if (partOf(reply, "id") !== request.id) return;
+      worker.off("message", done);
+      worker.off("error", reject);
+      resolve(partOf(reply, "outcome"));
+    };
+    worker.on("message", done);
+    worker.once("error", reject);
+    worker.postMessage(request);
+  });
+}
+
+function textOf(file: string): string {
+  return existsSync(file) ? readFileSync(file, "utf8") : "";
+}
+
+/**
+ * Has the packed worker save a dismissal and an answer in the sample repo,
+ * and reads the team's files it wrote.
+ */
+async function savesDecisions(): Promise<Judgement> {
+  const { folder } = CHECK_SETTINGS;
+  const worker = new Worker(
+    join(
+      extension().extensionUri.fsPath,
+      "dist",
+      "bundle",
+      "engine",
+      "editor-worker.js",
+    ),
+    { workerData: { gitPath: undefined } },
+  );
+  try {
+    const file = join(folder, "docs/page-1.md");
+    await outcomeOf(worker, { kind: "index", id: 1, folder });
+    const checked = await outcomeOf(worker, {
+      kind: "check",
+      id: 2,
+      folder,
+      file,
+      text: FIX_TEXT,
+      count: false,
+    });
+    const check = itemsOf(checked, "flags")
+      .map((flag) => partOf(flag, "dismiss"))
+      .find((found) => typeof found === "string");
+    // Only what the worker can read is sent, so that the row can say what
+    // was missing.
+    const dismissed =
+      check === undefined
+        ? undefined
+        : await outcomeOf(worker, { kind: "dismiss", id: 3, folder, check });
+    const found = await outcomeOf(worker, {
+      kind: "pairs",
+      id: 4,
+      folder,
+      page: { file, text: PAIR_TEXT },
+    });
+    const [pair] = itemsOf(found, "pairs");
+    const words = itemsOf(pair, "words").filter(
+      (word) => typeof word === "string",
+    );
+    const answered =
+      pair === undefined
+        ? undefined
+        : await outcomeOf(worker, {
+            kind: "answer",
+            id: 5,
+            folder,
+            pair: partOf(pair, "id"),
+            words,
+            answer: "yes",
+          });
+    const decisions = join(folder, ".tulis", "decisions");
+    return judgeSaved({
+      check,
+      words,
+      dismissed,
+      answered,
+      decisions: existsSync(decisions)
+        ? readdirSync(decisions)
+            .map((name) => textOf(join(decisions, name)))
+            .join("\n")
+        : "",
+      variants: textOf(join(folder, ".tulis", "variants.yaml")),
+    });
+  } finally {
+    await worker.terminate();
+  }
 }
 
 async function engineIndexes(): Promise<Judgement> {
@@ -634,7 +745,8 @@ export async function run(): Promise<void> {
     await check("A fix is checked again, and undone", 60_000, fixesAndUndoes);
     await checkPanel();
     await discardFixPage().catch(() => undefined);
-    // Writes the engine's index into the repo, so never in an untrusted one.
+    // These two write into the repo, so never in an untrusted one.
+    await check("Dismissals and answers are saved", 60_000, savesDecisions);
     await check("Engine indexes the sample pages", 60_000, engineIndexes);
   }
   await check("Starts within 200 ms", 10_000, async () => {

@@ -810,6 +810,7 @@ export {
 } from "./cache/pending-state.js";
 export { findTemplateVariants } from "./templates/template-variants.js";
 export { findPendingGroups } from "./discovery/pending-groups.js";
+export { findPairsOnPage } from "./discovery/pairs-on-page.js";
 export {
   currentPendingGroups,
   isSettledPair,

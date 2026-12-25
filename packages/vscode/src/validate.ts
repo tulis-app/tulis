@@ -51,6 +51,20 @@ export interface Validator {
    * failure is only written to the log.
    */
   readonly recheckAfterFix: (page: TextDocument) => Checked;
+  /**
+   * Shows no flags of this check on this page from now until it is closed.
+   * Returns how many flags were taken out now.
+   */
+  readonly hideKind: (page: TextDocument, check: string) => number;
+  /** Checks again, quietly, each page of this folder that has a result. */
+  readonly recheckFolder: (folder: string) => void;
+  /**
+   * Called when the writer's own Validate got a result, before what there is to
+   * say about the page changes.
+   */
+  readonly onDidValidate: (listener: (page: TextDocument) => void) => {
+    dispose(): void;
+  };
   /** The status text for a page, or undefined when there is nothing to say. */
   readonly status: (page: TextDocument) => string | undefined;
   /** Called each time what there is to say about a page may have changed. */
@@ -133,6 +147,8 @@ export function createValidator(options: ValidatorOptions): Validator {
   const queued = new Map<string, Checked>();
   /** Pages a fix was applied to, where undo and redo start a re-check. */
   const fixed = new Set<string>();
+  /** The checks hidden on a page, kept until it is closed. */
+  const hidden = new Map<string, Set<string>>();
   /** Re-checks that wait for the writer to pause. */
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
@@ -153,10 +169,24 @@ export function createValidator(options: ValidatorOptions): Validator {
 
   const status = createPageStatus(statusFor);
   const listeners = new Set<() => void>();
+  const validated = new Set<(page: TextDocument) => void>();
 
   function refresh(): void {
     status.refresh();
     for (const listener of [...listeners]) listener();
+  }
+
+  /** The same list when nothing is hidden, and the same flags always. */
+  function shown(
+    address: string,
+    flags: readonly PageFlag[],
+  ): readonly PageFlag[] {
+    const kinds = hidden.get(address);
+    if (kinds === undefined) return flags;
+    const kept = flags.filter(
+      ({ dismiss }) => dismiss === undefined || !kinds.has(dismiss),
+    );
+    return kept.length === flags.length ? flags : kept;
   }
 
   function forget(address: string): void {
@@ -203,10 +233,15 @@ export function createValidator(options: ValidatorOptions): Validator {
     if (outcome?.kind === "checked") {
       let flags = outcome.flags;
       for (const changes of check.edits) flags = moveFlags(flags, changes);
+      flags = shown(address, flags);
       results.set(address, {
         lines: outcome.lines,
         hadFlags: outcome.flags.length > 0,
       });
+      // A re-check is not the writer asking for another look.
+      if (check.counted) {
+        for (const listener of [...validated]) listener(page);
+      }
       highlights.set(page, flags);
       refresh();
       return flags;
@@ -322,6 +357,7 @@ export function createValidator(options: ValidatorOptions): Validator {
     ),
     workspace.onDidCloseTextDocument((page) => {
       forget(page.uri.toString());
+      hidden.delete(page.uri.toString());
       refresh();
     }),
     highlights.onDidChange(refresh),
@@ -352,7 +388,36 @@ export function createValidator(options: ValidatorOptions): Validator {
       fixed.add(page.uri.toString());
       return recheck(page);
     },
+    hideKind(page, check) {
+      // Nothing more will say when a closed page is closed.
+      if (page.isClosed) return 0;
+      const address = page.uri.toString();
+      const kinds = hidden.get(address) ?? new Set<string>();
+      hidden.set(address, kinds.add(check));
+      const flags = highlights.flags(page);
+      if (flags === undefined) return 0;
+      const kept = shown(address, flags);
+      if (kept === flags) return 0;
+      highlights.set(page, kept);
+      refresh();
+      return flags.length - kept.length;
+    },
+    recheckFolder(folder) {
+      for (const page of workspace.textDocuments) {
+        if (workspace.getWorkspaceFolder(page.uri)?.uri.fsPath === folder) {
+          void recheck(page);
+        }
+      }
+    },
     status: statusFor,
+    onDidValidate(listener) {
+      validated.add(listener);
+      return {
+        dispose: () => {
+          validated.delete(listener);
+        },
+      };
+    },
     onDidChange(listener) {
       listeners.add(listener);
       return {
@@ -369,7 +434,9 @@ export function createValidator(options: ValidatorOptions): Validator {
       results.clear();
       queued.clear();
       fixed.clear();
+      hidden.clear();
       listeners.clear();
+      validated.clear();
     },
   };
 }

@@ -54,6 +54,28 @@ import {
   type PageFlag,
   type WorkerSetup,
 } from "./worker/messages.js";
+import type {
+  TeamReply,
+  TeamRequest,
+  WordPair,
+} from "./worker/team-messages.js";
+
+/** When set, every save is rejected with it. */
+const saves = vi.hoisted((): { error: Error | undefined } => ({
+  error: undefined,
+}));
+
+vi.mock("./engine-host.js", async (importOriginal) => {
+  const original = await importOriginal<typeof import("./engine-host.js")>();
+  const createEngineHost: typeof original.createEngineHost = (options) => {
+    const host = original.createEngineHost(options);
+    const { error } = saves;
+    if (error === undefined) return host;
+    const reject = () => Promise.reject(error);
+    return { ...host, dismiss: reject, answerPair: reject };
+  };
+  return { ...original, createEngineHost };
+});
 
 /** Flags "login" wherever a page holds it, with a fix. */
 function loginFlags(text: string): PageFlag[] {
@@ -80,6 +102,36 @@ const EXAMPLE: EvidenceExample = {
   text: "Please log in.",
 };
 
+function teamReply(request: TeamRequest): TeamReply {
+  const { id } = request;
+  if (FakeWorker.failure !== undefined && request.kind !== "pairs") {
+    const outcome =
+      FakeWorker.failure === "refused"
+        ? ({ kind: "refused" } as const)
+        : ({
+            kind: "failed",
+            problem: FakeWorker.failure,
+            // Only the unnamed problem comes with one.
+            errorName: FakeWorker.failure === "other" ? "TypeError" : undefined,
+          } as const);
+    return request.kind === "dismiss"
+      ? { kind: "dismiss-reply", id, outcome }
+      : { kind: "answer-reply", id, outcome };
+  }
+  if (request.kind === "dismiss") {
+    const outcome = { kind: "saved", total: 1, hiddenFrom: 5 } as const;
+    return { kind: "dismiss-reply", id, outcome };
+  }
+  if (request.kind === "answer") {
+    const outcome = { kind: "saved", switchedOff: [] } as const;
+    return { kind: "answer-reply", id, outcome };
+  }
+  const pairs = FakeWorker.pairs(request.folder);
+  const onPage = request.page === undefined ? [] : pairs.map((_, at) => at);
+  const outcome = { kind: "found", pairs, onPage } as const;
+  return { kind: "pairs-reply", id, outcome };
+}
+
 /** Answers each request, unless told to stay quiet. */
 class FakeWorker extends EventEmitter {
   readonly folders: string[] = [];
@@ -87,6 +139,12 @@ class FakeWorker extends EventEmitter {
   readonly checks: boolean[] = [];
   /** The requests about evidence, in order. */
   readonly asked: ("evidence" | "example")[] = [];
+  /** The requests about what the writer decides, in order. */
+  readonly team: TeamRequest[] = [];
+  /** The word pairs this worker finds in each folder. */
+  static pairs: (folder: string) => readonly WordPair[] = () => [];
+  /** When set, what every save answers with. */
+  static failure: "other" | "team-file" | "refused" | undefined;
   terminated = false;
   quiet = false;
   /** When true, every worker crashes on being asked for evidence. */
@@ -130,6 +188,13 @@ class FakeWorker extends EventEmitter {
           id: request.id,
           outcome: { kind: "read", text: DOC, ownCopy: undefined },
         });
+      });
+      return;
+    }
+    if (request.kind !== "index") {
+      this.team.push(request);
+      setImmediate(() => {
+        this.emit("message", teamReply(request));
       });
       return;
     }
@@ -217,6 +282,9 @@ const LEARNED = "info: docs: learned from 3 docs in 0.5 s.";
 
 beforeEach(() => {
   reset();
+  FakeWorker.pairs = () => [];
+  FakeWorker.failure = undefined;
+  saves.error = undefined;
   // Listed, but with no path to give. Without one Tulis waits for it.
   state.extension = {
     isActive: true,
@@ -920,6 +988,8 @@ describe("the flag panel", () => {
     if (editor === undefined) throw new Error("No editor.");
     const record = openPanel();
     record.receive({ kind: "go", list: 1, index: 0 });
+    record.receive({ kind: "dismiss", list: 1, index: 0 });
+    record.receive({ kind: "answer", set: 1, pair: 0, answer: "yes" });
     moveCursor(editor, 1, 8);
     // Longer than the panel waits before it shows a change.
     await new Promise((done) => setTimeout(done, 80));
@@ -1169,5 +1239,191 @@ describe("a flag's evidence", () => {
     expect(channels.flatMap(({ lines }) => lines).join("\n")).not.toMatch(
       /login|log in|guide/,
     );
+  });
+});
+
+describe("the word pairs", () => {
+  const CLICK: WordPair = {
+    id: "click",
+    words: ["click", "select"],
+    sentences: undefined,
+    edits: 2,
+  };
+  const PRESS: WordPair = { ...CLICK, id: "press", words: ["press", "tap"] };
+
+  function pairsIn(record: WebviewViewRecord) {
+    return record.posted.flatMap((message) => {
+      const parsed = parseToPanel(message);
+      return parsed?.kind === "pairs" ? [parsed.pairs] : [];
+    });
+  }
+
+  const listed = (record: WebviewViewRecord) =>
+    pairsIn(record)
+      .at(-1)
+      ?.pairs.map(({ words }) => words);
+
+  beforeEach(() => {
+    FakeWorker.pairs = (path) => (path === resolve("site") ? [PRESS] : [CLICK]);
+  });
+
+  it.each([
+    ["other", ["warn: docs: couldn't save", " (TypeError)"]],
+    ["refused", []],
+    // The message says all there is to say, and names no log.
+    ["team-file", []],
+    // Not even the name of an odd error, which could hold any text.
+    ["[x](command:y)", ["warn: docs: couldn't save", ""]],
+  ] as const)("log a save that failed as %s", async (failure, parts) => {
+    if (failure === "[x](command:y)") {
+      saves.error = Object.assign(new Error(failure), { name: failure });
+    } else {
+      FakeWorker.failure = failure;
+    }
+    state.folders = [folder("docs")];
+    start();
+    const page = openPage(TEXT, "docs/page.md");
+    const [editor] = showPages(page);
+    if (editor === undefined) throw new Error("No editor.");
+    const record = openPanel();
+    await run("tulis.validate");
+    moveCursor(editor, 1, 8);
+    const evidence = () =>
+      record.posted
+        .map((message) => parseToPanel(message))
+        .findLast((message) => message?.kind === "evidence");
+    await vi.waitFor(() => {
+      expect(evidence()).toBeDefined();
+      expect(listed(record)).toEqual(["click, select"]);
+    });
+    const open = evidence();
+    record.receive({ kind: "dismiss", list: open?.list, index: open?.index });
+    record.receive({
+      kind: "answer",
+      set: pairsIn(record).at(-1)?.set,
+      pair: 0,
+      answer: "yes",
+    });
+    await vi.waitFor(() => {
+      expect(informationMessages).toHaveLength(2);
+    });
+    expect(JSON.stringify(informationMessages)).not.toContain("command:");
+    const warned = lines().filter((line) => line.startsWith("warn: "));
+    expect(warned).toEqual(
+      parts.length === 0
+        ? []
+        : ["a dismissal", "a word pair answer"].map(
+            (what) => `${parts[0]} ${what}${parts[1]}.`,
+          ),
+    );
+  });
+
+  it("follow the active page from one folder to another", async () => {
+    state.folders = [folder("docs"), folder("site")];
+    start();
+    showPages(openPage(TEXT, "docs/page.md"));
+    const record = openPanel();
+    await vi.waitFor(() => {
+      expect(listed(record)).toEqual(["click, select"]);
+    });
+    showPages(openPage(TEXT, "site/page.md"));
+    await vi.waitFor(() => {
+      expect(listed(record)).toEqual(["press, tap"]);
+    });
+  });
+
+  it("are looked for again once the folder is learned", async () => {
+    let searches = 0;
+    FakeWorker.pairs = () => {
+      searches += 1;
+      return searches === 1 ? [] : [CLICK];
+    };
+    state.folders = [folder("docs")];
+    start();
+    const record = openPanel();
+    await vi.waitFor(() => {
+      expect(listed(record)).toEqual(["click, select"]);
+    });
+    await settle();
+    expect(searches).toBe(2);
+  });
+
+  it("stay for a page that is not Markdown while one folder is open", async () => {
+    state.folders = [folder("docs")];
+    start();
+    showPages(openPage("x", "docs/code.ts"));
+    const record = openPanel();
+    await vi.waitFor(() => {
+      expect(listed(record)).toEqual(["click, select"]);
+    });
+  });
+
+  it("leave when no one folder is meant, and come back", async () => {
+    state.folders = [folder("docs"), folder("site")];
+    start();
+    const page = openPage(TEXT, "docs/page.md");
+    showPages(page);
+    const record = openPanel();
+    await vi.waitFor(() => {
+      expect(listed(record)).toEqual(["click, select"]);
+    });
+    showPages(openPage("x", "docs/code.ts"));
+    await vi.waitFor(() => {
+      expect(listed(record)).toEqual([]);
+    });
+    const sent = pairsIn(record).length;
+    showPages(openPage("x", "site/code.ts"));
+    // Longer than the panel waits before it shows a change.
+    await new Promise((done) => setTimeout(done, 80));
+    expect(pairsIn(record)).toHaveLength(sent);
+    showPages(page);
+    await vi.waitFor(() => {
+      expect(listed(record)).toEqual(["click, select"]);
+    });
+  });
+
+  it("are sent once more to a panel that was hidden", async () => {
+    state.folders = [folder("docs")];
+    const { workers } = start();
+    showPages(openPage(TEXT, "docs/page.md"));
+    const record = openPanel();
+    await vi.waitFor(() => {
+      expect(listed(record)).toEqual(["click, select"]);
+    });
+    await settle();
+    const before = pairsIn(record).length;
+    const asked = workers[0]?.team.length;
+    record.setVisible(false);
+    record.posted.length = 0;
+    record.setVisible(true);
+    record.receive({ kind: "ready" });
+    await settle();
+    expect(before).toBeGreaterThan(0);
+    expect(pairsIn(record)).toHaveLength(1);
+    expect(workers[0]?.team).toHaveLength(asked ?? 0);
+  });
+
+  it("are looked for again after a Validate, not after a fix", async () => {
+    state.folders = [folder("docs")];
+    const { workers } = start();
+    const page = openPage(TEXT, "docs/page.md");
+    showPages(page);
+    const record = openPanel();
+    const searches = () =>
+      workers[0]?.team.filter(
+        (request) => request.kind === "pairs" && request.page !== undefined,
+      ).length;
+    await run("tulis.validate");
+    await vi.waitFor(() => {
+      expect(pairsIn(record).at(-1)?.question.pair).toBe(0);
+    });
+    expect(searches()).toBe(1);
+    await run("tulis.validate");
+    await vi.waitFor(() => {
+      expect(searches()).toBe(2);
+    });
+    await run("tulis.recheckAfterFix", page.uri.toString());
+    await settle();
+    expect(searches()).toBe(2);
   });
 });

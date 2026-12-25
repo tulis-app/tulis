@@ -29,6 +29,8 @@ export interface PanelExample {
 export interface PanelEvidence {
   /** The words on the button that fixes the flag; undefined when there is no fix. */
   readonly apply: string | undefined;
+  /** The words on the button that dismisses the flag; undefined when it can't be. */
+  readonly dismiss: string | undefined;
   /** How many docs write it each way. Not shown when there are no rows. */
   readonly counts: {
     readonly heading: string;
@@ -40,6 +42,37 @@ export interface PanelEvidence {
     readonly note: string | undefined;
     readonly lines: readonly PanelExample[];
   };
+}
+
+/** Two words that may mean the same, as the panel shows them. */
+export interface PanelPair {
+  /** Such as "click, select". */
+  readonly words: string;
+  /** What Tulis saw, such as "3 sentences, 10 pages". */
+  readonly about: string;
+  /** The same sentence with each word. Only the question shows it. */
+  readonly example: readonly string[];
+}
+
+/** The part below the flags: one question, and the list of all pairs. */
+export interface PanelPairs {
+  /** A new number for each time it is sent, so an old click can be told apart. */
+  readonly set: number;
+  readonly question: {
+    readonly heading: string;
+    /** The place in `pairs` of the one asked about; undefined asks nothing. */
+    readonly pair: number | undefined;
+  };
+  /** The words that open and close the list. */
+  readonly heading: string;
+  readonly answers: {
+    readonly yes: string;
+    readonly no: string;
+    /** Only the question has this one. */
+    readonly later: string;
+  };
+  /** Nothing of the part is shown when there are none. */
+  readonly pairs: readonly PanelPair[];
 }
 
 export type ToPanel =
@@ -65,6 +98,7 @@ export type ToPanel =
       readonly index: number;
       readonly evidence: PanelEvidence;
     }
+  | { readonly kind: "pairs"; readonly pairs: PanelPairs }
   /** The cursor moved, and the list did not change. */
   | {
       readonly kind: "current";
@@ -79,6 +113,15 @@ export type FromPanel =
   | { readonly kind: "go"; readonly list: number; readonly index: number }
   /** The writer asked for a flag's fix. */
   | { readonly kind: "apply"; readonly list: number; readonly index: number }
+  /** The writer dismissed a flag. */
+  | { readonly kind: "dismiss"; readonly list: number; readonly index: number }
+  /** The writer answered about a pair, in the question or in the list. */
+  | {
+      readonly kind: "answer";
+      readonly set: number;
+      readonly pair: number;
+      readonly answer: "yes" | "no" | "later";
+    }
   /** The writer chose one of a flag's examples. */
   | {
       readonly kind: "open";
@@ -91,6 +134,10 @@ export type FromPanel =
 export const MAX_PANEL_FLAGS = 1_000;
 /** The most counts one flag shows. */
 export const MAX_COUNT_ROWS = 5;
+/** The most word pairs the panel lists. */
+export const MAX_PANEL_PAIRS = 500;
+/** The most example sentences one word pair has. */
+export const MAX_PAIR_EXAMPLES = 2;
 /** The most examples one flag shows. */
 export const MAX_EXAMPLE_LINES = 5;
 
@@ -100,6 +147,11 @@ const MAX_ROWS = 4;
 
 function isText(value: unknown): value is string {
   return typeof value === "string" && value.length <= MAX_TEXT_LENGTH;
+}
+
+/** The words on a button, which can't be nothing. */
+function isWords(value: unknown): value is string {
+  return isText(value) && value !== "";
 }
 
 function isCount(value: unknown): value is number {
@@ -250,10 +302,14 @@ function parseEvidence(value: unknown): PanelEvidence | undefined {
   if (!counts || !examples) {
     return undefined;
   }
-  if (apply !== undefined && !(isText(apply) && apply !== "")) {
+  const dismiss = "dismiss" in value ? value.dismiss : undefined;
+  if (apply !== undefined && !isWords(apply)) {
     return undefined;
   }
-  return { apply, counts, examples };
+  if (dismiss !== undefined && !isWords(dismiss)) {
+    return undefined;
+  }
+  return { apply, dismiss, counts, examples };
 }
 
 function parseOpenFlag(value: object): ToPanel | undefined {
@@ -267,6 +323,96 @@ function parseOpenFlag(value: object): ToPanel | undefined {
     : undefined;
 }
 
+function parsePair(value: unknown): PanelPair | undefined {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("words" in value) ||
+    !("about" in value) ||
+    !("example" in value)
+  ) {
+    return undefined;
+  }
+  const { words, about } = value;
+  const example = parseItems(value.example, MAX_PAIR_EXAMPLES, (line) =>
+    isText(line) ? line : undefined,
+  );
+  return isText(words) && isText(about) && example
+    ? { words, about, example }
+    : undefined;
+}
+
+function parseQuestion(
+  value: unknown,
+  pairs: number,
+): PanelPairs["question"] | undefined {
+  if (typeof value !== "object" || value === null || !("heading" in value)) {
+    return undefined;
+  }
+  const { heading } = value;
+  const pair = "pair" in value ? value.pair : undefined;
+  if (!isText(heading)) {
+    return undefined;
+  }
+  if (pair !== undefined && !(isCount(pair) && pair < pairs)) {
+    return undefined;
+  }
+  return { heading, pair };
+}
+
+function parseAnswerWords(value: unknown): PanelPairs["answers"] | undefined {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("yes" in value) ||
+    !("no" in value) ||
+    !("later" in value)
+  ) {
+    return undefined;
+  }
+  const { yes, no, later } = value;
+  return isWords(yes) && isWords(no) && isWords(later)
+    ? { yes, no, later }
+    : undefined;
+}
+
+function parsePairs(value: unknown): ToPanel | undefined {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("set" in value) ||
+    !("question" in value) ||
+    !("heading" in value) ||
+    !("answers" in value) ||
+    !("pairs" in value)
+  ) {
+    return undefined;
+  }
+  const { set, heading } = value;
+  const pairs = parseItems(value.pairs, MAX_PANEL_PAIRS, parsePair);
+  if (!isCount(set) || !isText(heading) || !pairs) {
+    return undefined;
+  }
+  const question = parseQuestion(value.question, pairs.length);
+  const answers = parseAnswerWords(value.answers);
+  return question && answers
+    ? { kind: "pairs", pairs: { set, question, heading, answers, pairs } }
+    : undefined;
+}
+
+function parseAnswer(value: object): FromPanel | undefined {
+  if (!("set" in value) || !("pair" in value) || !("answer" in value)) {
+    return undefined;
+  }
+  const { set, pair, answer } = value;
+  if (!isCount(set) || !isCount(pair) || pair >= MAX_PANEL_PAIRS) {
+    return undefined;
+  }
+  return answer === "yes" || answer === "no" || answer === "later"
+    ? { kind: "answer", set, pair, answer }
+    : undefined;
+}
+
 export function parseToPanel(value: unknown): ToPanel | undefined {
   if (typeof value !== "object" || value === null || !("kind" in value)) {
     return undefined;
@@ -276,6 +422,9 @@ export function parseToPanel(value: unknown): ToPanel | undefined {
   }
   if (value.kind === "evidence") {
     return parseOpenFlag(value);
+  }
+  if (value.kind === "pairs") {
+    return "pairs" in value ? parsePairs(value.pairs) : undefined;
   }
   if (value.kind === "message") {
     return "text" in value && isText(value.text)
@@ -300,6 +449,9 @@ export function parseFromPanel(value: unknown): FromPanel | undefined {
   if (value.kind === "ready") {
     return { kind: "ready" };
   }
+  if (value.kind === "answer") {
+    return parseAnswer(value);
+  }
   if (!("list" in value) || !("index" in value)) {
     return undefined;
   }
@@ -307,7 +459,11 @@ export function parseFromPanel(value: unknown): FromPanel | undefined {
   if (!isCount(list) || !isCount(index)) {
     return undefined;
   }
-  if (value.kind === "go" || value.kind === "apply") {
+  if (
+    value.kind === "go" ||
+    value.kind === "apply" ||
+    value.kind === "dismiss"
+  ) {
     return { kind: value.kind, list, index };
   }
   if (value.kind !== "open" || !("example" in value)) {

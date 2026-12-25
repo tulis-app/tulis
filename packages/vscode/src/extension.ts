@@ -1,4 +1,5 @@
 // What VS Code loads to start Tulis.
+import { basename } from "node:path";
 import { Worker } from "node:worker_threads";
 import {
   commands,
@@ -11,6 +12,7 @@ import {
   type ExtensionContext,
   type LogOutputChannel,
 } from "vscode";
+import { createDismissals } from "./dismiss-flag.js";
 import {
   createEngineHost,
   type EngineHost,
@@ -25,11 +27,13 @@ import { RESTART_LINE, STOPPED_LINE } from "./log-text.js";
 import { goToFlag } from "./next-flag.js";
 import { createExampleOpener, MAIN_BRANCH_SCHEME } from "./open-example.js";
 import { indexOpenFolders } from "./open-folders.js";
+import { createPairQuestions } from "./pair-questions.js";
 import {
   createQuickFixes,
   providedCodeActionKinds,
   RECHECK_AFTER_FIX_COMMAND,
 } from "./quick-fix.js";
+import { saveFailedLine } from "./team-text.js";
 import { startWhenTrusted } from "./trust-gate.js";
 import { PAUSED_MESSAGE, SHOW_LOG } from "./validate-text.js";
 import {
@@ -38,7 +42,11 @@ import {
   type Checked,
   type Validator,
 } from "./validate.js";
-import type { WorkerSetup } from "./worker/messages.js";
+import {
+  isErrorName,
+  type FolderProblem,
+  type WorkerSetup,
+} from "./worker/messages.js";
 
 /** The parts of VS Code's context that starting up needs. */
 export type StartContext = Pick<
@@ -100,6 +108,50 @@ function showStopped(log: LogOutputChannel): void {
   offerStoppedLog(log).catch(() => undefined);
 }
 
+/**
+ * Makes the save, and logs a failure the writer is told to look up in the log.
+ * A rejection is passed on.
+ */
+async function loggedSave<
+  Outcome extends
+    | { readonly kind: string }
+    | {
+        readonly kind: "failed";
+        readonly problem: FolderProblem;
+        readonly errorName: string | undefined;
+      }
+    | undefined,
+>(
+  log: Pick<LogOutputChannel, "warn">,
+  folder: string,
+  what: Parameters<typeof saveFailedLine>[1],
+  save: () => Promise<Outcome>,
+): Promise<Outcome> {
+  const warn = (errorName: string | undefined): void => {
+    const open = workspace.workspaceFolders?.find(
+      ({ uri }) => uri.fsPath === folder,
+    );
+    log.warn(saveFailedLine(open?.name ?? basename(folder), what, errorName));
+  };
+  let outcome: Outcome;
+  try {
+    outcome = await save();
+  } catch (error) {
+    // The name only: a message or a path could hold words from the repo.
+    const name = error instanceof Error ? error.name : undefined;
+    warn(isErrorName(name) ? name : undefined);
+    throw error;
+  }
+  if (
+    outcome !== undefined &&
+    "problem" in outcome &&
+    outcome.problem === "other"
+  ) {
+    warn(outcome.errorName);
+  }
+  return outcome;
+}
+
 /** Starts all that needs trust, and returns what the commands run. */
 function startEngine(
   subscriptions: ExtensionContext["subscriptions"],
@@ -132,11 +184,29 @@ function startEngine(
       host?.close().catch(() => undefined);
     },
   });
+  const pairs = createPairQuestions({
+    find: async (wanted) => (await ready)?.findPairs(wanted),
+    save: (wanted) =>
+      loggedSave(log, wanted.folder, "a word pair answer", async () =>
+        (await ready)?.answerPair(wanted),
+      ),
+    send: panel.showPairs,
+    // The new pair takes effect once the folder is learned and checked again.
+    relearn: (folder) => {
+      void folders.relearn(folder);
+      validator.recheckFolder(folder);
+    },
+    tell,
+  });
   // Folders are asked for first, so a check never gets ahead of the learning.
-  const folders = indexOpenFolders(
-    async (folder) => (await ready)?.indexFolder(folder),
-    log,
-  );
+  const folders = indexOpenFolders(async (folder) => {
+    const outcome = await (await ready)?.indexFolder(folder);
+    // A list asked for before the learning may be the old one.
+    if (outcome !== undefined && outcome.kind !== "stopped") {
+      pairs.learned(folder);
+    }
+    return outcome;
+  }, log);
   const highlights = createHighlights();
   const validator = createValidator({
     check: async (page) => (await ready)?.checkPage(page),
@@ -147,6 +217,14 @@ function startEngine(
     showStopped: () => {
       showStopped(log);
     },
+  });
+  const dismissals = createDismissals({
+    save: (wanted) =>
+      loggedSave(log, wanted.folder, "a dismissal", async () =>
+        (await ready)?.dismiss(wanted),
+      ),
+    hideKind: validator.hideKind,
+    tell,
   });
   const evidence = createEvidenceSource(async (query) =>
     (await ready)?.findEvidence(query),
@@ -164,13 +242,25 @@ function startEngine(
       providedCodeActionKinds,
     }),
   ];
-  subscriptions.push(folders, highlights, validator, examples, ...providers);
+  subscriptions.push(
+    folders,
+    highlights,
+    validator,
+    validator.onDidValidate((page) => {
+      pairs.validated(page);
+    }),
+    pairs,
+    examples,
+    ...providers,
+  );
   panel.start({
     flags: (page) => highlights.flags(page),
     status: validator.status,
     onDidChange: validator.onDidChange,
     evidence,
     openExample: (folder, example) => examples.open(folder, example),
+    dismiss: (page, flag) => dismissals.dismiss(page, flag),
+    pairs,
   });
   return {
     validate: validator.validate,

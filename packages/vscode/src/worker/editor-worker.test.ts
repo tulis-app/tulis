@@ -2,6 +2,7 @@
 import { EventEmitter } from "node:events";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { FolderTurns } from "./folder-turns.js";
+import type { PairAnswerer } from "./pair-answerer.js";
 import type {
   CheckOutcome,
   CheckRequest,
@@ -19,8 +20,63 @@ const state = vi.hoisted(
     port: unknown;
     setups: WorkerSetup[];
     turns: FolderTurns[];
-  } => ({ data: undefined, port: null, setups: [], turns: [] }),
+    /** Learning ends when this does. */
+    learned: Promise<void>;
+    indexFails: boolean;
+    /** The folders whose past edits were read. */
+    discovered: [WorkerSetup, string][];
+    /** Reading past edits ends when this does. */
+    reading: Promise<void>;
+  } => ({
+    data: undefined,
+    port: null,
+    setups: [],
+    turns: [],
+    learned: Promise.resolve(),
+    indexFails: false,
+    discovered: [],
+    reading: Promise.resolve(),
+  }),
 );
+
+vi.mock("./pair-discovery.js", () => ({
+  openDiscovery: (
+    setup: WorkerSetup,
+    folder: string,
+  ): Promise<() => Promise<void>> => {
+    state.discovered.push([setup, folder]);
+    return Promise.resolve(() => state.reading);
+  },
+}));
+
+// Each says back what it was asked, to show the reply carries its outcome.
+vi.mock("./dismisser.js", () => ({
+  createDismisser: () => ({
+    dismiss: ({ check }: { check: string }) =>
+      Promise.resolve({ kind: "saved", total: check.length, hiddenFrom: 5 }),
+  }),
+}));
+
+vi.mock("./pair-finder.js", () => ({
+  createPairFinder: () => ({
+    find: ({ folder }: { folder: string }) =>
+      Promise.resolve({
+        kind: "failed",
+        problem: "other",
+        errorName: folder,
+      }),
+  }),
+}));
+
+vi.mock("./pair-answerer.js", () => ({
+  createPairAnswerer: (): PairAnswerer => ({
+    answer: ({ pair, words }) =>
+      Promise.resolve({
+        kind: "saved",
+        switchedOff: [{ id: pair, words }],
+      }),
+  }),
+}));
 
 vi.mock("node:worker_threads", () => ({
   get workerData() {
@@ -72,8 +128,13 @@ vi.mock("./folder-indexer.js", () => ({
   createFolderIndexer: (setup: WorkerSetup) => {
     state.setups.push(setup);
     return {
-      index: (folder: string): Promise<IndexOutcome> =>
-        Promise.resolve({ kind: "indexed", docs: folder.length, ms: 1 }),
+      index: async (folder: string): Promise<IndexOutcome> => {
+        await state.learned;
+        return state.indexFails
+          ? { kind: "failed", problem: "no-git", errorName: undefined }
+          : { kind: "indexed", docs: folder.length, ms: 1 };
+      },
+      settled: () => state.learned,
     };
   },
 }));
@@ -99,6 +160,10 @@ describe("the worker entry", () => {
     state.data = { gitPath: "/usr/bin/git" };
     state.setups.length = 0;
     state.turns.length = 0;
+    state.learned = Promise.resolve();
+    state.indexFails = false;
+    state.discovered.length = 0;
+    state.reading = new Promise(() => undefined);
   });
 
   it("posts one reply for each request", async () => {
@@ -187,6 +252,144 @@ describe("the worker entry", () => {
         outcome: { kind: "read", text: blob, ownCopy: "docs/a.md" },
       },
     ]);
+  });
+
+  it.each([
+    [
+      { kind: "dismiss", id: 8, folder: "ab", check: "term.sign-in" },
+      {
+        kind: "dismiss-reply",
+        id: 8,
+        outcome: { kind: "saved", total: 12, hiddenFrom: 5 },
+      },
+    ],
+    [
+      { kind: "pairs", id: 9, folder: "ab", page: undefined },
+      {
+        kind: "pairs-reply",
+        id: 9,
+        outcome: { kind: "failed", problem: "other", errorName: "ab" },
+      },
+    ],
+    [
+      {
+        kind: "answer",
+        id: 10,
+        folder: "ab",
+        pair: "click-select",
+        words: ["click", "select"],
+        answer: "no",
+      },
+      {
+        kind: "answer-reply",
+        id: 10,
+        outcome: {
+          kind: "saved",
+          switchedOff: [{ id: "click-select", words: ["click", "select"] }],
+        },
+      },
+    ],
+  ])("answers $kind with a reply of its own kind", async (request, reply) => {
+    await start();
+    port.emit("message", request);
+    await vi.waitFor(() => {
+      expect(port.posted).toHaveLength(1);
+    });
+    expect(port.posted).toEqual([reply]);
+  });
+
+  it("reads past edits after learning, and answers without them", async () => {
+    let finish: () => void = () => undefined;
+    state.learned = new Promise((resolve) => {
+      finish = resolve;
+    });
+    await start();
+    port.emit("message", { kind: "index", id: 1, folder: "ab" });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(state.discovered).toEqual([]);
+    finish();
+    await vi.waitFor(() => {
+      expect(state.discovered).toEqual([[{ gitPath: "/usr/bin/git" }, "ab"]]);
+      expect(port.posted).toHaveLength(1);
+    });
+  });
+
+  const page = { folder: "ab", file: "ab.md" };
+  it.each([
+    { ...page, kind: "check", text: "word", count: true },
+    { ...page, kind: "evidence", subject: { kind: "template", hash: "abc" } },
+    { kind: "example", folder: "ab", file: "a.md", blob: "a".repeat(40) },
+    { kind: "dismiss", folder: "ab", check: "term.sign-in" },
+  ])("answers $kind while past edits are read", async (request) => {
+    await start();
+    port.emit("message", { kind: "index", id: 1, folder: "ab" });
+    await vi.waitFor(() => {
+      expect(port.posted).toHaveLength(1);
+    });
+    port.emit("message", { ...request, id: 2 });
+    await vi.waitFor(() => {
+      expect(port.posted).toHaveLength(2);
+    });
+  });
+
+  it.each(["before", "after"])(
+    "answers about pairs asked %s learning ends, once past edits are read",
+    async (when) => {
+      let finish: () => void = () => undefined;
+      state.reading = new Promise((resolve) => {
+        finish = resolve;
+      });
+      await start();
+      const [turns] = state.turns;
+      if (turns === undefined) throw new Error("no turns");
+      // Keeps the learning from starting until the pairs are asked for.
+      let free: () => void = () => undefined;
+      if (when === "before") {
+        void turns.run("ab", () => new Promise<void>((done) => (free = done)));
+      }
+      port.emit("message", { kind: "index", id: 1, folder: "ab" });
+      if (when === "after") {
+        await vi.waitFor(() => {
+          expect(port.posted).toHaveLength(1);
+        });
+      }
+      port.emit("message", { kind: "pairs", id: 2, folder: "ab" });
+      await new Promise((resolve) => setImmediate(resolve));
+      free();
+      await new Promise((resolve) => setImmediate(resolve));
+      expect(port.posted).toEqual([expect.objectContaining({ id: 1 })]);
+      finish();
+      await vi.waitFor(() => {
+        expect(port.posted).toHaveLength(2);
+      });
+    },
+  );
+
+  it("reads past edits only after the folder's other work", async () => {
+    await start();
+    const [turns] = state.turns;
+    if (turns === undefined) throw new Error("no turns");
+    let finish: () => void = () => undefined;
+    const work = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    void turns.run("ab", () => work);
+    port.emit("message", { kind: "index", id: 1, folder: "ab" });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(state.discovered).toEqual([]);
+    finish();
+    await vi.waitFor(() => {
+      expect(state.discovered).toHaveLength(1);
+    });
+  });
+
+  it("reads no past edits for a folder that was not learned", async () => {
+    state.indexFails = true;
+    await start();
+    port.emit("message", { kind: "index", id: 1, folder: "ab" });
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(port.posted).toHaveLength(1);
+    expect(state.discovered).toEqual([]);
   });
 
   it("refuses to start with a wrong setup", async () => {

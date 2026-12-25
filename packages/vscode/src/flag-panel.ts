@@ -11,6 +11,7 @@ import {
   type WebviewView,
   type WebviewViewProvider,
 } from "vscode";
+import type { Dismissals } from "./dismiss-flag.js";
 import type { EvidenceSource } from "./evidence-source.js";
 import { flagsTouching } from "./hover.js";
 import { moveToFlag, showFlag } from "./next-flag.js";
@@ -20,9 +21,11 @@ import {
   type OpenFlag,
   type OpenFlagEvidence,
 } from "./open-flag.js";
+import type { PairQuestions } from "./pair-questions.js";
 import {
   contentFor,
   listMessage,
+  placeFor,
   type Content,
   type Listing,
   type PageResults,
@@ -32,6 +35,7 @@ import {
   parseFromPanel,
   type FromPanel,
   type PanelEvidence,
+  type PanelPairs,
   type ToPanel,
 } from "./panel/panel-messages.js";
 import { applyFix } from "./quick-fix.js";
@@ -43,12 +47,16 @@ export interface FlagSource extends PageResults {
   readonly onDidChange: (listener: () => void) => { dispose(): void };
   readonly evidence: EvidenceSource;
   readonly openExample: ExampleOpener["open"];
+  readonly dismiss: Dismissals["dismiss"];
+  readonly pairs: Pick<PairQuestions, "show" | "answer">;
 }
 
 export interface FlagPanel {
   readonly provider: WebviewViewProvider;
   /** Until this is called the panel says Tulis is paused. */
   readonly start: (source: FlagSource) => void;
+  /** Puts the word pairs below the flags. */
+  readonly showPairs: (pairs: PanelPairs) => void;
   /** Opens the panel. True once its page says it is ready, false if it can't. */
   readonly show: () => Promise<boolean>;
   /**
@@ -148,6 +156,8 @@ export function createFlagPanel(extensionUri: Uri): FlagPanel {
   let openFlag: OpenFlagEvidence | undefined;
   /** Those waiting for a flag's examples, told after each thing sent. */
   const watching = new Set<() => void>();
+  /** The word pairs the page was last sent; undefined for a new page. */
+  let sentPairs: PanelPairs | undefined;
   /** True while a fix is going into the page, so it can't go in twice. */
   let applying = false;
 
@@ -183,6 +193,20 @@ export function createFlagPanel(extensionUri: Uri): FlagPanel {
   function post(to: WebviewView, content: ToPanel): void {
     // The view may close before the message gets there.
     Promise.resolve(to.webview.postMessage(content)).catch(() => undefined);
+  }
+
+  function showPairs(pairs: PanelPairs): void {
+    if (view === undefined) return;
+    sentPairs = pairs;
+    post(view, { kind: "pairs", pairs });
+  }
+
+  /** Takes the word pairs away when no one folder is meant. */
+  function clearPairs(): void {
+    if (sentPairs === undefined || sentPairs.pairs.length === 0) return;
+    const { heading } = sentPairs.question;
+    const question = { heading, pair: undefined };
+    showPairs({ ...sentPairs, question, pairs: [] });
   }
 
   /** The open flag of what the page shows now. */
@@ -232,6 +256,9 @@ export function createFlagPanel(extensionUri: Uri): FlagPanel {
     if (ready) {
       send(view, content);
       openFlag?.show(opened());
+      const place = source && placeFor(source);
+      source?.pairs.show(place);
+      if (place === undefined) clearPairs();
     }
     watch();
   }
@@ -297,6 +324,14 @@ export function createFlagPanel(extensionUri: Uri): FlagPanel {
     await showPage(page);
   }
 
+  async function dismiss(list: number, index: number): Promise<void> {
+    const click = clickedOpen(list, index);
+    // The keyboard stays in the panel, for the writer to go on down the list.
+    if (click !== undefined) {
+      await source?.dismiss(click.listing.page, click.flag);
+    }
+  }
+
   async function openExample(
     list: number,
     index: number,
@@ -312,8 +347,16 @@ export function createFlagPanel(extensionUri: Uri): FlagPanel {
   }
 
   function act(received: Exclude<FromPanel, { kind: "ready" }>): Promise<void> {
+    if (received.kind === "answer") {
+      const { set, pair } = received;
+      return (
+        source?.pairs.answer(set, pair, received.answer) ?? Promise.resolve()
+      );
+    }
     const { list, index } = received;
     switch (received.kind) {
+      case "dismiss":
+        return dismiss(list, index);
       case "go":
         return go(list, index);
       case "apply":
@@ -395,6 +438,8 @@ export function createFlagPanel(extensionUri: Uri): FlagPanel {
       // A page that has just loaded shows nothing.
       ready = view?.visible === true;
       sent = undefined;
+      sentPairs = undefined;
+      source?.pairs.show(undefined);
       refresh();
       if (ready) answer(true);
       return;
@@ -412,6 +457,7 @@ export function createFlagPanel(extensionUri: Uri): FlagPanel {
     clearTimeout(timer);
     timer = undefined;
     openFlag?.show(undefined);
+    source?.pairs.show(undefined);
     watch();
   }
 
@@ -434,10 +480,13 @@ export function createFlagPanel(extensionUri: Uri): FlagPanel {
           ready = false;
           sent = undefined;
           openFlag?.show(undefined);
+          source?.pairs.show(undefined);
           watch();
         }),
         resolved.onDidDispose(release),
         window.onDidChangeActiveTextEditor(schedule),
+        // The word pairs are the open folder's, also with no page on screen.
+        workspace.onDidChangeWorkspaceFolders(schedule),
         window.onDidChangeTextEditorSelection(({ textEditor }) => {
           if (textEditor === window.activeTextEditor) schedule();
         }),
@@ -464,6 +513,7 @@ export function createFlagPanel(extensionUri: Uri): FlagPanel {
       );
       schedule();
     },
+    showPairs,
     show,
     // Nothing is shown: an error could hold words from the page.
     showEvidence: (argument) => reveal(argument).catch(() => undefined),

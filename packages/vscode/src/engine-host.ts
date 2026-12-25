@@ -1,5 +1,6 @@
 // The starter's side of the background worker: starts it, sends it requests,
-// starts it once more if it crashes, and stops it.
+// starts it once more if it crashes, and stops it. A new worker is sent what
+// was not answered, except a save the lost worker may already have done.
 import {
   parseReply,
   type CheckOutcome,
@@ -13,6 +14,14 @@ import {
   type IndexOutcome,
   type IndexRequest,
 } from "./worker/messages.js";
+import type {
+  AnswerOutcome,
+  AnswerRequest,
+  DismissOutcome,
+  DismissRequest,
+  PairsOutcome,
+  PairsRequest,
+} from "./worker/team-messages.js";
 
 /** What the host needs of a worker thread; a node:worker_threads Worker fits. */
 export interface EngineWorker {
@@ -30,6 +39,8 @@ export interface EngineHostOptions {
 }
 
 export type Stopped = { readonly kind: "stopped" };
+/** The worker crashed before it answered, so the save may or may not be done. */
+export type Unsure = { readonly kind: "unsure" };
 export type HostOutcome = IndexOutcome | Stopped;
 export type HostCheckOutcome = CheckOutcome | Stopped;
 
@@ -56,11 +67,22 @@ export interface ExampleToRead {
   readonly blob: string;
 }
 
+export type DismissalToSave = Pick<DismissRequest, "folder" | "check">;
+export type PairsToFind = Pick<PairsRequest, "folder" | "page">;
+export type AnswerToSave = Pick<
+  AnswerRequest,
+  "folder" | "pair" | "words" | "answer"
+>;
+
 export interface EngineHost {
   indexFolder(folder: string): Promise<HostOutcome>;
   checkPage(page: PageToCheck): Promise<HostCheckOutcome>;
   findEvidence(wanted: EvidenceToFind): Promise<EvidenceOutcome | Stopped>;
   readExample(example: ExampleToRead): Promise<ExampleOutcome | Stopped>;
+  /** Sent to a worker at most once, as `answerPair` is. */
+  dismiss(wanted: DismissalToSave): Promise<DismissOutcome | Stopped | Unsure>;
+  findPairs(wanted: PairsToFind): Promise<PairsOutcome | Stopped>;
+  answerPair(wanted: AnswerToSave): Promise<AnswerOutcome | Stopped | Unsure>;
   close(): Promise<void>;
 }
 
@@ -69,13 +91,18 @@ interface Settler {
   /** False when the reply is not the kind this request asks for. */
   readonly settle: (reply: EngineReply) => boolean;
   readonly stop: () => void;
+  /** Only a save has one: it must not run twice. */
+  readonly unsure: (() => void) | undefined;
 }
 
 interface Waiting extends Settler {
   readonly request: EngineRequest;
+  /** True once a worker has been handed the request. */
+  handed: boolean;
 }
 
 const STOPPED: Stopped = { kind: "stopped" };
+const UNSURE: Unsure = { kind: "unsure" };
 
 async function terminate(worker: EngineWorker): Promise<void> {
   try {
@@ -117,10 +144,22 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
     waiting.clear();
   }
 
-  function send(target: EngineWorker, request: EngineRequest): void {
+  /** The lost worker may have done these saves, so they are not sent again. */
+  function settleHandedSaves(): void {
+    for (const [id, { handed, unsure }] of waiting) {
+      if (!handed || unsure === undefined) continue;
+      unsure();
+      waiting.delete(id);
+    }
+  }
+
+  function send(target: EngineWorker, entry: Waiting): void {
+    // Set first, so that a crash during the send can't send a save twice.
+    entry.handed = true;
     try {
-      target.postMessage(request);
+      target.postMessage(entry.request);
     } catch {
+      entry.handed = false;
       crashed(target);
     }
   }
@@ -143,7 +182,7 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
     waiting.delete(reply.id);
   }
 
-  /** Starts a worker and sends it every unanswered request. */
+  /** Starts a worker and sends it every request that is still waiting. */
   function start(): void {
     let started: EngineWorker;
     try {
@@ -161,10 +200,10 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
         crashed(started);
       });
     }
-    for (const { request } of [...waiting.values()]) {
-      // A failed send replaces the worker, and the new one got them all.
+    for (const entry of [...waiting.values()]) {
+      // A failed send replaces the worker, and the new one got what waited.
       if (worker !== started) return;
-      send(started, request);
+      send(started, entry);
     }
   }
 
@@ -175,6 +214,8 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
     worker = undefined;
     if (source !== undefined) void terminate(source);
     crashes += 1;
+    // Before the callbacks, which can make saves of their own.
+    settleHandedSaves();
     if (crashes === 1) {
       notify(options.onRestart);
       // The callback may have closed the host, or made a request that has
@@ -189,19 +230,22 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
 
   /** Keeps the request until it is answered, and sends it. */
   function ask(request: EngineRequest, settler: Settler): void {
-    waiting.set(request.id, { request, ...settler });
+    const entry: Waiting = { request, handed: false, ...settler };
+    waiting.set(request.id, entry);
     if (worker === undefined) start();
-    else send(worker, request);
+    else send(worker, entry);
   }
 
   /**
    * The answer to one request, or "stopped". `outcomeOf` gives undefined for a
-   * reply of the wrong kind.
+   * reply of the wrong kind. A save gives `lost`, its answer when the worker
+   * that had it crashed.
    */
-  function outcomeFor<T>(
+  function outcomeFor<T, L = never>(
     request: EngineRequest,
     outcomeOf: (reply: EngineReply) => T | undefined,
-  ): Promise<T | Stopped> {
+    lost?: L,
+  ): Promise<T | L | Stopped> {
     if (isOff()) return Promise.resolve(STOPPED);
     return new Promise((resolve) => {
       ask(request, {
@@ -214,6 +258,12 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
         stop() {
           resolve(STOPPED);
         },
+        unsure:
+          lost === undefined
+            ? undefined
+            : () => {
+                resolve(lost);
+              },
       });
     });
   }
@@ -260,6 +310,45 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
       };
       return outcomeFor(request, (reply) =>
         reply.kind === "example-reply" ? reply.outcome : undefined,
+      );
+    },
+    dismiss({ folder, check }) {
+      const request: DismissRequest = {
+        kind: "dismiss",
+        id: nextId++,
+        folder,
+        check,
+      };
+      return outcomeFor(
+        request,
+        (reply) => (reply.kind === "dismiss-reply" ? reply.outcome : undefined),
+        UNSURE,
+      );
+    },
+    findPairs({ folder, page }) {
+      const request: PairsRequest = {
+        kind: "pairs",
+        id: nextId++,
+        folder,
+        page,
+      };
+      return outcomeFor(request, (reply) =>
+        reply.kind === "pairs-reply" ? reply.outcome : undefined,
+      );
+    },
+    answerPair({ folder, pair, words, answer }) {
+      const request: AnswerRequest = {
+        kind: "answer",
+        id: nextId++,
+        folder,
+        pair,
+        words,
+        answer,
+      };
+      return outcomeFor(
+        request,
+        (reply) => (reply.kind === "answer-reply" ? reply.outcome : undefined),
+        UNSURE,
       );
     },
     close() {

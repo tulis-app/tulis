@@ -101,7 +101,15 @@ async function addSamplePages(repo: TestRepo): Promise<number> {
       i <= 2 ? "e-mail" : "email",
     );
   }
+  // One word pair to ask about: two sentences that differ only by the word,
+  // on two pages, so that they count as a habit.
+  const words =
+    "# Set up the words\n\n## Before you begin\n\nPress the big round button.\n\nTap the big round button.\n\nPress the small side handle.\n\nTap the small side handle.\n";
+  files["docs/words-1.md"] = words;
+  files["docs/words-2.md"] = words;
   await repo.commit({ message: "Add docs", files });
+  // A dismissal is saved under the writer's git name.
+  await repo.git(["config", "user.name", "Sam Lee"]);
   return Object.keys(files).length;
 }
 

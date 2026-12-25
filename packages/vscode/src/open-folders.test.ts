@@ -22,6 +22,7 @@ function watch(): {
   answer: (request: number, outcome?: HostOutcome) => Promise<void>;
   fail: (request: number) => Promise<void>;
   learning: (path: string) => Promise<void> | undefined;
+  relearn: (path: string) => Promise<void> | undefined;
   dispose: () => void;
 } {
   const asked: string[] = [];
@@ -57,6 +58,7 @@ function watch(): {
       return settled();
     },
     learning: (path) => watcher.learning(resolve(path)),
+    relearn: (path) => watcher.relearn(resolve(path)),
     dispose: () => {
       watcher.dispose();
     },
@@ -173,17 +175,17 @@ describe("indexOpenFolders", () => {
   });
 });
 
-describe("learning", () => {
-  /** Says when a promise has settled. */
-  function track(promise: Promise<void> | undefined): () => boolean {
-    if (promise === undefined) throw new Error("Nothing is being learned.");
-    let settled = false;
-    void promise.then(() => {
-      settled = true;
-    });
-    return () => settled;
-  }
+/** Says when a promise has settled. */
+function track(promise: Promise<void> | undefined): () => boolean {
+  if (promise === undefined) throw new Error("Nothing is being learned.");
+  let settled = false;
+  void promise.then(() => {
+    settled = true;
+  });
+  return () => settled;
+}
 
+describe("learning", () => {
   it("is defined only while that folder is being learned", async () => {
     state.folders = [folder("one"), folder("two")];
     const { learning, answer } = watch();
@@ -234,5 +236,98 @@ describe("learning", () => {
     const { learning, dispose } = watch();
     dispose();
     expect(learning("one")).toBeUndefined();
+  });
+});
+
+describe("relearn", () => {
+  it("asks for an open folder again and logs what came of it", async () => {
+    state.folders = [folder("one"), folder("two")];
+    const { asked, lines, learning, relearn, answer } = watch();
+    await answer(0, INDEXED);
+    await answer(1, INDEXED);
+    lines.length = 0;
+    const again = track(relearn("two"));
+    const running = track(learning("two"));
+    expect(asked).toEqual([resolve("one"), resolve("two"), resolve("two")]);
+    expect(learning("one")).toBeUndefined();
+    await answer(2, INDEXED);
+    expect([again(), running()]).toEqual([true, true]);
+    expect(learning("two")).toBeUndefined();
+    expect(lines).toEqual(["info: two: learned from 2 docs in 1.0 s."]);
+  });
+
+  it("asks again while the folder is being learned", async () => {
+    state.folders = [folder("one")];
+    const { asked, lines, learning, relearn, answer } = watch();
+    const again = track(relearn("one"));
+    const newest = track(learning("one"));
+    expect(asked).toHaveLength(2);
+    await answer(0, INDEXED);
+    expect([again(), newest()]).toEqual([false, false]);
+    expect(learning("one")).toBeDefined();
+    // The older answer may no longer match the team's files.
+    expect(lines).toEqual([]);
+    await answer(1, INDEXED);
+    expect([again(), newest()]).toEqual([true, true]);
+    expect(learning("one")).toBeUndefined();
+    expect(lines).toHaveLength(1);
+  });
+
+  it("asks nothing for a folder that is not open", () => {
+    const gone = folder("gone");
+    state.folders = [gone, folder("remote", "vscode-vfs")];
+    const { asked, learning, relearn } = watch();
+    changeFolders({ removed: [gone] });
+    for (const path of ["gone", "remote", "never"]) {
+      expect(relearn(path)).toBeUndefined();
+      expect(learning(path)).toBeUndefined();
+    }
+    expect(asked).toHaveLength(1);
+  });
+
+  it("asks nothing once disposed", () => {
+    state.folders = [folder("one")];
+    const { asked, relearn, dispose } = watch();
+    dispose();
+    expect(relearn("one")).toBeUndefined();
+    expect(asked).toHaveLength(1);
+  });
+
+  it("works for a folder added later, under its newest name", async () => {
+    const before = folder("same");
+    const { lines, relearn, answer } = watch();
+    changeFolders({ added: [before] });
+    changeFolders({
+      removed: [before],
+      added: [{ ...before, name: "renamed" }],
+    });
+    void relearn("same");
+    await answer(2, INDEXED);
+    expect(lines).toEqual(["info: renamed: learned from 2 docs in 1.0 s."]);
+  });
+
+  it("does not log a folder that is removed meanwhile", async () => {
+    const gone = folder("gone");
+    state.folders = [gone];
+    const { lines, relearn, answer } = watch();
+    await answer(0, INDEXED);
+    lines.length = 0;
+    const again = track(relearn("gone"));
+    changeFolders({ removed: [gone] });
+    await answer(1, INDEXED);
+    expect(again()).toBe(true);
+    expect(lines).toEqual([]);
+  });
+
+  it("ends, and says so in the log, when the request fails", async () => {
+    state.folders = [folder("one")];
+    const { lines, learning, relearn, answer, fail } = watch();
+    await answer(0, INDEXED);
+    lines.length = 0;
+    const again = track(relearn("one"));
+    await fail(1);
+    expect(again()).toBe(true);
+    expect(learning("one")).toBeUndefined();
+    expect(lines).toEqual(["warn: one: couldn't learn from this folder."]);
   });
 });

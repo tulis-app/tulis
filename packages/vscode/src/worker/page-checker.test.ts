@@ -335,6 +335,7 @@ describe("the flags of a page", SLOW, () => {
           { text: '"gizmo"', docs: 0 },
         ],
       },
+      dismiss: undefined,
     });
     // The extension's own check accepts the answer.
     expect(parseReply({ kind: "check-reply", id: 1, outcome })).toBeDefined();

@@ -10,6 +10,7 @@ import {
   parseToPanel,
   type PanelEvidence,
 } from "./panel/panel-messages.js";
+import { DISMISS_BUTTON } from "./team-text.js";
 import { makeFlag } from "./test-support/flags.js";
 import {
   appliedEdits,
@@ -115,6 +116,7 @@ function shown(
 ): PanelEvidence {
   return {
     apply: button === "button" ? APPLY_FIX : undefined,
+    dismiss: DISMISS_BUTTON,
     counts: {
       heading: COUNTS_HEADING,
       rows: [
@@ -182,6 +184,8 @@ function setUp(flags: readonly PageFlag[], { view = true } = {}) {
       },
     },
     openExample,
+    dismiss: () => Promise.resolve(),
+    pairs: { show: () => undefined, answer: () => Promise.resolve() },
   });
   const record = view ? resolveView() : createWebviewView();
   if (view) record.receive({ kind: "ready" });
@@ -297,6 +301,14 @@ describe("the evidence of the open flag", () => {
     searches[0]?.answer(outcome);
     await pass(0);
     expect(latest(record)).toEqual(shown(note));
+  });
+
+  it("has no Dismiss button for a term the team chose", async () => {
+    const { editor, record } = setUp([flag(0, { dismiss: undefined })]);
+    moveCursor(editor, 0, 8);
+    await pass();
+    expect(latest(record)?.apply).toBe(APPLY_FIX);
+    expect(latest(record)?.dismiss).toBeUndefined();
   });
 
   it("has no counts and no search for a flag without evidence", async () => {

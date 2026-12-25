@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import {
   MAX_COUNT_ROWS,
   MAX_EXAMPLE_LINES,
+  MAX_PAIR_EXAMPLES,
   MAX_PANEL_FLAGS,
+  MAX_PANEL_PAIRS,
   parseFromPanel,
   parseToPanel,
 } from "./panel-messages.js";
@@ -138,6 +140,7 @@ describe("parseToPanel", () => {
 const example = { place: "a.md:2", folder: "docs", text: "Log in." };
 const evidence = {
   apply: "Apply",
+  dismiss: "Dismiss",
   counts: { heading: "Your docs", rows: [row] },
   examples: { heading: "Examples", note: "Finding...", lines: [example] },
 };
@@ -162,6 +165,7 @@ describe("parseToPanel with evidence", () => {
       evidence: {
         more: 1,
         apply: "Apply",
+        dismiss: "Dismiss",
         counts: { ...evidence.counts, more: 1, rows: [{ ...row, more: 1 }] },
         examples: {
           ...evidence.examples,
@@ -174,17 +178,21 @@ describe("parseToPanel with evidence", () => {
     expect(parseToPanel(open)).not.toBe(open);
   });
 
-  it("reads a missing apply or note as undefined", () => {
+  it("reads a missing button or note as undefined", () => {
     const bare = withEvidence({
       examples: without(evidence.examples, "note"),
     });
     expect(
-      parseToPanel({ ...bare, evidence: without(bare.evidence, "apply") }),
+      parseToPanel({
+        ...bare,
+        evidence: without(without(bare.evidence, "apply"), "dismiss"),
+      }),
     ).toStrictEqual({
       ...open,
       evidence: {
         ...evidence,
         apply: undefined,
+        dismiss: undefined,
         examples: { ...evidence.examples, note: undefined },
       },
     });
@@ -197,6 +205,7 @@ describe("parseToPanel with evidence", () => {
       ...open,
       evidence: {
         apply: longest,
+        dismiss: longest,
         counts: {
           heading: longest,
           rows: Array.from({ length: 5 }, () => ({
@@ -229,6 +238,10 @@ describe("parseToPanel with evidence", () => {
     ["long apply", withEvidence({ apply: long })],
     ["null apply", withEvidence({ apply: null })],
     ["a number as apply", withEvidence({ apply: 1 })],
+    ["empty dismiss", withEvidence({ dismiss: "" })],
+    ["long dismiss", withEvidence({ dismiss: long })],
+    ["null dismiss", withEvidence({ dismiss: null })],
+    ["a number as dismiss", withEvidence({ dismiss: 1 })],
     ["null counts", withEvidence({ counts: null })],
     ["no counts heading", withCounts({ heading: undefined })],
     ["a long counts heading", withCounts({ heading: long })],
@@ -327,6 +340,146 @@ describe("parseFromPanel", () => {
     ...BAD_NUMBERS.flatMap((bad): [string, unknown][] => [
       [`list ${String(bad)}`, { kind: "go", list: bad, index: 0 }],
       [`index ${String(bad)}`, { kind: "go", list: 0, index: bad }],
+    ]),
+  ])("refuses %s", (_what, value) => {
+    expect(parseFromPanel(value)).toBeUndefined();
+  });
+});
+
+const pair = {
+  words: "click, select",
+  about: "3 sentences, 10 pages",
+  example: ["Click Save.", "Select Save."],
+};
+const pairs = {
+  set: 1,
+  question: { heading: "Same meaning?", pair: 0 },
+  heading: "Suggested word pairs",
+  answers: { yes: "Yes", no: "No", later: "Not now" },
+  pairs: [pair],
+};
+const sent = { kind: "pairs", pairs };
+const withPairs = (change: object) => ({
+  ...sent,
+  pairs: { ...pairs, ...change },
+});
+const withPair = (change: object) =>
+  withPairs({ pairs: [{ ...pair, ...change }] });
+const withQuestion = (change: object) =>
+  withPairs({ question: { ...pairs.question, ...change } });
+const withAnswers = (change: object) =>
+  withPairs({ answers: { ...pairs.answers, ...change } });
+
+describe("parseToPanel with word pairs", () => {
+  it("returns a fresh copy with only the known fields", () => {
+    const extra = {
+      ...sent,
+      more: 1,
+      pairs: {
+        ...pairs,
+        more: 1,
+        question: { ...pairs.question, more: 1 },
+        answers: { ...pairs.answers, more: 1 },
+        pairs: [{ ...pair, more: 1 }],
+      },
+    };
+    expect(parseToPanel(extra)).toStrictEqual(sent);
+    expect(parseToPanel(sent)).not.toBe(sent);
+  });
+
+  it("reads a missing question pair as undefined", () => {
+    expect(
+      parseToPanel(withPairs({ question: { heading: "Same?" }, pairs: [] })),
+    ).toStrictEqual(
+      withPairs({
+        question: { heading: "Same?", pair: undefined },
+        pairs: [],
+      }),
+    );
+  });
+
+  it("accepts everything at its limit", () => {
+    expect(MAX_PANEL_PAIRS).toBe(500);
+    expect(MAX_PAIR_EXAMPLES).toBe(2);
+    const full = withPairs({
+      question: { heading: longest, pair: MAX_PANEL_PAIRS - 1 },
+      heading: longest,
+      answers: { yes: longest, no: longest, later: longest },
+      pairs: Array.from({ length: MAX_PANEL_PAIRS }, () => ({
+        words: longest,
+        about: longest,
+        example: [longest, longest],
+      })),
+    });
+    expect(parseToPanel(full)).toStrictEqual(full);
+  });
+
+  it.each<[string, unknown]>([
+    ["no pairs part", { kind: "pairs" }],
+    ["a null pairs part", { kind: "pairs", pairs: null }],
+    ["no set", withPairs({ set: undefined })],
+    ["no question", withPairs({ question: undefined })],
+    ["no question heading", withQuestion({ heading: undefined })],
+    ["a long question heading", withQuestion({ heading: long })],
+    ["a question past the end", withQuestion({ pair: 1 })],
+    ["no heading", withPairs({ heading: undefined })],
+    ["a long heading", withPairs({ heading: long })],
+    ["no answers", withPairs({ answers: undefined })],
+    ["no yes", withAnswers({ yes: undefined })],
+    ["an empty yes", withAnswers({ yes: "" })],
+    ["an empty no", withAnswers({ no: "" })],
+    ["an empty later", withAnswers({ later: "" })],
+    ["a long later", withAnswers({ later: long })],
+    ["pairs not a list", withPairs({ pairs: {} })],
+    ["too many pairs", withPairs({ pairs: Array(501).fill(pair) })],
+    ["a bad pair after a good one", withPairs({ pairs: [pair, null] })],
+    ["no words", withPair({ words: undefined })],
+    ["long words", withPair({ words: long })],
+    ["no about", withPair({ about: undefined })],
+    ["a long about", withPair({ about: long })],
+    ["no example list", withPair({ example: undefined })],
+    ["three examples", withPair({ example: ["a", "b", "c"] })],
+    ["a long example", withPair({ example: [long] })],
+    ["a number as example", withPair({ example: [1] })],
+    ...BAD_NUMBERS.flatMap((bad): [string, unknown][] => [
+      [`set ${String(bad)}`, withPairs({ set: bad })],
+      [`question ${String(bad)}`, withQuestion({ pair: bad })],
+    ]),
+  ])("refuses %s", (_what, value) => {
+    expect(parseToPanel(value)).toBeUndefined();
+  });
+});
+
+const answer = { kind: "answer", set: 2, pair: 499, answer: "yes" };
+
+describe("parseFromPanel for what a writer decides", () => {
+  it("returns a fresh copy with only the known fields", () => {
+    expect(
+      parseFromPanel({ kind: "dismiss", list: 3, index: 2, more: 1 }),
+    ).toStrictEqual({ kind: "dismiss", list: 3, index: 2 });
+    for (const word of ["yes", "no", "later"]) {
+      expect(
+        parseFromPanel({ ...answer, answer: word, more: 1 }),
+      ).toStrictEqual({ ...answer, answer: word });
+    }
+  });
+
+  it.each<[string, unknown]>([
+    ["dismiss with no list", { kind: "dismiss", index: 1 }],
+    ["dismiss with no index", { kind: "dismiss", list: 1 }],
+    ["no set", without(answer, "set")],
+    ["no pair", without(answer, "pair")],
+    ["no answer", without(answer, "answer")],
+    ["another answer", { ...answer, answer: "maybe" }],
+    ["pair 500", { ...answer, pair: 500 }],
+    ...BAD_NUMBERS.flatMap((bad): [string, unknown][] => [
+      [`dismiss list ${String(bad)}`, { kind: "dismiss", list: bad, index: 0 }],
+      [
+        `dismiss index ${String(bad)}`,
+        { kind: "dismiss", list: 0, index: bad },
+      ],
+      [`set ${String(bad)}`, { ...answer, set: bad }],
+      [`pair ${String(bad)}`, { ...answer, pair: bad }],
     ]),
   ])("refuses %s", (_what, value) => {
     expect(parseFromPanel(value)).toBeUndefined();

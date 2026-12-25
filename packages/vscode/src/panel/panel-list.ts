@@ -3,6 +3,7 @@
 
 import { createEvidencePart, type EvidencePart } from "./panel-evidence.js";
 import type { FromPanel, PanelFlag, ToPanel } from "./panel-messages.js";
+import { createPairsPart } from "./panel-pairs.js";
 
 type FlagList = Extract<ToPanel, { kind: "flags" }>;
 type FlagEvidence = Extract<ToPanel, { kind: "evidence" }>;
@@ -128,7 +129,12 @@ export function createPanelList(
   let list: HTMLUListElement | undefined;
   let shown: Shown | undefined;
   let open: Open | undefined;
-  root.append(status);
+  // A container each, so that new flags never rebuild the word pairs.
+  const flagsArea = document.createElement("div");
+  const pairsArea = document.createElement("div");
+  const pairs = createPairsPart(pairsArea, post);
+  flagsArea.append(status);
+  root.append(flagsArea, pairsArea);
 
   function setStatus(text: string): void {
     // Writing the same words again would have them announced again.
@@ -241,7 +247,7 @@ export function createPanelList(
     setStatus(message.summary);
     if (message.note !== undefined) {
       note.textContent = message.note;
-      root.append(note);
+      flagsArea.append(note);
     }
     if (message.flags.length > 0) {
       list = document.createElement("ul");
@@ -252,7 +258,7 @@ export function createPanelList(
         items.push(item);
         list.append(item);
       }
-      root.append(list);
+      flagsArea.append(list);
     }
     shown = {
       list: message.list,
@@ -349,6 +355,9 @@ export function createPanelList(
         break;
       case "evidence":
         showEvidence(message);
+        break;
+      case "pairs":
+        pairs(message.pairs);
         break;
     }
   };
