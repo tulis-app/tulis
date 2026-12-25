@@ -12,6 +12,7 @@ import {
   waitForTulisLog,
   writeTimedStarter,
 } from "./check-run.ts";
+import { COMMANDS } from "./check-parts.ts";
 
 // The check itself never starts a program on Windows.
 const isWindows = process.platform === "win32";
@@ -230,14 +231,14 @@ describe("writeTimedStarter", () => {
   }
 
   it("writes the renamed copy with what it needs beside it", async () => {
-    const built = 'run("tulis.showLog", "tulis.validate");\n';
+    const names = (end: string): string =>
+      `run(${COMMANDS.map((command) => `"${command}${end}"`).join(", ")});\n`;
+    const built = names("");
     const dist = await builtExtension(built);
     const out = join(temp, "timed");
     const file = await writeTimedStarter(dist, out);
     expect(file).toBe(join(out, "bundle", "starter.mjs"));
-    expect(await readFile(file, "utf8")).toBe(
-      'run("tulis.showLogTimed", "tulis.validateTimed");\n',
-    );
+    expect(await readFile(file, "utf8")).toBe(names("Timed"));
     // The starter finds its worker next to itself, and the engine finds the
     // word list two folders up.
     const worker = join(out, "bundle", "engine", "editor-worker.js");

@@ -1,9 +1,14 @@
 import { EventEmitter } from "node:events";
 import { resolve } from "node:path";
-import { beforeEach, describe, expect, it } from "vitest";
-import type { EngineWorker, HostCheckOutcome } from "./engine-host.js";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type {
+  EngineWorker,
+  HostCheckOutcome,
+  PageToCheck,
+} from "./engine-host.js";
 import { activate } from "./extension.js";
 import { createHighlights } from "./highlights.js";
+import { makeFlag } from "./test-support/flags.js";
 import {
   channels,
   changeFolders,
@@ -33,7 +38,7 @@ import {
   type FakeEditor,
   type FakeFolder,
 } from "./test-support/vscode.js";
-import { createValidator } from "./validate.js";
+import { createValidator, type Checked, type Validator } from "./validate.js";
 import {
   parseRequest,
   type CheckOutcome,
@@ -169,11 +174,11 @@ function on(
   const text = page.getText();
   const from = text.indexOf(words);
   if (from < 0) throw new Error("No such words.");
-  return {
+  return makeFlag({
     level,
     start: placeAt(text, from),
     end: placeAt(text, from + words.length),
-  };
+  });
 }
 
 function both(page: FakeDocument): PageFlag[] {
@@ -260,6 +265,7 @@ describe("Validate", () => {
         folder: resolve("docs"),
         file: resolve("docs/sub/guide.md"),
         text: `Unsaved. ${TEXT}`,
+        count: true,
       },
     ]);
     const flags = both(page);
@@ -866,4 +872,358 @@ describe("createValidator", () => {
       expect(messages()).toHaveLength(1);
     },
   );
+});
+
+describe("a re-check after a fix", () => {
+  interface PageValidator extends Pick<Validator, "validate" | "dispose"> {
+    recheckAfterFix(page: FakeDocument): Checked;
+  }
+
+  interface Asked {
+    readonly page: PageToCheck;
+    readonly reply: (outcome: HostCheckOutcome | undefined) => void;
+    readonly fail: (error: Error) => void;
+  }
+
+  let asked: Asked[];
+  let validator: PageValidator;
+  let page: FakeDocument;
+  let stopped: boolean;
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    asked = [];
+    stopped = false;
+    validator = createValidator({
+      check: (sent) =>
+        new Promise((reply, fail) => {
+          asked.push({ page: sent, reply, fail });
+        }),
+      learning: () => undefined,
+      highlights: createHighlights(),
+      log: window.createOutputChannel("Tulis", { log: true }),
+      isStopped: () => stopped,
+      showStopped: () => undefined,
+    });
+    page = guide();
+    showPages(page);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  async function reply(
+    number: number,
+    outcome: HostCheckOutcome | undefined,
+  ): Promise<void> {
+    const request = asked[number];
+    if (request === undefined) throw new Error("No such check.");
+    request.reply(outcome);
+    await settle();
+  }
+
+  async function validated(): Promise<void> {
+    void validator.validate(undefined);
+    await reply(0, checked(both(page)));
+  }
+
+  function counts(): boolean[] {
+    return asked.map(({ page: sent }) => sent.count);
+  }
+
+  function shown() {
+    const [editor] = showPages(page);
+    if (editor === undefined) throw new Error("No editor.");
+    return drawn(editor);
+  }
+
+  function undo(reason: 1 | 2 = 1): void {
+    const at = { line: 0, character: 0 };
+    editPage(page, [{ range: { start: at, end: at }, text: "u" }], reason);
+  }
+
+  it("counts the writer's own check only", async () => {
+    await validated();
+    void validator.recheckAfterFix(page);
+    expect(counts()).toEqual([true, false]);
+  });
+
+  it("replaces the flags, and keeps the count while it runs", async () => {
+    await validated();
+    type(page, 0, "x");
+    const done = validator.recheckAfterFix(page);
+    expect(asked[1]?.page.text).toBe(`x${TEXT}`);
+    expect(status()).toBe(TWO_FLAGS);
+    expect(shown()).toEqual(BOTH);
+    // Typed while it runs: the old flags move, and so do the new ones.
+    type(page, 2, "Now ");
+    expect(shown()).toEqual(BOTH);
+    const fresh = [on(page, "Then")];
+    type(page, 0, "More.\n");
+    await reply(1, checked(fresh));
+    await expect(done).resolves.toHaveLength(1);
+    expect(shown()).toEqual({ strong: ["Then"], hint: [] });
+    expect(status()).toBe("Tulis: 1 flag (1 strong)");
+    expect(messages()).toEqual([]);
+  });
+
+  it.each<[string, () => unknown]>([
+    ["has no result", () => undefined],
+    [
+      "is still being checked for the first time",
+      () => validator.validate(undefined),
+    ],
+  ])("does nothing for a page that %s", async (_name, first) => {
+    void first();
+    const before = asked.length;
+    const done = validator.recheckAfterFix(page);
+    if (before > 0) await reply(0, undefined);
+    await expect(done).resolves.toBeUndefined();
+    expect(asked).toHaveLength(before);
+  });
+
+  it.each<[string, HostCheckOutcome | undefined]>([
+    ["not checked", { kind: "not-checked", reason: { kind: "too-deep" } }],
+    ["stopped", { kind: "stopped" }],
+    ["unanswered", undefined],
+  ])("changes and shows nothing when it is %s", async (_name, outcome) => {
+    await validated();
+    const done = validator.recheckAfterFix(page);
+    await reply(1, outcome);
+    await expect(done).resolves.toBeUndefined();
+    expect(shown()).toEqual(BOTH);
+    expect(status()).toBe(TWO_FLAGS);
+    expect(messages()).toEqual([]);
+    expect(logLines()).toEqual([]);
+  });
+
+  it("only tells the log when it fails", async () => {
+    await validated();
+    const failed = validator.recheckAfterFix(page);
+    await reply(1, {
+      kind: "failed",
+      problem: "other",
+      errorName: "TypeError",
+    });
+    await expect(failed).resolves.toBeUndefined();
+    const thrown = validator.recheckAfterFix(page);
+    asked[2]?.fail(new Error(TEXT));
+    await expect(thrown).resolves.toBeUndefined();
+    expect(logLines()).toEqual([
+      "warn: docs: couldn't check a page (TypeError).",
+      "warn: docs: couldn't check a page.",
+    ]);
+    expect(shown()).toEqual(BOTH);
+    expect(status()).toBe(TWO_FLAGS);
+    expect(messages()).toEqual([]);
+  });
+
+  it("is not sent once Tulis has stopped, or the folder is closed", async () => {
+    await validated();
+    stopped = true;
+    await expect(validator.recheckAfterFix(page)).resolves.toBeUndefined();
+    stopped = false;
+    state.folders = [];
+    await expect(validator.recheckAfterFix(page)).resolves.toBeUndefined();
+    expect(asked).toHaveLength(1);
+    expect(shown()).toEqual(BOTH);
+    expect(messages()).toEqual([]);
+  });
+
+  it("waits for a running check, and runs once for several", async () => {
+    await validated();
+    void validator.recheckAfterFix(page);
+    const second = validator.recheckAfterFix(page);
+    const third = validator.recheckAfterFix(page);
+    expect(asked).toHaveLength(2);
+    await reply(1, checked(both(page)));
+    expect(counts()).toEqual([true, false, false]);
+    await reply(2, checked([]));
+    await expect(second).resolves.toEqual([]);
+    await expect(third).resolves.toEqual([]);
+    expect(asked).toHaveLength(3);
+  });
+
+  it("waits for the writer's own check too", async () => {
+    await validated();
+    void validator.validate(undefined);
+    void validator.recheckAfterFix(page);
+    expect(asked).toHaveLength(2);
+    await reply(1, checked(both(page)));
+    expect(counts()).toEqual([true, true, false]);
+  });
+
+  it("never answers a click, which starts its own check", async () => {
+    await validated();
+    const quiet = validator.recheckAfterFix(page);
+    const click = validator.validate(undefined);
+    expect(counts()).toEqual([true, false, true]);
+    expect(status()).toBe(CHECKING);
+    await reply(1, checked([]));
+    await expect(quiet).resolves.toBeUndefined();
+    expect(status()).toBe(CHECKING);
+    await reply(2, { kind: "not-checked", reason: { kind: "too-deep" } });
+    await expect(click).resolves.toBeUndefined();
+    expect(messages()).toEqual(["Not checked: Markdown nested too deeply."]);
+    expect(shown()).toEqual(NOTHING);
+  });
+
+  it("waits on for a click made while it was waiting", async () => {
+    await validated();
+    void validator.recheckAfterFix(page);
+    void validator.recheckAfterFix(page);
+    void validator.validate(undefined);
+    await reply(1, checked([]));
+    expect(counts()).toEqual([true, false, true]);
+    await reply(2, checked(both(page)));
+    expect(counts()).toEqual([true, false, true, false]);
+  });
+
+  it.each([
+    ["Undo", 1],
+    ["Redo", 2],
+  ] as const)("follows %s once the writer pauses", async (_name, reason) => {
+    await validated();
+    void validator.recheckAfterFix(page);
+    await reply(1, checked(both(page)));
+    undo(reason);
+    vi.advanceTimersByTime(299);
+    expect(asked).toHaveLength(2);
+    vi.advanceTimersByTime(1);
+    expect(counts()).toEqual([true, false, false]);
+    // The pause is over, so typing does not start another one.
+    await reply(2, checked(both(page)));
+    type(page, 0, "x");
+    vi.advanceTimersByTime(1000);
+    expect(asked).toHaveLength(3);
+  });
+
+  it("starts the pause again with each edit", async () => {
+    await validated();
+    void validator.recheckAfterFix(page);
+    await reply(1, checked(both(page)));
+    undo();
+    vi.advanceTimersByTime(200);
+    undo();
+    vi.advanceTimersByTime(200);
+    type(page, 0, "x");
+    vi.advanceTimersByTime(200);
+    // Saving sends an event with no changes.
+    editPage(page, []);
+    vi.advanceTimersByTime(99);
+    expect(asked).toHaveLength(2);
+    vi.advanceTimersByTime(1);
+    expect(asked).toHaveLength(3);
+    expect(asked[2]?.page.text).toBe(`xuu${TEXT}`);
+  });
+
+  it("does not follow typing, or an undo before any fix", async () => {
+    await validated();
+    undo();
+    vi.advanceTimersByTime(1000);
+    expect(asked).toHaveLength(1);
+    void validator.recheckAfterFix(page);
+    await reply(1, checked(both(page)));
+    type(page, 0, "x");
+    vi.advanceTimersByTime(1000);
+    expect(asked).toHaveLength(2);
+  });
+
+  it.each<[string, () => unknown]>([
+    [
+      "closed",
+      () => {
+        closePage(page);
+      },
+    ],
+    [
+      "dropped",
+      () => {
+        stopped = true;
+        void validator.validate(undefined);
+        stopped = false;
+      },
+    ],
+    [
+      "given to a disposed validator",
+      () => {
+        validator.dispose();
+      },
+    ],
+  ])("is forgotten when the page is %s", async (_name, end) => {
+    await validated();
+    void validator.recheckAfterFix(page);
+    const waiting = validator.recheckAfterFix(page);
+    undo();
+    end();
+    expect(vi.getTimerCount()).toBe(0);
+    await reply(1, checked(both(page)));
+    await expect(waiting).resolves.toBeUndefined();
+    vi.advanceTimersByTime(1000);
+    // There is no result left to replace.
+    void validator.recheckAfterFix(page);
+    expect(asked).toHaveLength(2);
+    expect(messages()).toEqual([]);
+  });
+
+  it("forgets a pause when the page is closed and opened again", async () => {
+    await validated();
+    void validator.recheckAfterFix(page);
+    await reply(1, checked(both(page)));
+    undo();
+    closePage(page);
+    void validator.validate(undefined);
+    await reply(2, checked(both(page)));
+    type(page, 0, "x");
+    vi.advanceTimersByTime(1000);
+    expect(asked).toHaveLength(3);
+  });
+
+  it("does not run a waiting re-check for the page opened again", async () => {
+    await validated();
+    void validator.recheckAfterFix(page);
+    const waiting = validator.recheckAfterFix(page);
+    closePage(page);
+    void validator.validate(undefined);
+    await reply(2, checked(both(page)));
+    await reply(1, checked([]));
+    expect(asked).toHaveLength(3);
+    await expect(waiting).resolves.toBeUndefined();
+    expect(shown()).toEqual(BOTH);
+  });
+
+  it("forgets the fix when the page is closed and opened again", async () => {
+    await validated();
+    void validator.recheckAfterFix(page);
+    await reply(1, checked(both(page)));
+    closePage(page);
+    void validator.validate(undefined);
+    await reply(2, checked(both(page)));
+    undo();
+    vi.advanceTimersByTime(1000);
+    expect(asked).toHaveLength(3);
+  });
+
+  it.each<[string, () => unknown]>([
+    [
+      "the page is closed",
+      () => {
+        closePage(page);
+      },
+    ],
+    [
+      "Tulis is closed",
+      () => {
+        validator.dispose();
+      },
+    ],
+  ])("gives nothing when %s while it runs", async (_name, end) => {
+    await validated();
+    const done = validator.recheckAfterFix(page);
+    end();
+    await reply(1, checked([]));
+    await expect(done).resolves.toBeUndefined();
+    expect(status()).toBeUndefined();
+  });
 });

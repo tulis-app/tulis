@@ -2,8 +2,8 @@
  * The fields `tulis stats --format json` prints. Built one by one from the
  * parsed stats, never from the file, so nothing else in it can get out.
  */
+import { plainCheckName } from "@tulis/pena";
 import type { CheckStats, LocalStats } from "@tulis/pena";
-import { plainCheckName } from "../messages.js";
 import { compareCheckRows } from "../stats-messages.js";
 
 /** Each count by name. */

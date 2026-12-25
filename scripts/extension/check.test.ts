@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join, win32 } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  APPLIED,
   canKeepApart,
   cleanEnv,
   COMMANDS,
@@ -10,6 +11,15 @@ import {
   exitCodeFor,
   findLogErrors,
   findVsCode,
+  FIX_FLAGS,
+  FIX_TEXT,
+  judgeActions,
+  judgeFix,
+  judgeHovers,
+  judgeMoves,
+  judgeQuiet,
+  MOVES,
+  tulisHover,
   judgeClean,
   judgeDrift,
   judgeGivenPage,
@@ -275,6 +285,10 @@ describe("the result file", () => {
       "Validate finds the drift",
       "Validate checks the page it is given",
       "Validate leaves other pages alone",
+      "Hover says what each flag is",
+      "Quick fixes are offered where there is a fix",
+      "Next and previous move between flags",
+      "A fix is checked again, and undone",
       "Engine indexes the sample pages",
       "VS Code says the folder is trusted",
       "Window finished its checks",
@@ -385,12 +399,19 @@ describe("nothing runs before trust", () => {
 describe("the timed copy's command names", () => {
   const showLog = 'registerCommand("tulis.showLog", show);';
   const validate = 'registerCommand("tulis.validate", run);';
+  const others = COMMANDS.slice(2)
+    .map((command) => `registerCommand("${command}", run);`)
+    .join("\n");
   const item = 'item.command = "tulis.validate";';
 
   it("are all changed, everywhere, and nothing else is", () => {
-    const starter = `a("tulis.driftBorder");\n${showLog}\n${validate}\n${item}\n`;
+    const starter = `a("tulis.driftBorder");\n${showLog}\n${validate}\n${item}\n${others}`;
     expect(renameCommands(starter)).toBe(
-      'a("tulis.driftBorder");\nregisterCommand("tulis.showLogTimed", show);\nregisterCommand("tulis.validateTimed", run);\nitem.command = "tulis.validateTimed";\n',
+      `a("tulis.driftBorder");\nregisterCommand("tulis.showLogTimed", show);\nregisterCommand("tulis.validateTimed", run);\nitem.command = "tulis.validateTimed";\n${COMMANDS.slice(
+        2,
+      )
+        .map((command) => `registerCommand("${command}Timed", run);`)
+        .join("\n")}`,
     );
   });
 
@@ -401,7 +422,7 @@ describe("the timed copy's command names", () => {
     expect(() => renameCommands(starter)).toThrow(said);
   });
 
-  it("are the manifest's commands", () => {
+  it("are the manifest's commands, and the one a quick fix runs", () => {
     const manifest: unknown = JSON.parse(
       readFileSync(
         new URL("../../packages/vscode/package.json", import.meta.url),
@@ -409,7 +430,11 @@ describe("the timed copy's command names", () => {
       ),
     );
     expect(manifest).toMatchObject({
-      contributes: { commands: COMMANDS.map((command) => ({ command })) },
+      contributes: {
+        commands: COMMANDS.filter(
+          (command) => command !== "tulis.recheckAfterFix",
+        ).map((command) => ({ command })),
+      },
     });
   });
 });
@@ -582,5 +607,125 @@ describe("Validate before trust", () => {
     const result = judgeValidateBeforeTrust({ ...quiet, ...change });
     expect(result.ok).toBe(false);
     expect(result.detail).toContain(said);
+  });
+});
+
+/** A hover as Tulis writes one, with its marks as numbered entities. */
+function hoverFor(lines: readonly string[]): string {
+  return lines.join("  \n").replaceAll('"', "&#34;").replaceAll("-", "&#45;");
+}
+
+const goodHovers = FIX_FLAGS.map(({ hover }) => [
+  "Another extension's hover",
+  hoverFor(hover),
+]);
+
+describe("the hovers over the flags", () => {
+  it("are told apart and read as a writer sees them", () => {
+    expect(tulisHover("**bold** words")).toBeUndefined();
+    expect(tulisHover("**Coffee** \u00b7 Strong and dark")).toBeUndefined();
+    expect(tulisHover(goodHovers[1]?.[1] ?? "")).toContain(
+      'You wrote: "e-mail"',
+    );
+    expect(judgeHovers(goodHovers)).toEqual({ ok: true, detail: "" });
+  });
+
+  const [first = [], second = [], third = []] = goodHovers;
+  const noFix = hoverFor([...(FIX_FLAGS[1]?.hover ?? []), "No automatic fix"]);
+
+  it.each([
+    ["one is missing", [first, second, []]],
+    ["two are Tulis's", [[...first, ...first], second, third]],
+    ["one says another thing", [first, third, third]],
+    ["a fixable flag says it has no fix", [first, [noFix], third]],
+  ])("fails when %s", (_why, hovers) => {
+    expect(judgeHovers(hovers).ok).toBe(false);
+  });
+});
+
+describe("the quick fixes offered", () => {
+  const fixes = FIX_FLAGS.flatMap(({ fix }) =>
+    fix === undefined ? [] : [fix],
+  );
+  const good = {
+    onFlags: FIX_FLAGS.map(({ fix }) =>
+      fix === undefined ? ["Other"] : [fix, "Other"],
+    ),
+    onPage: ["Other", ...fixes],
+  };
+
+  it("passes on exactly the expected ones, whatever others are there", () => {
+    expect(judgeActions(good)).toEqual({ ok: true, detail: "" });
+  });
+
+  it.each([
+    ["none are offered", { onPage: [], onFlags: [[], [], []] }],
+    [
+      "the flag with no fix gets one",
+      { onFlags: [fixes, ...good.onFlags.slice(1)] },
+    ],
+    ["the page has one more", { onPage: [...fixes, "Tulis: more"] }],
+  ])("fails when %s", (_why, change) => {
+    expect(judgeActions({ ...good, ...change }).ok).toBe(false);
+  });
+});
+
+describe("moving between flags", () => {
+  const places = MOVES.map(
+    ([, flag]) => FIX_FLAGS[flag]?.start ?? { line: -1, character: -1 },
+  );
+
+  it("passes only on the expected places, in order", () => {
+    expect(judgeMoves(places)).toEqual({ ok: true, detail: "" });
+    expect(judgeMoves(places.slice(1)).ok).toBe(false);
+    expect(judgeMoves([...places].reverse()).ok).toBe(false);
+    expect(judgeMoves([]).ok).toBe(false);
+  });
+});
+
+describe("a fix and its undo", () => {
+  const good = {
+    fixed: FIX_TEXT.replace(APPLIED.before, APPLIED.after),
+    undone: FIX_TEXT,
+    flaggedAfterFix: false,
+    flaggedAfterUndo: true,
+    rechecked: 2,
+  };
+
+  it("passes when all of it happened", () => {
+    expect(judgeFix(good)).toEqual({ ok: true, detail: "" });
+  });
+
+  it.each([
+    ["the text did not change", { fixed: FIX_TEXT }],
+    ["there was no new check", { rechecked: undefined }],
+    ["the new check found too much", { rechecked: 3 }],
+    ["the flag stayed", { flaggedAfterFix: true }],
+    ["the undo left the fix", { undone: good.fixed }],
+    ["the flag did not come back", { flaggedAfterUndo: false }],
+  ])("fails when %s", (_why, change) => {
+    expect(judgeFix({ ...good, ...change }).ok).toBe(false);
+  });
+});
+
+describe("quiet before trust", () => {
+  const quiet = {
+    pageWasActive: true,
+    hovers: ["Another extension's hover"],
+    titles: ["Other"],
+    cursorMoved: false,
+  };
+
+  it("passes when only others answered and the cursor stayed", () => {
+    expect(judgeQuiet(quiet)).toEqual({ ok: true, detail: "" });
+  });
+
+  it.each([
+    ["no page was active", { pageWasActive: false }],
+    ["Tulis showed a hover", { hovers: goodHovers[0] ?? [] }],
+    ["Tulis offered a fix", { titles: ["Tulis: change"] }],
+    ["the cursor moved", { cursorMoved: true }],
+  ])("fails when %s", (_why, change) => {
+    expect(judgeQuiet({ ...quiet, ...change }).ok).toBe(false);
   });
 });

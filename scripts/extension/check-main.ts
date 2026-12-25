@@ -88,10 +88,10 @@ async function packChecks(
 
 /** Commits the sample pages and returns how many there are. */
 async function addSamplePages(repo: TestRepo): Promise<number> {
-  // Sentence case headings throughout, and "email" on all but two pages: a
-  // clear habit and a weaker one for Validate to find.
+  // Sentence case headings, steps that end with a period, and "email" on all
+  // but two pages: clear habits and a weaker one for Validate to find.
   const page = (title: string, word: string): string =>
-    `# ${title}\n\n## Before you begin\n\nCheck your ${word} first.\n`;
+    `# ${title}\n\n## Before you begin\n\nCheck your ${word} first.\n\n1. Open the menu.\n2. Click the button.\n`;
   const files: Record<string, string> = {
     "docs/guide.mdx": page("Set up the guide", "email"),
   };

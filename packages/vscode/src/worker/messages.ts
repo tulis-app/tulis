@@ -40,6 +40,8 @@ export interface CheckRequest {
   readonly folder: string;
   readonly file: string;
   readonly text: string;
+  /** False for a check Tulis started by itself, which the local stats leave out. */
+  readonly count: boolean;
 }
 
 /** A place in the page as VS Code counts it: both numbers start at 0. */
@@ -48,10 +50,48 @@ export interface PagePlace {
   readonly character: number;
 }
 
+/** What a flag says, ready to show. All of it can hold words from the page or the repo. */
+export interface FlagDetails {
+  /** The check's plain name. */
+  readonly name: string;
+  readonly youWrote: string;
+  readonly target: {
+    readonly kind: "house-style" | "suggestion";
+    readonly text: string;
+  };
+  /** Undefined when the team chose the house style, so no count decides it. */
+  readonly usedIn: string | undefined;
+}
+
+/** One replacement in the page. */
+export interface PageEdit {
+  readonly start: PagePlace;
+  /** Equal to the start when text is only added. */
+  readonly end: PagePlace;
+  /** What stood there when the page was checked. */
+  readonly before: string;
+  readonly after: string;
+}
+
+export type FlagFix =
+  | {
+      readonly kind: "edits";
+      /** What the lightbulb shows. */
+      readonly title: string;
+      /** In page order; at least one, and they never overlap. */
+      readonly edits: readonly PageEdit[];
+    }
+  /** Tulis has no safe fix for this flag. */
+  | { readonly kind: "none" }
+  /** There was a fix, but the writer has since typed where it goes. */
+  | { readonly kind: "outdated" };
+
 export interface PageFlag {
   readonly level: "strong" | "hint";
   readonly start: PagePlace;
   readonly end: PagePlace;
+  readonly details: FlagDetails;
+  readonly fix: FlagFix;
 }
 
 /** Why a page was not checked. Holds no text from the page or the repo. */
@@ -93,6 +133,13 @@ export interface CheckReply {
 
 export type EngineRequest = IndexRequest | CheckRequest;
 export type EngineReply = IndexReply | CheckReply;
+
+/** The longest text of a flag that is shown: a name, a value, a title. */
+export const MAX_SHOWN_LENGTH = 1_000;
+/** The longest text an edit may take out of the page, or put into it. */
+export const MAX_EDIT_LENGTH = 20_000;
+/** The most edits one fix may have. */
+export const MAX_EDITS = 5_000;
 
 const MAX_PATH_LENGTH = 32_768;
 // A class name only, so that no text from a repo can travel in it.
@@ -142,15 +189,18 @@ function parseCheckRequest(
   id: number,
   folder: string,
 ): CheckRequest | undefined {
-  if (!("file" in value) || !("text" in value)) {
+  if (!("file" in value) || !("text" in value) || !("count" in value)) {
     return undefined;
   }
-  const { file, text } = value;
+  const { file, text, count } = value;
   // The text has no limit here: the worker answers for a page that is too big.
   if (!isPath(file) || typeof text !== "string") {
     return undefined;
   }
-  return { kind: "check", id, folder, file, text };
+  if (typeof count !== "boolean") {
+    return undefined;
+  }
+  return { kind: "check", id, folder, file, text, count };
 }
 
 export function parseRequest(value: unknown): EngineRequest | undefined {
@@ -230,17 +280,139 @@ function parsePlace(value: unknown): PagePlace | undefined {
   return { line, character };
 }
 
+function isShown(value: unknown): value is string {
+  return typeof value === "string" && value.length <= MAX_SHOWN_LENGTH;
+}
+
+function isEditText(value: unknown): value is string {
+  return typeof value === "string" && value.length <= MAX_EDIT_LENGTH;
+}
+
+function parseTarget(value: unknown): FlagDetails["target"] | undefined {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("kind" in value) ||
+    !("text" in value)
+  ) {
+    return undefined;
+  }
+  const { kind, text } = value;
+  if (kind !== "house-style" && kind !== "suggestion") {
+    return undefined;
+  }
+  return isShown(text) ? { kind, text } : undefined;
+}
+
+function parseDetails(value: unknown): FlagDetails | undefined {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("name" in value) ||
+    !("youWrote" in value) ||
+    !("target" in value) ||
+    !("usedIn" in value)
+  ) {
+    return undefined;
+  }
+  const { name, youWrote, usedIn } = value;
+  const target = parseTarget(value.target);
+  if (!isShown(name) || !isShown(youWrote) || target === undefined) {
+    return undefined;
+  }
+  if (usedIn !== undefined && !isShown(usedIn)) {
+    return undefined;
+  }
+  return { name, youWrote, target, usedIn };
+}
+
+/** True when `a` comes before `b` in the page. */
+function isBefore(a: PagePlace, b: PagePlace): boolean {
+  return a.line < b.line || (a.line === b.line && a.character < b.character);
+}
+
+function parseEdit(value: unknown): PageEdit | undefined {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("start" in value) ||
+    !("end" in value) ||
+    !("before" in value) ||
+    !("after" in value)
+  ) {
+    return undefined;
+  }
+  const { before, after } = value;
+  const start = parsePlace(value.start);
+  const end = parsePlace(value.end);
+  if (start === undefined || end === undefined || isBefore(end, start)) {
+    return undefined;
+  }
+  // An edit that changes nothing is a fault of whoever made it.
+  if (!isEditText(before) || !isEditText(after) || before === after) {
+    return undefined;
+  }
+  return { start, end, before, after };
+}
+
+/** In page order, and none reaches into the next one. */
+function parseEdits(values: unknown): PageEdit[] | undefined {
+  if (
+    !Array.isArray(values) ||
+    values.length === 0 ||
+    values.length > MAX_EDITS
+  ) {
+    return undefined;
+  }
+  const edits: PageEdit[] = [];
+  for (const value of values as readonly unknown[]) {
+    const edit = parseEdit(value);
+    const previous = edits.at(-1);
+    if (
+      edit === undefined ||
+      (previous !== undefined && isBefore(edit.start, previous.end))
+    ) {
+      return undefined;
+    }
+    edits.push(edit);
+  }
+  return edits;
+}
+
+function parseFix(value: unknown): FlagFix | undefined {
+  if (typeof value !== "object" || value === null || !("kind" in value)) {
+    return undefined;
+  }
+  const { kind } = value;
+  // "outdated" is refused: only the editor sets it, after the writer typed.
+  if (kind === "none") {
+    return { kind };
+  }
+  if (kind !== "edits" || !("title" in value) || !("edits" in value)) {
+    return undefined;
+  }
+  const { title } = value;
+  const edits = parseEdits(value.edits);
+  return isShown(title) && edits !== undefined
+    ? { kind, title, edits }
+    : undefined;
+}
+
 function parseFlag(value: unknown): PageFlag | undefined {
   if (
     typeof value !== "object" ||
     value === null ||
     !("level" in value) ||
     !("start" in value) ||
-    !("end" in value)
+    !("end" in value) ||
+    !("details" in value) ||
+    !("fix" in value)
   ) {
     return undefined;
   }
   const { level } = value;
+  const details = parseDetails(value.details);
+  const fix = parseFix(value.fix);
   const start = parsePlace(value.start);
   const end = parsePlace(value.end);
   if (level !== "strong" && level !== "hint") {
@@ -249,11 +421,11 @@ function parseFlag(value: unknown): PageFlag | undefined {
   if (start === undefined || end === undefined) {
     return undefined;
   }
+  if (details === undefined || fix === undefined) {
+    return undefined;
+  }
   // An empty flag can't be shown, so the end has to come after the start.
-  const after =
-    end.line > start.line ||
-    (end.line === start.line && end.character > start.character);
-  return after ? { level, start, end } : undefined;
+  return isBefore(start, end) ? { level, start, end, details, fix } : undefined;
 }
 
 // One pass: a page can have tens of thousands of flags.

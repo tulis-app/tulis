@@ -3,33 +3,81 @@ import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { EngineWorker } from "./engine-host.js";
 import { activate, type StartContext } from "./extension.js";
+import { makeFlag } from "./test-support/flags.js";
 import {
   changeExtensions,
   changeFolders,
   channels,
+  closePage,
+  CodeAction,
+  CodeActionKind,
+  decorationTypes,
+  editPage,
   errorMessages,
+  executed,
   extensionListenerCount,
   folderReads,
   grantTrust,
+  Hover,
+  informationMessages,
   lookups,
+  openPage,
+  pageListenerCount,
+  Position,
+  providers,
+  Range,
   registered,
   reset,
+  showPages,
   state,
   statusBarItems,
   type Disposable,
+  type FakeDocument,
   type FakeFolder,
 } from "./test-support/vscode.js";
-import { parseRequest, type WorkerSetup } from "./worker/messages.js";
+import {
+  parseRequest,
+  type PageFlag,
+  type WorkerSetup,
+} from "./worker/messages.js";
 
-/** Answers each request with "indexed", unless told to stay quiet. */
+/** Flags "login" wherever a page holds it, with a fix. */
+function loginFlags(text: string): PageFlag[] {
+  return text.split("\n").flatMap((line, row) => {
+    const character = line.indexOf("login");
+    if (character < 0) return [];
+    const start = { line: row, character };
+    const end = { line: row, character: character + 5 };
+    const edit = { start, end, before: "login", after: "log in" };
+    const title = 'Tulis: change to "log in"';
+    const fix = { kind: "edits", title, edits: [edit] } as const;
+    return [makeFlag({ start, end, fix })];
+  });
+}
+
+/** Answers each request, unless told to stay quiet. */
 class FakeWorker extends EventEmitter {
   readonly folders: string[] = [];
+  /** For each check, whether it was to be counted. */
+  readonly checks: boolean[] = [];
   terminated = false;
   quiet = false;
 
   postMessage(message: unknown): void {
     const request = parseRequest(message);
     if (request === undefined) throw new Error("Not a request.");
+    if (request.kind === "check") {
+      this.checks.push(request.count);
+      const flags = loginFlags(request.text);
+      setImmediate(() => {
+        this.emit("message", {
+          kind: "check-reply",
+          id: request.id,
+          outcome: { kind: "checked", lines: "all", flags },
+        });
+      });
+      return;
+    }
     this.folders.push(request.folder);
     if (this.quiet) return;
     setImmediate(() => {
@@ -127,11 +175,14 @@ describe("activate", () => {
     });
   });
 
-  it("registers two commands, one of which shows the log", () => {
+  it("registers its commands, one of which shows the log", () => {
     start();
     expect(registered.map((command) => command.id)).toEqual([
       "tulis.showLog",
       "tulis.validate",
+      "tulis.nextDrift",
+      "tulis.previousDrift",
+      "tulis.recheckAfterFix",
     ]);
     registered[0]?.run();
     expect(channels[0]?.shown).toBe(1);
@@ -142,7 +193,7 @@ describe("activate", () => {
     const { dispose } = start();
     dispose();
     expect(channels.map((channel) => channel.disposed)).toEqual([true]);
-    expect(registered.map((command) => command.disposed)).toEqual([true, true]);
+    expect(registered.every((command) => command.disposed)).toBe(true);
   });
 
   it("reads only the subscriptions and the manifest", () => {
@@ -167,7 +218,7 @@ describe("activate", () => {
   ])("still starts with %s", (_name, manifest) => {
     start(manifest);
     expect(channels[0]?.lines).toEqual(["Tulis (unknown version) started"]);
-    expect(registered).toHaveLength(2);
+    expect(registered).toHaveLength(5);
   });
 });
 
@@ -459,5 +510,275 @@ describe("when the worker crashes", () => {
       "error: The background worker stopped again. Tulis is off until you reload the window.",
     ]);
     expect(errorMessages).toHaveLength(1);
+  });
+});
+
+/** The registered providers, as far as the stand-in's pages reach. */
+interface FakeHoverProvider {
+  provideHover(page: FakeDocument, at: Position, token: unknown): unknown;
+}
+
+interface FakeActionProvider {
+  provideCodeActions(
+    page: FakeDocument,
+    range: Range,
+    context: { readonly only: CodeActionKind | undefined },
+    token: unknown,
+  ): unknown;
+}
+
+function isHoverProvider(value: unknown): value is FakeHoverProvider {
+  return typeof value === "object" && value !== null && "provideHover" in value;
+}
+
+function isActionProvider(value: unknown): value is FakeActionProvider {
+  return (
+    typeof value === "object" && value !== null && "provideCodeActions" in value
+  );
+}
+
+function hoverAt(page: FakeDocument, at: Position): string[] {
+  const provider = providers.find(({ kind }) => kind === "hover")?.provider;
+  if (!isHoverProvider(provider)) throw new Error("No hover provider.");
+  const hover = provider.provideHover(page, at, undefined);
+  return hover instanceof Hover ? hover.contents.map(({ value }) => value) : [];
+}
+
+function actionsAt(page: FakeDocument, range: Range): CodeAction[] {
+  const provider = providers.find(
+    ({ kind }) => kind === "code actions",
+  )?.provider;
+  if (!isActionProvider(provider)) throw new Error("No action provider.");
+  const found = provider.provideCodeActions(
+    page,
+    range,
+    { only: undefined },
+    undefined,
+  );
+  if (!Array.isArray(found)) throw new Error("Not a list.");
+  const list: unknown[] = found;
+  return list.filter((item) => item instanceof CodeAction);
+}
+
+function run(id: string, ...args: unknown[]): unknown {
+  const command = registered.find((found) => found.id === id);
+  if (command === undefined) throw new Error("No such command.");
+  return command.run(...args);
+}
+
+const TEXT = "Intro.\nPlease login now.\n";
+const ON_LOGIN = new Position(1, 9);
+const AT_LOGIN = new Range(1, 9, 1, 9);
+
+describe("flags, from Validate to the fix", () => {
+  beforeEach(() => {
+    state.folders = [folder("docs")];
+  });
+
+  it("shows, fixes, re-checks and moves between flags", async () => {
+    const { workers } = start();
+    const page = openPage(TEXT, "docs/page.md");
+    const [editor] = showPages(page);
+    await run("tulis.validate");
+    expect(hoverAt(page, ON_LOGIN)).toEqual([
+      expect.stringContaining("Wording"),
+    ]);
+
+    const [action] = actionsAt(page, AT_LOGIN);
+    expect(action?.title).toBe('Tulis: change to "log in"');
+    const changes = action?.edit?.replacements ?? [];
+    editPage(
+      page,
+      changes.map(({ range, newText }) => ({ range, text: newText })),
+    );
+    expect(page.getText()).toBe("Intro.\nPlease log in now.\n");
+    const command = action?.command;
+    const args: unknown[] = command?.arguments ?? [];
+    await run(command?.command ?? "", ...args);
+    expect(workers[0]?.checks).toEqual([true, false]);
+    expect(hoverAt(page, ON_LOGIN)).toEqual([]);
+
+    // VS Code gives 1 as the reason for an undo.
+    editPage(page, [{ range: new Range(1, 7, 1, 13), text: "login" }], 1);
+    await vi.waitFor(() => {
+      expect(hoverAt(page, ON_LOGIN)).toHaveLength(1);
+    });
+    expect(workers[0]?.checks).toEqual([true, false, false]);
+
+    await run("tulis.nextDrift");
+    expect(editor?.selection.active).toEqual(new Position(1, 7));
+    await run("tulis.previousDrift");
+    expect(editor?.selection.active).toEqual(new Position(1, 7));
+    expect(executed.map(({ id }) => id)).toEqual([
+      "editor.action.showHover",
+      "editor.action.showHover",
+    ]);
+  });
+
+  it("goes forward with Next and back with Previous", async () => {
+    start();
+    const page = openPage("login\nlogin\nlogin\n", "docs/page.md");
+    const [editor] = showPages(page);
+    await run("tulis.validate");
+    await run("tulis.nextDrift");
+    expect(editor?.selection.active).toEqual(new Position(1, 0));
+    await run("tulis.previousDrift");
+    expect(editor?.selection.active).toEqual(new Position(0, 0));
+    await run("tulis.previousDrift");
+    expect(editor?.selection.active).toEqual(new Position(2, 0));
+  });
+
+  it("serves Markdown and MDX files, and says what the fixes are", () => {
+    start();
+    const files = [
+      { language: "markdown", scheme: "file" },
+      { language: "mdx", scheme: "file" },
+    ];
+    expect(
+      providers.map(({ kind, selector, metadata }) => ({
+        kind,
+        selector,
+        metadata,
+      })),
+    ).toEqual([
+      { kind: "hover", selector: files, metadata: undefined },
+      {
+        kind: "code actions",
+        selector: files,
+        metadata: { providedCodeActionKinds: [CodeActionKind.QuickFix] },
+      },
+    ]);
+  });
+
+  it("disposes the providers with the rest", () => {
+    const { dispose } = start();
+    dispose();
+    expect(providers.map(({ disposed }) => disposed)).toEqual([true, true]);
+  });
+
+  it.each([
+    ["nothing", undefined],
+    ["null", null],
+    ["a number", 7],
+    ["an object", { toString: () => "x" }],
+    ["a list", []],
+    ["empty text", ""],
+    ["the address of no open page", "file:///nowhere.md"],
+  ])("re-checks nothing when given %s", async (_name, argument) => {
+    const { workers } = start();
+    showPages(openPage(TEXT, "docs/page.md"));
+    await run("tulis.validate");
+    await expect(run("tulis.recheckAfterFix", argument)).resolves.toBe(
+      undefined,
+    );
+    expect(workers[0]?.checks).toEqual([true]);
+    expect(informationMessages).toEqual([]);
+  });
+
+  it("re-checks no page that is outside every folder", async () => {
+    const { workers } = start();
+    const page = openPage(TEXT, "elsewhere/page.md");
+    showPages(page);
+    await run("tulis.validate");
+    const said = informationMessages.length;
+    await expect(
+      run("tulis.recheckAfterFix", page.uri.toString()),
+    ).resolves.toBe(undefined);
+    expect(workers.flatMap(({ checks }) => checks)).toEqual([]);
+    expect(informationMessages).toHaveLength(said);
+  });
+
+  it("re-checks no page whose folder was closed after its check", async () => {
+    const { workers } = start();
+    const page = openPage(TEXT, "docs/page.md");
+    showPages(page);
+    await run("tulis.validate");
+    changeFolders({ removed: [folder("docs")], added: [folder("other")] });
+    state.folders = [folder("other")];
+    await expect(
+      run("tulis.recheckAfterFix", page.uri.toString()),
+    ).resolves.toBe(undefined);
+    expect(workers.flatMap(({ checks }) => checks)).toEqual([true]);
+    expect(informationMessages).toEqual([]);
+  });
+
+  it("re-checks only a page that is still open", async () => {
+    const { workers } = start();
+    const page = openPage(TEXT, "docs/page.md");
+    showPages(page);
+    await run("tulis.validate");
+    // The uri itself is not its address.
+    await run("tulis.recheckAfterFix", page.uri);
+    expect(workers[0]?.checks).toEqual([true]);
+    await run("tulis.recheckAfterFix", page.uri.toString());
+    expect(workers[0]?.checks).toEqual([true, false]);
+    closePage(page);
+    await run("tulis.recheckAfterFix", page.uri.toString());
+    expect(workers[0]?.checks).toEqual([true, false]);
+  });
+
+  it("starts afresh after it was closed", async () => {
+    const first = start();
+    const page = openPage(TEXT, "docs/page.md");
+    showPages(page);
+    await run("tulis.validate");
+    first.dispose();
+    for (const list of [registered, providers]) {
+      expect(list.every(({ disposed }) => disposed)).toBe(true);
+      // Only what the second start registers is looked up below.
+      list.length = 0;
+    }
+
+    const second = start();
+    expect(hoverAt(page, ON_LOGIN)).toEqual([]);
+    await run("tulis.validate");
+    expect(hoverAt(page, ON_LOGIN)).toHaveLength(1);
+    expect(actionsAt(page, AT_LOGIN)).toHaveLength(1);
+    await run("tulis.recheckAfterFix", page.uri.toString());
+    expect(first.workers.flatMap(({ checks }) => checks)).toEqual([true]);
+    expect(second.workers.flatMap(({ checks }) => checks)).toEqual([
+      true,
+      false,
+    ]);
+    second.dispose();
+    for (const list of [
+      registered,
+      providers,
+      statusBarItems,
+      decorationTypes,
+      channels,
+    ]) {
+      expect(list.every(({ disposed }) => disposed)).toBe(true);
+    }
+    expect(pageListenerCount()).toBe(0);
+    await vi.waitFor(() => {
+      const workers = [...first.workers, ...second.workers];
+      expect(workers.map(({ terminated }) => terminated)).toEqual([true, true]);
+    });
+  });
+
+  it("holds every new entry point back until the folder is trusted", async () => {
+    state.trusted = false;
+    const { workers } = start();
+    const page = openPage(TEXT, "docs/page.md");
+    const [editor] = showPages(page);
+    await run("tulis.recheckAfterFix", page.uri.toString());
+    expect(informationMessages).toEqual([]);
+    await run("tulis.nextDrift");
+    await run("tulis.previousDrift");
+    const paused = "Tulis is paused until you trust this folder.";
+    expect(informationMessages.map(({ message }) => message)).toEqual([
+      paused,
+      paused,
+    ]);
+    expect(providers).toEqual([]);
+    expect(executed).toEqual([]);
+    expect(editor?.reveals).toEqual([]);
+    expect(workers).toEqual([]);
+
+    grantTrust();
+    expect(providers).toHaveLength(2);
+    await run("tulis.nextDrift");
+    expect(informationMessages.at(-1)?.message).toBe("Run Validate first.");
   });
 });

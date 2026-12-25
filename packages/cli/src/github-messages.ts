@@ -1,13 +1,14 @@
 /** The wording of `tulis check --format github`: one short line per note. */
-import { toSafeText, type CheckVerdict } from "@tulis/pena";
 import {
+  toSafeText,
+  type CheckVerdict,
   TEAM_CHOICE_NOTE,
   checkDocsMessage,
-  checkSummaryMessage,
   checkUsedInMessage,
   plainCheckName,
   safeValueText,
-} from "./messages.js";
+} from "@tulis/pena";
+import { checkSummaryMessage } from "./messages.js";
 
 const REWRITE_OPTIONS = { maxLength: 300 };
 

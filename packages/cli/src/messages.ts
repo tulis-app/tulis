@@ -1,11 +1,8 @@
 import {
   MAX_IGNORE_CHECKS,
-  plainDimensionName,
-  plainValueLabel,
-  TEMPLATE_REWRITE_CHECK,
+  safeValueText,
   toSafeText,
   type BaseCommitProblem,
-  type CheckVerdict,
   type EvidenceLine,
   type GitSetupError,
   type HistoryPassResult,
@@ -350,24 +347,6 @@ const MAX_LINE_ENTRIES = 5;
 const MIN_LINE_RUN = 3;
 const EVIDENCE_OPTIONS = { maxLength: 300 };
 
-/** The writer-facing name of the sentence rewrite check. */
-export const REWRITE_CHECK_NAME = "Common sentence pattern";
-
-/** The check's plain name, raw: "Wording: Sign in" for a term, else its label. */
-export function plainCheckName(dimension: string): string {
-  if (dimension === TEMPLATE_REWRITE_CHECK) {
-    return REWRITE_CHECK_NAME;
-  }
-  return plainDimensionName(dimension);
-}
-
-/** A value as the writer reads it: a style name as is, the docs' own words in quotes. */
-export function safeValueText(dimension: string, value: string): string {
-  const label = plainValueLabel(dimension, value);
-  const text = toSafeText(label.text);
-  return label.quoted ? `"${text}"` : text;
-}
-
 /** "8 strong, 2 hints", leaving out a zero. */
 function levelCounts(strong: number, hints: number): string {
   const parts = [
@@ -417,42 +396,6 @@ export const CHECK_LABELS = {
   examples: "Examples",
 } as const;
 
-/** A sentence of the writer's, or the one suggested for it. */
-export function checkSentenceText(text: string): string {
-  return toSafeText(text, EVIDENCE_OPTIONS);
-}
-
-export const TEAM_CHOICE_NOTE = "chosen by your team";
-
-/** Said after the counts when the page has a doc type but they came from all docs. */
-export const ALL_DOC_TYPES_NOTE = "(all doc types)";
-
-export function usesAllDocTypes(
-  verdict: CheckVerdict,
-  pageDocType: string | undefined,
-): boolean {
-  const { scope } = verdict;
-  return (
-    pageDocType !== undefined &&
-    scope.kind === "repo" &&
-    scope.reason !== "no-doc-type"
-  );
-}
-
-/** '130 of 143 "ci" docs', or "55 of 56 docs" for the whole repo. */
-export function checkUsedInMessage(
-  verdict: CheckVerdict,
-  winner: string,
-): string {
-  const { decision, scope } = verdict;
-  const winnerDocs =
-    decision.values.find((entry) => entry.value === winner)?.docs ?? 0;
-  const type =
-    scope.kind === "doc-type" ? ` "${toSafeText(scope.docType)}"` : "";
-  const docWord = decision.docs === 1 ? "doc" : "docs";
-  return `${formatCount(winnerDocs)} of ${formatCount(decision.docs)}${type} ${docWord}`;
-}
-
 /** How editors have been changing one wording to the house style. */
 export function checkEditorsMessage(
   fix: NonNullable<Confidence["historyFix"]>,
@@ -465,11 +408,6 @@ export function checkEditorsMessage(
 
 export function checkDismissedMessage(times: number): string {
   return formatPlural(times, "time");
-}
-
-/** How many docs write a suggested sentence. */
-export function checkDocsMessage(docs: number): string {
-  return formatPlural(docs, "doc");
 }
 
 /** The text cut to 100 characters (97 and "..."), counted in code points. */

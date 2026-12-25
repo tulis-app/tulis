@@ -4,6 +4,10 @@
  */
 import {
   TEMPLATE_REWRITE_CHECK,
+  ALL_DOC_TYPES_NOTE,
+  TEAM_CHOICE_NOTE,
+  describeFlag,
+  plainCheckName,
   plainValueLabel,
   toSafeText,
   type Confidence,
@@ -28,31 +32,23 @@ import {
   type Column,
 } from "../layout.js";
 import {
-  ALL_DOC_TYPES_NOTE,
   CHECK_LABELS,
   NOT_JUDGED_HEADING,
-  TEAM_CHOICE_NOTE,
   checkCountsMessage,
   checkDismissedMessage,
-  checkDocsMessage,
   checkEditorsMessage,
   checkExampleMessage,
   checkLevelMessage,
   checkLineMessage,
   checkScopeMessage,
-  checkSentenceText,
   checkSummaryMessage,
-  checkUsedInMessage,
   checkWarningMessage,
   notCheckedMessage,
   notJudgedCountsMessage,
   notJudgedLinesMessage,
   observationLines,
   pageLineMessage,
-  plainCheckName,
   safePath,
-  safeValueText,
-  usesAllDocTypes,
   wholePageFallbackMessage,
 } from "../messages.js";
 import { PLAIN_STYLE, type Style } from "../style.js";
@@ -118,45 +114,30 @@ function comparisonValues(
   readonly target: { readonly label: string; readonly value: Cell };
   readonly usedIn: Cell | undefined;
 } {
-  if (reported.kind === "rewrite") {
-    const { rewrite } = reported;
-    return {
-      youWrote: { text: checkSentenceText(rewrite.text) },
-      target: {
-        label: CHECK_LABELS.suggestion,
-        value: {
-          text: checkSentenceText(rewrite.rewrite),
-          paint: style.accent,
-        },
-      },
-      // Sentence patterns are always counted across the whole repo.
-      usedIn: { text: checkDocsMessage(rewrite.match.docs) },
-    };
-  }
-  const { observation, winner, verdict } = reported.flag;
-  const { dimension } = observation;
-  const youWrote = { text: safeValueText(dimension, observation.value) };
-  const houseStyle = {
-    text: safeValueText(dimension, winner),
-    paint: style.accent,
-  };
-  const label = CHECK_LABELS.houseStyle;
-  if (verdict.teamChoice !== undefined) {
-    const value = twoPartCell(houseStyle, {
-      text: `, ${TEAM_CHOICE_NOTE}`,
-    });
-    return { youWrote, target: { label, value }, usedIn: undefined };
-  }
-  const counts = { text: checkUsedInMessage(verdict, winner) };
+  const flagText = describeFlag(
+    reported.kind === "rewrite" ? reported.rewrite : reported.flag,
+    docType,
+  );
+  const houseStyle = flagText.target.kind === "house-style";
+  const target = { text: flagText.target.text, paint: style.accent };
+  const { usedIn } = flagText;
   return {
-    youWrote,
-    target: { label, value: houseStyle },
-    usedIn: usesAllDocTypes(verdict, docType)
-      ? twoPartCell(counts, {
-          text: ` ${ALL_DOC_TYPES_NOTE}`,
-          paint: style.dim,
-        })
-      : counts,
+    youWrote: { text: flagText.youWrote },
+    target: {
+      label: houseStyle ? CHECK_LABELS.houseStyle : CHECK_LABELS.suggestion,
+      value: flagText.teamChoice
+        ? twoPartCell(target, { text: `, ${TEAM_CHOICE_NOTE}` })
+        : target,
+    },
+    usedIn:
+      usedIn === undefined
+        ? undefined
+        : usedIn.allDocTypes
+          ? twoPartCell(
+              { text: usedIn.docs },
+              { text: ` ${ALL_DOC_TYPES_NOTE}`, paint: style.dim },
+            )
+          : { text: usedIn.docs },
   };
 }
 

@@ -1,5 +1,6 @@
 import { expectLinearTime } from "@tulis/testkit";
 import { describe, expect, it } from "vitest";
+import { makeFlag } from "../test-support/flags.js";
 import { parseReply, parseRequest, parseSetup } from "./messages.js";
 
 const LONGEST = "a".repeat(32_768);
@@ -183,6 +184,7 @@ describe("parseRequest for a check", () => {
     folder: "/docs",
     file: "/docs/page.md",
     text: "# Title\n",
+    count: true,
   };
 
   it("accepts a request, at the limits too", () => {
@@ -194,6 +196,14 @@ describe("parseRequest for a check", () => {
       file: LONGEST,
     };
     expect(parseRequest(limits)).toStrictEqual(limits);
+  });
+
+  it("takes count as true or false, and nothing else", () => {
+    const uncounted = { ...good, count: false };
+    expect(parseRequest(uncounted)).toStrictEqual(uncounted);
+    for (const count of [undefined, null, 0, 1, "false", {}]) {
+      expect(parseRequest({ ...good, count })).toBeUndefined();
+    }
   });
 
   it("sets no limit of its own on the text", () => {
@@ -229,7 +239,7 @@ describe("parseRequest for a check", () => {
 
 describe("parseReply for a check", () => {
   const place = (line: number, character: number) => ({ line, character });
-  const flag = { level: "strong", start: place(0, 0), end: place(0, 1) };
+  const flag = makeFlag({ end: place(0, 1) });
   const checked = { kind: "checked", lines: "changed", flags: [flag] };
   const tooLarge = { kind: "too-large", size: 2, limit: 1 };
   const badMdx = { kind: "invalid-mdx", line: 1 };
@@ -265,7 +275,11 @@ describe("parseReply for a check", () => {
   it("accepts a checked page, with and without flags", () => {
     accepted(checked);
     accepted({ kind: "checked", lines: "all", flags: [] });
-    const hint = { level: "hint", start: place(0, 9), end: place(1, 0) };
+    const hint = makeFlag({
+      level: "hint",
+      start: place(0, 9),
+      end: place(1, 0),
+    });
     accepted(withFlags([flag, hint]));
     const far = Number.MAX_SAFE_INTEGER;
     accepted(
@@ -361,7 +375,11 @@ describe("parseReply for a check", () => {
 
   it.each(["start", "end"] as const)("refuses a wrong %s place", (side) => {
     const good = { line: 3, character: 3 };
-    const ends = { level: "hint", start: place(1, 0), end: place(5, 0) };
+    const ends = makeFlag({
+      level: "hint",
+      start: place(1, 0),
+      end: place(5, 0),
+    });
     accepted(withFlags([{ ...ends, [side]: good }]));
     for (const key of ["line", "character"]) {
       refused(withFlags([{ ...ends, [side]: without(good, key) }]));
@@ -414,11 +432,25 @@ describe("parseReply for a check", () => {
     const manyFlags = (size: number) =>
       reply(
         withFlags(
-          Array.from({ length: size }, (_, line) => ({
-            level: "hint",
-            start: place(line, 0),
-            end: place(line, 1),
-          })),
+          Array.from({ length: size }, (_, line) =>
+            makeFlag({
+              level: "hint",
+              start: place(line, 0),
+              end: place(line, 1),
+              fix: {
+                kind: "edits",
+                title: 'Tulis: change to "log in"',
+                edits: [
+                  {
+                    start: place(line, 0),
+                    end: place(line, 1),
+                    before: "a",
+                    after: "b",
+                  },
+                ],
+              },
+            }),
+          ),
         ),
       );
     expectLinearTime({
@@ -434,5 +466,196 @@ describe("parseReply for a check", () => {
       floorMs: 250,
     });
     expect(parseReply(manyFlags(50_000))).toStrictEqual(manyFlags(50_000));
+  });
+});
+
+describe("parseReply for a flag's details and fix", () => {
+  const place = (line: number, character: number) => ({ line, character });
+  const edit = {
+    start: place(0, 0),
+    end: place(0, 5),
+    before: "login",
+    after: "log in",
+  };
+  const fix = {
+    kind: "edits",
+    title: 'Tulis: change to "log in"',
+    edits: [edit],
+  };
+  const { details } = makeFlag();
+  const flag = { ...makeFlag(), fix };
+  const reply = (value: unknown): object => ({
+    kind: "check-reply",
+    id: 1,
+    outcome: { kind: "checked", lines: "all", flags: [value] },
+  });
+  const accepted = (value: unknown) => {
+    expect(parseReply(reply(value))).toStrictEqual(reply(value));
+  };
+  const refused = (value: unknown) => {
+    expect(parseReply(reply(value))).toBeUndefined();
+  };
+  const withDetails = (changed: unknown) => ({ ...flag, details: changed });
+  const withFix = (changed: unknown) => ({ ...flag, fix: changed });
+  const withEdits = (edits: unknown) => withFix({ ...fix, edits });
+  const withEdit = (changed: object) => withEdits([{ ...edit, ...changed }]);
+
+  const WRONG_TEXT = [undefined, null, 1, true, ["a"], {}];
+
+  it("accepts a fix or none, and usedIn left undefined", () => {
+    accepted(flag);
+    accepted(withFix({ kind: "none" }));
+    accepted(withDetails({ ...details, usedIn: undefined }));
+    accepted(
+      withDetails({
+        ...details,
+        target: { kind: "suggestion", text: "Log in." },
+      }),
+    );
+  });
+
+  it("drops extra keys at every level", () => {
+    const more = { more: 1 };
+    const padded = {
+      ...flag,
+      details: {
+        ...details,
+        target: { ...details.target, ...more },
+        ...more,
+      },
+      fix: {
+        ...fix,
+        edits: [{ ...edit, start: { ...edit.start, ...more }, ...more }],
+        ...more,
+      },
+    };
+    expect(parseReply(reply(padded))).toStrictEqual(reply(flag));
+    expect(parseReply(reply(withFix({ ...fix, kind: "none" })))).toStrictEqual(
+      reply(withFix({ kind: "none" })),
+    );
+  });
+
+  it.each([
+    ["the details", flag, ["details", "fix"], (value: object) => value],
+    ["a detail", details, Object.keys(details), withDetails],
+    [
+      "a target",
+      details.target,
+      Object.keys(details.target),
+      (target: object) => withDetails({ ...details, target }),
+    ],
+    ["a fix", fix, Object.keys(fix), withFix],
+    [
+      "an edit",
+      edit,
+      Object.keys(edit),
+      (changed: object) => withEdits([changed]),
+    ],
+  ] as const)("refuses %s with a missing field", (_n, value, keys, wrap) => {
+    accepted(wrap(value));
+    for (const key of keys) {
+      refused(wrap(without(value, key)));
+    }
+  });
+
+  it("refuses a value that is not an object", () => {
+    for (const value of NOT_OBJECTS) {
+      refused(withDetails(value));
+      refused(withDetails({ ...details, target: value }));
+      refused(withFix(value));
+      refused(withEdits([value]));
+    }
+  });
+
+  it.each([
+    ["name", (text: unknown) => withDetails({ ...details, name: text })],
+    [
+      "youWrote",
+      (text: unknown) => withDetails({ ...details, youWrote: text }),
+    ],
+    [
+      "target text",
+      (text: unknown) =>
+        withDetails({ ...details, target: { ...details.target, text } }),
+    ],
+    ["usedIn", (text: unknown) => withDetails({ ...details, usedIn: text })],
+    ["title", (text: unknown) => withFix({ ...fix, title: text })],
+  ])("takes %s as text of 1,000 characters at most", (name, wrap) => {
+    accepted(wrap("a".repeat(1_000)));
+    refused(wrap("a".repeat(1_001)));
+    for (const text of WRONG_TEXT) {
+      if (name !== "usedIn" || text !== undefined) refused(wrap(text));
+    }
+  });
+
+  it.each(["before", "after"])(
+    "takes %s as text of 20,000 characters at most",
+    (key) => {
+      accepted(withEdit({ [key]: "a".repeat(20_000) }));
+      refused(withEdit({ [key]: "a".repeat(20_001) }));
+      for (const text of WRONG_TEXT) {
+        refused(withEdit({ [key]: text }));
+      }
+    },
+  );
+
+  it("refuses an unknown kind of target or fix", () => {
+    refused(withDetails({ ...details, target: { kind: "other", text: "a" } }));
+    refused(withFix({ ...fix, kind: "replace" }));
+    // Only the editor can say that a fix is outdated.
+    refused(withFix({ kind: "outdated" }));
+    refused(withFix({ ...fix, kind: "outdated" }));
+  });
+
+  it.each(["start", "end"])("refuses a wrong %s of an edit", (side) => {
+    for (const bad of [0, null, {}]) {
+      refused(withEdit({ [side]: bad }));
+    }
+    for (const bad of BAD_COUNTS) {
+      refused(withEdit({ [side]: { line: bad, character: 0 } }));
+      refused(withEdit({ [side]: { line: 0, character: bad } }));
+    }
+  });
+
+  it("takes an edit that adds or removes text, but not one that does nothing", () => {
+    accepted(withEdit({ end: edit.start, before: "" }));
+    accepted(withEdit({ after: "" }));
+    refused(withEdit({ after: edit.before }));
+    refused(withEdit({ before: "", after: "" }));
+  });
+
+  it("refuses an edit that ends before it starts", () => {
+    refused(withEdit({ start: place(0, 5), end: place(0, 4) }));
+    refused(withEdit({ start: place(2, 0), end: place(1, 9) }));
+  });
+
+  it("takes edits that touch, in page order", () => {
+    const at = (from: number, to: number, line = 0) => ({
+      ...edit,
+      start: place(line, from),
+      end: place(line, to),
+    });
+    accepted(withEdits([at(0, 5), at(5, 9), at(0, 1, 1)]));
+    refused(withEdits([at(0, 5), at(4, 9)]));
+    refused(withEdits([at(5, 9), at(0, 5)]));
+    refused(withEdits([at(0, 1, 1), at(0, 5)]));
+  });
+
+  it("takes from 1 to 5,000 edits, with no gap", () => {
+    const many = (length: number) =>
+      Array.from({ length }, (_, line) => ({
+        ...edit,
+        start: place(line, 0),
+        end: place(line, 5),
+      }));
+    accepted(withEdits(many(5_000)));
+    refused(withEdits(many(5_001)));
+    refused(withEdits([]));
+    const gap = many(1);
+    gap[2] = { ...edit, start: place(9, 0), end: place(9, 5) };
+    refused(withEdits(gap));
+    for (const edits of [undefined, null, 1, "text", {}]) {
+      refused(withEdits(edits));
+    }
   });
 });

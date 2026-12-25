@@ -49,7 +49,8 @@ afterEach(async () => {
   control.openError = undefined;
   // A check waits for the counting before it, so nothing writes during cleanup.
   for (const { checker, folder } of checkers.splice(0)) {
-    await checker.check({ folder, file: join(folder, "gone.md"), text: "" });
+    const file = join(folder, "gone.md");
+    await checker.check({ folder, file, text: "", count: true });
   }
   for (const repo of repos.splice(0)) repo.cleanup();
 });
@@ -80,7 +81,7 @@ function check(
     { settled: () => Promise.resolve() },
   );
   checkers.push({ checker, folder: repo.dir });
-  return checker.check({ folder: repo.dir, file, text });
+  return checker.check({ folder: repo.dir, file, text, count: true });
 }
 
 const notChecked = (reason: object): object => ({
@@ -224,13 +225,15 @@ describe("the answer", SLOW, () => {
     });
   });
 
-  it("holds only levels and places for a flagged page", async () => {
+  it("holds only the flagged words of a page, not the rest of it", async () => {
     const repo = await repoWith();
     const text = `# ${SECRET}\n\nOpen the gizmo ${SECRET}.\n`;
     const outcome = await check(repo, join(repo.dir, "docs", "a.md"), text);
     const answer = JSON.stringify(outcome);
     expect(answer).toContain('"level":"strong"');
-    for (const word of [SECRET, "gizmo", "widget", "docs"]) {
+    // The flagged word and its fix are shown to the writer; nothing else is.
+    expect(answer).toContain('"before":"gizmo","after":"widget"');
+    for (const word of [SECRET, "Open", "First page"]) {
       expect(answer).not.toContain(word);
     }
   });
@@ -264,6 +267,7 @@ describe("the repo", SLOW, () => {
       folder: repo.dir,
       file: join(repo.dir, "gone.md"),
       text: "",
+      count: true,
     });
     expect(existsSync(join(repo.dir, ".git", "tulis", "stats.json"))).toBe(
       true,

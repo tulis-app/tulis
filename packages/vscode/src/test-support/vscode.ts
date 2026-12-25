@@ -125,6 +125,102 @@ export class Range {
   }
 }
 
+/** A selection from the anchor to the cursor, which may run backwards. */
+export class Selection extends Range {
+  readonly anchor: Position;
+  readonly active: Position;
+
+  constructor(
+    anchorLine: number,
+    anchorCharacter: number,
+    activeLine: number,
+    activeCharacter: number,
+  ) {
+    const backwards =
+      activeLine < anchorLine ||
+      (activeLine === anchorLine && activeCharacter < anchorCharacter);
+    if (backwards) {
+      super(activeLine, activeCharacter, anchorLine, anchorCharacter);
+    } else {
+      super(anchorLine, anchorCharacter, activeLine, activeCharacter);
+    }
+    this.anchor = new Position(anchorLine, anchorCharacter);
+    this.active = new Position(activeLine, activeCharacter);
+  }
+}
+
+export const EndOfLine = {
+  LF: 1,
+  CRLF: 2,
+} satisfies Record<keyof typeof vscode.EndOfLine, number>;
+
+export const TextEditorRevealType = {
+  Default: 0,
+  InCenter: 1,
+  InCenterIfOutsideViewport: 2,
+  AtTop: 3,
+} satisfies Record<keyof typeof vscode.TextEditorRevealType, number>;
+
+/** Trusts nothing, as a real one does unless told otherwise. */
+export class MarkdownString implements Pick<
+  vscode.MarkdownString,
+  "value" | "isTrusted" | "supportHtml" | "supportThemeIcons"
+> {
+  isTrusted?: boolean;
+  supportHtml = false;
+  supportThemeIcons = false;
+
+  constructor(public value = "") {}
+}
+
+export class Hover {
+  constructor(
+    readonly contents: readonly MarkdownString[],
+    readonly range?: Range,
+  ) {}
+}
+
+export class CodeActionKind implements Pick<vscode.CodeActionKind, "value"> {
+  static readonly Empty = new CodeActionKind("");
+  static readonly QuickFix = new CodeActionKind("quickfix");
+  static readonly Refactor = new CodeActionKind("refactor");
+  static readonly Source = new CodeActionKind("source");
+
+  constructor(readonly value: string) {}
+
+  contains(other: CodeActionKind): boolean {
+    return (
+      this.value === "" ||
+      other.value === this.value ||
+      other.value.startsWith(`${this.value}.`)
+    );
+  }
+}
+
+export interface Replacement {
+  readonly uri: Uri;
+  readonly range: Range;
+  readonly newText: string;
+}
+
+export class WorkspaceEdit {
+  readonly replacements: Replacement[] = [];
+
+  replace(uri: Uri, range: Range, newText: string): void {
+    this.replacements.push({ uri, range, newText });
+  }
+}
+
+export class CodeAction implements Pick<vscode.CodeAction, "title"> {
+  edit: WorkspaceEdit | undefined;
+  command: vscode.Command | undefined;
+
+  constructor(
+    readonly title: string,
+    readonly kind?: CodeActionKind,
+  ) {}
+}
+
 export class ThemeColor {
   constructor(readonly id: string) {}
 }
@@ -171,6 +267,14 @@ export interface FakeEditor {
   /** How many times anything was drawn. */
   draws: number;
   setDecorations(type: FakeDecorationType, ranges: readonly Range[]): void;
+  /** The cursor, at the top of the page to begin with. */
+  selection: Selection;
+  /** Each time a part of the page was scrolled to. */
+  readonly reveals: {
+    readonly range: Range;
+    readonly type: number | undefined;
+  }[];
+  revealRange(range: Range, type?: number): void;
 }
 
 export interface FakeTextChangeEvent {
@@ -180,7 +284,8 @@ export interface FakeTextChangeEvent {
       vscode.TextDocumentContentChangeEvent,
       "rangeOffset" | "rangeLength"
     >)[];
-  readonly reason: vscode.TextDocumentChangeReason | undefined;
+  /** As vscode.TextDocumentChangeReason: 1 for undo, 2 for redo. */
+  readonly reason: number | undefined;
 }
 
 export const decorationTypes: DecorationRecord[] = [];
@@ -195,6 +300,21 @@ const activeListeners = new Set<(editor: FakeEditor | undefined) => void>();
 
 export const channels: ChannelRecord[] = [];
 export const registered: CommandRecord[] = [];
+export interface ProviderRecord {
+  readonly kind: "hover" | "code actions";
+  readonly selector: vscode.DocumentSelector;
+  readonly provider: unknown;
+  readonly metadata: unknown;
+  disposed: boolean;
+}
+
+export const providers: ProviderRecord[] = [];
+let openDocuments: FakeDocument[] = [];
+/** The commands that were run by name, with what each was given. */
+export const executed: {
+  readonly id: string;
+  readonly args: readonly unknown[];
+}[] = [];
 export const statusBarItems: StatusBarRecord[] = [];
 export const errorMessages: ErrorMessageRecord[] = [];
 export const informationMessages: ErrorMessageRecord[] = [];
@@ -286,6 +406,14 @@ export function offsetAt(text: string, place: PagePlace): number {
   return start + place.character;
 }
 
+/** As VS Code reads a place: one past the end of a line or page is at the end. */
+function clampedOffset(text: string, place: PagePlace): number {
+  const start = lineStarts(text)[place.line];
+  const line = text.split(LINE_BREAKS)[place.line];
+  if (start === undefined || line === undefined) return text.length;
+  return start + Math.min(place.character, line.length);
+}
+
 const LANGUAGES: Readonly<Record<string, string>> = {
   ".md": "markdown",
   ".mdx": "mdx",
@@ -302,12 +430,20 @@ export function openPage(
     get version() {
       return versions.get(document) ?? 1;
     },
-    getText: () => texts.get(document) ?? "",
+    getText: (range) => {
+      const whole = texts.get(document) ?? "";
+      if (range === undefined) return whole;
+      return whole.slice(
+        clampedOffset(whole, range.start),
+        clampedOffset(whole, range.end),
+      );
+    },
     get eol() {
       return document.getText().includes("\r\n") ? 2 : 1;
     },
   };
   texts.set(document, text);
+  openDocuments.push(document);
   return document;
 }
 
@@ -324,6 +460,11 @@ export function showPages(...documents: FakeDocument[]): FakeEditor[] {
       setDecorations: (type, ranges) => {
         editor.drawn.set(type, ranges);
         editor.draws += 1;
+      },
+      selection: new Selection(0, 0, 0, 0),
+      reveals: [],
+      revealRange: (range, type) => {
+        editor.reveals.push({ range, type });
       },
     };
     return editor;
@@ -347,6 +488,7 @@ export function focusEditor(editor: FakeEditor | undefined): void {
 export function editPage(
   document: FakeDocument,
   changes: readonly TextChange[],
+  reason?: number,
 ): void {
   const before = document.getText();
   const lineEnding = before.includes("\r\n") ? "\r\n" : "\n";
@@ -380,7 +522,7 @@ export function editPage(
   texts.set(document, after);
   versions.set(document, document.version + 1);
   for (const listener of [...textListeners]) {
-    listener({ document, contentChanges, reason: undefined });
+    listener({ document, contentChanges, reason });
   }
 }
 
@@ -412,6 +554,7 @@ export function changeLineEndings(
 
 /** Says that VS Code closed the page. Its editors are left as they are. */
 export function closePage(document: FakeDocument): void {
+  openDocuments = openDocuments.filter((open) => open !== document);
   for (const listener of [...closeListeners]) listener(document);
 }
 
@@ -429,6 +572,8 @@ export function reset(): void {
   for (const list of [
     channels,
     registered,
+    executed,
+    providers,
     statusBarItems,
     errorMessages,
     informationMessages,
@@ -450,6 +595,7 @@ export function reset(): void {
   extensionListeners.clear();
   decorationTypes.length = 0;
   visibleEditors = [];
+  openDocuments = [];
   editorListeners.clear();
   textListeners.clear();
   closeListeners.clear();
@@ -601,7 +747,14 @@ export const commands = {
     registered.push(record);
     return record.registration;
   },
-} satisfies { registerCommand: RegisterCommand };
+  executeCommand(id: string, ...args: unknown[]) {
+    executed.push({ id, args });
+    return Promise.resolve(undefined);
+  },
+} satisfies {
+  registerCommand: RegisterCommand;
+  executeCommand: (id: string, ...args: unknown[]) => Thenable<unknown>;
+};
 
 export const workspace = {
   get isTrusted() {
@@ -635,6 +788,40 @@ export const workspace = {
   onDidCloseTextDocument(listener: (document: FakeDocument) => void) {
     return listen(closeListeners, listener);
   },
+  get textDocuments(): readonly FakeDocument[] {
+    return openDocuments;
+  },
+};
+
+function addProvider(
+  kind: ProviderRecord["kind"],
+  selector: vscode.DocumentSelector,
+  provider: unknown,
+  metadata?: unknown,
+): Disposable {
+  const record = { kind, selector, provider, metadata, disposed: false };
+  providers.push(record);
+  return {
+    dispose: () => {
+      record.disposed = true;
+    },
+  };
+}
+
+export const languages = {
+  registerHoverProvider(selector, provider) {
+    return addProvider("hover", selector, provider);
+  },
+  registerCodeActionsProvider(selector, provider, metadata) {
+    return addProvider("code actions", selector, provider, metadata);
+  },
+} satisfies {
+  registerHoverProvider: (
+    ...args: Parameters<typeof vscode.languages.registerHoverProvider>
+  ) => Disposable;
+  registerCodeActionsProvider: (
+    ...args: Parameters<typeof vscode.languages.registerCodeActionsProvider>
+  ) => Disposable;
 };
 
 export const extensions = {

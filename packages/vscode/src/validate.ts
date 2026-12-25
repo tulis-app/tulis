@@ -1,5 +1,6 @@
 // What happens when the writer clicks Validate: which page, what is sent to be
-// checked, and what is shown when the answer comes.
+// checked, and what is shown when the answer comes. Also the quiet re-check
+// that follows a fix, and an undo or redo after one.
 import {
   Uri,
   window,
@@ -44,6 +45,12 @@ export type Checked = Promise<readonly PageFlag[] | undefined>;
 export interface Validator {
   /** `argument` is whatever the command was run with. */
   readonly validate: (argument: unknown) => Checked;
+  /**
+   * Checks a page that has a result again, after a fix was applied to it.
+   * Shows no messages, and changes nothing if the page can't be checked. A
+   * failure is only written to the log.
+   */
+  readonly recheckAfterFix: (page: TextDocument) => Checked;
   readonly dispose: () => void;
 }
 
@@ -52,6 +59,8 @@ interface Check {
   /** The page's version when its text was sent. */
   readonly version: number;
   readonly folder: string;
+  /** True for the writer's own Validate, false for a re-check. */
+  readonly counted: boolean;
   /** The page's line endings as of the last event. */
   eol: TextDocument["eol"];
   /** The edits made since, one entry for each event. */
@@ -64,6 +73,9 @@ interface Result {
   readonly lines: Extract<CheckOutcome, { kind: "checked" }>["lines"];
   readonly hadFlags: boolean;
 }
+
+/** How long the writer must pause after an undo or redo before a re-check. */
+const UNDO_PAUSE_MS = 300;
 
 /** Shows a message without waiting for the writer to close it. */
 export function tell(message: string): void {
@@ -110,14 +122,21 @@ function folderOf(page: TextDocument): WorkspaceFolder | string {
 
 export function createValidator(options: ValidatorOptions): Validator {
   const { highlights, log } = options;
-  // Both by page address.
+  // All by page address.
   const checks = new Map<string, Check>();
   const results = new Map<string, Result>();
+  /** Re-checks that wait for a running check. */
+  const queued = new Map<string, Checked>();
+  /** Pages a fix was applied to, where undo and redo start a re-check. */
+  const fixed = new Set<string>();
+  /** Re-checks that wait for the writer to pause. */
+  const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
   function statusFor(page: TextDocument): string | undefined {
     const address = page.uri.toString();
     const check = checks.get(address);
-    if (check !== undefined) {
+    // A re-check is quiet: the count stays while it runs.
+    if (check?.counted === true) {
       return options.learning(check.folder) === undefined
         ? CHECKING_STATUS
         : LEARNING_STATUS;
@@ -130,24 +149,29 @@ export function createValidator(options: ValidatorOptions): Validator {
 
   const status = createPageStatus(statusFor);
 
-  /** Forgets everything about a page that can't be checked. */
-  function drop(page: TextDocument): void {
-    const address = page.uri.toString();
+  function forget(address: string): void {
     checks.delete(address);
     results.delete(address);
+    queued.delete(address);
+    fixed.delete(address);
+    clearTimeout(timers.get(address));
+    timers.delete(address);
+  }
+
+  /** Forgets everything about a page that can't be checked. */
+  function drop(page: TextDocument): void {
+    forget(page.uri.toString());
     highlights.clear(page);
     status.refresh();
   }
 
   function report(
-    folder: string,
     outcome: Exclude<HostCheckOutcome, { kind: "checked" | "stopped" }>,
   ): void {
     if (outcome.kind === "not-checked") {
       tell(notCheckedMessage(outcome.reason));
       return;
     }
-    log.warn(checkFailedLine(folder, outcome.errorName));
     const message = failedMessage(outcome.problem);
     if (outcome.problem === "other") {
       offerLog(message, log).catch(() => undefined);
@@ -177,10 +201,15 @@ export function createValidator(options: ValidatorOptions): Validator {
       status.refresh();
       return flags;
     }
+    // A failed re-check is quiet for the writer, but the log still says so.
+    if (outcome?.kind === "failed") {
+      log.warn(checkFailedLine(folderName, outcome.errorName));
+    }
+    if (!check.counted) return undefined;
     drop(page);
     // Stopping has its own message, shown when it happened.
     if (outcome !== undefined && outcome.kind !== "stopped") {
-      report(folderName, outcome);
+      report(outcome);
     }
     return undefined;
   }
@@ -193,19 +222,28 @@ export function createValidator(options: ValidatorOptions): Validator {
     }
   }
 
-  function start(page: TextDocument, folder: WorkspaceFolder): Checked {
+  function start(
+    page: TextDocument,
+    folder: WorkspaceFolder,
+    counted: boolean,
+  ): Checked {
     const address = page.uri.toString();
     const running = checks.get(address);
-    if (running?.version === page.version) return running.done;
+    // A re-check never answers a click: it is left out of the writer's stats.
+    if (running?.counted === true && running.version === page.version) {
+      return running.done;
+    }
     const path = folder.uri.fsPath;
     const request = {
       folder: path,
       file: page.uri.fsPath,
       text: page.getText(),
+      count: counted,
     };
     const check: Check = {
       version: page.version,
       folder: path,
+      counted,
       eol: page.eol,
       edits: [],
       done: ask(request).then((outcome) =>
@@ -219,18 +257,61 @@ export function createValidator(options: ValidatorOptions): Validator {
     return check.done;
   }
 
+  function recheck(page: TextDocument): Checked {
+    const address = page.uri.toString();
+    const waiting = queued.get(address);
+    if (waiting !== undefined) return waiting;
+    if (!results.has(address) || options.isStopped()) {
+      return Promise.resolve(undefined);
+    }
+    const running = checks.get(address);
+    if (running !== undefined) {
+      const next: Checked = running.done.then(() => {
+        // The page was closed or dropped while this one waited.
+        if (queued.get(address) !== next) return undefined;
+        queued.delete(address);
+        return recheck(page);
+      });
+      queued.set(address, next);
+      return next;
+    }
+    const folder = folderOf(page);
+    if (typeof folder === "string") return Promise.resolve(undefined);
+    return start(page, folder, false);
+  }
+
+  /** Starts, or puts off, the re-check that follows an undo or redo. */
+  function recheckAfterPause(page: TextDocument, undone: boolean): void {
+    const address = page.uri.toString();
+    const timer = timers.get(address);
+    if (timer === undefined && !(undone && fixed.has(address))) return;
+    clearTimeout(timer);
+    timers.set(
+      address,
+      setTimeout(() => {
+        timers.delete(address);
+        void recheck(page);
+      }, UNDO_PAUSE_MS),
+    );
+  }
+
   const subscriptions = [
-    workspace.onDidChangeTextDocument(({ document, contentChanges }) => {
-      const check = checks.get(document.uri.toString());
-      if (check === undefined) return;
-      // New line endings replace the whole text, but move no words.
-      const endingsChanged = document.eol !== check.eol;
-      check.eol = document.eol;
-      check.edits.push(textChanges(contentChanges, endingsChanged));
-    }),
+    workspace.onDidChangeTextDocument(
+      ({ document, contentChanges, reason }) => {
+        // Only an undo or a redo has a reason. Saving sends no changes.
+        if (contentChanges.length > 0) {
+          recheckAfterPause(document, reason !== undefined);
+        }
+        const check = checks.get(document.uri.toString());
+        if (check === undefined) return;
+        // New line endings replace the whole text, but move no words.
+        const endingsChanged = document.eol !== check.eol;
+        check.eol = document.eol;
+        check.edits.push(textChanges(contentChanges, endingsChanged));
+      },
+    ),
     workspace.onDidCloseTextDocument((page) => {
-      checks.delete(page.uri.toString());
-      results.delete(page.uri.toString());
+      forget(page.uri.toString());
       status.refresh();
     }),
     highlights.onDidChange(status.refresh),
@@ -255,12 +336,20 @@ export function createValidator(options: ValidatorOptions): Validator {
         options.showStopped();
         return Promise.resolve(undefined);
       }
-      return start(page, folder);
+      return start(page, folder, true);
+    },
+    recheckAfterFix(page) {
+      fixed.add(page.uri.toString());
+      return recheck(page);
     },
     dispose() {
       for (const subscription of subscriptions) subscription.dispose();
+      for (const timer of timers.values()) clearTimeout(timer);
+      timers.clear();
       checks.clear();
       results.clear();
+      queued.clear();
+      fixed.clear();
     },
   };
 }

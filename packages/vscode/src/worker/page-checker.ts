@@ -11,22 +11,21 @@ import {
   shownLevel,
   type PageCheck,
   type PageNotCheckedReason,
-  type PagePosition,
   type VariantGroup,
   type GitRunner,
 } from "@tulis/pena";
+import { createFlagDescriber, toPlace } from "./flag-details.js";
 import type { FolderIndexer } from "./folder-indexer.js";
 import type {
   CheckOutcome,
   CheckRequest,
   NotCheckedReason,
   PageFlag,
-  PagePlace,
   WorkerSetup,
 } from "./messages.js";
 import { failed, failureFor, openFolder } from "./open-folder.js";
 
-type PageToRead = Pick<CheckRequest, "folder" | "file" | "text">;
+type PageToRead = Pick<CheckRequest, "folder" | "file" | "text" | "count">;
 type CheckedPage = Extract<PageCheck, { kind: "checked" }>;
 
 export interface PageChecker {
@@ -62,33 +61,41 @@ function toReason(reason: PageNotCheckedReason): NotCheckedReason {
   }
 }
 
-/** Pena counts lines and columns from 1; the editor counts both from 0. */
-function toPlace({ line, column }: PagePosition): PagePlace {
-  return { line: line - 1, character: column - 1 };
-}
-
 /** The shown flags and rewrites of a page, in page order. */
-function pageFlags(text: string, page: CheckedPage): PageFlag[] {
+export function pageFlags(text: string, page: CheckedPage): PageFlag[] {
   const found = [
-    ...page.outcome.flags.map(({ confidence, observation }) => ({
-      level: shownLevel(confidence),
-      range: observation.range,
+    ...page.outcome.flags.map((flag) => ({
+      subject: flag,
+      level: shownLevel(flag.confidence),
+      range: flag.observation.range,
     })),
-    ...page.rewrites.map(({ confidence, range }) => ({
-      level: shownLevel(confidence),
-      range,
+    ...page.rewrites.map((rewrite) => ({
+      subject: rewrite,
+      level: shownLevel(rewrite.confidence),
+      range: rewrite.range,
     })),
   ];
   const locate = createPageLocator(text);
+  const { docType } = page;
+  const describe = createFlagDescriber({
+    text,
+    docType: docType.from === "none" ? undefined : docType.type,
+    locate,
+  });
   return (
     found
       // An empty range can't be shown.
       .filter(({ range }) => range.end > range.start)
       // The sort is stable, so a flag stays before a rewrite at the same start.
       .sort((a, b) => a.range.start - b.range.start)
-      .map(({ level, range }) => {
+      .map(({ subject, level, range }) => {
         const { start, end } = locate(range);
-        return { level, start: toPlace(start), end: toPlace(end) };
+        return {
+          level,
+          start: toPlace(start),
+          end: toPlace(end),
+          ...describe(subject),
+        };
       })
   );
 }
@@ -114,7 +121,7 @@ async function countCheck(
 /** Never rejects. */
 async function checkOnce(
   setup: WorkerSetup,
-  { folder, file, text }: PageToRead,
+  { folder, file, text, count }: PageToRead,
 ): Promise<Answer> {
   try {
     const opened = await openFolder(setup, folder);
@@ -140,14 +147,14 @@ async function checkOnce(
       return notChecked(toReason(result.reason));
     }
     const { page, changedLines } = result;
-    return {
-      outcome: {
-        kind: "checked",
-        lines: changedLines?.kind === "changed" ? "changed" : "all",
-        flags: pageFlags(text, page),
-      },
-      count: () => countCheck(repo.runner, seeds, page),
+    const outcome: CheckOutcome = {
+      kind: "checked",
+      lines: changedLines?.kind === "changed" ? "changed" : "all",
+      flags: pageFlags(text, page),
     };
+    return count
+      ? { outcome, count: () => countCheck(repo.runner, seeds, page) }
+      : { outcome };
   } catch (error) {
     return { outcome: failureFor(error) };
   }

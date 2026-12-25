@@ -191,6 +191,7 @@ function track(checker: PageChecker): Tracked {
           folder,
           file: join(folder, "not-there.md"),
           text: "",
+          count: true,
         });
       }
     },
@@ -210,7 +211,12 @@ function check(
   path = PAGE,
   checker: PageChecker = newChecker(),
 ): Promise<CheckOutcome> {
-  return checker.check({ folder: repo.dir, file: join(repo.dir, path), text });
+  return checker.check({
+    folder: repo.dir,
+    file: join(repo.dir, path),
+    text,
+    count: true,
+  });
 }
 
 function gate(): { until: Promise<void>; release: () => void } {
@@ -293,6 +299,27 @@ describe("the flags of a page", SLOW, () => {
       level: "strong",
       start: { line: 6, character: 9 },
       end: { line: 6, character: 14 },
+      details: {
+        name: "Wording: Team widget",
+        youWrote: '"gizmo"',
+        target: {
+          kind: "house-style",
+          text: '"widget", chosen by your team',
+        },
+        usedIn: undefined,
+      },
+      fix: {
+        kind: "edits",
+        title: 'Tulis: change to "widget"',
+        edits: [
+          {
+            start: { line: 6, character: 9 },
+            end: { line: 6, character: 14 },
+            before: "gizmo",
+            after: "widget",
+          },
+        ],
+      },
     });
     // The extension's own check accepts the answer.
     expect(parseReply({ kind: "check-reply", id: 1, outcome })).toBeDefined();
@@ -498,6 +525,7 @@ describe("a folder that can't be checked", SLOW, () => {
         folder: plain,
         file: join(plain, "a.md"),
         text: "x",
+        count: true,
       }),
     ).toStrictEqual(failed("not-a-repo"));
   });
@@ -619,6 +647,7 @@ describe("the local stats", SLOW, () => {
       folder: repo.dir,
       file: join(repo.dir, "gone.md"),
       text: "x",
+      count: true,
     });
     await check(repo, "---\nlang: de\n---\n", PAGE, checker);
     await checkers[0]?.drain();
@@ -661,6 +690,27 @@ describe("the local stats", SLOW, () => {
     await check(repo, "---\nlang: de\n---\n", PAGE, checker);
     await checkers[0]?.drain();
     expect(() => stats(repo)).toThrow("ENOENT");
+  });
+
+  it("leave out a check that asks not to be counted", async () => {
+    const repo = await ownRepo();
+    const checker = newChecker();
+    const request = {
+      folder: repo.dir,
+      file: join(repo.dir, PAGE),
+      text: DRIFT,
+    };
+    const counted = await checker.check({ ...request, count: true });
+    await checker.drain();
+    const before = readFileSync(statsPath(repo));
+    expect(stats(repo)).toMatchObject({ checkRuns: 1, pagesChecked: 1 });
+    const quiet = await checker.check({ ...request, count: false });
+    expect(quiet).toEqual(counted);
+    await checker.drain();
+    expect(readFileSync(statsPath(repo)).equals(before)).toBe(true);
+    await checker.check({ ...request, count: true });
+    await checker.drain();
+    expect(stats(repo)).toMatchObject({ checkRuns: 2, pagesChecked: 2 });
   });
 
   it("do not delay the answer, and are part of the folder's turn", async () => {
@@ -750,7 +800,8 @@ describe("in the worker thread", SLOW, () => {
       kind: "index-reply",
       outcome: { kind: "indexed", docs: 8 },
     });
-    const reply = await ask({ kind: "check", id: 2, folder, file, text });
+    const check2 = { kind: "check", id: 2, folder, file, text, count: true };
+    const reply = await ask(check2);
     expect(reply).toMatchObject({ kind: "check-reply", id: 2 });
     if (reply?.kind !== "check-reply") {
       throw new Error("not the answer to a check");
@@ -767,6 +818,7 @@ describe("in the worker thread", SLOW, () => {
       folder,
       file: gone,
       text: "",
+      count: true,
     });
     expect(last).toMatchObject({
       kind: "check-reply",
