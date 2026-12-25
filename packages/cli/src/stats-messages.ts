@@ -3,6 +3,7 @@ import {
   toSafeText,
   type CheckStats,
   type LocalStats,
+  plainCheckName,
 } from "@tulis/pena";
 import { formatCount, formatPlural, formatSeconds } from "./format.js";
 import {
@@ -11,7 +12,6 @@ import {
   type Cell,
   type Column,
 } from "./layout.js";
-import { plainCheckName } from "./messages.js";
 import { PLAIN_STYLE, type Style } from "./style.js";
 
 const TEAM_ROW_NAME = "Your own word groups";

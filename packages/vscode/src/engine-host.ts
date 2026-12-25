@@ -34,6 +34,8 @@ export interface PageToCheck {
   readonly folder: string;
   readonly file: string;
   readonly text: string;
+  /** False for a check Tulis started by itself. */
+  readonly count: boolean;
 }
 
 export interface EngineHost {
@@ -189,10 +191,17 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
         });
       });
     },
-    checkPage({ folder, file, text }) {
+    checkPage({ folder, file, text, count }) {
       if (isOff()) return Promise.resolve(STOPPED);
       const id = nextId++;
-      const request: CheckRequest = { kind: "check", id, folder, file, text };
+      const request: CheckRequest = {
+        kind: "check",
+        id,
+        folder,
+        file,
+        text,
+        count,
+      };
       return new Promise((resolve) => {
         ask(request, {
           settle(reply) {

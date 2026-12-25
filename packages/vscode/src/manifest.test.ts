@@ -114,16 +114,26 @@ describe("the manifest", () => {
         category: "Tulis",
         icon: "$(checklist)",
       },
+      { command: "tulis.nextDrift", title: "Next Drift", category: "Tulis" },
+      {
+        command: "tulis.previousDrift",
+        title: "Previous Drift",
+        category: "Tulis",
+      },
     ]);
     activate({ subscriptions: [], extension: { packageJSON: manifest } });
+    // The one that follows a quick fix is left out, so no menu shows it.
     expect(registered.map((command) => command.id).sort()).toEqual(
-      records(contributes["commands"])
-        .map((command) => command["command"])
-        .sort(),
+      [
+        ...records(contributes["commands"]).map(
+          (command) => command["command"],
+        ),
+        "tulis.recheckAfterFix",
+      ].sort(),
     );
   });
 
-  it("offers Validate only for trusted Markdown and MDX pages", () => {
+  it("offers its page commands only for trusted Markdown and MDX pages", () => {
     const schemes =
       "(resourceScheme == file || resourceScheme == untitled) && isWorkspaceTrusted";
     expect(contributes["menus"]).toEqual({
@@ -135,11 +145,13 @@ describe("the manifest", () => {
         },
       ],
       commandPalette: [
-        {
-          command: "tulis.validate",
-          when: `(editorLangId == markdown || editorLangId == mdx) && ${schemes}`,
-        },
-      ],
+        "tulis.validate",
+        "tulis.nextDrift",
+        "tulis.previousDrift",
+      ].map((command) => ({
+        command,
+        when: `(editorLangId == markdown || editorLangId == mdx) && ${schemes}`,
+      })),
     });
   });
 

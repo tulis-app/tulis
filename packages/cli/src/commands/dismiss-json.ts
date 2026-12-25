@@ -1,6 +1,5 @@
 /** The fields `tulis dismiss --format json` prints for a saved dismissal. */
-import { DISMISSALS_TO_HIDE } from "@tulis/pena";
-import { plainCheckName } from "../messages.js";
+import { DISMISSALS_TO_HIDE, plainCheckName } from "@tulis/pena";
 
 /** `total` is the team's dismissals of this check, this one included. */
 export function dismissSavedFields(

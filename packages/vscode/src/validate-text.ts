@@ -18,6 +18,23 @@ export const SAVE_FIRST_MESSAGE = "Not checked: save the page first.";
 export const OPEN_FOLDER_MESSAGE =
   "Not checked: open the folder this page is in first.";
 export const SHOW_LOG = "Show Log";
+export const RUN_VALIDATE_MESSAGE = "Run Validate first.";
+export const NO_FLAGS_MESSAGE = "No flags on this page.";
+
+/** What the hover over a flag says around the flag's own words. */
+export const LEVEL_NAMES = {
+  strong: "Strong",
+  hint: "Hint",
+} satisfies Record<PageFlag["level"], string>;
+
+export const HOVER_LABELS = {
+  youWrote: "You wrote",
+  "house-style": "House style",
+  suggestion: "Suggestion",
+  usedIn: "Used in",
+} satisfies Record<string, string>;
+
+export const NO_AUTOMATIC_FIX = "No automatic fix";
 
 type CheckedLines = Extract<CheckOutcome, { kind: "checked" }>["lines"];
 

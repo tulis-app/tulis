@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { createHighlights, type Highlights } from "./highlights.js";
+import { makeFlag } from "./test-support/flags.js";
 import {
   changeLineEndings,
   closePage,
@@ -39,11 +40,11 @@ function on(
   const text = page.getText();
   const from = text.indexOf(words);
   if (from < 0) throw new Error("No such words.");
-  return {
+  return makeFlag({
     level,
     start: placeAt(text, from),
     end: placeAt(text, from + words.length),
-  };
+  });
 }
 
 /** The words each highlight of one level covers in an editor. */
@@ -164,11 +165,10 @@ describe("a page's result", () => {
 
   it("does not throw for places past the end of the page", () => {
     showPages(page);
-    const past: PageFlag = {
-      level: "strong",
+    const past = makeFlag({
       start: { line: 90, character: 0 },
       end: { line: 90, character: 500 },
-    };
+    });
     expect(() => {
       highlights.set(page, [past]);
     }).not.toThrow();
@@ -283,6 +283,21 @@ describe("while the writer types", () => {
     expect(drawn(editor)).toEqual({ strong: [], hint: ["save your work"] });
     expect(highlights.flags(page)).toEqual([
       on(page, "save your work", "hint"),
+    ]);
+    expect(changed).toHaveLength(1);
+  });
+
+  it("marks a fix outdated, and says so, when text is typed by it", () => {
+    start(TEXT);
+    const flag = on(page, "big button");
+    const { start: from, end: to } = flag;
+    const edit = { start: from, end: to, before: "big button", after: "key" };
+    highlights.set(page, [
+      { ...flag, fix: { kind: "edits", title: "Fix", edits: [edit] } },
+    ]);
+    editPage(page, [{ range: { start: to, end: to }, text: " now" }]);
+    expect(highlights.flags(page)).toEqual([
+      { ...flag, fix: { kind: "outdated" } },
     ]);
     expect(changed).toHaveLength(1);
   });

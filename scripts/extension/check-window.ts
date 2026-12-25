@@ -5,7 +5,17 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { Worker } from "node:worker_threads";
 import * as vscode from "vscode";
 import {
+  APPLIED,
   DRIFT_TEXT,
+  FIX_FLAGS,
+  FIX_TEXT,
+  judgeActions,
+  judgeFix,
+  judgeHovers,
+  judgeMoves,
+  judgeQuiet,
+  MOVES,
+  tulisHover,
   judgeClean,
   judgeDrift,
   judgeGivenPage,
@@ -15,6 +25,7 @@ import {
   learnedLine,
   parseFlags,
   PAUSED_LINE,
+  type Place,
   START_LIMIT_MS,
   type Judgement,
   type Row,
@@ -174,14 +185,19 @@ async function engineIndexes(): Promise<Judgement> {
 // Not one of the committed sample pages.
 const DRIFT_PAGE = "docs/new-page.md";
 
-function showPage(
+async function showPage(
   document: vscode.TextDocument,
   viewColumn: vscode.ViewColumn,
-): Thenable<vscode.TextEditor> {
-  return vscode.window.showTextDocument(document, {
+): Promise<vscode.TextEditor> {
+  const editor = await vscode.window.showTextDocument(document, {
     viewColumn,
     preview: false,
   });
+  // VS Code can answer before it tells extensions which page is active now.
+  for (let waited = 0; !isActive(document) && waited < 5000; waited += 50) {
+    await sleep(50);
+  }
+  return editor;
 }
 
 function openDriftPage(): Thenable<vscode.TextDocument> {
@@ -256,12 +272,21 @@ async function leavesOtherPagesAlone(): Promise<Judgement> {
   return judgeClean({ pageWasActive, validation: await validate(document) });
 }
 
-/** A page left unsaved could keep the window from closing. */
+/**
+ * A page left unsaved could keep the window from closing. The other pages are
+ * closed too: VS Code makes one of them active a moment later, which could
+ * take that place from a page opened in the meantime.
+ */
 async function discardDriftPage(): Promise<void> {
   await showPage(await openDriftPage(), vscode.ViewColumn.One);
   await vscode.commands.executeCommand(
     "workbench.action.revertAndCloseActiveEditor",
   );
+  await vscode.commands.executeCommand("workbench.action.closeAllEditors");
+  const isOpen = (): boolean => vscode.window.visibleTextEditors.length > 0;
+  for (let waited = 0; isOpen() && waited < 5000; waited += 50) {
+    await sleep(50);
+  }
 }
 
 async function validateDoesNothing(): Promise<Judgement> {
@@ -283,6 +308,180 @@ async function validateDoesNothing(): Promise<Judgement> {
     hasIndexFolder: existsSync(join(CHECK_SETTINGS.folder, ".git", "tulis")),
     log,
   });
+}
+
+// A page of its own, so the fix and undo start from a known one.
+const FIX_PAGE = "docs/fix-page.md";
+
+function openFixPage(): Thenable<vscode.TextDocument> {
+  return vscode.workspace.openTextDocument(
+    join(CHECK_SETTINGS.folder, FIX_PAGE),
+  );
+}
+
+/** Every hover at a place, from all extensions, as Markdown. */
+async function hoversAt(
+  document: vscode.TextDocument,
+  { line, character }: Place,
+): Promise<string[]> {
+  const hovers = await vscode.commands.executeCommand<vscode.Hover[]>(
+    "vscode.executeHoverProvider",
+    document.uri,
+    new vscode.Position(line, character),
+  );
+  return hovers.flatMap(({ contents }) =>
+    contents.map((part) => {
+      if (typeof part === "string") return part;
+      return part instanceof vscode.MarkdownString ? part.value : "";
+    }),
+  );
+}
+
+async function isFlagged(
+  document: vscode.TextDocument,
+  place: Place,
+): Promise<boolean> {
+  const hovers = await hoversAt(document, place);
+  return hovers.some((markdown) => tulisHover(markdown) !== undefined);
+}
+
+function actionsAt(
+  document: vscode.TextDocument,
+  range: vscode.Range,
+): Thenable<(vscode.CodeAction | vscode.Command)[]> {
+  return vscode.commands.executeCommand<(vscode.CodeAction | vscode.Command)[]>(
+    "vscode.executeCodeActionProvider",
+    document.uri,
+    range,
+  );
+}
+
+async function titlesAt(
+  document: vscode.TextDocument,
+  range: vscode.Range,
+): Promise<string[]> {
+  const actions = await actionsAt(document, range);
+  return actions.map(({ title }) => title);
+}
+
+function at({ line, character }: Place): vscode.Range {
+  return new vscode.Range(line, character, line, character);
+}
+
+function wholePage(document: vscode.TextDocument): vscode.Range {
+  return new vscode.Range(0, 0, document.lineCount, 0);
+}
+
+/** Types the page and runs Validate on it. */
+async function typeFixPage(): Promise<vscode.TextEditor> {
+  writeFileSync(join(CHECK_SETTINGS.folder, FIX_PAGE), "");
+  await closePanel();
+  const document = await openFixPage();
+  const editor = await showPage(document, vscode.ViewColumn.One);
+  await editor.edit((edit) => {
+    edit.insert(new vscode.Position(0, 0), FIX_TEXT);
+  });
+  await validate(document);
+  return editor;
+}
+
+/** Asks for the hover over each flag of a page that was just checked. */
+async function saysWhatEachFlagIs(): Promise<Judgement> {
+  const { document } = await typeFixPage();
+  const hovers: string[][] = [];
+  for (const { inside } of FIX_FLAGS) {
+    hovers.push(await hoversAt(document, inside));
+  }
+  return judgeHovers(hovers);
+}
+
+async function offersQuickFixes(): Promise<Judgement> {
+  const document = await openFixPage();
+  const onFlags: string[][] = [];
+  for (const { inside } of FIX_FLAGS) {
+    onFlags.push(await titlesAt(document, at(inside)));
+  }
+  const onPage = await titlesAt(document, wholePage(document));
+  return judgeActions({ onFlags, onPage });
+}
+
+async function movesBetweenFlags(): Promise<Judgement> {
+  await closePanel();
+  const editor = await showPage(await openFixPage(), vscode.ViewColumn.One);
+  editor.selection = new vscode.Selection(0, 0, 0, 0);
+  const places: Place[] = [];
+  for (const [direction] of MOVES) {
+    await vscode.commands.executeCommand(`tulis.${direction}Drift`);
+    places.push(editor.selection.active);
+  }
+  return judgeMoves(places);
+}
+
+async function fixesAndUndoes(): Promise<Judgement> {
+  await closePanel();
+  const document = await openFixPage();
+  await showPage(document, vscode.ViewColumn.One);
+  const place = FIX_FLAGS[APPLIED.flag]?.inside;
+  if (place === undefined) return { ok: false, detail: "No flag to fix." };
+  const actions = await actionsAt(document, at(place));
+  const action = actions.find(
+    (found): found is vscode.CodeAction =>
+      found instanceof vscode.CodeAction &&
+      found.title === FIX_FLAGS[APPLIED.flag]?.fix,
+  );
+  if (action?.edit === undefined || action.command === undefined) {
+    return { ok: false, detail: "The fix was not offered." };
+  }
+  await vscode.workspace.applyEdit(action.edit);
+  const args: unknown[] = action.command.arguments ?? [];
+  const result: unknown = await vscode.commands.executeCommand(
+    action.command.command,
+    ...args,
+  );
+  const fixed = document.getText();
+  const flaggedAfterFix = await isFlagged(document, place);
+  await vscode.commands.executeCommand("undo");
+  const undone = document.getText();
+  // The check after an undo waits for a pause, so it takes a moment.
+  let flaggedAfterUndo = await isFlagged(document, place);
+  for (let waited = 0; !flaggedAfterUndo && waited < 20_000; waited += 200) {
+    await sleep(200);
+    flaggedAfterUndo = await isFlagged(document, place);
+  }
+  const rechecked = parseFlags(result)?.length;
+  return judgeFix({
+    fixed,
+    undone,
+    flaggedAfterFix,
+    flaggedAfterUndo,
+    rechecked,
+  });
+}
+
+async function discardFixPage(): Promise<void> {
+  await showPage(await openFixPage(), vscode.ViewColumn.One);
+  await vscode.commands.executeCommand(
+    "workbench.action.revertAndCloseActiveEditor",
+  );
+}
+
+async function quietBeforeTrust(): Promise<Judgement> {
+  // On text with flags to show, so that a check that did run would show them.
+  const editor = await typeFixPage();
+  const { document } = editor;
+  const pageWasActive = isActive(document);
+  const hovers: string[] = [];
+  for (const { inside } of FIX_FLAGS) {
+    hovers.push(...(await hoversAt(document, inside)));
+  }
+  const titles = await titlesAt(document, wholePage(document));
+  editor.selection = new vscode.Selection(2, 0, 2, 0);
+  await vscode.commands.executeCommand("tulis.nextDrift");
+  await vscode.commands.executeCommand("tulis.previousDrift");
+  const cursorMoved = !editor.selection.active.isEqual(
+    new vscode.Position(2, 0),
+  );
+  return judgeQuiet({ pageWasActive, hovers, titles, cursorMoved });
 }
 
 export async function run(): Promise<void> {
@@ -331,6 +530,12 @@ export async function run(): Promise<void> {
       20_000,
       validateDoesNothing,
     );
+    await check(
+      "No hover, fix or moves before trust",
+      20_000,
+      quietBeforeTrust,
+    );
+    await discardFixPage().catch(() => undefined);
   } else {
     // More than the wait inside, so its own answer is the one reported.
     await check("Learns from the sample pages", 65_000, learnsFromPages);
@@ -347,6 +552,20 @@ export async function run(): Promise<void> {
     );
     // It was never made when the first of these rows failed early.
     await discardDriftPage().catch(() => undefined);
+    await check("Hover says what each flag is", 60_000, saysWhatEachFlagIs);
+    // These read the page as checked, so the row that changes it comes last.
+    await check(
+      "Quick fixes are offered where there is a fix",
+      30_000,
+      offersQuickFixes,
+    );
+    await check(
+      "Next and previous move between flags",
+      30_000,
+      movesBetweenFlags,
+    );
+    await check("A fix is checked again, and undone", 60_000, fixesAndUndoes);
+    await discardFixPage().catch(() => undefined);
     // Writes the engine's index into the repo, so never in an untrusted one.
     await check("Engine indexes the sample pages", 60_000, engineIndexes);
   }

@@ -555,9 +555,23 @@ export type {
 } from "./fix/fix-model.js";
 export { planPageFixes } from "./fix/plan-page-fixes.js";
 export { flagFixEdits } from "./fix/flag-fixes.js";
+export { planFlagFix } from "./fix/plan-flag-fix.js";
 export { applyFixEdits } from "./fix/apply-fix-edits.js";
 export { fixDiffHunks } from "./fix/fix-diff.js";
 export { createPageLocator } from "./checker/page-locator.js";
+export {
+  ALL_DOC_TYPES_NOTE,
+  TEAM_CHOICE_NOTE,
+  checkDocsMessage,
+  checkSentenceText,
+  checkUsedInMessage,
+  describeFlag,
+  plainCheckName,
+  safeValueText,
+  usesAllDocTypes,
+} from "./checker/flag-text.js";
+export type { FlagText } from "./checker/flag-text.js";
+export { formatCount, formatPlural } from "./report/format-count.js";
 export type {
   PageFilePlace,
   PageFileRead,

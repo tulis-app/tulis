@@ -1,6 +1,6 @@
-// Keeps highlights on their words while the writer types. Nothing from
-// VS Code is imported, so these are plain functions over lines and characters.
-import type { PageFlag, PagePlace } from "./worker/messages.js";
+// Keeps highlights on their words, and fixes on their places, while the writer
+// types. Nothing from VS Code is imported, so these are plain functions over lines and characters.
+import type { FlagFix, PageFlag, PagePlace } from "./worker/messages.js";
 
 export interface TextChange {
   readonly range: { readonly start: PagePlace; readonly end: PagePlace };
@@ -17,6 +17,8 @@ interface PlacedChange {
 
 const LINE_BREAK = /\r\n|\r|\n/;
 const WHITE_SPACE = /\s/;
+const STARTS_WITH_BREAK = /^[\r\n]/;
+const ENDS_WITH_BREAK = /[\r\n]$/;
 
 function compare(first: PagePlace, second: PagePlace): number {
   return first.line - second.line || first.character - second.character;
@@ -129,6 +131,56 @@ function isTouched(flag: PageFlag, changes: readonly PlacedChange[]): boolean {
   return false;
 }
 
+/**
+ * True when a change overlaps the text from `from` to `to`, or touches either
+ * end of it. A line break between new text and that end keeps them apart.
+ */
+function breaksFix(
+  changes: readonly PlacedChange[],
+  from: PagePlace,
+  to: PagePlace,
+): boolean {
+  let index = countBefore(changes, (change) => compare(change.end, from) < 0);
+  for (; index < changes.length; index += 1) {
+    const change = changes[index];
+    if (change === undefined || compare(change.start, to) > 0) break;
+    const apart =
+      compare(change.start, to) === 0
+        ? STARTS_WITH_BREAK.test(change.text)
+        : compare(change.end, from) === 0 && ENDS_WITH_BREAK.test(change.text);
+    if (!apart) return true;
+  }
+  return false;
+}
+
+/** The flag's fix after an edit: moved with its text, or outdated. */
+function moveFix(
+  { start, end, fix }: PageFlag,
+  changes: readonly PlacedChange[],
+): FlagFix {
+  if (fix.kind !== "edits") return fix;
+  const first = fix.edits[0]?.start ?? start;
+  const last = fix.edits.at(-1)?.end ?? end;
+  const from = compare(first, start) < 0 ? first : start;
+  const to = compare(last, end) > 0 ? last : end;
+  if (breaksFix(changes, from, to)) return { kind: "outdated" };
+  // Nothing changed in between, so one change pushes every place in it.
+  const pushing =
+    changes[
+      countBefore(changes, (change) => compare(change.end, from) <= 0) - 1
+    ];
+  const edits = fix.edits.map((edit) => {
+    const newStart = shift(edit.start, pushing);
+    const newEnd = shift(edit.end, pushing);
+    return compare(newStart, edit.start) === 0 &&
+      compare(newEnd, edit.end) === 0
+      ? edit
+      : { ...edit, start: newStart, end: newEnd };
+  });
+  const same = edits.every((edit, index) => edit === fix.edits[index]);
+  return same ? fix : { ...fix, edits };
+}
+
 /** The flags after an edit: moved with their text, without the ones the edit touched. */
 export function moveFlags(
   flags: readonly PageFlag[],
@@ -154,11 +206,16 @@ export function moveFlags(
     );
     const start = shift(flag.start, placed[pushingStart - 1]);
     const end = shift(flag.end, placed[pushingEnd - 1]);
-    if (compare(start, flag.start) === 0 && compare(end, flag.end) === 0) {
+    const fix = moveFix(flag, placed);
+    if (
+      compare(start, flag.start) === 0 &&
+      compare(end, flag.end) === 0 &&
+      fix === flag.fix
+    ) {
       kept.push(flag);
     } else {
       changed = true;
-      kept.push({ level: flag.level, start, end });
+      kept.push({ ...flag, start, end, fix });
     }
   }
   return changed ? kept : flags;

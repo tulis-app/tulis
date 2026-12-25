@@ -7,9 +7,9 @@ import {
   createPageLocator,
   type FixItem,
   type PageFixPlan,
+  plainCheckName,
 } from "@tulis/pena";
 import { shortRef } from "../format.js";
-import { plainCheckName } from "../messages.js";
 import { jsonLinesChecked, jsonNotChecked, jsonRange } from "./check-output.js";
 import type { CheckScopeOption } from "./check-result.js";
 import type { PageCheckRun, RunBase } from "./page-check-run.js";

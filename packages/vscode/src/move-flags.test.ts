@@ -1,7 +1,13 @@
 import { expectLinearTime } from "@tulis/testkit";
 import { describe, expect, it } from "vitest";
 import { moveFlags, textChanges, type TextChange } from "./move-flags.js";
-import type { PageFlag, PagePlace } from "./worker/messages.js";
+import { makeFlag } from "./test-support/flags.js";
+import type {
+  FlagFix,
+  PageEdit,
+  PageFlag,
+  PagePlace,
+} from "./worker/messages.js";
 
 type Span = readonly [
   startLine: number,
@@ -21,7 +27,7 @@ function range([line, character, endLine, endCharacter]: Span): {
 }
 
 function flag(span: Span, level: PageFlag["level"] = "strong"): PageFlag {
-  return { level, ...range(span) };
+  return makeFlag({ level, ...range(span) });
 }
 
 function edit(span: Span, text: string): TextChange {
@@ -211,6 +217,142 @@ describe("moveFlags", () => {
   });
 });
 
+function pageEdit(span: Span, after = "x"): PageEdit {
+  return { ...range(span), before: "", after };
+}
+
+function edits(...spans: readonly Span[]): FlagFix {
+  return {
+    kind: "edits",
+    title: "Fix",
+    edits: spans.map((span) => pageEdit(span)),
+  };
+}
+
+type FixRow = readonly [string, TextChange, "same" | "outdated" | number[]];
+
+describe("moveFlags and the fix", () => {
+  // The flag ends at character 12; a full stop goes in at character 15.
+  const flagged = makeFlag({
+    ...range(ONE),
+    fix: edits([1, 4, 1, 7], [1, 15, 1, 15]),
+  });
+
+  // The numbers are how far the fix moves: lines, then characters.
+  const rows: readonly FixRow[] = [
+    ["a letter between the edits", on(13, 13, "a"), "outdated"],
+    ["a removal between the edits", on(13, 14, ""), "outdated"],
+    ["a word at the flag's end", on(12, 12, " more"), "outdated"],
+    ["a change over the far end", on(14, 16, "a"), "outdated"],
+    ["a letter at the far end", on(15, 15, "a"), "outdated"],
+    ["a space at the far end", on(15, 15, " "), "outdated"],
+    ["a word at the far end", on(15, 15, " more"), "outdated"],
+    ["a removal at the far end", on(15, 16, ""), "outdated"],
+    ["a line break after text", on(15, 15, "a\n"), "outdated"],
+    ["a line break at the far end", on(15, 15, "\n"), "same"],
+    ["a \\r\\n at the far end", on(15, 15, "\r\n"), "same"],
+    ["a \\r at the far end", on(15, 15, "\r"), "same"],
+    ["a new indented line there", on(15, 15, "\n  more"), "same"],
+    ["a space at the start", on(4, 4, " "), "outdated"],
+    ["a word at the start", on(4, 4, "an "), "outdated"],
+    ["a removal up to the start", on(2, 4, ""), "outdated"],
+    ["a line break before text", on(4, 4, "\na "), "outdated"],
+    ["a line break at the start", on(4, 4, "\n"), [1, -4]],
+    ["a \\r\\n at the start", on(4, 4, "a\r\n"), [1, -4]],
+    ["a word before, apart", on(0, 0, "ab "), [0, 3]],
+    ["a removal before, apart", on(1, 3, ""), [0, -2]],
+    ["a line added above", edit([0, 0, 0, 0], "new\n"), [1, 0]],
+    ["text later on the line", on(16, 16, " more"), "same"],
+    ["a removal later on the line", on(16, 20, ""), "same"],
+    ["lines added below", edit([2, 0, 2, 0], "a\n"), "same"],
+  ];
+
+  it.each(rows)("handles %s", (_name, change, expected) => {
+    const flags = [flagged];
+    const result = moveFlags(flags, [change]);
+    if (expected === "same") {
+      expect(result).toBe(flags);
+    } else if (expected === "outdated") {
+      expect(result.map(({ fix }) => fix)).toEqual([{ kind: "outdated" }]);
+    } else {
+      const [lines = 0, characters = 0] = expected;
+      const line = 1 + lines;
+      expect(result.map(({ fix }) => fix)).toEqual([
+        edits(
+          [line, 4 + characters, line, 7 + characters],
+          [line, 15 + characters, line, 15 + characters],
+        ),
+      ]);
+    }
+  });
+
+  it("keeps everything about a flag but its places", () => {
+    const [moved] = moveFlags([flagged], [on(0, 0, "a ")]);
+    expect(moved?.details).toBe(flagged.details);
+    expect(moved?.fix).toEqual({
+      kind: "edits",
+      title: "Fix",
+      edits: [pageEdit([1, 6, 1, 9]), pageEdit([1, 17, 1, 17])],
+    });
+  });
+
+  it("counts an edit that starts before the flag", () => {
+    const early = makeFlag({ ...range(ONE), fix: edits([1, 2, 1, 3]) });
+    const [touched] = moveFlags([early], [on(2, 2, "a")]);
+    expect(touched).toEqual({
+      ...flag([1, 5, 1, 13]),
+      fix: { kind: "outdated" },
+    });
+    const [apart] = moveFlags([early], [on(0, 0, "a")]);
+    expect(apart?.fix).toEqual(edits([1, 3, 1, 4]));
+  });
+
+  it("counts a letter typed inside an edit past the flag", () => {
+    const late = makeFlag({ ...range(ONE), fix: edits([1, 14, 1, 17]) });
+    const [result] = moveFlags([late], [on(15, 15, "a")]);
+    expect(result).toEqual({ ...late, fix: { kind: "outdated" } });
+  });
+
+  it("moves a fix on an earlier line than its flag", () => {
+    const early = makeFlag({ ...range(ONE), fix: edits([0, 6, 0, 8]) });
+    const flags = [early];
+    const result = moveFlags(flags, [edit([0, 0, 0, 0], "ab")]);
+    expect(result).toEqual([{ ...early, fix: edits([0, 8, 0, 10]) }]);
+  });
+
+  it.each([
+    ["all apart", [on(0, 0, "a "), on(15, 15, "\n"), on(20, 20, "b")], false],
+    ["one inside", [on(0, 0, "a "), on(13, 13, "b")], true],
+    [
+      "a letter and a break at the end",
+      [on(15, 15, "\n"), on(15, 15, "a")],
+      true,
+    ],
+  ])("takes several changes in one event, %s", (_name, changes, outdated) => {
+    const [result] = moveFlags([flagged], changes);
+    expect(result?.fix.kind).toBe(outdated ? "outdated" : "edits");
+  });
+
+  it("is not changed by new line endings", () => {
+    const flags = [flagged];
+    const whole = edit([0, 0, 2, 0], "a\r\n");
+    const changes = textChanges([edit([0, 0, 1, 0], "\r\n")], true);
+    expect(moveFlags(flags, changes)).toBe(flags);
+    expect(moveFlags(flags, textChanges([whole], false))).not.toBe(flags);
+  });
+
+  it.each<FlagFix>([{ kind: "none" }, { kind: "outdated" }])(
+    "leaves a fix that is $kind as it is",
+    (fix) => {
+      const plain = makeFlag({ ...range(ONE), fix });
+      const [result] = moveFlags([plain], [on(12, 12, " more")]);
+      expect(result).toBe(plain);
+      const [moved] = moveFlags([plain], [on(0, 0, "a ")]);
+      expect(moved?.fix).toBe(fix);
+    },
+  );
+});
+
 describe("textChanges", () => {
   // A page of two lines, the second five characters long, replaced as a whole.
   const whole = edit([0, 0, 1, 5], "first\r\nagain");
@@ -297,10 +439,43 @@ function touched(cut: Cut, from: number, to: number): boolean {
   );
 }
 
+/** An edit of a fix, as offsets in the page. */
+type Spot = readonly [from: number, to: number];
+
+/** Edits in page order between two offsets; at least one. */
+function spots(
+  low: number,
+  high: number,
+  next: (limit: number) => number,
+): Spot[] {
+  const found: Spot[] = [];
+  let at = low + next(high - low);
+  do {
+    const to = Math.min(high, at + next(3));
+    found.push([at, to]);
+    at = to + 1 + next(8);
+  } while (at <= high);
+  return found;
+}
+
+/** True when a change leaves a fix over this stretch unsafe to apply. */
+function spoils(cut: Cut, from: number, to: number): boolean {
+  if (cut.to < from || cut.from > to) return false;
+  if (cut.from === to) return !/^[\r\n]/.test(cut.text);
+  if (cut.to === from) return !/[\r\n]$/.test(cut.text);
+  return true;
+}
+
 describe("moveFlags on random edits", () => {
   it("agrees with following each character", () => {
     const next = numbers(7);
-    const seen = { dropped: 0, moved: 0, unchanged: 0 };
+    const seen = {
+      dropped: 0,
+      moved: 0,
+      unchanged: 0,
+      outdated: 0,
+      carried: 0,
+    };
     for (let round = 0; round < 3000; round += 1) {
       let tag = 0;
       const tagged = (value: string): Tagged => ({ tag: tag++, value });
@@ -315,11 +490,32 @@ describe("moveFlags on random edits", () => {
         const to = from + 1 + next(Math.min(10, page.length - from));
         return { from, to };
       });
-      const flags: PageFlag[] = marks.map(({ from, to }) => ({
-        level: "strong",
-        start: place(from),
-        end: place(to),
-      }));
+      const fixes = marks.map(({ from, to }) =>
+        spots(Math.max(0, from - 4), Math.min(page.length, to + 4), next),
+      );
+      const fixOf = (
+        cut: readonly Spot[],
+        placeOf: (offset: number) => PagePlace | undefined,
+      ): FlagFix => ({
+        kind: "edits",
+        title: "Fix",
+        edits: cut.map(([from, to]): PageEdit => {
+          const before = page.slice(from, to).map(({ value }) => value);
+          return {
+            start: placeOf(from) ?? { line: -1, character: -1 },
+            end: placeOf(to) ?? { line: -1, character: -1 },
+            before: before.join(""),
+            after: "z",
+          };
+        }),
+      });
+      const flags = marks.map(({ from, to }, index) =>
+        makeFlag({
+          start: place(from),
+          end: place(to),
+          fix: fixOf(fixes[index] ?? [], place),
+        }),
+      );
       const made = cuts(page.length, next);
 
       const after = [...page];
@@ -329,16 +525,28 @@ describe("moveFlags on random edits", () => {
       }
       const newPlaces = placesOf(after);
       const indexOf = new Map(after.map((item, index) => [item.tag, index]));
-      const expected = marks.flatMap(({ from, to }) => {
+      const expected = marks.flatMap(({ from, to }, index) => {
         if (made.some((cut) => touched(cut, from, to))) return [];
         const start = indexOf.get(from) ?? -1;
         const last = indexOf.get(to - 1) ?? -1;
+        const cut = fixes[index] ?? [];
+        // The stretch the fix depends on: its edits and the flag.
+        const first = Math.min(from, ...cut.map(([at]) => at));
+        const end = Math.max(to, ...cut.map(([, at]) => at));
+        const outdated = made.some((change) => spoils(change, first, end));
+        const moved = (indexOf.get(first) ?? -1) - first;
+        const fix: FlagFix = outdated
+          ? { kind: "outdated" }
+          : fixOf(cut, (offset) => newPlaces[offset + moved]);
+        if (outdated) seen.outdated += 1;
+        else if (moved !== 0) seen.carried += 1;
+        const nowhere = { line: -1, character: -1 };
         return [
-          {
-            level: "strong",
-            start: newPlaces[start],
-            end: newPlaces[last + 1],
-          },
+          makeFlag({
+            start: newPlaces[start] ?? nowhere,
+            end: newPlaces[last + 1] ?? nowhere,
+            fix,
+          }),
         ];
       });
 
@@ -361,6 +569,8 @@ describe("moveFlags on random edits", () => {
     expect(seen.dropped).toBeGreaterThan(1000);
     expect(seen.moved).toBeGreaterThan(1000);
     expect(seen.unchanged).toBeGreaterThan(20);
+    expect(seen.outdated).toBeGreaterThan(1000);
+    expect(seen.carried).toBeGreaterThan(500);
   });
 });
 
@@ -372,7 +582,12 @@ describe("moveFlags speed", () => {
       expectLinearTime({
         prepare: (size) => {
           const lines = Array.from({ length: size }, (_, line) => line);
-          const flags = lines.map((line) => flag([line, 4, line, 8]));
+          const flags = lines.map((line) =>
+            makeFlag({
+              ...range([line, 4, line, 8]),
+              fix: edits([line, 4, line, 8]),
+            }),
+          );
           const changes = lines.map((line) => edit([line, 0, line, 0], "x "));
           changes.reverse();
           return () => moveFlags(flags, changes);

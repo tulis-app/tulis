@@ -26,6 +26,7 @@ export const WINDOW_CHECKS = {
     "MDX pages are recognised",
     "Nothing runs before trust",
     "Validate does nothing before trust",
+    "No hover, fix or moves before trust",
     "Starts within 200 ms",
   ],
   trusted: [
@@ -38,6 +39,10 @@ export const WINDOW_CHECKS = {
     "Validate finds the drift",
     "Validate checks the page it is given",
     "Validate leaves other pages alone",
+    "Hover says what each flag is",
+    "Quick fixes are offered where there is a fix",
+    "Next and previous move between flags",
+    "A fix is checked again, and undone",
     "Engine indexes the sample pages",
     "Starts within 200 ms",
   ],
@@ -291,7 +296,13 @@ export function parseReport(text: string): WindowReport | undefined {
 }
 
 /** Every command the starter registers. */
-export const COMMANDS = ["tulis.showLog", "tulis.validate"] as const;
+export const COMMANDS = [
+  "tulis.showLog",
+  "tulis.validate",
+  "tulis.nextDrift",
+  "tulis.previousDrift",
+  "tulis.recheckAfterFix",
+] as const;
 
 /**
  * The built starter with other names for its commands. VS Code refuses a name
@@ -567,5 +578,197 @@ export function judgeValidateBeforeTrust(facts: BeforeTrustFacts): Judgement {
   if (hasIndexFolder) wrong.push("The repo has a .git/tulis folder.");
   if (log === undefined) wrong.push(NO_LOG);
   else if (WORKER_LINE.test(log)) wrong.push("The log shows the worker ran.");
+  return { ok: wrong.length === 0, detail: wrong.join(" ") };
+}
+
+/** Typed into a new page: a title, a word and a step that drift. */
+export const FIX_TEXT =
+  "# Invite Your Team\n\n## Before you begin\n\nCheck your e-mail first.\n\n1. Open the menu.\n2. Click the button\n";
+
+export interface ExpectedFlag {
+  /** Inside the flag, where the hover and the lightbulb are asked for. */
+  readonly inside: Place;
+  readonly start: Place;
+  /** What the hover over it shows, among its other lines. */
+  readonly hover: readonly string[];
+  /** The quick fix offered on it, if there is one. */
+  readonly fix: string | undefined;
+}
+
+/** The flags of that page, in page order. */
+export const FIX_FLAGS: readonly ExpectedFlag[] = [
+  {
+    inside: { line: 0, character: 4 },
+    start: { line: 0, character: 2 },
+    hover: [
+      "**Page title case** \u00b7 Strong",
+      "You wrote: Title case",
+      "House style: Sentence case",
+      "No automatic fix",
+    ],
+    fix: undefined,
+  },
+  {
+    inside: { line: 4, character: 13 },
+    start: { line: 4, character: 11 },
+    hover: [
+      "**Wording: Email** \u00b7 Hint",
+      'You wrote: "e-mail"',
+      'House style: "email"',
+    ],
+    fix: 'Tulis: change to "email"',
+  },
+  {
+    inside: { line: 7, character: 8 },
+    start: { line: 7, character: 3 },
+    hover: [
+      "**Step end punctuation** \u00b7 Strong",
+      "You wrote: No punctuation",
+      "House style: Period",
+    ],
+    fix: "Tulis: change to house style (Period)",
+  },
+];
+
+/**
+ * The lines of a hover of Tulis's as a writer sees them, or undefined for
+ * another extension's hover.
+ */
+export function tulisHover(markdown: string): string[] | undefined {
+  if (!/^\*\*[^\n]*\*\* \u00b7 (Strong|Hint) {2}\n/.test(markdown)) {
+    return undefined;
+  }
+  return markdown
+    .split(/ {2}\n/)
+    .map((line) =>
+      line.replace(/&#(\d{1,7});/g, (_, code: string) =>
+        String.fromCodePoint(Number(code)),
+      ),
+    );
+}
+
+/** `hovers` holds, for each expected flag, the Markdown of every hover there. */
+export function judgeHovers(hovers: readonly (readonly string[])[]): Judgement {
+  const wrong = FIX_FLAGS.flatMap(({ hover }, index) => {
+    const ours = (hovers[index] ?? []).flatMap((markdown) => {
+      const lines = tulisHover(markdown);
+      return lines === undefined ? [] : [lines];
+    });
+    const [lines] = ours;
+    const right =
+      ours.length === 1 &&
+      hover.every((line) => lines?.includes(line)) &&
+      lines?.includes("No automatic fix") ===
+        hover.includes("No automatic fix");
+    return right ? [] : [`Flag ${String(index + 1)}: ${JSON.stringify(ours)}.`];
+  });
+  return { ok: wrong.length === 0, detail: wrong.join(" ") };
+}
+
+/** Titles of other extensions' actions don't count. */
+function tulisTitles(titles: readonly string[]): string {
+  return JSON.stringify(titles.filter((title) => title.startsWith("Tulis: ")));
+}
+
+export interface ActionFacts {
+  /** For each expected flag, the titles of every action offered on it. */
+  readonly onFlags: readonly (readonly string[])[];
+  readonly onPage: readonly string[];
+}
+
+export function judgeActions({ onFlags, onPage }: ActionFacts): Judgement {
+  const fixes = FIX_FLAGS.flatMap(({ fix }) =>
+    fix === undefined ? [] : [fix],
+  );
+  const wrong = FIX_FLAGS.flatMap(({ fix }, index) => {
+    const found = tulisTitles(onFlags[index] ?? []);
+    return found === JSON.stringify(fix === undefined ? [] : [fix])
+      ? []
+      : [`Flag ${String(index + 1)}: ${found}.`];
+  });
+  if (tulisTitles(onPage) !== JSON.stringify(fixes)) {
+    wrong.push(`Whole page: ${tulisTitles(onPage)}.`);
+  }
+  return { ok: wrong.length === 0, detail: wrong.join(" ") };
+}
+
+export type Direction = "next" | "previous";
+
+/** From the top of the page: forward past the end, then back past the start. */
+export const MOVES: readonly (readonly [Direction, number])[] = [
+  ["next", 0],
+  ["next", 1],
+  ["next", 2],
+  ["next", 0],
+  ["previous", 2],
+  ["previous", 1],
+];
+
+function sayPlace(place: Place | undefined): string {
+  return place === undefined
+    ? "nowhere"
+    : `${String(place.line)}:${String(place.character)}`;
+}
+
+/** `places` holds where the cursor was after each move. */
+export function judgeMoves(places: readonly Place[]): Judgement {
+  const found = places.map(sayPlace).join(", ");
+  const wanted = MOVES.map(([, flag]) => sayPlace(FIX_FLAGS[flag]?.start)).join(
+    ", ",
+  );
+  const ok = found === wanted;
+  return { ok, detail: ok ? "" : `Went to ${found}, not ${wanted}.` };
+}
+
+/** The quick fix that is applied. */
+export const APPLIED = { flag: 1, before: "e-mail", after: "email" } as const;
+
+export interface FixFacts {
+  /** The page's text once the fix is in, and after one undo. */
+  readonly fixed: string;
+  readonly undone: string;
+  /** Whether Tulis flags the fixed place after the new check, and after the undo. */
+  readonly flaggedAfterFix: boolean;
+  readonly flaggedAfterUndo: boolean;
+  /** The flags the new check returned, if it returned a list. */
+  readonly rechecked: number | undefined;
+}
+
+export function judgeFix(facts: FixFacts): Judgement {
+  const wrong: string[] = [];
+  if (facts.fixed !== FIX_TEXT.replace(APPLIED.before, APPLIED.after)) {
+    wrong.push("The fix did not change the text as expected.");
+  }
+  if (facts.rechecked !== FIX_FLAGS.length - 1) {
+    wrong.push(`The new check gave ${String(facts.rechecked)} flags.`);
+  }
+  if (facts.flaggedAfterFix) wrong.push("The fixed word is still flagged.");
+  if (facts.undone !== FIX_TEXT) {
+    wrong.push("One undo did not give the old text back.");
+  }
+  if (!facts.flaggedAfterUndo) wrong.push("The flag did not come back.");
+  return { ok: wrong.length === 0, detail: wrong.join(" ") };
+}
+
+export interface QuietFacts {
+  /** Whether a page that could be checked was the active one. */
+  readonly pageWasActive: boolean;
+  /** The Markdown of every hover, and the titles of every action. */
+  readonly hovers: readonly string[];
+  readonly titles: readonly string[];
+  readonly cursorMoved: boolean;
+}
+
+export function judgeQuiet(facts: QuietFacts): Judgement {
+  const { pageWasActive, hovers, titles, cursorMoved } = facts;
+  const wrong: string[] = [];
+  if (!pageWasActive) wrong.push(NOT_ACTIVE);
+  if (hovers.some((markdown) => tulisHover(markdown) !== undefined)) {
+    wrong.push("Tulis showed a hover.");
+  }
+  if (titles.some((title) => title.startsWith("Tulis: "))) {
+    wrong.push("Tulis offered a fix.");
+  }
+  if (cursorMoved) wrong.push("The cursor moved.");
   return { ok: wrong.length === 0, detail: wrong.join(" ") };
 }

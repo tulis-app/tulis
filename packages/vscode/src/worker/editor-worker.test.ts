@@ -101,6 +101,7 @@ describe("the worker entry", () => {
       folder: "ab",
       file: "ab.md",
       text: "word",
+      count: true,
     });
     await vi.waitFor(() => {
       expect(port.posted).toHaveLength(1);

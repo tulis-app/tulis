@@ -2,7 +2,11 @@
 import { Worker } from "node:worker_threads";
 import {
   commands,
+  languages,
   window,
+  workspace,
+  type Disposable,
+  type DocumentSelector,
   type Extension,
   type ExtensionContext,
   type LogOutputChannel,
@@ -14,11 +18,23 @@ import {
 } from "./engine-host.js";
 import { findGitPath } from "./git-path.js";
 import { createHighlights } from "./highlights.js";
+import { createFlagHover } from "./hover.js";
 import { RESTART_LINE, STOPPED_LINE } from "./log-text.js";
+import { goToFlag } from "./next-flag.js";
 import { indexOpenFolders } from "./open-folders.js";
+import {
+  createQuickFixes,
+  providedCodeActionKinds,
+  RECHECK_AFTER_FIX_COMMAND,
+} from "./quick-fix.js";
 import { startWhenTrusted } from "./trust-gate.js";
 import { PAUSED_MESSAGE, SHOW_LOG } from "./validate-text.js";
-import { createValidator, tell, type Validator } from "./validate.js";
+import {
+  createValidator,
+  tell,
+  type Checked,
+  type Validator,
+} from "./validate.js";
 import type { WorkerSetup } from "./worker/messages.js";
 
 /** The parts of VS Code's context that starting up needs. */
@@ -33,6 +49,20 @@ const startPackedWorker: StartWorker = (setup) =>
   new Worker(new URL("./engine/editor-worker.js", import.meta.url), {
     workerData: setup,
   });
+
+// Flags are only ever found on pages that are files.
+const PAGES: DocumentSelector = [
+  { language: "markdown", scheme: "file" },
+  { language: "mdx", scheme: "file" },
+];
+
+/** What the commands run once the folder is trusted. */
+interface Engine {
+  readonly validate: Validator["validate"];
+  /** Takes whatever the command was run with: the address of an open page. */
+  readonly recheckAfterFix: (argument: unknown) => Checked;
+  readonly goToFlag: (direction: "next" | "previous") => Promise<void>;
+}
 
 // A version number is short and holds no spaces or line breaks.
 const VERSION = /^[0-9A-Za-z.+-]{1,64}$/;
@@ -64,12 +94,12 @@ function showStopped(log: LogOutputChannel): void {
   offerStoppedLog(log).catch(() => undefined);
 }
 
-/** Starts all that needs trust, and returns what Validate runs. */
+/** Starts all that needs trust, and returns what the commands run. */
 function startEngine(
   subscriptions: ExtensionContext["subscriptions"],
   log: LogOutputChannel,
   startWorker: StartWorker,
-): Validator["validate"] {
+): Engine {
   const closing = new AbortController();
   let host: EngineHost | undefined;
   let stopped = false;
@@ -111,8 +141,28 @@ function startEngine(
       showStopped(log);
     },
   });
-  subscriptions.push(folders, highlights, validator);
-  return validator.validate;
+  const providers: Disposable[] = [
+    languages.registerHoverProvider(PAGES, createFlagHover(highlights)),
+    languages.registerCodeActionsProvider(PAGES, createQuickFixes(highlights), {
+      providedCodeActionKinds,
+    }),
+  ];
+  subscriptions.push(folders, highlights, validator, ...providers);
+  return {
+    validate: validator.validate,
+    recheckAfterFix(argument) {
+      const page =
+        typeof argument === "string"
+          ? workspace.textDocuments.find(
+              (document) => document.uri.toString() === argument,
+            )
+          : undefined;
+      return page === undefined
+        ? Promise.resolve(undefined)
+        : validator.recheckAfterFix(page);
+    },
+    goToFlag: (direction) => goToFlag(highlights, direction),
+  };
 }
 
 /** Returns at once; indexing carries on afterwards. */
@@ -122,20 +172,40 @@ export function activate(
 ): void {
   const log = window.createOutputChannel("Tulis", { log: true });
   // Undefined until the folder is trusted.
-  let validate: Validator["validate"] | undefined;
+  let engine: Engine | undefined;
+
+  /** Runs what needs the engine, or says that Tulis is paused. */
+  function withEngine<T>(
+    run: (started: Engine) => Promise<T>,
+  ): Promise<T | undefined> {
+    if (engine !== undefined) return run(engine);
+    tell(PAUSED_MESSAGE);
+    return Promise.resolve(undefined);
+  }
+
   context.subscriptions.push(
     log,
     commands.registerCommand("tulis.showLog", () => {
       log.show();
     }),
-    commands.registerCommand("tulis.validate", (argument: unknown) => {
-      if (validate !== undefined) return validate(argument);
-      tell(PAUSED_MESSAGE);
-      return Promise.resolve(undefined);
-    }),
+    commands.registerCommand("tulis.validate", (argument: unknown) =>
+      withEngine((started) => started.validate(argument)),
+    ),
+    commands.registerCommand("tulis.nextDrift", () =>
+      withEngine((started) => started.goToFlag("next")),
+    ),
+    commands.registerCommand("tulis.previousDrift", () =>
+      withEngine((started) => started.goToFlag("previous")),
+    ),
+    // Run by a quick fix, never by the writer, so there is nothing to say.
+    commands.registerCommand(
+      RECHECK_AFTER_FIX_COMMAND,
+      (argument: unknown) =>
+        engine?.recheckAfterFix(argument) ?? Promise.resolve(undefined),
+    ),
   );
   log.info(`Tulis ${versionOf(context.extension.packageJSON)} started`);
   startWhenTrusted(context.subscriptions, log, () => {
-    validate = startEngine(context.subscriptions, log, startWorker);
+    engine = startEngine(context.subscriptions, log, startWorker);
   });
 }

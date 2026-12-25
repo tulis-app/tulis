@@ -7,6 +7,7 @@ import {
   type EngineHostOptions,
   type EngineWorker,
 } from "./engine-host.js";
+import { makeFlag } from "./test-support/flags.js";
 
 const STOPPED = { kind: "stopped" };
 
@@ -38,17 +39,17 @@ const page = (name: string) => ({
   folder: "/docs",
   file: `/docs/${name}.md`,
   text: `# ${name}\r\n\r\nNot saved yet.\n`,
+  count: true,
 });
 const checked = (line: number) =>
   ({
     kind: "checked",
     lines: "all",
     flags: [
-      {
-        level: "strong",
+      makeFlag({
         start: { line, character: 0 },
         end: { line, character: 1 },
-      },
+      }),
     ],
   }) as const;
 const checkReply = (id: number, line = id) => ({
@@ -419,10 +420,14 @@ describe("checking a page", () => {
     await expect(answer).resolves.toEqual(checked(4));
   });
 
-  it("sends only the folder, file and text of the page", () => {
+  it("sends only the page's own fields", () => {
     const { host, workers } = setup();
     void host.checkPage({ ...page("a"), ...{ more: 1 } });
-    expect(workerAt(workers, 0).sent).toStrictEqual([checkRequest(1, "a")]);
+    void host.checkPage({ ...page("b"), count: false });
+    expect(workerAt(workers, 0).sent).toStrictEqual([
+      checkRequest(1, "a"),
+      { ...checkRequest(2, "b"), count: false },
+    ]);
   });
 
   it("matches mixed requests answered out of order", async () => {

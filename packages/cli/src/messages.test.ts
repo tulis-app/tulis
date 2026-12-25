@@ -8,7 +8,6 @@ import {
   type HouseStyleReport,
   type IndexedDoc,
   type IndexStats,
-  type CheckVerdict,
   type IndexWarning,
   type Observation,
   type ProdRef,
@@ -32,23 +31,18 @@ import {
   checkSummaryMessage,
   checkCountsMessage,
   checkDismissedMessage,
-  checkDocsMessage,
   checkEditorsMessage,
   checkExampleMessage,
   checkLevelMessage,
   checkScopeMessage,
-  checkSentenceText,
-  checkUsedInMessage,
   checkWarningMessage,
   notCheckedMessage,
   notJudgedCountsMessage,
   notJudgedLinesMessage,
-  usesAllDocTypes,
   evidenceHistoryMessage,
   pageLineMessage,
   shallowCloneMessage,
   observationLines,
-  plainCheckName,
   wholePageFallbackMessage,
   gitMissingMessage,
   historyFailedValue,
@@ -754,35 +748,6 @@ describe("check messages", () => {
     expect(message).not.toContain(ESC);
   });
 
-  it("names checks: terms get a Wording prefix", () => {
-    expect(plainCheckName("term.sign-in")).toBe("Wording: Sign in");
-    expect(plainCheckName("term.sign-in.verb")).toBe("Wording: Sign in (verb)");
-    expect(plainCheckName("term.how-to.before-noun")).toBe(
-      "Wording: How to (before a noun)",
-    );
-    expect(plainCheckName("term.how-to.elsewhere")).toBe(
-      "Wording: How to (elsewhere)",
-    );
-    expect(plainCheckName("heading.case.h1")).toBe("Page title case");
-  });
-
-  it("names the sentence pattern check", () => {
-    expect(plainCheckName("template.rewrite")).toBe("Common sentence pattern");
-  });
-
-  it("keeps a sentence as written, made safe and cut at 300 characters", () => {
-    const hostile = `a${ESC}[31m${String.fromCodePoint(0x202e)}b`;
-    expect(checkSentenceText("a b")).toBe("a b");
-    expect(checkSentenceText(hostile)).toBe("a?[31m?b");
-    expect(checkSentenceText("a".repeat(400))).toBe(`${"a".repeat(300)}...`);
-  });
-
-  it("counts the docs of a suggestion, one or many", () => {
-    expect(checkDocsMessage(1)).toBe("1 doc");
-    expect(checkDocsMessage(40)).toBe("40 docs");
-    expect(checkDocsMessage(1200)).toBe("1,200 docs");
-  });
-
   it("counts the flags, leaving out a zero", () => {
     expect(checkCountsMessage(0, 0)).toBe("No flags.");
     expect(checkCountsMessage(8, 2)).toBe("10 flags: 8 strong, 2 hints.");
@@ -825,62 +790,6 @@ describe("check messages", () => {
       text: "t",
     });
     expect(observationLines([at(5), at(2), at(5), at(9)])).toEqual([5, 2, 9]);
-  });
-
-  it("says nothing about the doc type when the page has none", () => {
-    const verdict: CheckVerdict = {
-      dimension: "term.a",
-      scope: { kind: "repo", reason: "doc-type-not-in-prod" },
-      decision: {
-        dimension: "term.a",
-        status: "convention",
-        winner: "a",
-        totalObservations: 3,
-        docs: 3,
-        values: [
-          {
-            value: "a",
-            observations: 3,
-            docs: 3,
-            share: 1,
-            evidence: [],
-            spelling: undefined,
-          },
-        ],
-        otherValues: 0,
-        otherObservations: 0,
-      },
-    };
-    expect(usesAllDocTypes(verdict, undefined)).toBe(false);
-    expect(usesAllDocTypes(verdict, "guides")).toBe(true);
-    expect(
-      usesAllDocTypes(
-        {
-          ...verdict,
-          scope: { kind: "repo", reason: "too-few-docs-in-doc-type" },
-        },
-        "guides",
-      ),
-    ).toBe(true);
-    expect(
-      usesAllDocTypes(
-        { ...verdict, scope: { kind: "repo", reason: "no-doc-type" } },
-        "guides",
-      ),
-    ).toBe(false);
-    expect(checkUsedInMessage(verdict, "a")).toBe("3 of 3 docs");
-    expect(
-      checkUsedInMessage(
-        { ...verdict, scope: { kind: "doc-type", docType: "ci" } },
-        "a",
-      ),
-    ).toBe('3 of 3 "ci" docs');
-    expect(
-      checkUsedInMessage(
-        { ...verdict, decision: { ...verdict.decision, docs: 1 } },
-        "b",
-      ),
-    ).toBe("0 of 1 doc");
   });
 
   it("words a split check with one value, several and none", () => {

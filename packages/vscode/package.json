@@ -54,6 +54,16 @@
         "title": "Validate",
         "category": "Tulis",
         "icon": "$(checklist)"
+      },
+      {
+        "command": "tulis.nextDrift",
+        "title": "Next Drift",
+        "category": "Tulis"
+      },
+      {
+        "command": "tulis.previousDrift",
+        "title": "Previous Drift",
+        "category": "Tulis"
       }
     ],
     "menus": {
@@ -67,6 +77,14 @@
       "commandPalette": [
         {
           "command": "tulis.validate",
+          "when": "(editorLangId == markdown || editorLangId == mdx) && (resourceScheme == file || resourceScheme == untitled) && isWorkspaceTrusted"
+        },
+        {
+          "command": "tulis.nextDrift",
+          "when": "(editorLangId == markdown || editorLangId == mdx) && (resourceScheme == file || resourceScheme == untitled) && isWorkspaceTrusted"
+        },
+        {
+          "command": "tulis.previousDrift",
           "when": "(editorLangId == markdown || editorLangId == mdx) && (resourceScheme == file || resourceScheme == untitled) && isWorkspaceTrusted"
         }
       ]

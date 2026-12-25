@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
+import { makeFlag } from "./test-support/flags.js";
 import {
   CHECKING_STATUS,
+  HOVER_LABELS,
   LEARNING_STATUS,
+  LEVEL_NAMES,
+  NO_AUTOMATIC_FIX,
+  NO_FLAGS_MESSAGE,
   NO_PAGE_MESSAGE,
   OPEN_FOLDER_MESSAGE,
   PAUSED_MESSAGE,
+  RUN_VALIDATE_MESSAGE,
   SAVE_FIRST_MESSAGE,
   SHOW_LOG,
   STATUS_TOOLTIP,
@@ -22,15 +28,9 @@ import type {
 
 /** This many flags of each level. */
 function flags(strong: number, hints: number): PageFlag[] {
-  const place = { line: 0, character: 0 };
-  const flag = (level: PageFlag["level"]): PageFlag => ({
-    level,
-    start: place,
-    end: { line: 0, character: 1 },
-  });
   return [
-    ...Array.from({ length: strong }, () => flag("strong")),
-    ...Array.from({ length: hints }, () => flag("hint")),
+    ...Array.from({ length: strong }, () => makeFlag({ level: "strong" })),
+    ...Array.from({ length: hints }, () => makeFlag({ level: "hint" })),
   ];
 }
 
@@ -55,6 +55,21 @@ describe("the fixed words", () => {
       "Not checked: open the folder this page is in first.",
       "Show Log",
     ]);
+  });
+
+  it("are as written for flags", () => {
+    expect([RUN_VALIDATE_MESSAGE, NO_FLAGS_MESSAGE, NO_AUTOMATIC_FIX]).toEqual([
+      "Run Validate first.",
+      "No flags on this page.",
+      "No automatic fix",
+    ]);
+    expect(LEVEL_NAMES).toEqual({ strong: "Strong", hint: "Hint" });
+    expect(HOVER_LABELS).toEqual({
+      youWrote: "You wrote",
+      "house-style": "House style",
+      suggestion: "Suggestion",
+      usedIn: "Used in",
+    });
   });
 });
 
