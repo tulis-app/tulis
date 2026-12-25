@@ -26,7 +26,7 @@ describe("createPageStatus", () => {
     expect(statusBarItems).toEqual([]);
   });
 
-  it("shows the active page's text on the left, and runs Validate", () => {
+  it("shows the active page's text on the left, and opens the flag panel", () => {
     const page = openPage("text");
     showPages(page);
     const texts = new Map([[page.uri.toString(), "Tulis: checking..."]]);
@@ -37,8 +37,8 @@ describe("createPageStatus", () => {
       shown: true,
       item: {
         text: "Tulis: checking...",
-        tooltip: "Check this page again",
-        command: "tulis.validate",
+        tooltip: "List this page's flags",
+        command: "tulis.showFlags",
         accessibilityInformation: { label: "Tulis: checking..." },
       },
     });

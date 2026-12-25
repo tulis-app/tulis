@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { goToFlag } from "./next-flag.js";
+import { goToFlag, showFlag } from "./next-flag.js";
 import { makeFlag } from "./test-support/flags.js";
 import {
   executed,
@@ -128,6 +128,31 @@ describe("going to a flag", () => {
     const editor = open("page.mdx");
     await goToFlag({ flags: () => ALL }, "next");
     expect(editor.selection.active).toMatchObject({ line: 0, character: 4 });
+  });
+});
+
+describe("showing a flag", () => {
+  interface Shows {
+    show(
+      editor: Pick<FakeEditor, "selection" | "revealRange">,
+      flag: PageFlag,
+    ): Promise<void>;
+  }
+  const shows: Shows = { show: showFlag };
+
+  it("moves the cursor to its start, scrolls and shows what it says", async () => {
+    const editor = open();
+    await shows.show(editor, SIX);
+    expect(editor.selection).toEqual(new Selection(1, 10, 1, 10));
+    expect(editor.reveals).toEqual([
+      {
+        range: new Range(1, 10, 1, 13),
+        type: TextEditorRevealType.InCenterIfOutsideViewport,
+      },
+    ]);
+    expect(executed).toEqual([
+      { id: "editor.action.showHover", args: [{ focus: "noAutoFocus" }] },
+    ]);
   });
 });
 

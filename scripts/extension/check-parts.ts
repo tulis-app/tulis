@@ -27,6 +27,7 @@ export const WINDOW_CHECKS = {
     "Nothing runs before trust",
     "Validate does nothing before trust",
     "No hover, fix or moves before trust",
+    "The flag panel opens",
     "Starts within 200 ms",
   ],
   trusted: [
@@ -43,6 +44,7 @@ export const WINDOW_CHECKS = {
     "Quick fixes are offered where there is a fix",
     "Next and previous move between flags",
     "A fix is checked again, and undone",
+    "The flag panel opens",
     "Engine indexes the sample pages",
     "Starts within 200 ms",
   ],
@@ -301,12 +303,14 @@ export const COMMANDS = [
   "tulis.validate",
   "tulis.nextDrift",
   "tulis.previousDrift",
+  "tulis.showFlags",
   "tulis.recheckAfterFix",
 ] as const;
 
 /**
- * The built starter with other names for its commands. VS Code refuses a name
- * that is taken, and the real starter holds them while the copy is timed.
+ * The built starter with other names for its commands and its view. VS Code
+ * refuses a name that is taken, and the real starter holds them while the copy
+ * is timed.
  */
 export function renameCommands(starter: string): string {
   let renamed = starter;
@@ -317,7 +321,9 @@ export function renameCommands(starter: string): string {
     }
     renamed = parts.join(`"${command}Timed"`);
   }
-  return renamed;
+  // A view can be given a provider once only. If this name is missed, the
+  // copy fails to start and the timing row says so.
+  return renamed.split('"tulis.flags"').join('"tulis.flagsTimed"');
 }
 
 /** One row for every expected check: anything not reported has failed. */
@@ -371,6 +377,13 @@ export function exitCodeFor(rows: readonly Row[]): 0 | 1 {
 export interface Judgement {
   readonly ok: boolean;
   readonly detail: string;
+}
+
+/** What Show Flags answered: true once the panel's script has run. */
+export function judgePanel(answer: unknown): Judgement {
+  return answer === true
+    ? { ok: true, detail: "" }
+    : { ok: false, detail: "The panel's page did not say it was ready." };
 }
 
 /** Tulis's line saying it learned from this many docs, if the log has it. */

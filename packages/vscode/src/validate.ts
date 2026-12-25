@@ -51,6 +51,10 @@ export interface Validator {
    * failure is only written to the log.
    */
   readonly recheckAfterFix: (page: TextDocument) => Checked;
+  /** The status text for a page, or undefined when there is nothing to say. */
+  readonly status: (page: TextDocument) => string | undefined;
+  /** Called each time what there is to say about a page may have changed. */
+  readonly onDidChange: (listener: () => void) => { dispose(): void };
   readonly dispose: () => void;
 }
 
@@ -148,6 +152,12 @@ export function createValidator(options: ValidatorOptions): Validator {
   }
 
   const status = createPageStatus(statusFor);
+  const listeners = new Set<() => void>();
+
+  function refresh(): void {
+    status.refresh();
+    for (const listener of [...listeners]) listener();
+  }
 
   function forget(address: string): void {
     checks.delete(address);
@@ -162,7 +172,7 @@ export function createValidator(options: ValidatorOptions): Validator {
   function drop(page: TextDocument): void {
     forget(page.uri.toString());
     highlights.clear(page);
-    status.refresh();
+    refresh();
   }
 
   function report(
@@ -198,7 +208,7 @@ export function createValidator(options: ValidatorOptions): Validator {
         hadFlags: outcome.flags.length > 0,
       });
       highlights.set(page, flags);
-      status.refresh();
+      refresh();
       return flags;
     }
     // A failed re-check is quiet for the writer, but the log still says so.
@@ -251,9 +261,9 @@ export function createValidator(options: ValidatorOptions): Validator {
       ),
     };
     checks.set(address, check);
-    status.refresh();
+    refresh();
     // "Learning" turns into "checking" when the folder has been learned.
-    void options.learning(path)?.then(status.refresh);
+    void options.learning(path)?.then(refresh);
     return check.done;
   }
 
@@ -312,9 +322,9 @@ export function createValidator(options: ValidatorOptions): Validator {
     ),
     workspace.onDidCloseTextDocument((page) => {
       forget(page.uri.toString());
-      status.refresh();
+      refresh();
     }),
-    highlights.onDidChange(status.refresh),
+    highlights.onDidChange(refresh),
     status,
   ];
 
@@ -342,6 +352,15 @@ export function createValidator(options: ValidatorOptions): Validator {
       fixed.add(page.uri.toString());
       return recheck(page);
     },
+    status: statusFor,
+    onDidChange(listener) {
+      listeners.add(listener);
+      return {
+        dispose: () => {
+          listeners.delete(listener);
+        },
+      };
+    },
     dispose() {
       for (const subscription of subscriptions) subscription.dispose();
       for (const timer of timers.values()) clearTimeout(timer);
@@ -350,6 +369,7 @@ export function createValidator(options: ValidatorOptions): Validator {
       results.clear();
       queued.clear();
       fixed.clear();
+      listeners.clear();
     },
   };
 }

@@ -1,6 +1,7 @@
 import { EventEmitter } from "node:events";
 import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Uri } from "vscode";
 import type { EngineWorker } from "./engine-host.js";
 import { activate, type StartContext } from "./extension.js";
 import { makeFlag } from "./test-support/flags.js";
@@ -11,6 +12,9 @@ import {
   closePage,
   CodeAction,
   CodeActionKind,
+  createWebviewView,
+  focusEditor,
+  moveCursor,
   decorationTypes,
   editPage,
   errorMessages,
@@ -29,11 +33,16 @@ import {
   registered,
   reset,
   showPages,
+  shownDocuments,
   state,
   statusBarItems,
+  webviewProviders,
+  window,
   type Disposable,
   type FakeDocument,
   type FakeFolder,
+  type FakeWebviewView,
+  type WebviewViewRecord,
 } from "./test-support/vscode.js";
 import {
   parseRequest,
@@ -103,13 +112,20 @@ interface Started {
   readonly dispose: () => void;
 }
 
+// The real type, which the stand-in stands for while the tests run.
+const EXTENSION_URI = Uri.file(resolve("installed/tulis"));
+
 /** A context that notes which of its parts were read, and fake workers. */
 function start(packageJSON: unknown = { version: "1.2.3" }): Started {
   const subscriptions: Disposable[] = [];
   const read: string[] = [];
   const workers: FakeWorker[] = [];
   const setups: WorkerSetup[] = [];
-  const context: StartContext = { subscriptions, extension: { packageJSON } };
+  const context: StartContext = {
+    subscriptions,
+    extension: { packageJSON },
+    extensionUri: EXTENSION_URI,
+  };
   activate(
     new Proxy(context, {
       get(target, key, receiver): unknown {
@@ -182,6 +198,7 @@ describe("activate", () => {
       "tulis.validate",
       "tulis.nextDrift",
       "tulis.previousDrift",
+      "tulis.showFlags",
       "tulis.recheckAfterFix",
     ]);
     registered[0]?.run();
@@ -194,11 +211,21 @@ describe("activate", () => {
     dispose();
     expect(channels.map((channel) => channel.disposed)).toEqual([true]);
     expect(registered.every((command) => command.disposed)).toBe(true);
+    expect(webviewProviders.map(({ disposed }) => disposed)).toEqual([true]);
   });
 
-  it("reads only the subscriptions and the manifest", () => {
+  it("registers the flag panel", () => {
+    start();
+    expect(webviewProviders.map(({ id }) => id)).toEqual(["tulis.flags"]);
+  });
+
+  it("reads only the subscriptions, the manifest and its own place", () => {
     const { read } = start();
-    expect([...new Set(read)].sort()).toEqual(["extension", "subscriptions"]);
+    expect([...new Set(read)].sort()).toEqual([
+      "extension",
+      "extensionUri",
+      "subscriptions",
+    ]);
   });
 
   it.each(["0.0.0", "1.2.3-beta.1+build.5"])("shows version %s", (version) => {
@@ -218,7 +245,7 @@ describe("activate", () => {
   ])("still starts with %s", (_name, manifest) => {
     start(manifest);
     expect(channels[0]?.lines).toEqual(["Tulis (unknown version) started"]);
-    expect(registered).toHaveLength(5);
+    expect(registered).toHaveLength(6);
   });
 });
 
@@ -497,7 +524,11 @@ describe("when the worker crashes", () => {
   it("reports both crashes when no worker can be started", async () => {
     let attempts = 0;
     activate(
-      { subscriptions: [], extension: { packageJSON: {} } },
+      {
+        subscriptions: [],
+        extension: { packageJSON: {} },
+        extensionUri: EXTENSION_URI,
+      },
       (): EngineWorker => {
         attempts += 1;
         throw new Error("text from a repo");
@@ -780,5 +811,153 @@ describe("flags, from Validate to the fix", () => {
     expect(providers).toHaveLength(2);
     await run("tulis.nextDrift");
     expect(informationMessages.at(-1)?.message).toBe("Run Validate first.");
+  });
+});
+
+interface FakeViewProvider {
+  resolveWebviewView(
+    view: FakeWebviewView,
+    context: unknown,
+    token: unknown,
+  ): unknown;
+}
+
+function isViewProvider(value: unknown): value is FakeViewProvider {
+  return (
+    typeof value === "object" && value !== null && "resolveWebviewView" in value
+  );
+}
+
+/** Opens the flag panel, as VS Code does, and lets its page say it loaded. */
+function openPanel(): WebviewViewRecord {
+  const provider = webviewProviders.at(-1)?.provider;
+  if (!isViewProvider(provider)) throw new Error("No view provider.");
+  const record = createWebviewView();
+  provider.resolveWebviewView(record.view, {}, {});
+  record.receive({ kind: "ready" });
+  return record;
+}
+
+const PAUSED = {
+  kind: "message",
+  text: "Tulis is paused until you trust this folder.",
+};
+
+describe("the flag panel", () => {
+  beforeEach(() => {
+    state.folders = [folder("docs")];
+  });
+
+  async function newest(record: WebviewViewRecord, expected: object) {
+    await vi.waitFor(() => {
+      expect(record.posted.at(-1)).toMatchObject(expected);
+    });
+  }
+
+  const listing = (...places: string[]) => ({
+    kind: "flags",
+    flags: places.map((about) => ({ about })),
+  });
+
+  it("only says Tulis is paused before the folder is trusted", async () => {
+    state.trusted = false;
+    const { workers } = start();
+    const page = openPage(TEXT, "docs/page.md");
+    const [editor] = showPages(page);
+    if (editor === undefined) throw new Error("No editor.");
+    const record = openPanel();
+    record.receive({ kind: "go", list: 1, index: 0 });
+    moveCursor(editor, 1, 8);
+    // Longer than the panel waits before it shows a change.
+    await new Promise((done) => setTimeout(done, 80));
+    expect(record.posted).toEqual([PAUSED]);
+    expect(record.view.badge).toBeUndefined();
+    expect(shownDocuments).toEqual([]);
+    expect(executed).toEqual([]);
+    expect(folderReads).toEqual([]);
+    expect(lookups).toEqual([]);
+    expect(workers).toEqual([]);
+
+    grantTrust();
+    await newest(record, { kind: "message", text: "Run Validate first." });
+  });
+
+  it("is opened by Show Flags, also before trust", async () => {
+    state.trusted = false;
+    const { workers } = start();
+    const shown = run("tulis.showFlags");
+    const record = openPanel();
+    await expect(shown).resolves.toBe(true);
+    await settle();
+    expect(record.posted).toEqual([PAUSED]);
+    expect(executed).toEqual([{ id: "tulis.flags.focus", args: [] }]);
+    expect(folderReads).toEqual([]);
+    expect(lookups).toEqual([]);
+    expect(workers).toEqual([]);
+  });
+
+  it("stops listening when Tulis is closed", () => {
+    const { dispose } = start();
+    const record = openPanel();
+    expect(record.listenerCount()).toBeGreaterThan(0);
+    dispose();
+    expect(record.listenerCount()).toBe(0);
+    expect(pageListenerCount()).toBe(0);
+  });
+
+  it("follows a page from Validate to the fix, the undo and the close", async () => {
+    start();
+    const page = openPage(TEXT, "docs/page.md");
+    const [editor] = showPages(page);
+    const record = openPanel();
+    expect(record.posted).toMatchObject([{ text: "Run Validate first." }]);
+    await run("tulis.validate");
+    await newest(record, {
+      ...listing("Strong · line 2"),
+      page: "page.md",
+      summary: "1 flag (1 strong)",
+    });
+    expect(record.view.badge).toEqual({
+      value: 1,
+      tooltip: "1 flag (1 strong)",
+    });
+
+    editPage(page, [{ range: new Range(0, 0, 0, 0), text: "New.\n" }]);
+    await newest(record, listing("Strong · line 3"));
+
+    const list = record.posted.at(-1);
+    if (typeof list !== "object" || list === null || !("list" in list)) {
+      throw new Error("No list.");
+    }
+    focusEditor(undefined);
+    record.receive({ kind: "go", list: list.list, index: 0 });
+    await vi.waitFor(() => {
+      expect(editor?.selection.active).toEqual(new Position(2, 7));
+    });
+    expect(window.activeTextEditor).toBe(editor);
+    expect(shownDocuments).toEqual([{ document: page, column: 1 }]);
+
+    const [action] = actionsAt(page, new Range(2, 9, 2, 9));
+    const changes = action?.edit?.replacements ?? [];
+    editPage(
+      page,
+      changes.map(({ range, newText }) => ({ range, text: newText })),
+    );
+    const args: unknown[] = action?.command?.arguments ?? [];
+    await run(action?.command?.command ?? "", ...args);
+    await newest(record, { ...listing(), summary: "No flags on this page" });
+    expect(record.view.badge).toBeUndefined();
+
+    // VS Code gives 1 as the reason for an undo.
+    editPage(page, [{ range: new Range(2, 7, 2, 13), text: "login" }], 1);
+    await newest(record, listing("Strong · line 3"));
+
+    closePage(page);
+    showPages();
+    await newest(record, {
+      kind: "message",
+      text: "Open a Markdown or MDX page first, then run Validate.",
+    });
+    expect(record.view.badge).toBeUndefined();
   });
 });

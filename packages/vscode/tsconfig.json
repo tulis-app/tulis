@@ -5,5 +5,10 @@
     "outDir": "dist"
   },
   "include": ["src"],
-  "references": [{ "path": "../pena" }, { "path": "../testkit" }]
+  "exclude": ["src/panel"],
+  "references": [
+    { "path": "../pena" },
+    { "path": "../testkit" },
+    { "path": "./src/panel" }
+  ]
 }

@@ -10,7 +10,7 @@ import type {
 
 export const LEARNING_STATUS = "Tulis: learning your house style...";
 export const CHECKING_STATUS = "Tulis: checking...";
-export const STATUS_TOOLTIP = "Check this page again";
+export const STATUS_TOOLTIP = "List this page's flags";
 export const PAUSED_MESSAGE = "Tulis is paused until you trust this folder.";
 export const NO_PAGE_MESSAGE =
   "Open a Markdown or MDX page first, then run Validate.";
@@ -80,6 +80,21 @@ export function resultStatus(
   if (strong > 0) parts.push(`${strong.toLocaleString("en-US")} strong`);
   if (hints > 0) parts.push(counted(hints, "hint"));
   return `Tulis: ${counted(flags.length, "flag")} (${parts.join(", ")})`;
+}
+
+/** The status bar text as the side panel says it, without the "Tulis: ". */
+export function panelSummary(status: string): string {
+  const said = status.replace(/^Tulis: /, "");
+  return said.charAt(0).toUpperCase() + said.slice(1);
+}
+
+export function moreFlagsNote(shown: number, total: number): string {
+  return `Showing the first ${shown.toLocaleString("en-US")} of ${counted(total, "flag")}.`;
+}
+
+/** A flag's level and line. `line` counts from 0, and is shown from 1. */
+export function flagPlace(level: PageFlag["level"], line: number): string {
+  return `${LEVEL_NAMES[level]} · line ${String(line + 1)}`;
 }
 
 export function notCheckedMessage(reason: NotCheckedReason): string {

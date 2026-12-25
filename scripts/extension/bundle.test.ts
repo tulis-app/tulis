@@ -43,6 +43,35 @@ const NETWORK_MODULES = [
   "undici",
 ];
 
+// What the panel's page must never use: ways to run text as code or read it as
+// HTML, and the browser's ways to reach the network.
+const FORBIDDEN_IN_SCRIPT: readonly RegExp[] = [
+  /\beval\b/,
+  /\bFunction\s*\(/,
+  /\binnerHTML\b/,
+  /\bouterHTML\b/,
+  /\binsertAdjacentHTML\b/,
+  /\bdocument\.write/,
+  /\bfetch\b/,
+  /\bXMLHttpRequest\b/,
+  /\bWebSocket\b/,
+  /\bEventSource\b/,
+  /\bsendBeacon\b/,
+  /\bRTCPeerConnection\b/,
+  /\bimportScripts\b/,
+];
+
+// The ways a style sheet can load things from elsewhere.
+const FORBIDDEN_IN_STYLES: readonly RegExp[] = [
+  /url\(/i,
+  /@import/i,
+  /image-set\(/i,
+];
+
+function matching(patterns: readonly RegExp[], text: string): string[] {
+  return patterns.filter((p) => p.test(text)).map((p) => p.source);
+}
+
 function isNetworkModule(name: string): boolean {
   const [base = ""] = name.replace(/^node:/, "").split("/");
   return NETWORK_MODULES.includes(base);
@@ -72,11 +101,16 @@ function outputsOf(metafile: Metafile) {
 }
 
 describe("the built files", () => {
-  it("are the starter, the engine entries and the word list", async () => {
+  it("are the starter, the engine, the panel's page and the word list", async () => {
     expect((await readdir(outDir)).sort()).toEqual(["bundle", "seeds"]);
     expect((await readdir(join(outDir, "bundle"))).sort()).toEqual([
       "engine",
       "extension.js",
+      "panel",
+    ]);
+    expect((await readdir(join(outDir, "bundle", "panel"))).sort()).toEqual([
+      "panel.css",
+      "panel.js",
     ]);
     const engine = await readdir(join(outDir, "bundle", "engine"), {
       withFileTypes: true,
@@ -97,6 +131,71 @@ describe("the built files", () => {
     expect(copy.equals(source)).toBe(true);
   });
 
+  it("hold the panel's styles byte for byte", async () => {
+    const source = await readFile(
+      join(REPO_ROOT, "packages", "vscode", "src", "panel", "panel.css"),
+    );
+    const copy = await readFile(join(outDir, "bundle", "panel", "panel.css"));
+    expect(copy.equals(source)).toBe(true);
+  });
+
+  it("pack the panel's script from its own folder, with no imports left", () => {
+    const [script, ...others] = outputsOf(result.panel);
+    expect(others).toEqual([]);
+    expect(script?.path).toBe(join(outDir, "bundle", "panel", "panel.js"));
+    expect(script?.imports).toEqual([]);
+    const inputs = Object.keys(result.panel.inputs);
+    expect(inputs).toContain("packages/vscode/src/panel/panel.ts");
+    expect(
+      inputs.filter((path) => !path.startsWith("packages/vscode/src/panel/")),
+    ).toEqual([]);
+  });
+
+  it("can tell when a script or a style sheet does what the panel must not", () => {
+    const planted = [
+      "eval(a)",
+      "new Function(a)",
+      "a.innerHTML = b",
+      'a["outerHTML"] = b',
+      "a.insertAdjacentHTML(b, c)",
+      "document.write(a)",
+      "document.writeln(a)",
+      "fetch(a)",
+      "new XMLHttpRequest()",
+      "new WebSocket(a)",
+      "new EventSource(a)",
+      "navigator.sendBeacon(a)",
+      "new RTCPeerConnection()",
+      "importScripts(a)",
+    ];
+    for (const text of planted) {
+      expect(matching(FORBIDDEN_IN_SCRIPT, text), text).not.toEqual([]);
+    }
+    const plantedStyles = [
+      "a { background: URL(b.png) }",
+      '@import "b.css";',
+      'a { background: image-set("b.png" 1x) }',
+    ];
+    for (const text of plantedStyles) {
+      expect(matching(FORBIDDEN_IN_STYLES, text), text).not.toEqual([]);
+    }
+  });
+
+  it("wrap the panel's script, so its names stay out of the page", async () => {
+    const file = join(outDir, "bundle", "panel", "panel.js");
+    const script = await readFile(file, "utf8");
+    expect(script).toMatch(/^(?:"use strict";\s*)?\(\(\) => \{/);
+    expect(script.trimEnd().endsWith("})();")).toBe(true);
+  });
+
+  it("keep the panel from running text, reading HTML or loading anything", async () => {
+    const folder = join(outDir, "bundle", "panel");
+    const script = await readFile(join(folder, "panel.js"), "utf8");
+    const styles = await readFile(join(folder, "panel.css"), "utf8");
+    expect(matching(FORBIDDEN_IN_SCRIPT, script)).toEqual([]);
+    expect(matching(FORBIDDEN_IN_STYLES, styles)).toEqual([]);
+  });
+
   it("keep the engine out of the starter", () => {
     const [starter, ...others] = outputsOf(result.extension);
     expect(others).toEqual([]);
@@ -109,6 +208,7 @@ describe("the built files", () => {
         /\/test-support\/|\.test\.ts$/.test(path),
     );
     expect(unwanted).toEqual([]);
+    expect(inputs).not.toContain("packages/vscode/src/panel/panel.ts");
     expect(
       inputs.filter((path) => /folder-indexer|editor-worker/.test(path)),
     ).toEqual([]);
@@ -145,7 +245,8 @@ describe("the built files", () => {
 
   it("neither import nor bundle a network module", () => {
     const found: string[] = [];
-    for (const metafile of [result.extension, result.engine]) {
+    const { extension, engine, panel } = result;
+    for (const metafile of [extension, engine, panel]) {
       const imports = [
         ...Object.values(metafile.inputs),
         ...Object.values(metafile.outputs),
@@ -374,6 +475,7 @@ describe("a second build", () => {
   it("removes old files from its own folders only", async () => {
     const stale = [
       join(outDir, "bundle", "engine", "old.js"),
+      join(outDir, "bundle", "panel", "old.js"),
       join(outDir, "seeds", "old.yaml"),
     ];
     const beside = join(outDir, "keep.txt");

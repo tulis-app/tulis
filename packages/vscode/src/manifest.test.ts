@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
+import { Uri } from "vscode";
 import { activate } from "./extension.js";
 import { registered, reset } from "./test-support/vscode.js";
 
@@ -96,6 +97,8 @@ describe("the manifest", () => {
       "commands",
       "languages",
       "menus",
+      "views",
+      "viewsContainers",
     ]);
   });
 
@@ -120,8 +123,13 @@ describe("the manifest", () => {
         title: "Previous Drift",
         category: "Tulis",
       },
+      { command: "tulis.showFlags", title: "Show Flags", category: "Tulis" },
     ]);
-    activate({ subscriptions: [], extension: { packageJSON: manifest } });
+    activate({
+      subscriptions: [],
+      extension: { packageJSON: manifest },
+      extensionUri: Uri.file("installed/tulis"),
+    });
     // The one that follows a quick fix is left out, so no menu shows it.
     expect(registered.map((command) => command.id).sort()).toEqual(
       [
@@ -152,6 +160,22 @@ describe("the manifest", () => {
         command,
         when: `(editorLangId == markdown || editorLangId == mdx) && ${schemes}`,
       })),
+    });
+  });
+
+  it("adds one view of the flags, in its own place in the side bar", () => {
+    expect(contributes["viewsContainers"]).toEqual({
+      activitybar: [{ id: "tulis", title: "Tulis", icon: "media/tulis.svg" }],
+    });
+    expect(contributes["views"]).toEqual({
+      tulis: [
+        {
+          type: "webview",
+          id: "tulis.flags",
+          name: "Flags",
+          icon: "media/tulis.svg",
+        },
+      ],
     });
   });
 
@@ -209,5 +233,73 @@ describe("the manifest", () => {
     expect(types).toBe("1.107.0");
     expect(manifest["engines"]).toEqual({ vscode: "^1.107.0" });
     expect(record(manifest["engines"])["vscode"]).toBe(`^${String(types)}`);
+  });
+});
+
+describe("the icon", () => {
+  const icon = readFileSync(new URL("../media/tulis.svg", import.meta.url));
+  const text = icon.toString("utf8");
+
+  // Everything the file may hold. An element or attribute not listed here, such
+  // as a script, a style or a link, fails the test.
+  const allowed = new Map<string, ReadonlyMap<string, RegExp>>([
+    [
+      "svg",
+      new Map([
+        ["xmlns", /^http:\/\/www\.w3\.org\/2000\/svg$/],
+        ["viewBox", /^0 0 24 24$/],
+        ["fill", /^currentColor$/],
+      ]),
+    ],
+    ["path", new Map([["d", /^[MmLlHhVvCcSsZz0-9 .-]+$/]])],
+  ]);
+
+  /** What in the file is not on the list above. */
+  function notAllowed(svg: string): string[] {
+    const found: string[] = [];
+    const between = svg.split(/<[^<>]*>/).filter((part) => part.trim() !== "");
+    found.push(...between);
+    for (const [tag] of svg.matchAll(/<[^<>]*>/g)) {
+      const parts = /^<\/?([a-z]+)((?:\s+[a-zA-Z:]+="[^"]*")*)\s*\/?>$/.exec(
+        tag,
+      );
+      const attributes = allowed.get(parts?.[1] ?? "");
+      if (parts === null || attributes === undefined) {
+        found.push(tag);
+        continue;
+      }
+      for (const [, name = "", value = ""] of (parts[2] ?? "").matchAll(
+        /([a-zA-Z:]+)="([^"]*)"/g,
+      )) {
+        if (attributes.get(name)?.test(value) !== true) found.push(name);
+      }
+    }
+    return found;
+  }
+
+  it("is small and holds only a drawing in one colour", () => {
+    expect(icon.length).toBeLessThan(1_536);
+    expect(text).toContain('viewBox="0 0 24 24"');
+    expect(text).toContain('fill="currentColor"');
+    expect(text).toContain("<path ");
+    expect(notAllowed(text)).toEqual([]);
+  });
+
+  it("would be refused with anything else in it", () => {
+    const planted = [
+      "<script>a()</script>",
+      "<style>path{}</style>",
+      '<a href="https://example.com"></a>',
+      "<metadata></metadata>",
+      "<!-- note -->",
+      '<path id="a" d="M0 0"/>',
+      '<path onload="a()" d="M0 0"/>',
+      '<path fill="url(#a)" d="M0 0"/>',
+      "words",
+    ];
+    for (const extra of planted) {
+      const changed = text.replace("</svg>", () => `${extra}</svg>`);
+      expect(notAllowed(changed), extra).not.toEqual([]);
+    }
   });
 });

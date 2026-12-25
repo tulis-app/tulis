@@ -7,5 +7,6 @@ declare module "tulis:starter" {
   export function activate(context: {
     readonly subscriptions: { dispose(): unknown }[];
     readonly extension: { readonly packageJSON: unknown };
+    readonly extensionUri: import("vscode").Uri;
   }): void;
 }

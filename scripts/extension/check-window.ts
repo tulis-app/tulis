@@ -13,6 +13,7 @@ import {
   judgeFix,
   judgeHovers,
   judgeMoves,
+  judgePanel,
   judgeQuiet,
   MOVES,
   tulisHover,
@@ -112,17 +113,24 @@ async function openPage(name: string): Promise<vscode.TextDocument> {
  * in memory: a first start of the day can be slower.
  *
  * What is timed is a copy of the built extension.js that differs only in the
- * names of its commands, because the real starter, already running, holds
- * those names. It runs after every other check, so nothing it does can pass for the
- * real start, and what it set up is taken down again.
+ * names of its commands and its view, because the real starter, already running,
+ * holds those names. It runs after every other check, so nothing it does can
+ * pass for the real start, and what it set up is taken down again.
  */
 async function timeStart(): Promise<number> {
-  const { packageJSON } = extension() as { packageJSON: unknown };
+  const { extensionUri, packageJSON } = extension() as {
+    extensionUri: vscode.Uri;
+    packageJSON: unknown;
+  };
   const subscriptions: { dispose(): unknown }[] = [];
   const before = performance.now();
   try {
     const starter = await import("tulis:starter");
-    starter.activate({ subscriptions, extension: { packageJSON } });
+    starter.activate({
+      subscriptions,
+      extension: { packageJSON },
+      extensionUri,
+    });
     return performance.now() - before;
   } finally {
     // All but the log channel: VS Code shares channels by name, and closing
@@ -484,6 +492,21 @@ async function quietBeforeTrust(): Promise<Judgement> {
   return judgeQuiet({ pageWasActive, hovers, titles, cursorMoved });
 }
 
+/**
+ * The panel's page says it is ready only if its script ran, so this shows the
+ * page loads under its security rules.
+ */
+async function checkPanel(): Promise<void> {
+  await check("The flag panel opens", 15_000, async () =>
+    judgePanel(await vscode.commands.executeCommand("tulis.showFlags")),
+  );
+  // Later rows start with the sidebar closed and the page in focus.
+  await vscode.commands.executeCommand("workbench.action.closeSidebar");
+  await vscode.commands.executeCommand(
+    "workbench.action.focusActiveEditorGroup",
+  );
+}
+
 export async function run(): Promise<void> {
   save(false);
   await check("Extension is found", 5000, () => {
@@ -535,6 +558,7 @@ export async function run(): Promise<void> {
       20_000,
       quietBeforeTrust,
     );
+    await checkPanel();
     await discardFixPage().catch(() => undefined);
   } else {
     // More than the wait inside, so its own answer is the one reported.
@@ -565,6 +589,7 @@ export async function run(): Promise<void> {
       movesBetweenFlags,
     );
     await check("A fix is checked again, and undone", 60_000, fixesAndUndoes);
+    await checkPanel();
     await discardFixPage().catch(() => undefined);
     // Writes the engine's index into the repo, so never in an untrusted one.
     await check("Engine indexes the sample pages", 60_000, engineIndexes);

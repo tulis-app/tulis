@@ -17,6 +17,7 @@ const WHAT_TO_DO =
 
 let temp: string;
 let starter: string;
+let panel: string;
 const engine = new Map<string, string>();
 
 /** esbuild calls `require` through its own `__require`, which hides it. */
@@ -39,6 +40,7 @@ beforeAll(async () => {
   await bundleExtension({ outDir: temp });
   const bundle = join(temp, "bundle");
   starter = await readFile(join(bundle, "extension.js"), "utf8");
+  panel = await readFile(join(bundle, "panel", "panel.js"), "utf8");
   for (const name of await readdir(join(bundle, "engine"))) {
     const text = await readFile(join(bundle, "engine", name), "utf8");
     engine.set(name, withPlainRequire(text));
@@ -52,6 +54,7 @@ afterAll(async () => {
 describe("the packed code", () => {
   it("uses no network, apart from the known require line", () => {
     expect(findNetworkUse("extension.js", starter), WHAT_TO_DO).toEqual([]);
+    expect(findNetworkUse("panel.js", panel), WHAT_TO_DO).toEqual([]);
     expect(engine.size).toBeGreaterThan(0);
     for (const [name, text] of engine) {
       expect(text.startsWith(BANNER), name).toBe(true);
@@ -63,6 +66,7 @@ describe("the packed code", () => {
 
   it("starts programs and runs text as code only where expected", () => {
     expect(findRiskyCode("extension.js", starter), WHAT_TO_DO).toEqual([]);
+    expect(findRiskyCode("panel.js", panel), WHAT_TO_DO).toEqual([]);
     const found = new Set<string>();
     for (const [name, text] of engine) {
       const lines = text.split("\n");

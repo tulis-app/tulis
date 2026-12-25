@@ -17,6 +17,7 @@ import {
   judgeFix,
   judgeHovers,
   judgeMoves,
+  judgePanel,
   judgeQuiet,
   MOVES,
   tulisHover,
@@ -396,6 +397,15 @@ describe("nothing runs before trust", () => {
   });
 });
 
+describe("the flag panel", () => {
+  it("passes only when Show Flags answers true", () => {
+    expect(judgePanel(true)).toEqual({ ok: true, detail: "" });
+    for (const answer of [false, undefined, "true"]) {
+      expect(judgePanel(answer).ok).toBe(false);
+    }
+  });
+});
+
 describe("the timed copy's command names", () => {
   const showLog = 'registerCommand("tulis.showLog", show);';
   const validate = 'registerCommand("tulis.validate", run);';
@@ -420,6 +430,15 @@ describe("the timed copy's command names", () => {
     ["Validate", showLog, "tulis.validate is not in the starter"],
   ])("are refused without %s", (_name, starter, said) => {
     expect(() => renameCommands(starter)).toThrow(said);
+  });
+
+  it("include the view, which can be given a provider once only", () => {
+    const view = 'register("tulis.flags", provider);';
+    const focus = 'run("tulis.flags.focus");';
+    const starter = `${showLog}\n${validate}\n${others}\n${view}\n${focus}`;
+    const renamed = renameCommands(starter);
+    expect(renamed).toContain('register("tulis.flagsTimed", provider);');
+    expect(renamed).toContain(focus);
   });
 
   it("are the manifest's commands, and the one a quick fix runs", () => {
