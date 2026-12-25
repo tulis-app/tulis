@@ -230,11 +230,14 @@ describe("writeTimedStarter", () => {
   }
 
   it("writes the renamed copy with what it needs beside it", async () => {
-    const dist = await builtExtension('run("tulis.showLog");\n');
+    const built = 'run("tulis.showLog", "tulis.validate");\n';
+    const dist = await builtExtension(built);
     const out = join(temp, "timed");
     const file = await writeTimedStarter(dist, out);
     expect(file).toBe(join(out, "bundle", "starter.mjs"));
-    expect(await readFile(file, "utf8")).toBe('run("tulis.showLogTimed");\n');
+    expect(await readFile(file, "utf8")).toBe(
+      'run("tulis.showLogTimed", "tulis.validateTimed");\n',
+    );
     // The starter finds its worker next to itself, and the engine finds the
     // word list two folders up.
     const worker = join(out, "bundle", "engine", "editor-worker.js");
@@ -244,7 +247,7 @@ describe("writeTimedStarter", () => {
     const manifest = await readFile(join(out, "package.json"), "utf8");
     expect(JSON.parse(manifest)).toEqual({ type: "module" });
     expect(await readFile(join(dist, "bundle", "extension.js"), "utf8")).toBe(
-      'run("tulis.showLog");\n',
+      built,
     );
     expect(existsSync(join(dist, "bundle", "starter.mjs"))).toBe(false);
   });
@@ -252,7 +255,9 @@ describe("writeTimedStarter", () => {
   it("writes nothing when the name can't be changed", async () => {
     const dist = await builtExtension("run();\n");
     const out = join(temp, "timed");
-    await expect(writeTimedStarter(dist, out)).rejects.toThrow("0 times");
+    await expect(writeTimedStarter(dist, out)).rejects.toThrow(
+      "not in the starter",
+    );
     expect(existsSync(out)).toBe(false);
   });
 });

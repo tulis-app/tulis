@@ -8,7 +8,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 import {
   findLogErrors,
   hasLogEntries,
-  renameShowLog,
+  renameCommands,
   type Row,
 } from "./check-parts.ts";
 
@@ -97,7 +97,7 @@ export async function writeTimedStarter(
 ): Promise<string> {
   const built = await readSmallFile(join(dist, "bundle", "extension.js"));
   if (built === undefined) throw new Error("The built starter can't be read.");
-  const copy = renameShowLog(built);
+  const copy = renameCommands(built);
   for (const part of [join("bundle", "engine"), "seeds"]) {
     await cp(join(dist, part), join(folder, part), { recursive: true });
   }

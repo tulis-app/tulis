@@ -127,9 +127,12 @@ describe("activate", () => {
     });
   });
 
-  it("registers one command, which shows the log", () => {
+  it("registers two commands, one of which shows the log", () => {
     start();
-    expect(registered.map((command) => command.id)).toEqual(["tulis.showLog"]);
+    expect(registered.map((command) => command.id)).toEqual([
+      "tulis.showLog",
+      "tulis.validate",
+    ]);
     registered[0]?.run();
     expect(channels[0]?.shown).toBe(1);
     expect(channels).toHaveLength(1);
@@ -139,7 +142,7 @@ describe("activate", () => {
     const { dispose } = start();
     dispose();
     expect(channels.map((channel) => channel.disposed)).toEqual([true]);
-    expect(registered.map((command) => command.disposed)).toEqual([true]);
+    expect(registered.map((command) => command.disposed)).toEqual([true, true]);
   });
 
   it("reads only the subscriptions and the manifest", () => {
@@ -164,7 +167,7 @@ describe("activate", () => {
   ])("still starts with %s", (_name, manifest) => {
     start(manifest);
     expect(channels[0]?.lines).toEqual(["Tulis (unknown version) started"]);
-    expect(registered).toHaveLength(1);
+    expect(registered).toHaveLength(2);
   });
 });
 

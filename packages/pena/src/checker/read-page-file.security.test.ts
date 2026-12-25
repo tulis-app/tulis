@@ -1,6 +1,7 @@
 import {
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   realpathSync,
   rmSync,
   symlinkSync,
@@ -9,7 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, sep } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { readPageFile } from "./read-page-file.js";
+import { locatePageFile, readPageFile } from "./read-page-file.js";
 
 const isWindows = process.platform === "win32";
 
@@ -154,6 +155,60 @@ describe("readPageFile security", () => {
     "refuses a name with a control character",
     async () => {
       expect(await read(join(repo, CONTROL_NAME))).toEqual({
+        kind: "bad-name",
+      });
+    },
+  );
+});
+
+describe("locatePageFile security", () => {
+  function locate(absolutePath: string) {
+    return locatePageFile({ repoRoot: repo, absolutePath });
+  }
+
+  it("refuses a page outside the repo", async () => {
+    expect(await locate(repo + sep + ".." + sep + "outside.md")).toEqual({
+      kind: "outside-repo",
+    });
+    expect(await locate(join(root, "outside.md"))).toEqual({
+      kind: "outside-repo",
+    });
+  });
+
+  it("refuses a folder link on the way to the page", async () => {
+    const outside = join(repo, "outdir", "x.md");
+    // Control: plain file access does follow the link.
+    expect(readFileSync(outside, "utf8")).toBe("# X\n");
+    expect(await locate(outside)).toEqual({ kind: "link" });
+    expect(await locate(join(repo, "linkdir", "page.md"))).toEqual({
+      kind: "link",
+    });
+  });
+
+  it.skipIf(isWindows)("refuses a link as the page", async () => {
+    const link = join(repo, "find-link.md");
+    symlinkSync(join(root, "outside.md"), link);
+    // Control: plain file access does follow the link.
+    expect(readFileSync(link, "utf8")).toBe("# Outside\n");
+    expect(await locate(link)).toEqual({ kind: "link" });
+  });
+
+  it.skipIf(isWindows)(
+    "refuses a link outside the repo that points to a page inside it",
+    async () => {
+      const link = join(root, "into-repo.md");
+      symlinkSync(join(repo, "inside.md"), link);
+      // Control: plain file access does follow the link.
+      expect(readFileSync(link, "utf8")).toBe("# Inside\n");
+      expect(await locate(link)).toEqual({ kind: "link" });
+      expect(await read(link)).toEqual({ kind: "link" });
+    },
+  );
+
+  it.skipIf(!canMakeControlName)(
+    "refuses a name with a control character",
+    async () => {
+      expect(await locate(join(repo, CONTROL_NAME))).toEqual({
         kind: "bad-name",
       });
     },

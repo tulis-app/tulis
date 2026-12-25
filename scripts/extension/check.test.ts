@@ -1,25 +1,35 @@
+import { readFileSync } from "node:fs";
 import { join, win32 } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   canKeepApart,
   cleanEnv,
+  COMMANDS,
+  DRIFT_FLAGS,
+  DRIFT_TEXT,
   exitCodeFor,
   findLogErrors,
   findVsCode,
+  judgeClean,
+  judgeDrift,
+  judgeGivenPage,
   judgeLearned,
   judgeNothingRan,
+  judgeValidateBeforeTrust,
+  parseFlags,
   launchArgs,
   learnedLine,
   launchEnv,
   oneLine,
   parseReport,
   PAUSED_LINE,
-  renameShowLog,
+  renameCommands,
   productFile,
   PROFILE_SETTINGS,
   renderTable,
   WINDOW_CHECKS,
   windowRows,
+  type Validation,
 } from "./check-parts.ts";
 
 const MAC = "/Applications/Visual Studio Code.app/Contents/MacOS";
@@ -262,6 +272,9 @@ describe("the result file", () => {
     const rows = windowRows(parseReport(JSON.stringify(whole)), "trusted");
     expect(rows.filter((row) => !row.ok).map((row) => row.name)).toEqual([
       "Learns from the sample pages",
+      "Validate finds the drift",
+      "Validate checks the page it is given",
+      "Validate leaves other pages alone",
       "Engine indexes the sample pages",
       "VS Code says the folder is trusted",
       "Window finished its checks",
@@ -369,20 +382,35 @@ describe("nothing runs before trust", () => {
   });
 });
 
-describe("the timed copy's command name", () => {
-  const registers = 'registerCommand("tulis.showLog", show);';
+describe("the timed copy's command names", () => {
+  const showLog = 'registerCommand("tulis.showLog", show);';
+  const validate = 'registerCommand("tulis.validate", run);';
+  const item = 'item.command = "tulis.validate";';
 
-  it("is changed, and nothing else", () => {
-    expect(renameShowLog(`a();\n${registers}\n`)).toBe(
-      'a();\nregisterCommand("tulis.showLogTimed", show);\n',
+  it("are all changed, everywhere, and nothing else is", () => {
+    const starter = `a("tulis.driftBorder");\n${showLog}\n${validate}\n${item}\n`;
+    expect(renameCommands(starter)).toBe(
+      'a("tulis.driftBorder");\nregisterCommand("tulis.showLogTimed", show);\nregisterCommand("tulis.validateTimed", run);\nitem.command = "tulis.validateTimed";\n',
     );
   });
 
   it.each([
-    ["is not there", "registerCommand(name, show);", "found it 0 times"],
-    ["is there twice", registers + registers, "found it 2 times"],
-  ])("is refused when it %s", (_why, starter, said) => {
-    expect(() => renameShowLog(starter)).toThrow(said);
+    ["Show Log", validate, "tulis.showLog is not in the starter"],
+    ["Validate", showLog, "tulis.validate is not in the starter"],
+  ])("are refused without %s", (_name, starter, said) => {
+    expect(() => renameCommands(starter)).toThrow(said);
+  });
+
+  it("are the manifest's commands", () => {
+    const manifest: unknown = JSON.parse(
+      readFileSync(
+        new URL("../../packages/vscode/package.json", import.meta.url),
+        "utf8",
+      ),
+    );
+    expect(manifest).toMatchObject({
+      contributes: { commands: COMMANDS.map((command) => ({ command })) },
+    });
   });
 });
 
@@ -398,5 +426,161 @@ describe("the table", () => {
 
   it("cuts a very long detail", () => {
     expect(oneLine("x".repeat(500))).toHaveLength(200);
+  });
+});
+
+const drift: Validation = { found: DRIFT_FLAGS, ms: 312.4 };
+const nothing: Validation = { found: undefined, ms: 1 };
+const none: Validation = { found: [], ms: 40 };
+
+describe("the flags Validate returns", () => {
+  const flag = {
+    level: "hint",
+    start: { line: 1, character: 2 },
+    end: { line: 1, character: 5 },
+  };
+
+  it("are read from a list", () => {
+    expect(parseFlags([flag])).toEqual([flag]);
+    expect(parseFlags([])).toEqual([]);
+  });
+
+  it.each([
+    ["nothing", undefined],
+    ["an object", {}],
+    ["a flag with no level", [{ ...flag, level: undefined }]],
+    ["a flag with no start", [{ ...flag, start: undefined }]],
+    ["a flag with half an end", [{ ...flag, end: { line: 1 } }]],
+  ])("are not read from %s", (_why, value) => {
+    expect(parseFlags(value)).toBeUndefined();
+  });
+
+  it("are expected under the drifting words of the typed text", () => {
+    for (const { words } of DRIFT_FLAGS) expect(DRIFT_TEXT).toContain(words);
+    expect(DRIFT_FLAGS.map(({ level }) => level)).toEqual(["strong", "hint"]);
+  });
+});
+
+/** Each way the answer can differ from the two expected flags. */
+const wrongAnswers: [string, Validation["found"]][] = [
+  ["nothing", undefined],
+  ["no flags", []],
+  ["one flag short", DRIFT_FLAGS.slice(1)],
+  ["another level", DRIFT_FLAGS.map((flag) => ({ ...flag, level: "hint" }))],
+  ["other words", DRIFT_FLAGS.map((flag) => ({ ...flag, words: "Team" }))],
+  ["a flag too many", [...DRIFT_FLAGS, ...DRIFT_FLAGS.slice(1)]],
+];
+
+describe("finding the drift", () => {
+  const facts = {
+    pageWasActive: true,
+    first: drift,
+    second: { ...drift, ms: 98.6 },
+    savedText: "",
+  };
+
+  it("passes with the count and both times", () => {
+    expect(judgeDrift(facts)).toEqual({
+      ok: true,
+      detail: "2 flags (1 strong, 1 hint), first Validate 312 ms, second 99 ms",
+    });
+  });
+
+  it.each(wrongAnswers)("fails when either run found %s", (_why, found) => {
+    const wrong = { found, ms: 1 };
+    expect(judgeDrift({ ...facts, first: wrong }).ok).toBe(false);
+    expect(judgeDrift({ ...facts, second: wrong }).ok).toBe(false);
+  });
+
+  it("fails when the typed text was saved", () => {
+    const result = judgeDrift({ ...facts, savedText: DRIFT_TEXT });
+    expect(result).toEqual({
+      ok: false,
+      detail: "The file on disk holds the typed text.",
+    });
+  });
+
+  it("fails when another page was the active one", () => {
+    const result = judgeDrift({ ...facts, pageWasActive: false });
+    expect(result).toEqual({
+      ok: false,
+      detail: "The typed page was not the active one.",
+    });
+  });
+
+  it("says what was found instead", () => {
+    const first = { found: DRIFT_FLAGS.slice(1), ms: 1 };
+    expect(judgeDrift({ ...facts, first, second: nothing }).detail).toBe(
+      'First: hint "e-mail". Second: nothing checked.',
+    );
+  });
+});
+
+describe("checking the page that was given", () => {
+  const facts = { anotherWasActive: true, validation: drift };
+
+  it("passes when the drift was found in the page that was not active", () => {
+    expect(judgeGivenPage(facts)).toEqual({
+      ok: true,
+      detail: "2 flags, 312 ms",
+    });
+  });
+
+  it("fails when no other page was active, which would prove nothing", () => {
+    const result = judgeGivenPage({ ...facts, anotherWasActive: false });
+    expect(result.ok).toBe(false);
+  });
+
+  it.each(wrongAnswers)("fails when it found %s", (_why, found) => {
+    const validation = { found, ms: 1 };
+    expect(judgeGivenPage({ ...facts, validation }).ok).toBe(false);
+  });
+});
+
+describe("leaving other pages alone", () => {
+  it("passes only for a check that found nothing", () => {
+    const judge = (validation: Validation) =>
+      judgeClean({ pageWasActive: true, validation });
+    expect(judge(none)).toEqual({ ok: true, detail: "no flags, 40 ms" });
+    expect(judge(drift).ok).toBe(false);
+    expect(judge(nothing)).toEqual({
+      ok: false,
+      detail: "Found: nothing checked.",
+    });
+  });
+
+  it("fails when another page was the active one", () => {
+    const result = judgeClean({ pageWasActive: false, validation: none });
+    expect(result).toEqual({
+      ok: false,
+      detail: "The page to check was not the active one.",
+    });
+  });
+});
+
+describe("Validate before trust", () => {
+  const quiet = {
+    pageWasActive: true,
+    result: undefined,
+    hasIndexFolder: false,
+    log: `${entry("Tulis 0.0.0 started")}\n${entry(PAUSED_LINE)}`,
+  };
+
+  it("passes when nothing came back and the worker was never asked", () => {
+    expect(judgeValidateBeforeTrust(quiet)).toEqual({ ok: true, detail: "" });
+  });
+
+  it.each([
+    ["no page was active", { pageWasActive: false }, "not the active one"],
+    ["flags came back", { result: [] }, "returned a result"],
+    ["an index was saved", { hasIndexFolder: true }, ".git/tulis"],
+    ["there is no log", { log: undefined }, "not found"],
+    ["docs were learned from", { log: "x: learned from 6 docs" }, "worker"],
+    ["a page failed", { log: "x: couldn't check a page." }, "worker"],
+    ["the worker crashed", { log: "The background worker stopped." }, "worker"],
+  ])("fails when %s", (_why, change, said) => {
+    const result = judgeValidateBeforeTrust({ ...quiet, ...change });
+    expect(result.ok).toBe(false);
+    expect(result.detail).toContain(said);
   });
 });

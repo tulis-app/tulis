@@ -4,16 +4,17 @@
  * that came from the repo (paths, values, doc types, evidence text) is raw
  * here: only the renderers make it safe for where it goes.
  */
-import type {
-  CheckFlag,
-  EvidenceLine,
-  IgnoreWarning,
-  PageRange,
-  ProdCopyProblem,
-  SkippedAnalysis,
-  TemplateRewrite,
-  UndecidedCheck,
-  WholeFileReason,
+import {
+  shownLevel,
+  type CheckFlag,
+  type EvidenceLine,
+  type IgnoreWarning,
+  type PageNotCheckedReason,
+  type PageRange,
+  type ProdCopyProblem,
+  type TemplateRewrite,
+  type UndecidedCheck,
+  type WholeFileReason,
 } from "@tulis/pena";
 
 /** JSON format version for `tulis check`; removing or changing a field bumps it. */
@@ -87,19 +88,7 @@ export type CheckWarning =
   | { readonly kind: "more-ignore-comments"; readonly count: number };
 
 /** Why the page was not checked. None of these is an error: the exit code stays 0. */
-export type NotCheckedReason =
-  /** Not a .md or .mdx file. */
-  | { readonly kind: "not-markdown" }
-  /** A Markdown file that the include and exclude settings leave out. */
-  | { readonly kind: "not-in-docs-set" }
-  /** Larger than maxFileSize. */
-  | {
-      readonly kind: "too-large";
-      readonly size: number;
-      readonly limit: number;
-    }
-  /** Analysing the page skipped it (not English, MDX error, nested too deeply...). */
-  | { readonly kind: "skipped"; readonly analysis: SkippedAnalysis };
+export type NotCheckedReason = PageNotCheckedReason;
 
 /** What is the same for every page of one run. */
 export interface RunInfo {
@@ -145,11 +134,9 @@ export interface CheckReport {
 
 /** The level shown for a flag. Hidden flags are never reported. */
 export function flagLevel(reported: ReportedFlag): "strong" | "hint" {
-  const { level } =
-    reported.kind === "check"
-      ? reported.flag.confidence
-      : reported.rewrite.confidence;
-  return level === "strong" ? "strong" : "hint";
+  const { confidence } =
+    reported.kind === "check" ? reported.flag : reported.rewrite;
+  return shownLevel(confidence);
 }
 
 /**

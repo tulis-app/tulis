@@ -7,11 +7,10 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { readStats, type LocalStats } from "@tulis/pena";
+import { localDay, readStats, type LocalStats } from "@tulis/pena";
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { CliPrompt } from "./cli-io.js";
-import { localDay } from "./local-day.js";
 import { runCli } from "./run-cli.js";
 import {
   capture,

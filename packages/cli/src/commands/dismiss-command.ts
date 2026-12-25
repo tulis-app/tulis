@@ -3,6 +3,7 @@ import {
   dismissCheck,
   knownCheckNames,
   loadDecisions,
+  localDay,
   sumDismissals,
 } from "@tulis/pena";
 import {
@@ -14,7 +15,6 @@ import {
   dismissUnknownNameMessage,
 } from "../dismiss-messages.js";
 import { FAILED_EXIT_CODE, failWithJson, printJson } from "../json-output.js";
-import { localDay } from "../local-day.js";
 import { recordUsage } from "../record-usage.js";
 import { openRepo } from "../repo-context.js";
 import { styleFor } from "../style.js";

@@ -22,7 +22,7 @@ const history = vi.hoisted((): { statuses: HistoryStatus[] } => ({
 const lostCopy = vi.hoisted((): { path: string | undefined } => ({
   path: undefined,
 }));
-vi.mock("@tulis/pena", async (importOriginal) => {
+vi.mock("../../pena/src/indexer/build-index.js", async (importOriginal) => {
   const actual = await importOriginal<typeof Pena>();
   return {
     ...actual,
@@ -30,12 +30,24 @@ vi.mock("@tulis/pena", async (importOriginal) => {
       built.count += 1;
       return actual.buildIndex(options);
     },
+  };
+});
+vi.mock("../../pena/src/checker/prod-copy.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof Pena>();
+  return {
+    ...actual,
     loadProdCopy: (
       options: Parameters<typeof Pena.loadProdCopy>[0],
     ): ReturnType<typeof Pena.loadProdCopy> =>
       options.path === lostCopy.path
         ? Promise.resolve({ kind: "unavailable", problem: "skipped" })
         : actual.loadProdCopy(options),
+  };
+});
+vi.mock("@tulis/pena", async (importOriginal) => {
+  const actual = await importOriginal<typeof Pena>();
+  return {
+    ...actual,
     collectCheckEvidence: async (
       options: Parameters<typeof Pena.collectCheckEvidence>[0],
     ) => {

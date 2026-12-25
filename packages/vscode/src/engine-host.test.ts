@@ -34,6 +34,34 @@ const request = (id: number, folder: string) => ({
   folder,
 });
 
+const page = (name: string) => ({
+  folder: "/docs",
+  file: `/docs/${name}.md`,
+  text: `# ${name}\r\n\r\nNot saved yet.\n`,
+});
+const checked = (line: number) =>
+  ({
+    kind: "checked",
+    lines: "all",
+    flags: [
+      {
+        level: "strong",
+        start: { line, character: 0 },
+        end: { line, character: 1 },
+      },
+    ],
+  }) as const;
+const checkReply = (id: number, line = id) => ({
+  kind: "check-reply",
+  id,
+  outcome: checked(line),
+});
+const checkRequest = (id: number, name: string) => ({
+  kind: "check",
+  id,
+  ...page(name),
+});
+
 function setup(overrides: Partial<EngineHostOptions> = {}) {
   const workers: FakeWorker[] = [];
   const calls = { restarts: 0, stops: 0 };
@@ -378,6 +406,145 @@ describe("close", () => {
     const { host } = setup({ startWorker: () => worker });
     void host.indexFolder("/a");
     await expect(host.close()).resolves.toBeUndefined();
+  });
+});
+
+describe("checking a page", () => {
+  it("sends the page and gives back the answer", async () => {
+    const { host, workers } = setup();
+    const answer = host.checkPage(page("a"));
+    expect(workers).toHaveLength(1);
+    expect(workerAt(workers, 0).sent).toStrictEqual([checkRequest(1, "a")]);
+    workerAt(workers, 0).emit("message", checkReply(1, 4));
+    await expect(answer).resolves.toEqual(checked(4));
+  });
+
+  it("sends only the folder, file and text of the page", () => {
+    const { host, workers } = setup();
+    void host.checkPage({ ...page("a"), ...{ more: 1 } });
+    expect(workerAt(workers, 0).sent).toStrictEqual([checkRequest(1, "a")]);
+  });
+
+  it("matches mixed requests answered out of order", async () => {
+    const { host, workers, calls } = setup();
+    const index = host.indexFolder("/a");
+    const first = host.checkPage(page("b"));
+    const other = host.indexFolder("/c");
+    const second = host.checkPage(page("d"));
+    const worker = workerAt(workers, 0);
+    worker.emit("message", checkReply(4, 40));
+    worker.emit("message", reply(3, 30));
+    worker.emit("message", checkReply(2, 20));
+    worker.emit("message", reply(1, 10));
+    await expect(index).resolves.toEqual(outcome(10));
+    await expect(first).resolves.toEqual(checked(20));
+    await expect(other).resolves.toEqual(outcome(30));
+    await expect(second).resolves.toEqual(checked(40));
+    expect(calls).toEqual({ restarts: 0, stops: 0 });
+  });
+
+  it("drops a check answer with an unknown id", async () => {
+    const { host, workers, calls } = setup();
+    const answer = host.indexFolder("/a");
+    workerAt(workers, 0).emit("message", checkReply(99));
+    workerAt(workers, 0).emit("message", reply(1));
+    workerAt(workers, 0).emit("message", checkReply(1));
+    await expect(answer).resolves.toEqual(outcome(1));
+    expect(calls).toEqual({ restarts: 0, stops: 0 });
+  });
+
+  it("treats a check answer to an index request as a crash", async () => {
+    const { host, workers, calls } = setup();
+    const answer = host.indexFolder("/a");
+    workerAt(workers, 0).emit("message", checkReply(1));
+    expect(calls).toEqual({ restarts: 1, stops: 0 });
+    expect(workerAt(workers, 0).terminations).toBe(1);
+    expect(workerAt(workers, 1).sent).toEqual([request(1, "/a")]);
+    workerAt(workers, 1).emit("message", reply(1));
+    await expect(answer).resolves.toEqual(outcome(1));
+  });
+
+  it("treats an index answer to a check as a crash", async () => {
+    const { host, workers, calls } = setup();
+    const answer = host.checkPage(page("a"));
+    workerAt(workers, 0).emit("message", reply(1));
+    expect(calls).toEqual({ restarts: 1, stops: 0 });
+    expect(workerAt(workers, 0).terminations).toBe(1);
+    expect(workerAt(workers, 1).sent).toEqual([checkRequest(1, "a")]);
+    workerAt(workers, 1).emit("message", checkReply(1));
+    await expect(answer).resolves.toEqual(checked(1));
+  });
+
+  it("stops after two answers of the wrong kind", async () => {
+    const { host, workers, calls } = setup();
+    const answer = host.checkPage(page("a"));
+    workerAt(workers, 0).emit("message", reply(1));
+    workerAt(workers, 1).emit("message", reply(1));
+    await expect(answer).resolves.toEqual(STOPPED);
+    expect(calls).toEqual({ restarts: 1, stops: 1 });
+  });
+
+  it("sends the same text again after a crash, in order", async () => {
+    const { host, workers } = setup();
+    const first = host.checkPage(page("a"));
+    const second = host.indexFolder("/b");
+    const third = host.checkPage(page("c"));
+    workerAt(workers, 0).emit("exit", 1);
+    expect(workerAt(workers, 1).sent).toStrictEqual([
+      checkRequest(1, "a"),
+      request(2, "/b"),
+      checkRequest(3, "c"),
+    ]);
+    workerAt(workers, 1).emit("message", checkReply(1));
+    workerAt(workers, 1).emit("message", reply(2));
+    workerAt(workers, 1).emit("message", checkReply(3));
+    await expect(first).resolves.toEqual(checked(1));
+    await expect(second).resolves.toEqual(outcome(2));
+    await expect(third).resolves.toEqual(checked(3));
+  });
+
+  it("is sent again, in order, when sending it fails", () => {
+    const { host, workers, calls } = setup();
+    void host.indexFolder("/a");
+    const running = workerAt(workers, 0);
+    running.postMessage = () => {
+      throw new Error("cannot clone");
+    };
+    void host.checkPage(page("b"));
+    expect(calls).toEqual({ restarts: 1, stops: 0 });
+    expect(running.terminations).toBe(1);
+    expect(workerAt(workers, 1).sent).toStrictEqual([
+      request(1, "/a"),
+      checkRequest(2, "b"),
+    ]);
+  });
+
+  it("is stopped together with an index request by close", async () => {
+    const { host, workers, calls } = setup();
+    const answers = [host.indexFolder("/a"), host.checkPage(page("b"))];
+    await host.close();
+    await expect(Promise.all(answers)).resolves.toEqual([STOPPED, STOPPED]);
+    workerAt(workers, 0).emit("message", checkReply(1));
+    expect(calls).toEqual({ restarts: 0, stops: 0 });
+  });
+
+  it("is stopped by a second crash, and stays stopped", async () => {
+    const { host, workers } = setup();
+    const unanswered = host.checkPage(page("a"));
+    workerAt(workers, 0).emit("exit", 1);
+    workerAt(workers, 1).emit("exit", 1);
+    await expect(unanswered).resolves.toEqual(STOPPED);
+    await expect(host.checkPage(page("b"))).resolves.toEqual(STOPPED);
+    expect(workers).toHaveLength(2);
+  });
+
+  it("is stopped by close, and after it", async () => {
+    const { host, workers } = setup();
+    const unanswered = host.checkPage(page("a"));
+    await host.close();
+    await expect(unanswered).resolves.toEqual(STOPPED);
+    await expect(host.checkPage(page("b"))).resolves.toEqual(STOPPED);
+    expect(workers).toHaveLength(1);
   });
 });
 

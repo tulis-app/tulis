@@ -1,3 +1,4 @@
+import { expectLinearTime } from "@tulis/testkit";
 import { describe, expect, it } from "vitest";
 import { parseReply, parseRequest, parseSetup } from "./messages.js";
 
@@ -172,5 +173,266 @@ describe("parseReply", () => {
     }
     const teamFile = { ...failed, problem: "team-file" };
     expect(parseReply(reply(teamFile))).toBeUndefined();
+  });
+});
+
+describe("parseRequest for a check", () => {
+  const good = {
+    kind: "check",
+    id: 0,
+    folder: "/docs",
+    file: "/docs/page.md",
+    text: "# Title\n",
+  };
+
+  it("accepts a request, at the limits too", () => {
+    expect(parseRequest(good)).toStrictEqual(good);
+    const limits = {
+      ...good,
+      id: Number.MAX_SAFE_INTEGER,
+      folder: LONGEST,
+      file: LONGEST,
+    };
+    expect(parseRequest(limits)).toStrictEqual(limits);
+  });
+
+  it("sets no limit of its own on the text", () => {
+    for (const text of ["", `a${NUL}b`, "a".repeat(5_000_000)]) {
+      expect(parseRequest({ ...good, text })).toStrictEqual({ ...good, text });
+    }
+  });
+
+  it("builds a fresh object without extra keys", () => {
+    const value = { ...good, more: 1 };
+    const parsed = parseRequest(value);
+    expect(parsed).toStrictEqual(good);
+    expect(parsed).not.toBe(value);
+  });
+
+  it("refuses a missing or wrong field", () => {
+    for (const key of Object.keys(good)) {
+      expect(parseRequest(without(good, key))).toBeUndefined();
+    }
+    expect(parseRequest({ ...good, kind: "checks" })).toBeUndefined();
+    for (const id of BAD_COUNTS) {
+      expect(parseRequest({ ...good, id })).toBeUndefined();
+    }
+    for (const path of BAD_PATHS) {
+      expect(parseRequest({ ...good, folder: path })).toBeUndefined();
+      expect(parseRequest({ ...good, file: path })).toBeUndefined();
+    }
+    for (const text of [undefined, null, 1, true, ["a"], {}]) {
+      expect(parseRequest({ ...good, text })).toBeUndefined();
+    }
+  });
+});
+
+describe("parseReply for a check", () => {
+  const place = (line: number, character: number) => ({ line, character });
+  const flag = { level: "strong", start: place(0, 0), end: place(0, 1) };
+  const checked = { kind: "checked", lines: "changed", flags: [flag] };
+  const tooLarge = { kind: "too-large", size: 2, limit: 1 };
+  const badMdx = { kind: "invalid-mdx", line: 1 };
+  const failed = { kind: "failed", problem: "other", errorName: "TypeError" };
+  const REASONS = [
+    { kind: "not-markdown" },
+    { kind: "not-in-docs-set" },
+    tooLarge,
+    { kind: "non-english" },
+    badMdx,
+    { kind: "too-deep" },
+    { kind: "unreadable" },
+    { kind: "time-limit" },
+    { kind: "missing" },
+    { kind: "link" },
+    { kind: "outside-repo" },
+    { kind: "bad-name" },
+  ];
+  const reply = (outcome: unknown): object => ({
+    kind: "check-reply",
+    id: 1,
+    outcome,
+  });
+  const notChecked = (reason: unknown) => ({ kind: "not-checked", reason });
+  const withFlags = (flags: unknown) => ({ ...checked, flags });
+  const refused = (outcome: unknown) => {
+    expect(parseReply(reply(outcome))).toBeUndefined();
+  };
+  const accepted = (outcome: unknown) => {
+    expect(parseReply(reply(outcome))).toStrictEqual(reply(outcome));
+  };
+
+  it("accepts a checked page, with and without flags", () => {
+    accepted(checked);
+    accepted({ kind: "checked", lines: "all", flags: [] });
+    const hint = { level: "hint", start: place(0, 9), end: place(1, 0) };
+    accepted(withFlags([flag, hint]));
+    const far = Number.MAX_SAFE_INTEGER;
+    accepted(
+      withFlags([{ ...flag, start: place(far, 0), end: place(far, far) }]),
+    );
+  });
+
+  it.each(REASONS)("accepts the reason $kind", (reason) => {
+    accepted(notChecked(reason));
+  });
+
+  it.each(REASONS)("drops extra keys for the reason $kind", (reason) => {
+    const outcome = { ...notChecked({ ...reason, more: 1 }), more: 1 };
+    expect(parseReply({ ...reply(outcome), more: 1 })).toStrictEqual(
+      reply(notChecked(reason)),
+    );
+  });
+
+  it.each(REASONS)("refuses a missing field of $kind", (reason) => {
+    for (const key of Object.keys(reason)) {
+      refused(notChecked(without(reason, key)));
+    }
+  });
+
+  it("refuses an unknown reason, or one that is not an object", () => {
+    refused(notChecked({ kind: "other" }));
+    for (const reason of NOT_OBJECTS) {
+      refused(notChecked(reason));
+    }
+    refused({ kind: "not-checked" });
+  });
+
+  it("refuses a wrong size or limit", () => {
+    for (const bad of BAD_COUNTS) {
+      refused(notChecked({ ...tooLarge, size: bad }));
+      refused(notChecked({ ...tooLarge, limit: bad }));
+    }
+  });
+
+  it("takes a line of 1 or more, or none, for broken MDX", () => {
+    accepted(notChecked({ ...badMdx, line: undefined }));
+    for (const line of [0, -1, 1.5, "1", null, Number.NaN]) {
+      refused(notChecked({ ...badMdx, line }));
+    }
+  });
+
+  it("drops extra keys in a checked page, its flags and places", () => {
+    const value = withFlags([
+      {
+        ...flag,
+        start: { ...flag.start, more: 1 },
+        end: { ...flag.end, more: 1 },
+        more: 1,
+      },
+    ]);
+    expect(parseReply(reply({ ...value, more: 1 }))).toStrictEqual(
+      reply(checked),
+    );
+  });
+
+  it("refuses a missing or wrong field of a checked page", () => {
+    for (const key of Object.keys(checked)) {
+      refused(without(checked, key));
+    }
+    refused({ ...checked, kind: "done" });
+    refused({ ...checked, lines: "some" });
+    for (const flags of [undefined, null, 1, "", "text", {}]) {
+      refused(withFlags(flags));
+    }
+  });
+
+  it.each([
+    ["not an object", 1],
+    ["null", null],
+    ["without a level", without(flag, "level")],
+    ["without a start", without(flag, "start")],
+    ["without an end", without(flag, "end")],
+    ["with an unknown level", { ...flag, level: "weak" }],
+    ["with a start that is no place", { ...flag, start: 0 }],
+    ["with an end that is no place", { ...flag, end: null }],
+    ["that is empty", { ...flag, end: flag.start }],
+    [
+      "that ends before it starts on its line",
+      { ...flag, start: place(2, 5), end: place(2, 4) },
+    ],
+    [
+      "that ends on an earlier line",
+      { ...flag, start: place(2, 0), end: place(1, 9) },
+    ],
+  ])("refuses a flag %s", (_name, bad) => {
+    refused(withFlags([flag, bad, flag]));
+  });
+
+  it.each(["start", "end"] as const)("refuses a wrong %s place", (side) => {
+    const good = { line: 3, character: 3 };
+    const ends = { level: "hint", start: place(1, 0), end: place(5, 0) };
+    accepted(withFlags([{ ...ends, [side]: good }]));
+    for (const key of ["line", "character"]) {
+      refused(withFlags([{ ...ends, [side]: without(good, key) }]));
+      for (const bad of BAD_COUNTS) {
+        refused(withFlags([{ ...ends, [side]: { ...good, [key]: bad } }]));
+      }
+    }
+  });
+
+  it("refuses a list with a gap", () => {
+    const flags: unknown[] = [flag];
+    flags[2] = flag;
+    refused(withFlags(flags));
+  });
+
+  it("checks a failure the same way as for indexing", () => {
+    accepted(failed);
+    accepted({ ...failed, errorName: undefined });
+    expect(parseReply(reply({ ...failed, more: 1 }))).toStrictEqual(
+      reply(failed),
+    );
+    for (const key of Object.keys(failed)) {
+      refused(without(failed, key));
+    }
+    refused({ ...failed, problem: "new", errorName: undefined });
+    refused({ ...failed, errorName: "Error: secret" });
+  });
+
+  it("refuses a wrong field of the reply", () => {
+    for (const key of Object.keys(reply(checked))) {
+      expect(parseReply(without(reply(checked), key))).toBeUndefined();
+    }
+    for (const id of BAD_COUNTS) {
+      expect(parseReply({ ...reply(checked), id })).toBeUndefined();
+    }
+    for (const outcome of NOT_OBJECTS) {
+      refused(outcome);
+    }
+  });
+
+  it("refuses the outcome of the other kind of request", () => {
+    refused({ kind: "indexed", docs: 1, ms: 1 });
+    for (const outcome of [checked, notChecked({ kind: "link" })]) {
+      const value = { ...reply(outcome), kind: "index-reply" };
+      expect(parseReply(value)).toBeUndefined();
+    }
+  });
+
+  it("reads 50,000 flags in linear time", { timeout: 30_000 }, () => {
+    const manyFlags = (size: number) =>
+      reply(
+        withFlags(
+          Array.from({ length: size }, (_, line) => ({
+            level: "hint",
+            start: place(line, 0),
+            end: place(line, 1),
+          })),
+        ),
+      );
+    expectLinearTime({
+      prepare: (size) => {
+        const message = manyFlags(size);
+        return () => parseReply(message);
+      },
+      probe: { size: 5_000, limitMs: 250 },
+      sizes: [10_000, 50_000],
+      smallLimitMs: 300,
+      largeLimitMs: 1_000,
+      slack: 3,
+      floorMs: 250,
+    });
+    expect(parseReply(manyFlags(50_000))).toStrictEqual(manyFlags(50_000));
   });
 });
