@@ -14,6 +14,17 @@ import {
   SAVE_FIRST_MESSAGE,
   SHOW_LOG,
   STATUS_TOOLTIP,
+  APPLY_FIX,
+  COUNTS_HEADING,
+  docCount,
+  EXAMPLE_FROM_MAIN_MESSAGE,
+  EXAMPLE_NOT_OPENED_MESSAGE,
+  examplePlace,
+  EXAMPLES_FAILED,
+  EXAMPLES_HEADING,
+  FINDING_EXAMPLES,
+  NO_EXAMPLES,
+  SHOW_EVIDENCE,
   checkFailedLine,
   failedMessage,
   flagPlace,
@@ -73,6 +84,46 @@ describe("the fixed words", () => {
       suggestion: "Suggestion",
       usedIn: "Used in",
     });
+  });
+});
+
+describe("the words around evidence", () => {
+  it("are as written", () => {
+    expect([
+      SHOW_EVIDENCE,
+      APPLY_FIX,
+      COUNTS_HEADING,
+      EXAMPLES_HEADING,
+      FINDING_EXAMPLES,
+      NO_EXAMPLES,
+      EXAMPLES_FAILED,
+      EXAMPLE_FROM_MAIN_MESSAGE,
+      EXAMPLE_NOT_OPENED_MESSAGE,
+    ]).toEqual([
+      "Show evidence",
+      "Apply",
+      "Your docs",
+      "Examples",
+      "Finding examples...",
+      "No examples found.",
+      "Couldn't look for examples.",
+      "Opened the main branch's version, not your copy.",
+      "Couldn't open this example.",
+    ]);
+  });
+
+  it.each([
+    [0, "0 docs"],
+    [1, "1 doc"],
+    [2, "2 docs"],
+    [1204, "1,204 docs"],
+  ])("counts %d docs", (docs, text) => {
+    expect(docCount(docs)).toBe(text);
+  });
+
+  it("gives an example's file and line, from 1", () => {
+    expect(examplePlace("search.md", 12)).toBe("search.md:13");
+    expect(examplePlace("a.md", 0)).toBe("a.md:1");
   });
 });
 

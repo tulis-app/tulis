@@ -16,6 +16,32 @@ export interface PanelFlag {
   readonly rows: readonly PanelRow[];
 }
 
+/** One place in the docs that follows the house style. */
+export interface PanelExample {
+  /** The file's name and line, such as "search.md:13". */
+  readonly place: string;
+  /** The file's folder, "" for the repo's root. */
+  readonly folder: string;
+  readonly text: string;
+}
+
+/** What the open flag shows below its rows. */
+export interface PanelEvidence {
+  /** The words on the button that fixes the flag; undefined when there is no fix. */
+  readonly apply: string | undefined;
+  /** How many docs write it each way. Not shown when there are no rows. */
+  readonly counts: {
+    readonly heading: string;
+    readonly rows: readonly PanelRow[];
+  };
+  readonly examples: {
+    readonly heading: string;
+    /** Shown when there are no lines (yet), such as "Finding examples...". */
+    readonly note: string | undefined;
+    readonly lines: readonly PanelExample[];
+  };
+}
+
 export type ToPanel =
   /** Shown in place of a list, when there is no result to list. */
   | { readonly kind: "message"; readonly text: string }
@@ -29,8 +55,15 @@ export type ToPanel =
       /** Set when there are more flags than the panel lists. */
       readonly note: string | undefined;
       readonly flags: readonly PanelFlag[];
-      /** The flag at the cursor, by its place in the list. */
+      /** The flag at the cursor, by its place in the list. It is the open one. */
       readonly current: number | undefined;
+    }
+  /** Fills in the open flag. Sent again when something in it changed. */
+  | {
+      readonly kind: "evidence";
+      readonly list: number;
+      readonly index: number;
+      readonly evidence: PanelEvidence;
     }
   /** The cursor moved, and the list did not change. */
   | {
@@ -43,10 +76,23 @@ export type FromPanel =
   /** The page has loaded and can take messages. Sent again each time it loads. */
   | { readonly kind: "ready" }
   /** The writer chose a flag. */
-  | { readonly kind: "go"; readonly list: number; readonly index: number };
+  | { readonly kind: "go"; readonly list: number; readonly index: number }
+  /** The writer asked for a flag's fix. */
+  | { readonly kind: "apply"; readonly list: number; readonly index: number }
+  /** The writer chose one of a flag's examples. */
+  | {
+      readonly kind: "open";
+      readonly list: number;
+      readonly index: number;
+      readonly example: number;
+    };
 
 /** The most flags the panel lists. */
 export const MAX_PANEL_FLAGS = 1_000;
+/** The most counts one flag shows. */
+export const MAX_COUNT_ROWS = 5;
+/** The most examples one flag shows. */
+export const MAX_EXAMPLE_LINES = 5;
 
 // The longest text a message may hold, and the most rows one flag may have.
 const MAX_TEXT_LENGTH = 1_000;
@@ -138,12 +184,98 @@ function parseList(value: object): ToPanel | undefined {
   return { kind: "flags", list, page, summary, note, flags, current };
 }
 
+function parseExample(value: unknown): PanelExample | undefined {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("place" in value) ||
+    !("folder" in value) ||
+    !("text" in value)
+  ) {
+    return undefined;
+  }
+  const { place, folder, text } = value;
+  return isText(place) && isText(folder) && isText(text)
+    ? { place, folder, text }
+    : undefined;
+}
+
+function parseCounts(value: unknown): PanelEvidence["counts"] | undefined {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("heading" in value) ||
+    !("rows" in value)
+  ) {
+    return undefined;
+  }
+  const { heading } = value;
+  const rows = parseItems(value.rows, MAX_COUNT_ROWS, parseRow);
+  return isText(heading) && rows ? { heading, rows } : undefined;
+}
+
+function parseExamples(value: unknown): PanelEvidence["examples"] | undefined {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("heading" in value) ||
+    !("lines" in value)
+  ) {
+    return undefined;
+  }
+  const { heading } = value;
+  const note = "note" in value ? value.note : undefined;
+  const lines = parseItems(value.lines, MAX_EXAMPLE_LINES, parseExample);
+  if (!isText(heading) || !lines) {
+    return undefined;
+  }
+  if (note !== undefined && !isText(note)) {
+    return undefined;
+  }
+  return { heading, note, lines };
+}
+
+function parseEvidence(value: unknown): PanelEvidence | undefined {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("counts" in value) ||
+    !("examples" in value)
+  ) {
+    return undefined;
+  }
+  const apply = "apply" in value ? value.apply : undefined;
+  const counts = parseCounts(value.counts);
+  const examples = parseExamples(value.examples);
+  if (!counts || !examples) {
+    return undefined;
+  }
+  if (apply !== undefined && !(isText(apply) && apply !== "")) {
+    return undefined;
+  }
+  return { apply, counts, examples };
+}
+
+function parseOpenFlag(value: object): ToPanel | undefined {
+  if (!("list" in value) || !("index" in value) || !("evidence" in value)) {
+    return undefined;
+  }
+  const { list, index } = value;
+  const evidence = parseEvidence(value.evidence);
+  return isCount(list) && isCount(index) && evidence
+    ? { kind: "evidence", list, index, evidence }
+    : undefined;
+}
+
 export function parseToPanel(value: unknown): ToPanel | undefined {
   if (typeof value !== "object" || value === null || !("kind" in value)) {
     return undefined;
   }
   if (value.kind === "flags") {
     return parseList(value);
+  }
+  if (value.kind === "evidence") {
+    return parseOpenFlag(value);
   }
   if (value.kind === "message") {
     return "text" in value && isText(value.text)
@@ -168,11 +300,21 @@ export function parseFromPanel(value: unknown): FromPanel | undefined {
   if (value.kind === "ready") {
     return { kind: "ready" };
   }
-  if (value.kind !== "go" || !("list" in value) || !("index" in value)) {
+  if (!("list" in value) || !("index" in value)) {
     return undefined;
   }
   const { list, index } = value;
-  return isCount(list) && isCount(index)
-    ? { kind: "go", list, index }
+  if (!isCount(list) || !isCount(index)) {
+    return undefined;
+  }
+  if (value.kind === "go" || value.kind === "apply") {
+    return { kind: value.kind, list, index };
+  }
+  if (value.kind !== "open" || !("example" in value)) {
+    return undefined;
+  }
+  const { example } = value;
+  return isCount(example) && example < MAX_EXAMPLE_LINES
+    ? { kind: "open", list, index, example }
     : undefined;
 }

@@ -19,6 +19,7 @@ import {
   tulisHover,
   judgeClean,
   judgeDrift,
+  judgeEvidence,
   judgeGivenPage,
   judgeLearned,
   judgeNothingRan,
@@ -425,6 +426,39 @@ async function movesBetweenFlags(): Promise<Judgement> {
   return judgeMoves(places);
 }
 
+/** A line of a sample page, counted from 1, as it is on disk. */
+function sampleLine(
+  folder: string,
+  name: string,
+  line: number,
+): string | undefined {
+  const file = join(CHECK_SETTINGS.folder, folder, name);
+  return existsSync(file)
+    ? readFileSync(file, "utf8").split(/\r?\n/)[line - 1]
+    : undefined;
+}
+
+/** Runs what the hover's link runs, for the flag with a word choice. */
+async function showsEvidence(): Promise<Judgement> {
+  await closePanel();
+  const document = await openFixPage();
+  await showPage(document, vscode.ViewColumn.One);
+  const answer: unknown = await vscode.commands.executeCommand(
+    "tulis.showEvidence",
+    document.uri.toString(),
+    APPLIED.flag,
+  );
+  return judgeEvidence(answer, sampleLine);
+}
+
+/** Leaves the sidebar closed and the page in focus, as later rows expect. */
+async function closeSidebar(): Promise<void> {
+  await vscode.commands.executeCommand("workbench.action.closeSidebar");
+  await vscode.commands.executeCommand(
+    "workbench.action.focusActiveEditorGroup",
+  );
+}
+
 async function fixesAndUndoes(): Promise<Judgement> {
   await closePanel();
   const document = await openFixPage();
@@ -484,12 +518,23 @@ async function quietBeforeTrust(): Promise<Judgement> {
   }
   const titles = await titlesAt(document, wholePage(document));
   editor.selection = new vscode.Selection(2, 0, 2, 0);
+  const evidence: unknown = await vscode.commands.executeCommand(
+    "tulis.showEvidence",
+    document.uri.toString(),
+    0,
+  );
   await vscode.commands.executeCommand("tulis.nextDrift");
   await vscode.commands.executeCommand("tulis.previousDrift");
   const cursorMoved = !editor.selection.active.isEqual(
     new vscode.Position(2, 0),
   );
-  return judgeQuiet({ pageWasActive, hovers, titles, cursorMoved });
+  return judgeQuiet({
+    pageWasActive,
+    hovers,
+    titles,
+    cursorMoved,
+    evidence,
+  });
 }
 
 /**
@@ -500,11 +545,7 @@ async function checkPanel(): Promise<void> {
   await check("The flag panel opens", 15_000, async () =>
     judgePanel(await vscode.commands.executeCommand("tulis.showFlags")),
   );
-  // Later rows start with the sidebar closed and the page in focus.
-  await vscode.commands.executeCommand("workbench.action.closeSidebar");
-  await vscode.commands.executeCommand(
-    "workbench.action.focusActiveEditorGroup",
-  );
+  await closeSidebar();
 }
 
 export async function run(): Promise<void> {
@@ -588,6 +629,8 @@ export async function run(): Promise<void> {
       30_000,
       movesBetweenFlags,
     );
+    await check("Evidence shows examples from the docs", 60_000, showsEvidence);
+    await closeSidebar();
     await check("A fix is checked again, and undone", 60_000, fixesAndUndoes);
     await checkPanel();
     await discardFixPage().catch(() => undefined);

@@ -36,6 +36,18 @@ export const HOVER_LABELS = {
 
 export const NO_AUTOMATIC_FIX = "No automatic fix";
 
+/** The words around a flag's evidence, in the hover and the side panel. */
+export const SHOW_EVIDENCE = "Show evidence";
+export const APPLY_FIX = "Apply";
+export const COUNTS_HEADING = "Your docs";
+export const EXAMPLES_HEADING = "Examples";
+export const FINDING_EXAMPLES = "Finding examples...";
+export const NO_EXAMPLES = "No examples found.";
+export const EXAMPLES_FAILED = "Couldn't look for examples.";
+export const EXAMPLE_FROM_MAIN_MESSAGE =
+  "Opened the main branch's version, not your copy.";
+export const EXAMPLE_NOT_OPENED_MESSAGE = "Couldn't open this example.";
+
 type CheckedLines = Extract<CheckOutcome, { kind: "checked" }>["lines"];
 
 const KIB = 1024;
@@ -48,6 +60,15 @@ const sizeFormat = new Intl.NumberFormat("en-US", {
 
 function counted(n: number, noun: string): string {
   return `${n.toLocaleString("en-US")} ${n === 1 ? noun : `${noun}s`}`;
+}
+
+export function docCount(docs: number): string {
+  return counted(docs, "doc");
+}
+
+/** An example's file and line. `line` counts from 0, and is shown from 1. */
+export function examplePlace(name: string, line: number): string {
+  return `${name}:${String(line + 1)}`;
 }
 
 /** "512 bytes", "12.5 KB", "1 MB" (1,024 base), as the command line writes it. */

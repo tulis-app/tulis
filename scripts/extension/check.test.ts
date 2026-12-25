@@ -23,6 +23,7 @@ import {
   tulisHover,
   judgeClean,
   judgeDrift,
+  judgeEvidence,
   judgeGivenPage,
   judgeLearned,
   judgeNothingRan,
@@ -289,6 +290,7 @@ describe("the result file", () => {
       "Hover says what each flag is",
       "Quick fixes are offered where there is a fix",
       "Next and previous move between flags",
+      "Evidence shows examples from the docs",
       "A fix is checked again, and undone",
       "Engine indexes the sample pages",
       "VS Code says the folder is trusted",
@@ -451,7 +453,9 @@ describe("the timed copy's command names", () => {
     expect(manifest).toMatchObject({
       contributes: {
         commands: COMMANDS.filter(
-          (command) => command !== "tulis.recheckAfterFix",
+          (command) =>
+            command !== "tulis.recheckAfterFix" &&
+            command !== "tulis.showEvidence",
         ).map((command) => ({ command })),
       },
     });
@@ -634,9 +638,11 @@ function hoverFor(lines: readonly string[]): string {
   return lines.join("  \n").replaceAll('"', "&#34;").replaceAll("-", "&#45;");
 }
 
+const LINK = "[Show evidence](command:tulis.showEvidence?%5B%22a-b%22%2C0%5D)";
+
 const goodHovers = FIX_FLAGS.map(({ hover }) => [
   "Another extension's hover",
-  hoverFor(hover),
+  `${hoverFor(hover)}  \n${LINK}`,
 ]);
 
 describe("the hovers over the flags", () => {
@@ -650,13 +656,17 @@ describe("the hovers over the flags", () => {
   });
 
   const [first = [], second = [], third = []] = goodHovers;
-  const noFix = hoverFor([...(FIX_FLAGS[1]?.hover ?? []), "No automatic fix"]);
+  const noFix = `${hoverFor([...(FIX_FLAGS[1]?.hover ?? []), "No automatic fix"])}  \n${LINK}`;
 
   it.each([
     ["one is missing", [first, second, []]],
     ["two are Tulis's", [[...first, ...first], second, third]],
     ["one says another thing", [first, third, third]],
     ["a fixable flag says it has no fix", [first, [noFix], third]],
+    [
+      "one has no link to its evidence",
+      [first, [hoverFor(FIX_FLAGS[1]?.hover ?? [])], third],
+    ],
   ])("fails when %s", (_why, hovers) => {
     expect(judgeHovers(hovers).ok).toBe(false);
   });
@@ -733,6 +743,7 @@ describe("quiet before trust", () => {
     hovers: ["Another extension's hover"],
     titles: ["Other"],
     cursorMoved: false,
+    evidence: undefined,
   };
 
   it("passes when only others answered and the cursor stayed", () => {
@@ -744,7 +755,54 @@ describe("quiet before trust", () => {
     ["Tulis showed a hover", { hovers: goodHovers[0] ?? [] }],
     ["Tulis offered a fix", { titles: ["Tulis: change"] }],
     ["the cursor moved", { cursorMoved: true }],
+    ["the hover's command answered", { evidence: {} }],
   ])("fails when %s", (_why, change) => {
     expect(judgeQuiet({ ...quiet, ...change }).ok).toBe(false);
+  });
+});
+
+describe("the evidence of a flag", () => {
+  const lineOf = (folder: string, name: string, line: number) =>
+    folder === "docs" && name === "page-3.md" && line === 5
+      ? "Check your email first."
+      : undefined;
+  const example = {
+    place: "page-3.md:5",
+    folder: "docs",
+    text: "Check your email first.",
+  };
+  const answer = (parts: object = {}) => ({
+    apply: "Apply",
+    counts: { rows: [{ label: '"email"', text: "8 docs" }] },
+    examples: { lines: [example] },
+    ...parts,
+  });
+
+  it("passes on counts, a real example and the button", () => {
+    expect(judgeEvidence(answer(), lineOf)).toEqual({
+      ok: true,
+      detail: "1 examples",
+    });
+  });
+
+  const lines = (change: object) => ({
+    examples: { lines: [example, { ...example, ...change }] },
+  });
+
+  it.each<[string, unknown]>([
+    ["there is no answer", undefined],
+    ["there are no counts", answer({ counts: { rows: [] } })],
+    [
+      "the counts are another flag's",
+      answer({ counts: { rows: [{ label: "Period", text: "8 docs" }] } }),
+    ],
+    ["there are no examples", answer({ examples: { lines: [] } })],
+    ["there is no button", answer({ apply: undefined })],
+    ["a line is not there", answer(lines({ place: "page-3.md:4" }))],
+    ["a page is not there", answer(lines({ place: "page-99.md:5" }))],
+    ["a text is not on its line", answer(lines({ text: "Other words." }))],
+    ["a text is empty", answer(lines({ text: "" }))],
+  ])("fails when %s", (_why, given) => {
+    expect(judgeEvidence(given, lineOf).ok).toBe(false);
   });
 });

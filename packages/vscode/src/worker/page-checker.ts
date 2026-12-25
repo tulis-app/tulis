@@ -15,7 +15,7 @@ import {
   type GitRunner,
 } from "@tulis/pena";
 import { createFlagDescriber, toPlace } from "./flag-details.js";
-import type { FolderIndexer } from "./folder-indexer.js";
+import type { FolderTurns } from "./folder-turns.js";
 import type {
   CheckOutcome,
   CheckRequest,
@@ -162,24 +162,16 @@ async function checkOnce(
 
 export function createPageChecker(
   setup: WorkerSetup,
-  learning: Pick<FolderIndexer, "settled">,
+  turns: FolderTurns,
 ): PageChecker {
-  // For each folder, what its next check has to wait for.
-  const turns = new Map<string, Promise<unknown>>();
   return {
-    check(request) {
-      const { folder } = request;
-      const answer = (turns.get(folder) ?? Promise.resolve()).then(async () => {
-        // Learning the folder and checking it at once would build its index twice.
-        await learning.settled(folder);
-        return checkOnce(setup, request);
-      });
-      const outcome = answer.then((found) => found.outcome);
-      // Counting is part of the folder's turn, so two counts are never written
-      // at once, but the answer does not wait for it.
-      turns.set(
-        folder,
-        answer.then((found) => found.count?.()),
+    async check(request) {
+      const { outcome } = await turns.run(
+        request.folder,
+        () => checkOnce(setup, request),
+        // Counting is part of the folder's turn, so two counts are never
+        // written at once, but the answer does not wait for it.
+        (answer) => answer.count?.(),
       );
       return outcome;
     },

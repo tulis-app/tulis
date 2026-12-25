@@ -130,13 +130,15 @@ describe("the manifest", () => {
       extension: { packageJSON: manifest },
       extensionUri: Uri.file("installed/tulis"),
     });
-    // The one that follows a quick fix is left out, so no menu shows it.
+    // The ones run by a quick fix and by a hover's link are left out, so no
+    // menu shows them.
     expect(registered.map((command) => command.id).sort()).toEqual(
       [
         ...records(contributes["commands"]).map(
           (command) => command["command"],
         ),
         "tulis.recheckAfterFix",
+        "tulis.showEvidence",
       ].sort(),
     );
   });

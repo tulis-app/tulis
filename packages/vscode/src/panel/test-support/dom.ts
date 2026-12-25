@@ -27,6 +27,8 @@ export class FakeElement {
   nodes: (FakeElement | string)[] = [];
   /** How often the text was written. */
   writes = 0;
+  /** How often words were written while it was outside the page. */
+  writesOutside = 0;
   /** Where the element is on screen. */
   box = { top: 0, bottom: 10 };
   readonly scrolls: unknown[] = [];
@@ -51,6 +53,9 @@ export class FakeElement {
 
   set textContent(text: string) {
     this.writes += 1;
+    if (text !== "" && !this.page.main.contains(this)) {
+      this.writesOutside += 1;
+    }
     this.nodes = text === "" ? [] : [text];
   }
 
@@ -62,10 +67,16 @@ export class FakeElement {
   append(...nodes: (FakeElement | string)[]): void {
     for (const node of nodes) {
       if (typeof node !== "string") {
+        // As in a browser, an element is in one place only.
+        node.remove();
         node.parent = this;
       }
       this.nodes.push(node);
     }
+  }
+
+  contains(node: FakeElement): boolean {
+    return this.all().includes(node);
   }
 
   before(node: FakeElement): void {

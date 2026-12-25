@@ -11,6 +11,7 @@ import { loadTeamSetup, prepareDoc } from "@tulis/pena";
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CheckOutcome } from "./messages.js";
+import { createFolderTurns } from "./folder-turns.js";
 import { createPageChecker, type PageChecker } from "./page-checker.js";
 
 const control = vi.hoisted((): { openError: Error | undefined } => ({
@@ -78,7 +79,7 @@ function check(
 ): Promise<CheckOutcome> {
   const checker = createPageChecker(
     { gitPath: undefined },
-    { settled: () => Promise.resolve() },
+    createFolderTurns({ settled: () => Promise.resolve() }),
   );
   checkers.push({ checker, folder: repo.dir });
   return checker.check({ folder: repo.dir, file, text, count: true });

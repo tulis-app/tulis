@@ -1,9 +1,14 @@
 // The entry only, with stand-ins for the thread and the indexer.
 import { EventEmitter } from "node:events";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { FolderTurns } from "./folder-turns.js";
 import type {
   CheckOutcome,
   CheckRequest,
+  EvidenceOutcome,
+  EvidenceRequest,
+  ExampleOutcome,
+  ExampleRequest,
   IndexOutcome,
   WorkerSetup,
 } from "./messages.js";
@@ -13,7 +18,8 @@ const state = vi.hoisted(
     data: unknown;
     port: unknown;
     setups: WorkerSetup[];
-  } => ({ data: undefined, port: null, setups: [] }),
+    turns: FolderTurns[];
+  } => ({ data: undefined, port: null, setups: [], turns: [] }),
 );
 
 vi.mock("node:worker_threads", () => ({
@@ -26,17 +32,40 @@ vi.mock("node:worker_threads", () => ({
 }));
 
 vi.mock("./page-checker.js", () => ({
-  createPageChecker: () => ({
-    check: (request: CheckRequest): Promise<CheckOutcome> =>
-      Promise.resolve({
-        kind: "not-checked",
-        reason: {
-          kind: "too-large",
-          size: request.text.length,
-          limit: request.file.length,
-        },
-      }),
-  }),
+  createPageChecker: (_setup: WorkerSetup, turns: FolderTurns) => {
+    state.turns.push(turns);
+    return {
+      check: (request: CheckRequest): Promise<CheckOutcome> =>
+        Promise.resolve({
+          kind: "not-checked",
+          reason: {
+            kind: "too-large",
+            size: request.text.length,
+            limit: request.file.length,
+          },
+        }),
+    };
+  },
+}));
+
+vi.mock("./evidence-finder.js", () => ({
+  createEvidenceFinder: (_setup: WorkerSetup, turns: FolderTurns) => {
+    state.turns.push(turns);
+    return {
+      find: (request: EvidenceRequest): Promise<EvidenceOutcome> =>
+        Promise.resolve({
+          kind: "failed",
+          problem: "other",
+          errorName: request.subject.kind,
+        }),
+      read: (request: ExampleRequest): Promise<ExampleOutcome> =>
+        Promise.resolve({
+          kind: "read",
+          text: request.blob,
+          ownCopy: request.file,
+        }),
+    };
+  },
 }));
 
 vi.mock("./folder-indexer.js", () => ({
@@ -69,6 +98,7 @@ describe("the worker entry", () => {
     state.port = port;
     state.data = { gitPath: "/usr/bin/git" };
     state.setups.length = 0;
+    state.turns.length = 0;
   });
 
   it("posts one reply for each request", async () => {
@@ -93,6 +123,13 @@ describe("the worker entry", () => {
     expect(state.setups).toEqual([{ gitPath: "/usr/bin/git" }]);
   });
 
+  it("gives checks and searches the same turns", async () => {
+    await start();
+    const [checks, searches] = state.turns;
+    expect(state.turns).toHaveLength(2);
+    expect(searches).toBe(checks);
+  });
+
   it("answers a check request with the page's outcome", async () => {
     await start();
     port.emit("message", {
@@ -114,6 +151,40 @@ describe("the worker entry", () => {
           kind: "not-checked",
           reason: { kind: "too-large", size: 4, limit: 5 },
         },
+      },
+    ]);
+  });
+
+  it("answers both requests about evidence", async () => {
+    await start();
+    const blob = "a".repeat(40);
+    port.emit("message", {
+      kind: "evidence",
+      id: 6,
+      folder: "ab",
+      file: "ab.md",
+      subject: { kind: "template", hash: "abc" },
+    });
+    port.emit("message", {
+      kind: "example",
+      id: 7,
+      folder: "ab",
+      file: "docs/a.md",
+      blob,
+    });
+    await vi.waitFor(() => {
+      expect(port.posted).toHaveLength(2);
+    });
+    expect(port.posted).toEqual([
+      {
+        kind: "evidence-reply",
+        id: 6,
+        outcome: { kind: "failed", problem: "other", errorName: "template" },
+      },
+      {
+        kind: "example-reply",
+        id: 7,
+        outcome: { kind: "read", text: blob, ownCopy: "docs/a.md" },
       },
     ]);
   });

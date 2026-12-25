@@ -1,19 +1,26 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  applyFix,
+  canApply,
   createQuickFixes,
   providedCodeActionKinds,
   RECHECK_AFTER_FIX_COMMAND,
 } from "./quick-fix.js";
 import { makeFlag } from "./test-support/flags.js";
 import {
+  appliedEdits,
   CodeAction,
   CodeActionKind,
+  commands,
+  executed,
   openPage,
   Range,
   reset,
+  state,
+  workspace,
   type FakeDocument,
 } from "./test-support/vscode.js";
-import type { PageEdit, PageFlag } from "./worker/messages.js";
+import type { FlagFix, PageEdit, PageFlag } from "./worker/messages.js";
 
 /** The provider, as far as the stand-in's pages reach. */
 interface Provider {
@@ -176,5 +183,135 @@ describe("the quick fixes", () => {
     expect(found(new CodeActionKind("quickfix.other"))).toBe(0);
     expect(found(CodeActionKind.QuickFix)).toBe(1);
     expect(found(CodeActionKind.Empty)).toBe(1);
+  });
+});
+
+/** The two ways to a fix, as far as the stand-in's pages reach. */
+interface Fixes {
+  apply(page: FakeDocument, fix: FlagFix): Promise<boolean>;
+  can(page: FakeDocument, fix: FlagFix): boolean;
+}
+
+const fixes: Fixes = { apply: applyFix, can: canApply };
+
+function editsFix(...edits: PageEdit[]): FlagFix {
+  return { kind: "edits", title: "Fix", edits };
+}
+
+interface Case {
+  readonly name: string;
+  readonly text: string;
+  readonly fix: FlagFix;
+  /** The page's text once fixed; undefined when there is nothing to apply. */
+  readonly after: string | undefined;
+}
+
+const CASES: readonly Case[] = [
+  {
+    name: "one edit",
+    text: TEXT,
+    fix: editsFix(LOGIN),
+    after: "Please log in now.\nThen save.\n",
+  },
+  {
+    name: "two edits",
+    text: TEXT,
+    fix: editsFix(LOGIN, edit(1, 0, 4, "Then", "Next")),
+    after: "Please log in now.\nNext save.\n",
+  },
+  {
+    name: "a CRLF page",
+    text: "Please login\r\nnow.\r\n",
+    fix: editsFix({
+      start: { line: 0, character: 7 },
+      end: { line: 1, character: 3 },
+      before: "login\nnow",
+      after: "log in\nright now",
+    }),
+    after: "Please log in\r\nright now.\r\n",
+  },
+  { name: "no fix", text: TEXT, fix: { kind: "none" }, after: undefined },
+  {
+    name: "an outdated fix",
+    text: TEXT,
+    fix: { kind: "outdated" },
+    after: undefined,
+  },
+  {
+    name: "changed text",
+    text: TEXT,
+    fix: editsFix(edit(0, 7, 12, "logon", "log in")),
+    after: undefined,
+  },
+  {
+    name: "one changed place of two",
+    text: TEXT,
+    fix: editsFix(LOGIN, edit(1, 0, 4, "When", "Next")),
+    after: undefined,
+  },
+  {
+    name: "a place that is gone",
+    text: TEXT,
+    fix: editsFix(edit(9, 0, 4, "Then", "Next")),
+    after: undefined,
+  },
+];
+
+describe.each(CASES)("fixing with $name", ({ text, fix, after }) => {
+  it("is the same from the lightbulb and from applyFix", async () => {
+    const page = openPage(text);
+    const offered = actions(
+      page,
+      [makeFlag({ end: { line: 1, character: 0 }, fix })],
+      new Range(0, 0, 1, 0),
+    );
+    expect(offered).toHaveLength(after === undefined ? 0 : 1);
+    expect(fixes.can(page, fix)).toBe(after !== undefined);
+    expect(await fixes.apply(page, fix)).toBe(after !== undefined);
+    expect(page.getText()).toBe(after ?? text);
+    expect(appliedEdits).toHaveLength(after === undefined ? 0 : 1);
+    expect(appliedEdits[0]?.replacements).toEqual(
+      offered[0]?.edit?.replacements,
+    );
+    expect(executed).toEqual(
+      after === undefined
+        ? []
+        : [{ id: RECHECK_AFTER_FIX_COMMAND, args: [page.uri.toString()] }],
+    );
+  });
+});
+
+describe("applyFix", () => {
+  it("is false when VS Code refuses or fails the edit", async () => {
+    const page = openPage(TEXT);
+    state.refusesEdits = true;
+    expect(await fixes.apply(page, editsFix(LOGIN))).toBe(false);
+    state.refusesEdits = false;
+    vi.spyOn(workspace, "applyEdit").mockRejectedValueOnce(new Error("no"));
+    expect(await fixes.apply(page, editsFix(LOGIN))).toBe(false);
+    expect(page.getText()).toBe(TEXT);
+    expect(executed).toEqual([]);
+    vi.restoreAllMocks();
+  });
+
+  it.each([
+    ["never answers", () => new Promise<undefined>(() => undefined)],
+    ["fails", () => Promise.reject(new Error("no"))],
+  ])("does not depend on a check that %s", async (_, answer) => {
+    // Not a spy: a spy marks a failed promise as handled, and would hide one
+    // that nothing here handles.
+    const real = commands.executeCommand.bind(commands);
+    let runs = 0;
+    commands.executeCommand = () => {
+      runs += 1;
+      return answer();
+    };
+    try {
+      expect(await fixes.apply(openPage(TEXT), editsFix(LOGIN))).toBe(true);
+      await new Promise((resolve) => setTimeout(resolve));
+    } finally {
+      commands.executeCommand = real;
+    }
+    expect(runs).toBe(1);
   });
 });

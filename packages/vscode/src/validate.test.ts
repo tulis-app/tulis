@@ -62,6 +62,8 @@ class FakeWorker extends EventEmitter {
     if (request === undefined) throw new Error("Not a request.");
     if (request.kind === "check") {
       this.checks.push(request);
+    } else if (request.kind !== "index") {
+      throw new Error("Not an index or check request.");
     } else if (this.slow.has(request.folder)) {
       this.held.push(request);
     } else {

@@ -17,17 +17,22 @@ import {
 import { tell } from "./validate.js";
 import type { PageFlag } from "./worker/messages.js";
 
-/** Puts the cursor on a flag, scrolls to it and shows what it says. */
-export async function showFlag(
-  editor: TextEditor,
-  flag: PageFlag,
-): Promise<void> {
+/** Puts the cursor on a flag and scrolls to it. */
+export function moveToFlag(editor: TextEditor, flag: PageFlag): void {
   const { line, character } = flag.start;
   editor.selection = new Selection(line, character, line, character);
   editor.revealRange(
     new Range(line, character, flag.end.line, flag.end.character),
     TextEditorRevealType.InCenterIfOutsideViewport,
   );
+}
+
+/** Puts the cursor on a flag, scrolls to it and shows what it says. */
+export async function showFlag(
+  editor: TextEditor,
+  flag: PageFlag,
+): Promise<void> {
+  moveToFlag(editor, flag);
   // Without the argument, the hover would take the cursor away from the page.
   await commands.executeCommand("editor.action.showHover", {
     focus: "noAutoFocus",
