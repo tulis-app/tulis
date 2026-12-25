@@ -16,6 +16,9 @@ import {
   STATUS_TOOLTIP,
   checkFailedLine,
   failedMessage,
+  flagPlace,
+  moreFlagsNote,
+  panelSummary,
   formatSize,
   notCheckedMessage,
   resultStatus,
@@ -48,7 +51,7 @@ describe("the fixed words", () => {
     ]).toEqual([
       "Tulis: learning your house style...",
       "Tulis: checking...",
-      "Check this page again",
+      "List this page's flags",
       "Tulis is paused until you trust this folder.",
       "Open a Markdown or MDX page first, then run Validate.",
       "Not checked: save the page first.",
@@ -189,5 +192,31 @@ describe("checkFailedLine", () => {
     expect(checkFailedLine("two\nlines", undefined)).toBe(
       "two lines: couldn't check a page.",
     );
+  });
+});
+
+describe("what the side panel says", () => {
+  it.each([
+    ["Tulis: 3 flags (2 strong, 1 hint)", "3 flags (2 strong, 1 hint)"],
+    ["Tulis: checking...", "Checking..."],
+    ["Tulis: no flags left", "No flags left"],
+    ["Tulis: learning your house style...", "Learning your house style..."],
+    ["No Tulis: here", "No Tulis: here"],
+  ])("shortens %s", (status, summary) => {
+    expect(panelSummary(status)).toBe(summary);
+  });
+
+  it("notes the flags that are not listed", () => {
+    expect(moreFlagsNote(1_000, 1_234)).toBe(
+      "Showing the first 1,000 of 1,234 flags.",
+    );
+    expect(moreFlagsNote(1_000, 1_001)).toBe(
+      "Showing the first 1,000 of 1,001 flags.",
+    );
+  });
+
+  it("gives a flag's level and line, from 1", () => {
+    expect(flagPlace("strong", 7)).toBe("Strong · line 8");
+    expect(flagPlace("hint", 0)).toBe("Hint · line 1");
   });
 });

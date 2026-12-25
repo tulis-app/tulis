@@ -1,0 +1,96 @@
+body {
+  margin: 0;
+  padding: 0;
+  color: var(--vscode-foreground);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  overflow-wrap: anywhere;
+}
+
+.page,
+.status,
+.note {
+  margin: 0;
+  padding: 6px 12px;
+}
+
+.page {
+  font-size: var(--vscode-font-size);
+  font-weight: bold;
+}
+
+.status:empty {
+  padding: 0;
+}
+
+.note,
+.label {
+  color: var(--vscode-descriptionForeground);
+}
+
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  border-bottom: 1px solid
+    var(--vscode-contrastBorder, var(--vscode-panel-border));
+}
+
+button {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: 8px;
+  width: 100%;
+  padding: 6px 12px 6px 9px;
+  border: 0;
+  border-left: 3px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--vscode-list-hoverBackground);
+  outline: 1px dashed var(--vscode-contrastActiveBorder, transparent);
+  outline-offset: -1px;
+}
+
+button[aria-current="true"] {
+  background: var(--vscode-list-inactiveSelectionBackground);
+  border-left-color: var(
+    --vscode-contrastActiveBorder,
+    var(--vscode-focusBorder)
+  );
+}
+
+button:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: -1px;
+}
+
+.name {
+  font-weight: bold;
+}
+
+.name,
+.about {
+  min-width: 0;
+}
+
+.row {
+  flex-basis: 100%;
+}
+
+.page,
+.name,
+.about,
+.label,
+.text {
+  unicode-bidi: isolate;
+}

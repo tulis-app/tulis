@@ -64,8 +64,32 @@
         "command": "tulis.previousDrift",
         "title": "Previous Drift",
         "category": "Tulis"
+      },
+      {
+        "command": "tulis.showFlags",
+        "title": "Show Flags",
+        "category": "Tulis"
       }
     ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "tulis",
+          "title": "Tulis",
+          "icon": "media/tulis.svg"
+        }
+      ]
+    },
+    "views": {
+      "tulis": [
+        {
+          "type": "webview",
+          "id": "tulis.flags",
+          "name": "Flags",
+          "icon": "media/tulis.svg"
+        }
+      ]
+    },
     "menus": {
       "editor/title": [
         {

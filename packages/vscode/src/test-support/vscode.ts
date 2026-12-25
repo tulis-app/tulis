@@ -2,7 +2,7 @@
 // Tests load it in place of "vscode". It offers nothing else, so code that
 // reaches for more fails. Its types come from the real API, so the two can't
 // drift apart unnoticed.
-import { extname, resolve, sep } from "node:path";
+import { extname, join, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import type * as vscode from "vscode";
 import type { TextChange } from "../move-flags.js";
@@ -86,11 +86,24 @@ export type FakeExtension = Pick<
   "isActive" | "exports" | "activate"
 >;
 
-export class Uri implements Pick<vscode.Uri, "scheme" | "fsPath"> {
+export class Uri implements Pick<vscode.Uri, "scheme" | "fsPath" | "path"> {
   constructor(
     readonly scheme: string,
     readonly fsPath: string,
   ) {}
+
+  static file(path: string): Uri {
+    return new Uri("file", path);
+  }
+
+  static joinPath(base: Uri, ...parts: string[]): Uri {
+    return new Uri(base.scheme, join(base.fsPath, ...parts));
+  }
+
+  /** The path with forward slashes, on every system. */
+  get path(): string {
+    return this.fsPath.split(sep).join("/");
+  }
 
   toString(): string {
     const { href, pathname } = pathToFileURL(this.fsPath);
@@ -180,6 +193,14 @@ export class Hover {
   ) {}
 }
 
+export interface WebviewProviderRecord {
+  readonly id: string;
+  readonly provider: unknown;
+  disposed: boolean;
+}
+
+export const webviewProviders: WebviewProviderRecord[] = [];
+
 export class CodeActionKind implements Pick<vscode.CodeActionKind, "value"> {
   static readonly Empty = new CodeActionKind("");
   static readonly QuickFix = new CodeActionKind("quickfix");
@@ -253,7 +274,7 @@ export interface DecorationRecord {
 /** An open page. Its text changes as it is edited, as a real one does. */
 export interface FakeDocument extends Pick<
   vscode.TextDocument,
-  "getText" | "languageId" | "version"
+  "getText" | "isClosed" | "languageId" | "version"
 > {
   readonly uri: Uri;
   /** As vscode.EndOfLine: 1 for \n, 2 for \r\n. */
@@ -262,6 +283,8 @@ export interface FakeDocument extends Pick<
 
 export interface FakeEditor {
   readonly document: FakeDocument;
+  /** As vscode.ViewColumn: 1 for the first. */
+  readonly viewColumn: number | undefined;
   /** What is drawn in this editor now. */
   readonly drawn: Map<FakeDecorationType, readonly Range[]>;
   /** How many times anything was drawn. */
@@ -297,6 +320,13 @@ const texts = new WeakMap<FakeDocument, string>();
 const versions = new WeakMap<FakeDocument, number>();
 let activeEditor: FakeEditor | undefined;
 const activeListeners = new Set<(editor: FakeEditor | undefined) => void>();
+type SelectionListener = (event: { readonly textEditor: FakeEditor }) => void;
+const selectionListeners = new Set<SelectionListener>();
+/** Each page that was asked to be shown, and where. */
+export const shownDocuments: {
+  readonly document: FakeDocument;
+  readonly column: number | undefined;
+}[] = [];
 
 export const channels: ChannelRecord[] = [];
 export const registered: CommandRecord[] = [];
@@ -426,6 +456,9 @@ export function openPage(
 ): FakeDocument {
   const document: FakeDocument = {
     uri: new Uri(scheme, resolve(name)),
+    get isClosed() {
+      return !openDocuments.includes(document);
+    },
     languageId: LANGUAGES[extname(name)] ?? "plaintext",
     get version() {
       return versions.get(document) ?? 1;
@@ -452,9 +485,10 @@ export function openPage(
  * does. Name a page twice for a split editor, and none to hide every page.
  */
 export function showPages(...documents: FakeDocument[]): FakeEditor[] {
-  const editors = documents.map((document) => {
+  const editors = documents.map((document, index) => {
     const editor: FakeEditor = {
       document,
+      viewColumn: index + 1,
       drawn: new Map(),
       draws: 0,
       setDecorations: (type, ranges) => {
@@ -479,6 +513,91 @@ export function showPages(...documents: FakeDocument[]): FakeEditor[] {
 export function focusEditor(editor: FakeEditor | undefined): void {
   activeEditor = editor;
   for (const listener of [...activeListeners]) listener(editor);
+}
+
+/** Puts the cursor at a place, as a click or an arrow key does. */
+export function moveCursor(
+  editor: FakeEditor,
+  line: number,
+  character: number,
+): void {
+  editor.selection = new Selection(line, character, line, character);
+  for (const listener of [...selectionListeners]) {
+    listener({ textEditor: editor });
+  }
+}
+
+export interface FakeWebview extends Pick<
+  vscode.Webview,
+  "html" | "options" | "cspSource"
+> {
+  asWebviewUri(uri: Uri): Uri;
+  onDidReceiveMessage(listener: (message: unknown) => void): Disposable;
+  postMessage(message: unknown): Thenable<boolean>;
+}
+
+export interface FakeWebviewView {
+  readonly webview: FakeWebview;
+  readonly visible: boolean;
+  badge?: vscode.ViewBadge | undefined;
+  onDidChangeVisibility(listener: () => void): Disposable;
+  onDidDispose(listener: () => void): Disposable;
+}
+
+export interface WebviewViewRecord {
+  readonly view: FakeWebviewView;
+  /** Every message posted to the page, seen or not. */
+  readonly posted: unknown[];
+  /** Says that the page sent a message. */
+  receive(message: unknown): void;
+  setVisible(visible: boolean): void;
+  dispose(): void;
+  listenerCount(): number;
+}
+
+/** A side panel view that is on screen. */
+export function createWebviewView(): WebviewViewRecord {
+  const messageListeners = new Set<(message: unknown) => void>();
+  const visibilityListeners = new Set<() => void>();
+  const disposeListeners = new Set<() => void>();
+  const posted: unknown[] = [];
+  let visible = true;
+  const view: FakeWebviewView = {
+    webview: {
+      html: "",
+      options: {},
+      cspSource: "https://webview.test",
+      asWebviewUri: (uri) => new Uri("webview", uri.fsPath),
+      onDidReceiveMessage: (listener) => listen(messageListeners, listener),
+      postMessage: (message) => {
+        posted.push(message);
+        return Promise.resolve(visible);
+      },
+    },
+    get visible() {
+      return visible;
+    },
+    badge: undefined,
+    onDidChangeVisibility: (listener) => listen(visibilityListeners, listener),
+    onDidDispose: (listener) => listen(disposeListeners, listener),
+  };
+  return {
+    view,
+    posted,
+    receive(message) {
+      for (const listener of [...messageListeners]) listener(message);
+    },
+    setVisible(next) {
+      visible = next;
+      for (const listener of [...visibilityListeners]) listener();
+    },
+    dispose() {
+      visible = false;
+      for (const listener of [...disposeListeners]) listener();
+    },
+    listenerCount: () =>
+      messageListeners.size + visibilityListeners.size + disposeListeners.size,
+  };
 }
 
 /**
@@ -562,6 +681,7 @@ export function pageListenerCount(): number {
   return (
     editorListeners.size +
     activeListeners.size +
+    selectionListeners.size +
     textListeners.size +
     closeListeners.size
   );
@@ -579,6 +699,8 @@ export function reset(): void {
     informationMessages,
     lookups,
     folderReads,
+    shownDocuments,
+    webviewProviders,
   ]) {
     list.length = 0;
   }
@@ -601,6 +723,7 @@ export function reset(): void {
   closeListeners.clear();
   activeEditor = undefined;
   activeListeners.clear();
+  selectionListeners.clear();
 }
 
 export const StatusBarAlignment = {
@@ -686,6 +809,35 @@ export const window = {
   ) {
     return listen(activeListeners, listener);
   },
+  onDidChangeTextEditorSelection(listener: SelectionListener) {
+    return listen(selectionListeners, listener);
+  },
+  /** Focuses the page where it is on screen, or else opens it. */
+  showTextDocument(document: FakeDocument, column?: number) {
+    shownDocuments.push({ document, column });
+    const open = visibleEditors.find(
+      (editor) =>
+        editor.document === document &&
+        (column === undefined || editor.viewColumn === column),
+    );
+    if (open !== undefined) {
+      focusEditor(open);
+      return Promise.resolve(open);
+    }
+    const [editor] = showPages(document);
+    return editor === undefined
+      ? Promise.reject(new Error("No editor."))
+      : Promise.resolve(editor);
+  },
+  registerWebviewViewProvider(id, provider) {
+    const record: WebviewProviderRecord = { id, provider, disposed: false };
+    webviewProviders.push(record);
+    return {
+      dispose: () => {
+        record.disposed = true;
+      },
+    };
+  },
   createTextEditorDecorationType(options) {
     const record: DecorationRecord = {
       options,
@@ -722,6 +874,14 @@ export const window = {
   activeTextEditor: FakeEditor | undefined;
   onDidChangeActiveTextEditor: (
     listener: (editor: FakeEditor | undefined) => void,
+  ) => Disposable;
+  onDidChangeTextEditorSelection: (listener: SelectionListener) => Disposable;
+  showTextDocument: (
+    document: FakeDocument,
+    column?: number,
+  ) => Thenable<FakeEditor>;
+  registerWebviewViewProvider: (
+    ...args: Parameters<typeof vscode.window.registerWebviewViewProvider>
   ) => Disposable;
   createTextEditorDecorationType: (
     ...args: Parameters<typeof vscode.window.createTextEditorDecorationType>

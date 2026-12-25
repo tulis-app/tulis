@@ -17,7 +17,7 @@ function createItem(): StatusBarItem {
   const item = window.createStatusBarItem(StatusBarAlignment.Left);
   item.name = "Tulis";
   item.tooltip = STATUS_TOOLTIP;
-  item.command = "tulis.validate";
+  item.command = "tulis.showFlags";
   return item;
 }
 

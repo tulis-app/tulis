@@ -5,6 +5,7 @@ import {
   Selection,
   TextEditorRevealType,
   window,
+  type TextEditor,
 } from "vscode";
 import type { Highlights } from "./highlights.js";
 import { comparePlaces } from "./hover.js";
@@ -14,6 +15,24 @@ import {
   RUN_VALIDATE_MESSAGE,
 } from "./validate-text.js";
 import { tell } from "./validate.js";
+import type { PageFlag } from "./worker/messages.js";
+
+/** Puts the cursor on a flag, scrolls to it and shows what it says. */
+export async function showFlag(
+  editor: TextEditor,
+  flag: PageFlag,
+): Promise<void> {
+  const { line, character } = flag.start;
+  editor.selection = new Selection(line, character, line, character);
+  editor.revealRange(
+    new Range(line, character, flag.end.line, flag.end.character),
+    TextEditorRevealType.InCenterIfOutsideViewport,
+  );
+  // Without the argument, the hover would take the cursor away from the page.
+  await commands.executeCommand("editor.action.showHover", {
+    focus: "noAutoFocus",
+  });
+}
 
 /**
  * Goes to the first flag that starts after the cursor, or the last that starts
@@ -45,14 +64,5 @@ export async function goToFlag(
     tell(NO_FLAGS_MESSAGE);
     return;
   }
-  const { line, character } = flag.start;
-  editor.selection = new Selection(line, character, line, character);
-  editor.revealRange(
-    new Range(line, character, flag.end.line, flag.end.character),
-    TextEditorRevealType.InCenterIfOutsideViewport,
-  );
-  // Without the argument, the hover would take the cursor away from the page.
-  await commands.executeCommand("editor.action.showHover", {
-    focus: "noAutoFocus",
-  });
+  await showFlag(editor, flag);
 }

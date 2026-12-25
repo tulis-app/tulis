@@ -16,6 +16,7 @@ import {
   type EngineHost,
   type EngineWorker,
 } from "./engine-host.js";
+import { createFlagPanel, type FlagPanel } from "./flag-panel.js";
 import { findGitPath } from "./git-path.js";
 import { createHighlights } from "./highlights.js";
 import { createFlagHover } from "./hover.js";
@@ -38,7 +39,10 @@ import {
 import type { WorkerSetup } from "./worker/messages.js";
 
 /** The parts of VS Code's context that starting up needs. */
-export type StartContext = Pick<ExtensionContext, "subscriptions"> & {
+export type StartContext = Pick<
+  ExtensionContext,
+  "subscriptions" | "extensionUri"
+> & {
   readonly extension: Pick<Extension<unknown>, "packageJSON">;
 };
 
@@ -99,6 +103,7 @@ function startEngine(
   subscriptions: ExtensionContext["subscriptions"],
   log: LogOutputChannel,
   startWorker: StartWorker,
+  panel: FlagPanel,
 ): Engine {
   const closing = new AbortController();
   let host: EngineHost | undefined;
@@ -148,6 +153,11 @@ function startEngine(
     }),
   ];
   subscriptions.push(folders, highlights, validator, ...providers);
+  panel.start({
+    flags: (page) => highlights.flags(page),
+    status: validator.status,
+    onDidChange: validator.onDidChange,
+  });
   return {
     validate: validator.validate,
     recheckAfterFix(argument) {
@@ -183,8 +193,13 @@ export function activate(
     return Promise.resolve(undefined);
   }
 
+  // Made before trust, so that it can say Tulis is paused.
+  const panel = createFlagPanel(context.extensionUri);
+
   context.subscriptions.push(
     log,
+    panel,
+    window.registerWebviewViewProvider("tulis.flags", panel.provider),
     commands.registerCommand("tulis.showLog", () => {
       log.show();
     }),
@@ -197,6 +212,7 @@ export function activate(
     commands.registerCommand("tulis.previousDrift", () =>
       withEngine((started) => started.goToFlag("previous")),
     ),
+    commands.registerCommand("tulis.showFlags", () => panel.show()),
     // Run by a quick fix, never by the writer, so there is nothing to say.
     commands.registerCommand(
       RECHECK_AFTER_FIX_COMMAND,
@@ -206,6 +222,6 @@ export function activate(
   );
   log.info(`Tulis ${versionOf(context.extension.packageJSON)} started`);
   startWhenTrusted(context.subscriptions, log, () => {
-    engine = startEngine(context.subscriptions, log, startWorker);
+    engine = startEngine(context.subscriptions, log, startWorker, panel);
   });
 }

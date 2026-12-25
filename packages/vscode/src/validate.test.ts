@@ -1,6 +1,8 @@
 import { EventEmitter } from "node:events";
 import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+// The real type, which the stand-in stands for while the tests run.
+import { Uri as RealUri } from "vscode";
 import type {
   EngineWorker,
   HostCheckOutcome,
@@ -107,7 +109,11 @@ function start(): Started {
   const workers: FakeWorker[] = [];
   const subscriptions: Disposable[] = [];
   activate(
-    { subscriptions, extension: { packageJSON: {} } },
+    {
+      subscriptions,
+      extension: { packageJSON: {} },
+      extensionUri: RealUri.file(resolve("installed/tulis")),
+    },
     (): EngineWorker => {
       const worker = new FakeWorker();
       for (const name of slow) worker.slow.add(resolve(name));
@@ -216,7 +222,7 @@ function look(page: FakeDocument) {
 /** What the page's status bar item says, or undefined when it is hidden. */
 function status(): string | undefined {
   const record = statusBarItems.find(
-    ({ item }) => item.command === "tulis.validate",
+    ({ item }) => item.command === "tulis.showFlags",
   );
   return record?.shown === true ? record.item.text : undefined;
 }
@@ -820,6 +826,10 @@ describe("when Tulis is closed or stops", () => {
   });
 });
 
+interface StatusReader extends Pick<Validator, "onDidChange"> {
+  status(page: FakeDocument): string | undefined;
+}
+
 describe("createValidator", () => {
   function create(check: () => Promise<HostCheckOutcome | undefined>) {
     const validator = createValidator({
@@ -833,6 +843,95 @@ describe("createValidator", () => {
     showPages(guide());
     return validator;
   }
+
+  it("gives a page's status text, and says when it changes", async () => {
+    let reply: (outcome: HostCheckOutcome) => void = () => undefined;
+    const validator = create(
+      () =>
+        new Promise((done) => {
+          reply = done;
+        }),
+    );
+    const shown = window.activeTextEditor?.document;
+    if (shown === undefined) throw new Error("No page.");
+    const page: FakeDocument = shown;
+    const reader: StatusReader = validator;
+    const seen: (string | undefined)[] = [];
+    const listener = reader.onDidChange(() => {
+      seen.push(reader.status(page));
+    });
+    expect(reader.status(page)).toBeUndefined();
+    const done = validator.validate(undefined);
+    reply(checked(both(page)));
+    await done;
+    expect(seen).toEqual([CHECKING, TWO_FLAGS]);
+    editPage(page, [{ range: on(page, "big"), text: "" }]);
+    expect(seen.at(-1)).toBe("Tulis: 1 flag (1 hint)");
+    closePage(page);
+    expect(seen.at(-1)).toBeUndefined();
+    expect(seen).toHaveLength(4);
+    listener.dispose();
+    void validator.validate(undefined);
+    expect(seen).toHaveLength(4);
+    expect(reader.status(page)).toBe(CHECKING);
+  });
+
+  it("says when a check is dropped and when learning is over", async () => {
+    let learned: () => void = () => undefined;
+    const learning = new Promise<void>((done) => {
+      learned = done;
+    });
+    let waiting = true;
+    const validator = createValidator({
+      check: () => Promise.resolve(undefined),
+      learning: () => (waiting ? learning : undefined),
+      highlights: createHighlights(),
+      log: window.createOutputChannel("Tulis", { log: true }),
+      isStopped: () => false,
+      showStopped: () => undefined,
+    });
+    const page: FakeDocument = guide();
+    showPages(page);
+    const reader: StatusReader = validator;
+    const seen: (string | undefined)[] = [];
+    reader.onDidChange(() => {
+      seen.push(reader.status(page));
+    });
+    const done = validator.validate(undefined);
+    waiting = false;
+    learned();
+    await done;
+    await settle();
+    expect(seen).toContain(CHECKING);
+    expect(seen.at(-1)).toBeUndefined();
+    expect(seen[0]).toBe(LEARNING);
+  });
+
+  it("tells nobody when learning ends after it is closed", async () => {
+    let learned: () => void = () => undefined;
+    const learning = new Promise<void>((done) => {
+      learned = done;
+    });
+    const validator = createValidator({
+      check: () => new Promise(() => undefined),
+      learning: () => learning,
+      highlights: createHighlights(),
+      log: window.createOutputChannel("Tulis", { log: true }),
+      isStopped: () => false,
+      showStopped: () => undefined,
+    });
+    showPages(guide());
+    let calls = 0;
+    validator.onDidChange(() => {
+      calls += 1;
+    });
+    void validator.validate(undefined);
+    expect(calls).toBe(1);
+    validator.dispose();
+    learned();
+    await settle();
+    expect(calls).toBe(1);
+  });
 
   it("reports a check that could not be made", async () => {
     const { validate: click } = create(() =>
