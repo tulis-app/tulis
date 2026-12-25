@@ -4,6 +4,7 @@ import { readStats } from "@tulis/pena";
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDismisser, type Dismisser } from "./dismisser.js";
+import { allTurnsDone, makeTurns } from "../test-support/turns.js";
 import {
   createFolderTurns,
   SAVES_KEY,
@@ -72,11 +73,12 @@ beforeEach(async () => {
   }
 });
 
-afterEach(() => {
+afterEach(async () => {
   control.unreadable = false;
   control.saving = 0;
   control.most = 0;
   vi.useRealTimers();
+  await allTurnsDone();
   vi.unstubAllEnvs();
   repo.cleanup();
 });
@@ -85,12 +87,12 @@ async function setName(name: string): Promise<void> {
   await repo.git(["config", "user.name", name]);
 }
 
-function turnsAfter(learned: Promise<void> = Promise.resolve()): FolderTurns {
+function turnsAfter(learned: Promise<void>): FolderTurns {
   return createFolderTurns({ settled: () => learned });
 }
 
-function newDismisser(turns: FolderTurns = turnsAfter()): Dismisser {
-  return createDismisser({ gitPath: undefined }, turnsAfter(), turns);
+function newDismisser(turns: FolderTurns = makeTurns()): Dismisser {
+  return createDismisser({ gitPath: undefined }, makeTurns(), turns);
 }
 
 /** Dismisses, and waits for the stats to be counted. */
@@ -98,7 +100,7 @@ async function dismiss(
   check = CHECK,
   folder = repo.dir,
 ): Promise<DismissOutcome> {
-  const turns = turnsAfter();
+  const turns = makeTurns();
   const outcome = await newDismisser(turns).dismiss({ folder, check });
   await turns.run(folder, () => Promise.resolve());
   const reply = { kind: "dismiss-reply", id: 1, outcome };
@@ -164,12 +166,12 @@ dismissals:
   });
 
   it("saves in the queue that every save shares", async () => {
-    const saves = turnsAfter();
+    const saves = makeTurns();
     const run = vi.spyOn(saves, "run");
     const dismisser = createDismisser(
       { gitPath: undefined },
       saves,
-      turnsAfter(),
+      makeTurns(),
     );
     await dismisser.dismiss({ folder: repo.dir, check: CHECK });
     expect(run.mock.calls.map(([key]) => key)).toStrictEqual([SAVES_KEY]);

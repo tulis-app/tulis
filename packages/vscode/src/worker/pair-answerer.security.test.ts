@@ -9,20 +9,22 @@ import {
 import { dirname, join } from "node:path";
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import { afterEach, describe, expect, it } from "vitest";
-import { createFolderTurns } from "./folder-turns.js";
+import { allTurnsDone, makeTurns } from "../test-support/turns.js";
 import { createPairAnswerer } from "./pair-answerer.js";
 
 const SLOW = { timeout: 30_000 };
 
 const repos: TestRepo[] = [];
 
-afterEach(() => {
+afterEach(async () => {
+  await allTurnsDone();
   for (const repo of repos.splice(0)) repo.cleanup();
 });
 
-const free = () => createFolderTurns({ settled: () => Promise.resolve() });
-
-const answerer = createPairAnswerer({ gitPath: undefined }, free(), free());
+function save(request: ReturnType<typeof give>) {
+  const parts = [makeTurns(), makeTurns()] as const;
+  return createPairAnswerer({ gitPath: undefined }, ...parts).answer(request);
+}
 
 async function makeRepo(): Promise<TestRepo> {
   const repo = await createTestRepo({ branch: "main" });
@@ -60,9 +62,7 @@ describe("createPairAnswerer with links out of the repo", () => {
       // A junction works on Windows without extra rights.
       symlinkSync(outside, join(repo.dir, ".tulis"), "junction");
 
-      expect((await answerer.answer(give(repo, answer))).kind).not.toBe(
-        "saved",
-      );
+      expect((await save(give(repo, answer))).kind).not.toBe("saved");
       expect(readdirSync(outside)).toStrictEqual([]);
       // Without the check, the same path does lead outside.
       writeFileSync(join(repo.dir, ".tulis/variants.yaml"), TEAM);
@@ -80,9 +80,7 @@ describe("createPairAnswerer with links out of the repo", () => {
       mkdirSync(join(repo.dir, ".tulis"));
       symlinkSync(outside, join(repo.dir, ".tulis/variants.yaml"));
 
-      expect((await answerer.answer(give(repo, answer))).kind).not.toBe(
-        "saved",
-      );
+      expect((await save(give(repo, answer))).kind).not.toBe("saved");
       expect(readFileSync(outside, "utf8")).toBe(TEAM);
       writeFileSync(join(repo.dir, ".tulis/variants.yaml"), "changed");
       expect(readFileSync(outside, "utf8")).toBe("changed");
@@ -92,7 +90,7 @@ describe("createPairAnswerer with links out of the repo", () => {
   it("sends no text from a broken team file", SLOW, async () => {
     const repo = await makeRepo();
     repo.writeFile(".tulis/variants.yaml", "version: 1\nsecretword: [\n");
-    const outcome = await answerer.answer(give(repo, "yes"));
+    const outcome = await save(give(repo, "yes"));
     expect(outcome).toStrictEqual({
       kind: "failed",
       problem: "team-file",

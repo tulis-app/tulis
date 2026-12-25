@@ -8,6 +8,7 @@ import {
 } from "@tulis/pena";
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { allTurnsDone, makeTurns } from "../test-support/turns.js";
 import {
   createFolderTurns,
   SAVES_KEY,
@@ -34,16 +35,14 @@ const SLOW = { timeout: 30_000 };
 
 const repos: TestRepo[] = [];
 
-afterEach(() => {
+afterEach(async () => {
   control.rejectedMeanwhile = false;
+  await allTurnsDone();
   for (const repo of repos.splice(0)) repo.cleanup();
 });
 
-const free = (): FolderTurns =>
-  createFolderTurns({ settled: () => Promise.resolve() });
-
-function makeAnswerer(turns: FolderTurns = free()) {
-  return createPairAnswerer({ gitPath: undefined }, free(), turns);
+function makeAnswerer(turns: FolderTurns = makeTurns()) {
+  return createPairAnswerer({ gitPath: undefined }, makeTurns(), turns);
 }
 
 function group(first: string, second: string) {
@@ -103,7 +102,7 @@ describe("createPairAnswerer", () => {
     ["no", { pairsAccepted: 0, pairsRejected: 1 }],
   ] as const)("counts a saved %s", SLOW, async (answer, counts) => {
     const repo = await makeRepo();
-    const turns = free();
+    const turns = makeTurns();
     const run = vi.spyOn(turns, "run");
     await makeAnswerer(turns).answer(give(repo, answer));
     expect(run.mock.calls.map(([folder]) => folder)).toStrictEqual([repo.dir]);
@@ -134,7 +133,7 @@ describe("createPairAnswerer", () => {
   it("saves even when the count can't be written", SLOW, async () => {
     const repo = await makeRepo();
     mkdirSync(join(repo.dir, ".git/tulis/stats.json"));
-    const turns = free();
+    const turns = makeTurns();
     expect(await makeAnswerer(turns).answer(give(repo, "no"))).toMatchObject({
       kind: "saved",
     });
@@ -143,9 +142,13 @@ describe("createPairAnswerer", () => {
 
   it("saves in the queue that every save shares", SLOW, async () => {
     const repo = await makeRepo();
-    const saves = free();
+    const saves = makeTurns();
     const run = vi.spyOn(saves, "run");
-    const answerer = createPairAnswerer({ gitPath: undefined }, saves, free());
+    const answerer = createPairAnswerer(
+      { gitPath: undefined },
+      saves,
+      makeTurns(),
+    );
     await answerer.answer(give(repo, "no"));
     expect(run.mock.calls.map(([key]) => key)).toStrictEqual([SAVES_KEY]);
   });
@@ -169,7 +172,7 @@ describe("createPairAnswerer", () => {
     ["an unknown ID", ["press", "tap"] as const, "gone-pair"],
   ])("writes nothing for %s", SLOW, async (_name, words, pair) => {
     const repo = await makeRepo();
-    const turns = free();
+    const turns = makeTurns();
     expect(
       await makeAnswerer(turns).answer({ ...give(repo, "yes", words), pair }),
     ).toStrictEqual({ kind: "gone" });
@@ -217,7 +220,7 @@ describe("createPairAnswerer", () => {
     async (answer, kind, text) => {
       const repo = await makeRepo();
       repo.writeFile(".tulis/variants.yaml", text);
-      const turns = free();
+      const turns = makeTurns();
       expect(
         await makeAnswerer(turns).answer(give(repo, answer)),
       ).toStrictEqual({ kind });
@@ -230,7 +233,7 @@ describe("createPairAnswerer", () => {
   it("does not count a no that someone else just saved", SLOW, async () => {
     const repo = await makeRepo();
     control.rejectedMeanwhile = true;
-    const turns = free();
+    const turns = makeTurns();
     expect(await makeAnswerer(turns).answer(give(repo, "no"))).toStrictEqual({
       kind: "saved",
       switchedOff: [],

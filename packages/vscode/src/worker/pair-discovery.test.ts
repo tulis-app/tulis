@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createFolderTurns } from "./folder-turns.js";
+import { allTurnsDone, makeTurns } from "../test-support/turns.js";
 import { createPairAnswerer } from "./pair-answerer.js";
 import { openDiscovery } from "./pair-discovery.js";
 import { createPairFinder } from "./pair-finder.js";
@@ -30,8 +30,9 @@ const DATE = new Date("2024-03-01T12:00:00Z");
 const setup = { gitPath: undefined };
 const repos: TestRepo[] = [];
 
-afterEach(() => {
+afterEach(async () => {
   control.historyFails = false;
+  await allTurnsDone();
   for (const repo of repos.splice(0)) repo.cleanup();
 });
 
@@ -86,8 +87,8 @@ function pairsOf(outcome: PairsOutcome): readonly WordPair[] {
 }
 
 function makeParts() {
-  const turns = createFolderTurns({ settled: () => Promise.resolve() });
-  const saves = createFolderTurns({ settled: () => Promise.resolve() });
+  const turns = makeTurns();
+  const saves = makeTurns();
   return {
     finder: createPairFinder(setup, turns),
     answerer: createPairAnswerer(setup, saves, turns),

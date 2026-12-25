@@ -51,7 +51,7 @@ const SLOW = { timeout: 60_000 };
 const WAIT = { timeout: 50_000, interval: 25 };
 
 /** What the worker posts replies to, and the requests it was sent. */
-let engine: EventEmitter;
+let engine = new EventEmitter();
 const port = Object.assign(new EventEmitter(), {
   postMessage(reply: unknown): void {
     unanswered -= 1;
@@ -134,7 +134,13 @@ beforeEach(() => {
 afterEach(async () => {
   vi.useRealTimers();
   for (const subscription of subscriptions) subscription.dispose();
-  // Work that still runs would read or write the next test's files.
+  // Work that still runs would read or write the next test's files, and Windows
+  // can't delete a repo that git still runs in. Counting and the look for word
+  // pairs give no reply, but a request for the pairs is answered after both.
+  await allAnswered();
+  unanswered += 1;
+  const last = { kind: "pairs", id: 0, folder: repo.dir, page: undefined };
+  port.emit("message", last);
   await allAnswered();
   rmSync(join(repo.dir, ".tulis"), { recursive: true, force: true });
 }, 60_000);
