@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TextDocument } from "vscode";
+import { createEvidenceSource } from "./evidence-source.js";
 import { createFlagPanel, type FlagPanel } from "./flag-panel.js";
 import { makeFlag } from "./test-support/flags.js";
 import {
@@ -81,6 +82,8 @@ function createSource() {
   const statuses = new Map<string, string>();
   const listeners = new Set<() => void>();
   return {
+    evidence: createEvidenceSource(() => Promise.resolve(undefined)),
+    openExample: () => Promise.resolve(),
     flags: (page: TextDocument) => flags.get(page.uri.toString()),
     status: (page: TextDocument) => statuses.get(page.uri.toString()),
     onDidChange(listener: () => void): Disposable {
@@ -175,6 +178,17 @@ function lastList(record: WebviewViewRecord): number {
 
 const said = (text: string) => ({ kind: "message", text });
 
+/** What was posted about the list, without the open flag's evidence. */
+function about(record: WebviewViewRecord): unknown[] {
+  return record.posted.filter(
+    (message) =>
+      typeof message !== "object" ||
+      message === null ||
+      !("kind" in message) ||
+      message.kind !== "evidence",
+  );
+}
+
 beforeEach(() => {
   reset();
   vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -192,28 +206,28 @@ describe("what the panel shows", () => {
   it("says Tulis is paused until it is started", () => {
     open();
     const record = loaded();
-    expect(record.posted).toEqual([said(PAUSED)]);
+    expect(about(record)).toEqual([said(PAUSED)]);
     panel.start(source);
     gather();
-    expect(record.posted).toEqual([said(PAUSED), said(RUN_VALIDATE)]);
+    expect(about(record)).toEqual([said(PAUSED), said(RUN_VALIDATE)]);
   });
 
   it("asks for a page when there is none", () => {
     panel.start(source);
-    expect(loaded().posted).toEqual([said(NO_PAGE)]);
+    expect(about(loaded())).toEqual([said(NO_PAGE)]);
   });
 
   it.each(["notes.txt", "code.ts"])("asks for a page on %s", (name) => {
     open(name);
     panel.start(source);
-    expect(loaded().posted).toEqual([said(NO_PAGE)]);
+    expect(about(loaded())).toEqual([said(NO_PAGE)]);
   });
 
   it("lists the flags of an MDX page", () => {
     const editor = open("docs/guide.mdx");
     source.set(editor.document, BOTH, STATUS);
     panel.start(source);
-    expect(loaded().posted).toMatchObject([
+    expect(about(loaded())).toMatchObject([
       { kind: "flags", page: "guide.mdx" },
     ]);
   });
@@ -222,14 +236,14 @@ describe("what the panel shows", () => {
     const editor = open();
     source.set(editor.document, undefined, "Tulis: checking...");
     panel.start(source);
-    expect(loaded().posted).toEqual([said("Checking...")]);
+    expect(about(loaded())).toEqual([said("Checking...")]);
   });
 
   it("lists each flag with its words and place", () => {
     const editor = open();
     source.set(editor.document, BOTH, STATUS);
     panel.start(source);
-    expect(loaded().posted).toEqual([
+    expect(about(loaded())).toEqual([
       {
         kind: "flags",
         list: 1,
@@ -264,7 +278,7 @@ describe("what the panel shows", () => {
     const editor = open();
     source.set(editor.document, []);
     panel.start(source);
-    expect(loaded().posted).toEqual([
+    expect(about(loaded())).toEqual([
       {
         kind: "flags",
         list: 1,
@@ -295,7 +309,7 @@ describe("what the panel shows", () => {
     const editor = open(`docs/${"a".repeat(1_200)}.md`);
     source.set(editor.document, BOTH, STATUS);
     panel.start(source);
-    expect(loaded().posted).toMatchObject([{ page: "a".repeat(1_000) }]);
+    expect(about(loaded())).toMatchObject([{ page: "a".repeat(1_000) }]);
   });
 
   it.each<[number, number, number | undefined]>([
@@ -308,14 +322,14 @@ describe("what the panel shows", () => {
     editor.selection = new Selection(line, character, line, character);
     source.set(editor.document, BOTH, STATUS);
     panel.start(source);
-    expect(loaded().posted).toMatchObject([{ current }]);
+    expect(about(loaded())).toMatchObject([{ current }]);
   });
 
   it("marks the first of two flags at the cursor", () => {
     const editor = open();
     source.set(editor.document, [SECOND, FIRST, flag(0, 0, 3)], STATUS);
     panel.start(source);
-    expect(loaded().posted).toMatchObject([{ current: 1 }]);
+    expect(about(loaded())).toMatchObject([{ current: 1 }]);
   });
 });
 
@@ -327,9 +341,9 @@ describe("keeping the panel up to date", () => {
     vi.advanceTimersByTime(30);
     source.set(editor.document, [SECOND], STATUS);
     vi.advanceTimersByTime(19);
-    expect(record.posted).toEqual([]);
+    expect(about(record)).toEqual([]);
     vi.advanceTimersByTime(1);
-    expect(record.posted).toMatchObject([
+    expect(about(record)).toMatchObject([
       { kind: "flags", flags: [{ name: "Wording: save" }] },
     ]);
   });
@@ -338,13 +352,13 @@ describe("keeping the panel up to date", () => {
     const { record } = listed();
     record.posted.length = 0;
     record.receive({ kind: "ready" });
-    expect(record.posted).toMatchObject([{ kind: "flags" }]);
+    expect(about(record)).toMatchObject([{ kind: "flags" }]);
   });
 
   it("sends everything after every ready, with a new list number", () => {
     const { record } = listed();
     record.receive({ kind: "ready" });
-    expect(record.posted).toMatchObject([
+    expect(about(record)).toMatchObject([
       { kind: "flags", list: 2 },
       { kind: "flags", list: 3 },
     ]);
@@ -355,7 +369,7 @@ describe("keeping the panel up to date", () => {
     record.posted.length = 0;
     source.set(editor.document, BOTH, STATUS);
     gather();
-    expect(record.posted).toEqual([]);
+    expect(about(record)).toEqual([]);
   });
 
   it("does not say the same words twice", () => {
@@ -366,7 +380,7 @@ describe("keeping the panel up to date", () => {
     gather();
     focusEditor(undefined);
     gather();
-    expect(record.posted).toEqual([said(RUN_VALIDATE), said(NO_PAGE)]);
+    expect(about(record)).toEqual([said(RUN_VALIDATE), said(NO_PAGE)]);
   });
 
   it("sends only the flag at the cursor when the cursor moves", () => {
@@ -379,7 +393,7 @@ describe("keeping the panel up to date", () => {
     gather();
     moveCursor(editor, 1, 0);
     gather();
-    expect(record.posted).toEqual([
+    expect(about(record)).toEqual([
       { kind: "current", list, current: 1 },
       { kind: "current", list, current: undefined },
     ]);
@@ -393,6 +407,8 @@ describe("keeping the panel up to date", () => {
     panel.start(source);
     loaded();
     gather();
+    // Past the wait before examples are asked for.
+    vi.advanceTimersByTime(200);
     moveCursor(beside, 1, 6);
     expect(vi.getTimerCount()).toBe(0);
     moveCursor(active, 1, 6);
@@ -408,7 +424,7 @@ describe("keeping the panel up to date", () => {
     record.posted.length = 0;
     source.set(editor.document, flags, status);
     gather();
-    expect(record.posted).toMatchObject([{ kind: "flags", list: list + 1 }]);
+    expect(about(record)).toMatchObject([{ kind: "flags", list: list + 1 }]);
   });
 
   it("sends a new list for another page", () => {
@@ -418,7 +434,7 @@ describe("keeping the panel up to date", () => {
     source.set(other, BOTH, STATUS);
     showPages(other);
     gather();
-    expect(record.posted).toMatchObject([{ kind: "flags", page: "other.md" }]);
+    expect(about(record)).toMatchObject([{ kind: "flags", page: "other.md" }]);
   });
 
   it("sends nothing before the page is ready", () => {
@@ -427,7 +443,7 @@ describe("keeping the panel up to date", () => {
     const record = resolveView();
     source.set(editor.document, BOTH, STATUS);
     gather();
-    expect(record.posted).toEqual([]);
+    expect(about(record)).toEqual([]);
   });
 
   it("sends nothing while hidden, and everything when ready again", () => {
@@ -443,9 +459,9 @@ describe("keeping the panel up to date", () => {
     record.setVisible(true);
     source.set(editor.document, [SECOND], STATUS);
     gather();
-    expect(record.posted).toEqual([]);
+    expect(about(record)).toEqual([]);
     record.receive({ kind: "ready" });
-    expect(record.posted).toMatchObject([{ kind: "flags" }]);
+    expect(about(record)).toMatchObject([{ kind: "flags" }]);
   });
 
   it("can be shown again after its view is closed", () => {
@@ -454,10 +470,10 @@ describe("keeping the panel up to date", () => {
     record.dispose();
     source.set(editor.document, [FIRST], STATUS);
     gather();
-    expect(record.posted).toEqual([]);
+    expect(about(record)).toEqual([]);
     expect(record.listenerCount()).toBe(0);
     expect(pageListenerCount()).toBe(0);
-    expect(loaded().posted).toMatchObject([
+    expect(about(loaded())).toMatchObject([
       { kind: "flags", flags: [{ about: "Strong · line 1" }] },
     ]);
   });
@@ -469,8 +485,8 @@ describe("keeping the panel up to date", () => {
     source.set(editor.document, [FIRST], STATUS);
     gather();
     expect(record.listenerCount()).toBe(0);
-    expect(record.posted).toEqual([]);
-    expect(next.posted).toHaveLength(2);
+    expect(about(record)).toEqual([]);
+    expect(about(next)).toHaveLength(2);
   });
 
   it("stops listening when it is closed", () => {
@@ -482,7 +498,7 @@ describe("keeping the panel up to date", () => {
     expect(record.listenerCount()).toBe(0);
     expect(pageListenerCount()).toBe(0);
     expect(source.listenerCount()).toBe(0);
-    expect(record.posted).toEqual([]);
+    expect(about(record)).toEqual([]);
   });
 });
 
@@ -650,7 +666,7 @@ describe("going to a chosen flag", () => {
     await choose(record, 0, old);
     expect(shownDocuments).toEqual([]);
     gather();
-    expect(record.posted).toMatchObject([{ kind: "flags", list: old + 1 }]);
+    expect(about(record)).toMatchObject([{ kind: "flags", list: old + 1 }]);
   });
 
   it("leaves the cursor when the flags move while the page is shown", async () => {
@@ -695,7 +711,7 @@ describe("going to a chosen flag", () => {
     record.posted.length = 0;
     record.receive(message);
     await vi.advanceTimersByTimeAsync(50);
-    expect(record.posted).toEqual([]);
+    expect(about(record)).toEqual([]);
     expect(shownDocuments).toEqual([]);
     expect(executed).toEqual([]);
   });
@@ -715,7 +731,7 @@ describe("going to a chosen flag", () => {
     record.posted.length = 0;
     await choose(record, 0, 2);
     expect(executed).toEqual([]);
-    expect(record.posted).toEqual([]);
+    expect(about(record)).toEqual([]);
   });
 });
 

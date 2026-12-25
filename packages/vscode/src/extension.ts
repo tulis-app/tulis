@@ -16,12 +16,14 @@ import {
   type EngineHost,
   type EngineWorker,
 } from "./engine-host.js";
+import { createEvidenceSource } from "./evidence-source.js";
 import { createFlagPanel, type FlagPanel } from "./flag-panel.js";
 import { findGitPath } from "./git-path.js";
 import { createHighlights } from "./highlights.js";
-import { createFlagHover } from "./hover.js";
+import { createFlagHover, SHOW_EVIDENCE_COMMAND } from "./hover.js";
 import { RESTART_LINE, STOPPED_LINE } from "./log-text.js";
 import { goToFlag } from "./next-flag.js";
+import { createExampleOpener, MAIN_BRANCH_SCHEME } from "./open-example.js";
 import { indexOpenFolders } from "./open-folders.js";
 import {
   createQuickFixes,
@@ -146,17 +148,29 @@ function startEngine(
       showStopped(log);
     },
   });
+  const evidence = createEvidenceSource(async (query) =>
+    (await ready)?.findEvidence(query),
+  );
+  const examples = createExampleOpener({
+    read: async (request) => (await ready)?.readExample(request),
+  });
   const providers: Disposable[] = [
+    workspace.registerTextDocumentContentProvider(
+      MAIN_BRANCH_SCHEME,
+      examples.provider,
+    ),
     languages.registerHoverProvider(PAGES, createFlagHover(highlights)),
     languages.registerCodeActionsProvider(PAGES, createQuickFixes(highlights), {
       providedCodeActionKinds,
     }),
   ];
-  subscriptions.push(folders, highlights, validator, ...providers);
+  subscriptions.push(folders, highlights, validator, examples, ...providers);
   panel.start({
     flags: (page) => highlights.flags(page),
     status: validator.status,
     onDidChange: validator.onDidChange,
+    evidence,
+    openExample: (folder, example) => examples.open(folder, example),
   });
   return {
     validate: validator.validate,
@@ -213,6 +227,11 @@ export function activate(
       withEngine((started) => started.goToFlag("previous")),
     ),
     commands.registerCommand("tulis.showFlags", () => panel.show()),
+    // Run by the link in a hover, never by hand. VS Code hands the link's list
+    // over as separate arguments.
+    commands.registerCommand(SHOW_EVIDENCE_COMMAND, (...args: unknown[]) =>
+      panel.showEvidence(args),
+    ),
     // Run by a quick fix, never by the writer, so there is nothing to say.
     commands.registerCommand(
       RECHECK_AFTER_FIX_COMMAND,

@@ -1,5 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { asPlainText, createFlagHover } from "./hover.js";
+import {
+  asPlainText,
+  createFlagHover,
+  SHOW_EVIDENCE_COMMAND,
+} from "./hover.js";
 import { makeFlag } from "./test-support/flags.js";
 import {
   Hover,
@@ -7,6 +11,7 @@ import {
   Position,
   Range,
   reset,
+  Uri,
   type FakeDocument,
 } from "./test-support/vscode.js";
 import type { FlagDetails, PageFlag } from "./worker/messages.js";
@@ -16,14 +21,16 @@ interface Provider {
   provideHover(page: FakeDocument, at: Position, token: unknown): unknown;
 }
 
+const TEXT = "Please login now.\nThen save.\n";
+
 /** The hover at a place, or undefined for none. */
 function hoverOver(
   flags: readonly PageFlag[] | undefined,
   line: number,
   character: number,
+  page = openPage(TEXT),
 ): Hover | undefined {
   const provider: Provider = createFlagHover({ flags: () => flags });
-  const page = openPage("Please login now.\nThen save.\n");
   const hover = provider.provideHover(
     page,
     new Position(line, character),
@@ -37,8 +44,13 @@ function hoverOver(
 /** The Markdown of each part of the hover at a place, or undefined for none. */
 function hoverAt(...where: Parameters<typeof hoverOver>): string[] | undefined {
   return hoverOver(...where)?.contents.map((part) => {
-    // Nothing in a hover may run a command or be read as a tag or icon.
-    expect(part.isTrusted).toBeFalsy();
+    // Only a part with the link is trusted, and only for its one command.
+    // Nothing in a hover may be read as a tag or icon.
+    expect(part.isTrusted).toEqual(
+      part.value.includes("](command:")
+        ? { enabledCommands: ["tulis.showEvidence"] }
+        : undefined,
+    );
     expect(part.supportHtml).toBe(false);
     expect(part.supportThemeIcons).toBe(false);
     return part.value;
@@ -50,6 +62,24 @@ function decoded(markdown: string): string {
   return markdown.replace(/&#(\d+);/g, (_, code: string) =>
     String.fromCodePoint(Number(code)),
   );
+}
+
+/** The link's line for a flag of the page hoverOver makes. */
+function link(index: number): string {
+  const argument = encodeURIComponent(
+    JSON.stringify([openPage(TEXT).uri.toString(), index]),
+  );
+  return `[Show evidence](command:tulis.showEvidence?${argument})`;
+}
+
+/** The argument as VS Code reads it: it decodes a command's query twice. */
+function argumentOf(value: string): unknown {
+  const query = /\(command:tulis\.showEvidence\?([^)]*)\)/.exec(value)?.[1];
+  if (query === undefined) throw new Error("No link.");
+  const once = decodeURIComponent(query);
+  const parsed: unknown = JSON.parse(once);
+  expect(JSON.parse(decodeURIComponent(once))).toEqual(parsed);
+  return parsed;
 }
 
 const PLAIN: FlagDetails = {
@@ -64,7 +94,7 @@ beforeEach(reset);
 describe("the hover over a flag", () => {
   it("says the name, the level and what to write instead", () => {
     expect(hoverAt([makeFlag({ details: PLAIN })], 0, 2)).toEqual([
-      "**Wording** · Strong  \nYou wrote: login  \nHouse style: log in  \nUsed in: 5 of 5 docs  \nNo automatic fix",
+      `**Wording** · Strong  \nYou wrote: login  \nHouse style: log in  \nUsed in: 5 of 5 docs  \nNo automatic fix  \n${link(0)}`,
     ]);
   });
 
@@ -79,7 +109,7 @@ describe("the hover over a flag", () => {
       fix: { kind: "edits", title: "Fix", edits: [] },
     });
     expect(hoverAt([flag], 0, 2)).toEqual([
-      "**Wording** · Hint  \nYou wrote: login  \nSuggestion: log in",
+      `**Wording** · Hint  \nYou wrote: login  \nSuggestion: log in  \n${link(0)}`,
     ]);
   });
 
@@ -154,7 +184,75 @@ const HOSTILE = [
   "&#91;",
   "<img src=x onerror=alert(1)>",
   "**bold** _it_ ~~gone~~ # | \\ \"q\" 'q'",
+  "[x](command:tulis.showEvidence?%5B%22file%3A%2F%2F%2Fx%22%2C0%5D)",
 ];
+
+describe("the link to a flag's evidence", () => {
+  it("has the index of its flag among all the page's flags", () => {
+    const before = makeFlag({ end: { line: 0, character: 2 } });
+    const at = {
+      start: { line: 1, character: 0 },
+      end: { line: 1, character: 4 },
+    };
+    const page = openPage(TEXT);
+    const parts = hoverOver([before, makeFlag(at), makeFlag(at)], 1, 1, page);
+    expect(parts?.contents.map((part) => argumentOf(part.value))).toEqual([
+      [page.uri.toString(), 1],
+      [page.uri.toString(), 2],
+    ]);
+  });
+
+  it("is left out, with the trust, for a flag with no evidence", () => {
+    const flag = makeFlag({ evidence: undefined });
+    const [value = ""] = hoverAt([flag], 0, 0) ?? [];
+    expect(value.endsWith("No automatic fix")).toBe(true);
+    expect(value).not.toContain("command:");
+    expect(hoverOver([flag], 0, 0)?.contents[0]?.isTrusted).toBeUndefined();
+  });
+
+  it("names the command", () => {
+    expect(SHOW_EVIDENCE_COMMAND).toBe("tulis.showEvidence");
+  });
+
+  const HOSTILE_ADDRESSES = [
+    "file:///a)](command:workbench.action.terminal.new)/page.md",
+    'file:///a"b/page.md',
+    "file:///a\nb\r\n[x](command:tulis.showEvidence)/page.md",
+    "file:///a%20b%22c%5Cd%/page.md",
+    "file:///('!*~)#?&= \\/page.md",
+  ];
+
+  /** The page at this address, written into the hover without any escaping. */
+  function pageAt(address: string): FakeDocument {
+    class Raw extends Uri {
+      override toString(): string {
+        return address;
+      }
+    }
+    return { ...openPage(TEXT), uri: new Raw("file", "/page.md") };
+  }
+
+  it.each(HOSTILE_ADDRESSES)("stays one link for the page %j", (address) => {
+    const [part] =
+      hoverOver([makeFlag()], 0, 0, pageAt(address))?.contents ?? [];
+    const value = part?.value ?? "";
+    expect(value.match(/\]\(/g)).toHaveLength(1);
+    expect(value.match(/command:/g)).toHaveLength(1);
+    expect(value).toMatch(
+      / {2}\n\[Show evidence\]\(command:tulis\.showEvidence\?[A-Za-z0-9%._-]+\)$/,
+    );
+    expect(argumentOf(value)).toEqual([address, 0]);
+  });
+
+  it.each(["a)](command:x) b.md", 'a"b.md', "a\nb.md", "50% off.md"])(
+    "leads back to the page named %j",
+    (name) => {
+      const page = openPage(TEXT, name);
+      const [part] = hoverOver([makeFlag()], 0, 0, page)?.contents ?? [];
+      expect(argumentOf(part?.value ?? "")).toEqual([page.uri.toString(), 0]);
+    },
+  );
+});
 
 describe("text from a page or repo", () => {
   it.each(HOSTILE)("shows %s only as text, in every field", (hostile) => {
@@ -169,7 +267,7 @@ describe("text from a page or repo", () => {
     const [value = ""] = hoverAt([flag], 0, 0) ?? [];
     const safe = asPlainText(hostile);
     expect(value).toBe(
-      `**${safe}** · Strong  \nYou wrote: ${safe}  \nHouse style: ${safe}  \nUsed in: ${safe}  \nNo automatic fix`,
+      `**${safe}** · Strong  \nYou wrote: ${safe}  \nHouse style: ${safe}  \nUsed in: ${safe}  \nNo automatic fix  \n${link(0)}`,
     );
     // Only letters, digits, spaces and whole entities are left.
     expect(safe).toMatch(/^(?:[A-Za-z0-9 ]|&#\d+;)*$/);
@@ -198,7 +296,7 @@ describe("text from a page or repo", () => {
     });
     const [value = ""] = hoverAt([flag], 0, 0) ?? [];
     expect(value).toContain("You wrote: one two three four  five  \n");
-    expect(value.split("\n")).toHaveLength(5);
+    expect(value.split("\n")).toHaveLength(6);
   });
 
   it("keeps every ASCII mark recoverable and other letters as they are", () => {

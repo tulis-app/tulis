@@ -9,7 +9,7 @@ const read = (name: string) => readFileSync(join(folder, name), "utf8");
 
 // Ways to build markup or style from a string.
 const MARKUP =
-  /innerHTML|outerHTML|insertAdjacentHTML|document\s*\.\s*write|createContextualFragment|DOMParser|\.style\b|\.on[a-z]+\s*=[^=]|setAttribute\(\s*["'`](?:style|on)/;
+  /innerHTML|outerHTML|insertAdjacentHTML|setHTML|document\s*\.\s*write|createContextualFragment|DOMParser|\.style\b|\.on[a-z]+\s*=[^=]|setAttribute\(\s*["'`](?:style|on)/;
 
 describe("the panel's source", () => {
   it("never builds markup or style from a string", () => {
@@ -17,6 +17,7 @@ describe("the panel's source", () => {
       (name) => name.endsWith(".ts") && !name.endsWith(".test.ts"),
     );
     expect(sources).toContain("panel-list.ts");
+    expect(sources).toContain("panel-evidence.ts");
     expect(sources.filter((name) => MARKUP.test(read(name)))).toEqual([]);
   });
 
@@ -24,6 +25,7 @@ describe("the panel's source", () => {
     "a.innerHTML = x",
     "a.outerHTML = x",
     'a.insertAdjacentHTML("beforeend", x)',
+    "a.setHTMLUnsafe(x)",
     "document.write(x)",
     'a.style.color = "red"',
     "a.onclick = run",
@@ -59,6 +61,25 @@ describe("the panel's source", () => {
     }
   });
 
+  it("styles the fix button and the examples from the theme", () => {
+    for (const part of [
+      "background: var(--vscode-button-background)",
+      "color: var(--vscode-button-foreground)",
+      "background: var(--vscode-button-hoverBackground)",
+      "border: 1px solid var(--vscode-contrastBorder, transparent)",
+      "color: var(--vscode-textLink-foreground)",
+    ]) {
+      expect(css).toContain(part);
+    }
+  });
+
+  it("gives the flag buttons' look to them only", () => {
+    // A rule for every button would reach the fix button and the examples.
+    const shared = /(?:^|\n)button \{([^}]*)\}/.exec(css)?.[1];
+    expect(shared).toBeDefined();
+    expect(shared).not.toMatch(/width|padding|border|background|display/);
+  });
+
   it("keeps the direction of each text from the page or repo to itself", () => {
     const isolated = /([^{}]*)\{\s*unicode-bidi: isolate;\s*\}/.exec(css)?.[1];
     expect(isolated?.split(",").map((name) => name.trim())).toEqual([
@@ -67,6 +88,14 @@ describe("the panel's source", () => {
       ".about",
       ".label",
       ".text",
+      ".heading",
+      ".examples-note",
+      ".fix",
+      ".value",
+      ".count",
+      ".place",
+      ".folder",
+      ".snippet",
     ]);
   });
 });

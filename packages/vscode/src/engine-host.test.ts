@@ -484,7 +484,7 @@ describe("checking a page", () => {
     const { host, workers, calls } = setup();
     const answer = host.checkPage(page("a"));
     workerAt(workers, 0).emit("message", reply(1));
-    workerAt(workers, 1).emit("message", reply(1));
+    workerAt(workers, 1).emit("message", examples.findEvidence.reply);
     await expect(answer).resolves.toEqual(STOPPED);
     expect(calls).toEqual({ restarts: 1, stops: 1 });
   });
@@ -552,6 +552,89 @@ describe("checking a page", () => {
     expect(workers).toHaveLength(1);
   });
 });
+
+const BLOB = "a".repeat(40);
+const wanted = {
+  folder: "/docs",
+  file: "/docs/a.md",
+  subject: { kind: "template", hash: "abc" },
+} as const;
+const doc = { folder: "/docs", file: "guides/a.md", blob: BLOB };
+
+const examples = {
+  findEvidence: {
+    call: (host: EngineHost) =>
+      host.findEvidence({ ...wanted, ...{ more: 1 } }),
+    sent: { kind: "evidence", id: 1, ...wanted },
+    reply: {
+      kind: "evidence-reply",
+      id: 1,
+      outcome: { kind: "found", examples: [] },
+    },
+  },
+  readExample: {
+    call: (host: EngineHost) => host.readExample({ ...doc, ...{ more: 1 } }),
+    sent: { kind: "example", id: 1, ...doc },
+    reply: {
+      kind: "example-reply",
+      id: 1,
+      outcome: { kind: "read", text: "# A", ownCopy: undefined },
+    },
+  },
+};
+
+const indexReply = reply(1);
+
+describe.each(Object.entries(examples))(
+  "%s",
+  (_name, { call, sent, reply }) => {
+    it("sends its own fields and gives back the answer", async () => {
+      const { host, workers } = setup();
+      const answer = call(host);
+      expect(workerAt(workers, 0).sent).toStrictEqual([sent]);
+      workerAt(workers, 0).emit("message", reply);
+      await expect(answer).resolves.toStrictEqual(reply.outcome);
+    });
+
+    it("is sent again after one crash", async () => {
+      const { host, workers, calls } = setup();
+      const answer = call(host);
+      workerAt(workers, 0).emit("exit", 1);
+      expect(workerAt(workers, 1).sent).toStrictEqual([sent]);
+      workerAt(workers, 1).emit("message", reply);
+      await expect(answer).resolves.toStrictEqual(reply.outcome);
+      expect(calls).toEqual({ restarts: 1, stops: 0 });
+    });
+
+    it("treats an answer of any other kind as a crash", async () => {
+      const others = [
+        indexReply,
+        checkReply(1),
+        ...Object.values(examples).map((example) => example.reply),
+      ].filter((other) => other.kind !== reply.kind);
+      expect(others).toHaveLength(3);
+      for (const other of others) {
+        const { host, workers, calls } = setup();
+        const answer = call(host);
+        workerAt(workers, 0).emit("message", other);
+        expect(calls).toEqual({ restarts: 1, stops: 0 });
+        workerAt(workers, 1).emit("message", other);
+        await expect(answer).resolves.toEqual(STOPPED);
+        expect(calls).toEqual({ restarts: 1, stops: 1 });
+      }
+    });
+
+    it("is stopped by close, and after it sends nothing", async () => {
+      const { host, workers } = setup();
+      const unanswered = call(host);
+      await host.close();
+      await expect(unanswered).resolves.toEqual(STOPPED);
+      await expect(call(host)).resolves.toEqual(STOPPED);
+      expect(workers).toHaveLength(1);
+      expect(workerAt(workers, 0).sent).toHaveLength(1);
+    });
+  },
+);
 
 // Answers every request with 7 docs.
 const ANSWERS = `

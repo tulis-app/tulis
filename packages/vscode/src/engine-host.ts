@@ -6,6 +6,10 @@ import {
   type CheckRequest,
   type EngineReply,
   type EngineRequest,
+  type EvidenceOutcome,
+  type EvidenceRequest,
+  type ExampleOutcome,
+  type ExampleRequest,
   type IndexOutcome,
   type IndexRequest,
 } from "./worker/messages.js";
@@ -38,9 +42,25 @@ export interface PageToCheck {
   readonly count: boolean;
 }
 
+/** One flag's house style, on the page at `file`; both paths are absolute. */
+export interface EvidenceToFind {
+  readonly folder: string;
+  readonly file: string;
+  readonly subject: EvidenceRequest["subject"];
+}
+
+/** The doc an example is from: `file` is its path from the repo's root. */
+export interface ExampleToRead {
+  readonly folder: string;
+  readonly file: string;
+  readonly blob: string;
+}
+
 export interface EngineHost {
   indexFolder(folder: string): Promise<HostOutcome>;
   checkPage(page: PageToCheck): Promise<HostCheckOutcome>;
+  findEvidence(wanted: EvidenceToFind): Promise<EvidenceOutcome | Stopped>;
+  readExample(example: ExampleToRead): Promise<ExampleOutcome | Stopped>;
   close(): Promise<void>;
 }
 
@@ -174,46 +194,73 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
     else send(worker, request);
   }
 
+  /**
+   * The answer to one request, or "stopped". `outcomeOf` gives undefined for a
+   * reply of the wrong kind.
+   */
+  function outcomeFor<T>(
+    request: EngineRequest,
+    outcomeOf: (reply: EngineReply) => T | undefined,
+  ): Promise<T | Stopped> {
+    if (isOff()) return Promise.resolve(STOPPED);
+    return new Promise((resolve) => {
+      ask(request, {
+        settle(reply) {
+          const outcome = outcomeOf(reply);
+          if (outcome === undefined) return false;
+          resolve(outcome);
+          return true;
+        },
+        stop() {
+          resolve(STOPPED);
+        },
+      });
+    });
+  }
+
   return {
     indexFolder(folder) {
-      if (isOff()) return Promise.resolve(STOPPED);
       const request: IndexRequest = { kind: "index", id: nextId++, folder };
-      return new Promise((resolve) => {
-        ask(request, {
-          settle(reply) {
-            if (reply.kind !== "index-reply") return false;
-            resolve(reply.outcome);
-            return true;
-          },
-          stop() {
-            resolve(STOPPED);
-          },
-        });
-      });
+      return outcomeFor(request, (reply) =>
+        reply.kind === "index-reply" ? reply.outcome : undefined,
+      );
     },
     checkPage({ folder, file, text, count }) {
-      if (isOff()) return Promise.resolve(STOPPED);
-      const id = nextId++;
       const request: CheckRequest = {
         kind: "check",
-        id,
+        id: nextId++,
         folder,
         file,
         text,
         count,
       };
-      return new Promise((resolve) => {
-        ask(request, {
-          settle(reply) {
-            if (reply.kind !== "check-reply") return false;
-            resolve(reply.outcome);
-            return true;
-          },
-          stop() {
-            resolve(STOPPED);
-          },
-        });
-      });
+      return outcomeFor(request, (reply) =>
+        reply.kind === "check-reply" ? reply.outcome : undefined,
+      );
+    },
+    findEvidence({ folder, file, subject }) {
+      const request: EvidenceRequest = {
+        kind: "evidence",
+        id: nextId++,
+        folder,
+        file,
+        subject,
+      };
+      return outcomeFor(request, (reply) =>
+        reply.kind === "evidence-reply" ? reply.outcome : undefined,
+      );
+    },
+    readExample({ folder, file, blob }) {
+      const request: ExampleRequest = {
+        kind: "example",
+        id: nextId++,
+        folder,
+        file,
+        blob,
+      };
+      return outcomeFor(request, (reply) =>
+        reply.kind === "example-reply" ? reply.outcome : undefined,
+      );
     },
     close() {
       if (closing === undefined) {

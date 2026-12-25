@@ -25,6 +25,7 @@ import {
   vi,
 } from "vitest";
 import { createFolderIndexer } from "./folder-indexer.js";
+import { createFolderTurns } from "./folder-turns.js";
 import {
   parseReply,
   type CheckOutcome,
@@ -202,7 +203,9 @@ function track(checker: PageChecker): Tracked {
 
 function newChecker(): Tracked {
   const learned = { settled: () => Promise.resolve() };
-  return track(createPageChecker({ gitPath: undefined }, learned));
+  return track(
+    createPageChecker({ gitPath: undefined }, createFolderTurns(learned)),
+  );
 }
 
 function check(
@@ -318,6 +321,18 @@ describe("the flags of a page", SLOW, () => {
             before: "gizmo",
             after: "widget",
           },
+        ],
+      },
+      evidence: {
+        subject: {
+          kind: "value",
+          dimension: "term.team-widget",
+          value: "widget",
+          docType: "docs",
+        },
+        counts: [
+          { text: '"widget"', docs: 8 },
+          { text: '"gizmo"', docs: 0 },
         ],
       },
     });
@@ -550,7 +565,9 @@ describe("the order of the work", SLOW, () => {
     const indexer = createFolderIndexer({ gitPath: undefined });
     return {
       learn: (repo) => indexer.index(repo.dir),
-      checker: track(createPageChecker({ gitPath: undefined }, indexer)),
+      checker: track(
+        createPageChecker({ gitPath: undefined }, createFolderTurns(indexer)),
+      ),
     };
   }
 

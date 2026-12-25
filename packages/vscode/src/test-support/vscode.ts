@@ -86,11 +86,23 @@ export type FakeExtension = Pick<
   "isActive" | "exports" | "activate"
 >;
 
-export class Uri implements Pick<vscode.Uri, "scheme" | "fsPath" | "path"> {
+export class Uri implements Pick<
+  vscode.Uri,
+  "scheme" | "fsPath" | "path" | "query"
+> {
   constructor(
     readonly scheme: string,
     readonly fsPath: string,
+    readonly query = "",
   ) {}
+
+  static from({
+    scheme,
+    path,
+    query,
+  }: Parameters<typeof vscode.Uri.from>[0]): Uri {
+    return new Uri(scheme, path ?? "", query);
+  }
 
   static file(path: string): Uri {
     return new Uri("file", path);
@@ -107,7 +119,9 @@ export class Uri implements Pick<vscode.Uri, "scheme" | "fsPath" | "path"> {
 
   toString(): string {
     const { href, pathname } = pathToFileURL(this.fsPath);
-    return this.scheme === "file" ? href : `${this.scheme}:${pathname}`;
+    if (this.scheme === "file") return href;
+    const query = this.query && `?${encodeURIComponent(this.query)}`;
+    return `${this.scheme}:${pathname}${query}`;
   }
 }
 
@@ -179,7 +193,7 @@ export class MarkdownString implements Pick<
   vscode.MarkdownString,
   "value" | "isTrusted" | "supportHtml" | "supportThemeIcons"
 > {
-  isTrusted?: boolean;
+  isTrusted?: Exclude<vscode.MarkdownString["isTrusted"], undefined>;
   supportHtml = false;
   supportThemeIcons = false;
 
@@ -240,6 +254,27 @@ export class CodeAction implements Pick<vscode.CodeAction, "title"> {
     readonly title: string,
     readonly kind?: CodeActionKind,
   ) {}
+}
+
+export const ViewColumn = {
+  Active: -1,
+  Beside: -2,
+  One: 1,
+  Two: 2,
+  Three: 3,
+  Four: 4,
+  Five: 5,
+  Six: 6,
+  Seven: 7,
+  Eight: 8,
+  Nine: 9,
+} satisfies Record<keyof typeof vscode.ViewColumn, number>;
+
+export interface ShowOptions {
+  readonly viewColumn?: number;
+  readonly preserveFocus?: boolean;
+  readonly preview?: boolean;
+  readonly selection?: Range;
 }
 
 export class ThemeColor {
@@ -326,7 +361,44 @@ const selectionListeners = new Set<SelectionListener>();
 export const shownDocuments: {
   readonly document: FakeDocument;
   readonly column: number | undefined;
+  readonly options?: ShowOptions;
 }[] = [];
+
+/** The saved files that are not open, by path. */
+export const files = new Map<string, string>();
+type CancelState = Pick<vscode.CancellationToken, "isCancellationRequested">;
+
+/** Calls its listeners in turn, until it is disposed. */
+export class EventEmitter<T> implements Pick<
+  vscode.EventEmitter<T>,
+  "event" | "fire" | "dispose"
+> {
+  private readonly listeners = new Set<(value: T) => unknown>();
+
+  readonly event = (listener: (value: T) => unknown): Disposable =>
+    listen(this.listeners, listener);
+
+  fire(value: T): void {
+    for (const listener of [...this.listeners]) listener(value);
+  }
+
+  dispose(): void {
+    this.listeners.clear();
+  }
+}
+
+/** A content provider, as far as the stand-in calls it. */
+interface ContentProvider {
+  provideTextDocumentContent(
+    uri: Uri,
+    token: CancelState,
+  ): vscode.ProviderResult<string>;
+}
+
+const NEVER_CANCELLED: CancelState = { isCancellationRequested: false };
+const contentProviders = new Map<string, ContentProvider>();
+/** Every change that was asked for, whether it was made or not. */
+export const appliedEdits: WorkspaceEdit[] = [];
 
 export const channels: ChannelRecord[] = [];
 export const registered: CommandRecord[] = [];
@@ -363,6 +435,8 @@ interface State {
   silent: boolean;
   /** When true, information messages can't be shown. */
   failing: boolean;
+  /** When true, changes to pages are turned down. */
+  refusesEdits: boolean;
 }
 
 /** What a test sets before, or while, the extension runs. */
@@ -373,6 +447,7 @@ export const state: State = {
   answer: undefined,
   silent: false,
   failing: false,
+  refusesEdits: false,
 };
 
 const trustListeners = new Set<() => void>();
@@ -454,12 +529,16 @@ export function openPage(
   name = "page.md",
   { scheme = "file" }: { readonly scheme?: string } = {},
 ): FakeDocument {
+  return addDocument(new Uri(scheme, resolve(name)), text);
+}
+
+function addDocument(uri: Uri, text: string): FakeDocument {
   const document: FakeDocument = {
-    uri: new Uri(scheme, resolve(name)),
+    uri,
     get isClosed() {
       return !openDocuments.includes(document);
     },
-    languageId: LANGUAGES[extname(name)] ?? "plaintext",
+    languageId: LANGUAGES[extname(uri.fsPath)] ?? "plaintext",
     get version() {
       return versions.get(document) ?? 1;
     },
@@ -485,34 +564,87 @@ export function openPage(
  * does. Name a page twice for a split editor, and none to hide every page.
  */
 export function showPages(...documents: FakeDocument[]): FakeEditor[] {
-  const editors = documents.map((document, index) => {
-    const editor: FakeEditor = {
-      document,
-      viewColumn: index + 1,
-      drawn: new Map(),
-      draws: 0,
-      setDecorations: (type, ranges) => {
-        editor.drawn.set(type, ranges);
-        editor.draws += 1;
-      },
-      selection: new Selection(0, 0, 0, 0),
-      reveals: [],
-      revealRange: (range, type) => {
-        editor.reveals.push({ range, type });
-      },
-    };
-    return editor;
-  });
-  visibleEditors = editors;
-  for (const listener of [...editorListeners]) listener(editors);
+  const editors = documents.map((document, index) =>
+    makeEditor(document, index + 1),
+  );
+  setVisibleEditors(editors);
   focusEditor(editors[0]);
   return editors;
+}
+
+function makeEditor(document: FakeDocument, viewColumn: number): FakeEditor {
+  const editor: FakeEditor = {
+    document,
+    viewColumn,
+    drawn: new Map(),
+    draws: 0,
+    setDecorations: (type, ranges) => {
+      editor.drawn.set(type, ranges);
+      editor.draws += 1;
+    },
+    selection: new Selection(0, 0, 0, 0),
+    reveals: [],
+    revealRange: (range, type) => {
+      editor.reveals.push({ range, type });
+    },
+  };
+  return editor;
+}
+
+function setVisibleEditors(editors: readonly FakeEditor[]): void {
+  visibleEditors = editors;
+  for (const listener of [...editorListeners]) listener(editors);
+}
+
+/**
+ * Shows a page in one column and leaves the others as they are. "Beside" is
+ * the column after the active one.
+ */
+function showInColumn(
+  document: FakeDocument,
+  { viewColumn, preserveFocus, selection }: ShowOptions,
+): FakeEditor {
+  const active = activeEditor?.viewColumn ?? 1;
+  const column =
+    viewColumn === ViewColumn.Beside ? active + 1 : (viewColumn ?? active);
+  let editor = visibleEditors.find(
+    (open) => open.document === document && open.viewColumn === column,
+  );
+  const wasOpen = editor !== undefined;
+  if (editor === undefined) {
+    editor = makeEditor(document, column);
+    const others = visibleEditors.filter((open) => open.viewColumn !== column);
+    setVisibleEditors([...others, editor]);
+  }
+  if (selection !== undefined) {
+    const { start, end } = selection;
+    editor.selection = new Selection(
+      start.line,
+      start.character,
+      end.line,
+      end.character,
+    );
+    // A new editor starts at its place; only one that was there moves to it.
+    if (wasOpen) tellSelection(editor);
+  }
+  // Keeping the focus means keeping the column, whatever it shows now.
+  const inActiveColumn = column === activeEditor?.viewColumn;
+  if (preserveFocus !== true || (inActiveColumn && editor !== activeEditor)) {
+    focusEditor(editor);
+  }
+  return editor;
 }
 
 /** Makes this the active editor, or none. */
 export function focusEditor(editor: FakeEditor | undefined): void {
   activeEditor = editor;
   for (const listener of [...activeListeners]) listener(editor);
+}
+
+function tellSelection(editor: FakeEditor): void {
+  for (const listener of [...selectionListeners]) {
+    listener({ textEditor: editor });
+  }
 }
 
 /** Puts the cursor at a place, as a click or an arrow key does. */
@@ -522,9 +654,7 @@ export function moveCursor(
   character: number,
 ): void {
   editor.selection = new Selection(line, character, line, character);
-  for (const listener of [...selectionListeners]) {
-    listener({ textEditor: editor });
-  }
+  tellSelection(editor);
 }
 
 export interface FakeWebview extends Pick<
@@ -701,6 +831,7 @@ export function reset(): void {
     folderReads,
     shownDocuments,
     webviewProviders,
+    appliedEdits,
   ]) {
     list.length = 0;
   }
@@ -711,7 +842,10 @@ export function reset(): void {
     answer: undefined,
     silent: false,
     failing: false,
+    refusesEdits: false,
   } satisfies State);
+  files.clear();
+  contentProviders.clear();
   trustListeners.clear();
   folderListeners.clear();
   extensionListeners.clear();
@@ -813,7 +947,13 @@ export const window = {
     return listen(selectionListeners, listener);
   },
   /** Focuses the page where it is on screen, or else opens it. */
-  showTextDocument(document: FakeDocument, column?: number) {
+  showTextDocument(document: FakeDocument, where?: number | ShowOptions) {
+    if (typeof where === "object") {
+      const column = where.viewColumn;
+      shownDocuments.push({ document, column, options: where });
+      return Promise.resolve(showInColumn(document, where));
+    }
+    const column = where;
     shownDocuments.push({ document, column });
     const open = visibleEditors.find(
       (editor) =>
@@ -878,7 +1018,7 @@ export const window = {
   onDidChangeTextEditorSelection: (listener: SelectionListener) => Disposable;
   showTextDocument: (
     document: FakeDocument,
-    column?: number,
+    where?: number | ShowOptions,
   ) => Thenable<FakeEditor>;
   registerWebviewViewProvider: (
     ...args: Parameters<typeof vscode.window.registerWebviewViewProvider>
@@ -951,7 +1091,71 @@ export const workspace = {
   get textDocuments(): readonly FakeDocument[] {
     return openDocuments;
   },
+  applyEdit(edit: WorkspaceEdit): Promise<boolean> {
+    appliedEdits.push(edit);
+    if (state.refusesEdits) return Promise.resolve(false);
+    for (const document of openDocuments) {
+      const address = document.uri.toString();
+      const changes = edit.replacements
+        .filter(({ uri }) => uri.toString() === address)
+        .map(({ range, newText }) => ({ range, text: newText }));
+      if (changes.length > 0) editPage(document, changes);
+    }
+    return Promise.resolve(true);
+  },
+  /** The open page at this address, or else one opened for it. */
+  async openTextDocument(uri: Uri): Promise<FakeDocument> {
+    const address = uri.toString();
+    const open = openDocuments.find(
+      (document) => document.uri.toString() === address,
+    );
+    if (open !== undefined) return open;
+    const text =
+      uri.scheme === "file"
+        ? files.get(uri.fsPath)
+        : await contentProviders
+            .get(uri.scheme)
+            ?.provideTextDocumentContent(uri, NEVER_CANCELLED);
+    if (typeof text !== "string") throw new Error("No such page.");
+    return addDocument(uri, text);
+  },
+  registerTextDocumentContentProvider(
+    scheme: string,
+    provider: vscode.TextDocumentContentProvider,
+  ): Disposable {
+    contentProviders.set(scheme, provider);
+    const changes = provider.onDidChange?.((uri) => {
+      void refill(uri.toString(), provider);
+    });
+    return {
+      dispose: () => {
+        contentProviders.delete(scheme);
+        changes?.dispose();
+      },
+    };
+  },
 };
+
+/**
+ * Asks a provider again for a page that is open, and puts the new text in
+ * later on, as VS Code does. A page that is not open is left alone.
+ */
+async function refill(
+  address: string,
+  provider: ContentProvider,
+): Promise<void> {
+  const document = openDocuments.find(({ uri }) => uri.toString() === address);
+  if (document === undefined) return;
+  const text = await provider.provideTextDocumentContent(
+    document.uri,
+    NEVER_CANCELLED,
+  );
+  await new Promise((resolve) => setTimeout(resolve));
+  const before = document.getText();
+  if (typeof text !== "string" || text === before) return;
+  const { line, character } = placeAt(before, before.length);
+  editPage(document, [{ range: new Range(0, 0, line, character), text }]);
+}
 
 function addProvider(
   kind: ProviderRecord["kind"],

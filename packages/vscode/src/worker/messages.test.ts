@@ -1,7 +1,12 @@
 import { expectLinearTime } from "@tulis/testkit";
 import { describe, expect, it } from "vitest";
 import { makeFlag } from "../test-support/flags.js";
-import { parseReply, parseRequest, parseSetup } from "./messages.js";
+import {
+  parseReply,
+  parseRequest,
+  parseSetup,
+  type EvidenceSubject,
+} from "./messages.js";
 
 const LONGEST = "a".repeat(32_768);
 const NUL = String.fromCodePoint(0);
@@ -656,6 +661,269 @@ describe("parseReply for a flag's details and fix", () => {
     refused(withEdits(gap));
     for (const edits of [undefined, null, 1, "text", {}]) {
       refused(withEdits(edits));
+    }
+  });
+});
+
+const SHA1 = "0123456789abcdef".repeat(3).slice(0, 40);
+const SHA256 = "0123456789abcdef".repeat(4);
+const BAD_BLOBS = [
+  "",
+  SHA1.slice(1),
+  `${SHA1}a`,
+  SHA256.slice(1),
+  `${SHA256}a`,
+  SHA1.toUpperCase(),
+  `${SHA1.slice(1)}g`,
+  `${SHA1}\n`,
+  "HEAD",
+  1,
+  undefined,
+];
+const PART = "p".repeat(1_000);
+const BAD_PARTS = ["", `${PART}p`, 1, null, ["a"]];
+const VALUE_SUBJECT: EvidenceSubject = {
+  kind: "value",
+  dimension: "term.a",
+  value: "b",
+  docType: undefined,
+};
+const TEMPLATE_SUBJECT: EvidenceSubject = { kind: "template", hash: "abc" };
+const LONGEST_SUBJECT: EvidenceSubject = {
+  kind: "value",
+  dimension: PART,
+  value: PART,
+  docType: PART,
+};
+
+/** Every way a subject can be wrong. */
+const BAD_SUBJECTS: readonly unknown[] = [
+  ...NOT_OBJECTS,
+  {},
+  { kind: "other", hash: "a" },
+  without(TEMPLATE_SUBJECT, "kind"),
+  without(TEMPLATE_SUBJECT, "hash"),
+  ...[...BAD_PARTS, undefined].map((hash) => ({ kind: "template", hash })),
+  ...["kind", "dimension", "value", "docType"].map((key) =>
+    without(VALUE_SUBJECT, key),
+  ),
+  ...[...BAD_PARTS, undefined].flatMap((part) => [
+    { ...VALUE_SUBJECT, dimension: part },
+    { ...VALUE_SUBJECT, value: part },
+  ]),
+  ...BAD_PARTS.map((docType) => ({ ...VALUE_SUBJECT, docType })),
+];
+
+describe("parseRequest about evidence", () => {
+  const evidence = {
+    kind: "evidence",
+    id: 1,
+    folder: "/docs",
+    file: "/docs/a.md",
+    subject: VALUE_SUBJECT,
+  };
+  const example = {
+    kind: "example",
+    id: 2,
+    folder: "/docs",
+    file: "guides/a.md",
+    blob: SHA1,
+  };
+
+  it("accepts both, at the limits too, without extra keys", () => {
+    for (const value of [
+      evidence,
+      { ...evidence, subject: TEMPLATE_SUBJECT },
+      { ...evidence, subject: LONGEST_SUBJECT, file: LONGEST },
+      { ...evidence, subject: { kind: "template", hash: PART } },
+      example,
+      { ...example, blob: SHA256, file: LONGEST },
+    ]) {
+      expect(parseRequest({ ...value, more: 1 })).toStrictEqual(value);
+    }
+    const padded = { ...evidence, subject: { ...VALUE_SUBJECT, more: 1 } };
+    expect(parseRequest(padded)).toStrictEqual(evidence);
+  });
+
+  it("refuses a missing field", () => {
+    for (const good of [evidence, example]) {
+      for (const key of Object.keys(good)) {
+        expect(parseRequest(without(good, key))).toBeUndefined();
+      }
+    }
+  });
+
+  it("refuses a wrong field", () => {
+    for (const file of BAD_PATHS) {
+      expect(parseRequest({ ...evidence, file })).toBeUndefined();
+      expect(parseRequest({ ...example, file })).toBeUndefined();
+    }
+    for (const subject of BAD_SUBJECTS) {
+      expect(parseRequest({ ...evidence, subject })).toBeUndefined();
+    }
+    for (const blob of BAD_BLOBS) {
+      expect(parseRequest({ ...example, blob })).toBeUndefined();
+    }
+  });
+});
+
+describe("parseReply for a flag's evidence", () => {
+  const count = { text: "t".repeat(1_000), docs: 0 };
+  const evidence = { subject: LONGEST_SUBJECT, counts: [count] };
+  const reply = (value: unknown): object => ({
+    kind: "check-reply",
+    id: 1,
+    outcome: {
+      kind: "checked",
+      lines: "all",
+      flags: [{ ...makeFlag(), evidence: value }],
+    },
+  });
+
+  it("accepts none, no counts, and five counts", () => {
+    for (const value of [
+      undefined,
+      evidence,
+      { subject: TEMPLATE_SUBJECT, counts: [] },
+      { subject: VALUE_SUBJECT, counts: Array(5).fill(count) },
+    ]) {
+      expect(parseReply(reply(value))).toStrictEqual(reply(value));
+    }
+  });
+
+  it("drops extra keys", () => {
+    const padded = {
+      ...evidence,
+      counts: [{ ...count, more: 1 }],
+      more: 1,
+    };
+    expect(parseReply(reply(padded))).toStrictEqual(reply(evidence));
+  });
+
+  it("refuses a missing or wrong field", () => {
+    for (const value of [
+      ...NOT_OBJECTS.filter((bad) => bad !== undefined),
+      without(evidence, "subject"),
+      without(evidence, "counts"),
+      ...BAD_SUBJECTS.map((subject) => ({ ...evidence, subject })),
+      ...[undefined, {}, "a", Array(6).fill(count)].map((counts) => ({
+        ...evidence,
+        counts,
+      })),
+      ...[
+        null,
+        without(count, "text"),
+        without(count, "docs"),
+        { ...count, text: 1 },
+        { ...count, text: `${count.text}t` },
+        ...BAD_COUNTS.map((docs) => ({ ...count, docs })),
+      ].map((bad) => ({ ...evidence, counts: [bad] })),
+    ]) {
+      expect(parseReply(reply(value))).toBeUndefined();
+    }
+  });
+});
+
+describe("parseReply with examples", () => {
+  const shown = "s".repeat(1_000);
+  const example = {
+    file: "guides/a.md",
+    blob: SHA1,
+    line: 0,
+    name: "a.md",
+    folder: "",
+    text: "Log in.",
+  };
+  const failed = { kind: "failed", problem: "other", errorName: "TypeError" };
+  const read = { kind: "read", text: "# A", ownCopy: "/docs/a.md" };
+  const evidence = (outcome: unknown): object => ({
+    kind: "evidence-reply",
+    id: 1,
+    outcome,
+  });
+  const exampleReply = (outcome: unknown): object => ({
+    kind: "example-reply",
+    id: 1,
+    outcome,
+  });
+  const found = (examples: unknown) => ({ kind: "found", examples });
+
+  it("accepts every outcome, at the limits too", () => {
+    const longest = {
+      file: LONGEST,
+      blob: SHA256,
+      line: Number.MAX_SAFE_INTEGER,
+      name: shown,
+      folder: shown,
+      text: shown,
+    };
+    for (const value of [
+      evidence(found([])),
+      evidence(found(Array(5).fill(longest))),
+      evidence(failed),
+      exampleReply(read),
+      // No limit on the text: the engine caps it.
+      exampleReply({ ...read, text: "a".repeat(5_000_000) }),
+      exampleReply({ ...read, text: "", ownCopy: undefined }),
+      exampleReply({ ...read, ownCopy: LONGEST }),
+      exampleReply({ kind: "unavailable" }),
+      exampleReply(failed),
+    ]) {
+      expect(parseReply(value)).toStrictEqual(value);
+    }
+  });
+
+  it("drops extra keys", () => {
+    const padded = evidence({ ...found([{ ...example, more: 1 }]), more: 1 });
+    expect(parseReply(padded)).toStrictEqual(evidence(found([example])));
+    for (const outcome of [read, { kind: "unavailable" }]) {
+      expect(parseReply(exampleReply({ ...outcome, more: 1 }))).toStrictEqual(
+        exampleReply(outcome),
+      );
+    }
+  });
+
+  it("refuses a bad example, and the whole answer with it", () => {
+    for (const bad of [
+      ...NOT_OBJECTS,
+      ...Object.keys(example).map((key) => without(example, key)),
+      ...BAD_PATHS.map((file) => ({ ...example, file })),
+      ...BAD_BLOBS.map((blob) => ({ ...example, blob })),
+      ...BAD_COUNTS.map((line) => ({ ...example, line })),
+      ...[`${shown}s`, 1, undefined].flatMap((part) => [
+        { ...example, name: part },
+        { ...example, folder: part },
+        { ...example, text: part },
+      ]),
+    ]) {
+      expect(parseReply(evidence(found([example, bad])))).toBeUndefined();
+    }
+  });
+
+  it("refuses a wrong outcome", () => {
+    for (const outcome of [
+      ...NOT_OBJECTS,
+      {},
+      { kind: "found" },
+      found(Array(6).fill(example)),
+      found("a"),
+      { kind: "unavailable" },
+      read,
+      without(failed, "problem"),
+    ]) {
+      expect(parseReply(evidence(outcome))).toBeUndefined();
+    }
+    for (const outcome of [
+      ...NOT_OBJECTS,
+      {},
+      found([]),
+      without(read, "text"),
+      without(read, "ownCopy"),
+      { ...read, text: 1 },
+      ...BAD_PATHS.map((ownCopy) => ({ ...read, ownCopy })),
+      without(failed, "errorName"),
+    ]) {
+      expect(parseReply(exampleReply(outcome))).toBeUndefined();
     }
   });
 });

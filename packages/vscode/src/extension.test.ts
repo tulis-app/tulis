@@ -4,8 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Uri } from "vscode";
 import type { EngineWorker } from "./engine-host.js";
 import { activate, type StartContext } from "./extension.js";
+import { parseToPanel } from "./panel/panel-messages.js";
 import { makeFlag } from "./test-support/flags.js";
 import {
+  appliedEdits,
   changeExtensions,
   changeFolders,
   channels,
@@ -38,14 +40,17 @@ import {
   statusBarItems,
   webviewProviders,
   window,
+  workspace,
   type Disposable,
   type FakeDocument,
   type FakeFolder,
   type FakeWebviewView,
   type WebviewViewRecord,
 } from "./test-support/vscode.js";
+import { EXAMPLE_FROM_MAIN_MESSAGE } from "./validate-text.js";
 import {
   parseRequest,
+  type EvidenceExample,
   type PageFlag,
   type WorkerSetup,
 } from "./worker/messages.js";
@@ -64,13 +69,28 @@ function loginFlags(text: string): PageFlag[] {
   });
 }
 
+/** A doc on the main branch, and the line of it that is an example. */
+const DOC = "# Guide\n\nPlease log in.\n";
+const EXAMPLE: EvidenceExample = {
+  file: "docs/guide.md",
+  blob: "a".repeat(40),
+  line: 2,
+  name: "guide.md",
+  folder: "docs",
+  text: "Please log in.",
+};
+
 /** Answers each request, unless told to stay quiet. */
 class FakeWorker extends EventEmitter {
   readonly folders: string[] = [];
   /** For each check, whether it was to be counted. */
   readonly checks: boolean[] = [];
+  /** The requests about evidence, in order. */
+  readonly asked: ("evidence" | "example")[] = [];
   terminated = false;
   quiet = false;
+  /** When true, every worker crashes on being asked for evidence. */
+  static crashing = false;
 
   postMessage(message: unknown): void {
     const request = parseRequest(message);
@@ -83,6 +103,32 @@ class FakeWorker extends EventEmitter {
           kind: "check-reply",
           id: request.id,
           outcome: { kind: "checked", lines: "all", flags },
+        });
+      });
+      return;
+    }
+    if (request.kind === "evidence") {
+      this.asked.push(request.kind);
+      if (FakeWorker.crashing) {
+        setImmediate(() => this.emit("exit", 1));
+        return;
+      }
+      setImmediate(() => {
+        this.emit("message", {
+          kind: "evidence-reply",
+          id: request.id,
+          outcome: { kind: "found", examples: [EXAMPLE] },
+        });
+      });
+      return;
+    }
+    if (request.kind === "example") {
+      this.asked.push(request.kind);
+      setImmediate(() => {
+        this.emit("message", {
+          kind: "example-reply",
+          id: request.id,
+          outcome: { kind: "read", text: DOC, ownCopy: undefined },
         });
       });
       return;
@@ -199,6 +245,7 @@ describe("activate", () => {
       "tulis.nextDrift",
       "tulis.previousDrift",
       "tulis.showFlags",
+      "tulis.showEvidence",
       "tulis.recheckAfterFix",
     ]);
     registered[0]?.run();
@@ -245,7 +292,7 @@ describe("activate", () => {
   ])("still starts with %s", (_name, manifest) => {
     start(manifest);
     expect(channels[0]?.lines).toEqual(["Tulis (unknown version) started"]);
-    expect(registered).toHaveLength(6);
+    expect(registered).toHaveLength(7);
   });
 });
 
@@ -848,9 +895,15 @@ describe("the flag panel", () => {
     state.folders = [folder("docs")];
   });
 
+  /** The last message about the list, without the open flag's evidence. */
+  const lastListed = (record: WebviewViewRecord) =>
+    record.posted.findLast(
+      (message) => parseToPanel(message)?.kind !== "evidence",
+    );
+
   async function newest(record: WebviewViewRecord, expected: object) {
     await vi.waitFor(() => {
-      expect(record.posted.at(-1)).toMatchObject(expected);
+      expect(lastListed(record)).toMatchObject(expected);
     });
   }
 
@@ -925,7 +978,7 @@ describe("the flag panel", () => {
     editPage(page, [{ range: new Range(0, 0, 0, 0), text: "New.\n" }]);
     await newest(record, listing("Strong · line 3"));
 
-    const list = record.posted.at(-1);
+    const list = lastListed(record);
     if (typeof list !== "object" || list === null || !("list" in list)) {
       throw new Error("No list.");
     }
@@ -959,5 +1012,162 @@ describe("the flag panel", () => {
       text: "Open a Markdown or MDX page first, then run Validate.",
     });
     expect(record.view.badge).toBeUndefined();
+  });
+});
+
+describe("a flag's evidence", () => {
+  beforeEach(() => {
+    state.folders = [folder("docs")];
+    FakeWorker.crashing = false;
+  });
+
+  /** A checked page with the panel open and the cursor on its flag. */
+  async function onFlag() {
+    const { workers, dispose } = start();
+    const page = openPage(TEXT, "docs/page.md");
+    const [editor] = showPages(page);
+    if (editor === undefined) throw new Error("No editor.");
+    const record = openPanel();
+    await run("tulis.validate");
+    moveCursor(editor, 1, 8);
+    return { workers, dispose, page, editor, record };
+  }
+
+  /** The evidence the panel was sent last. */
+  async function evidence(record: WebviewViewRecord, expected: object) {
+    await vi.waitFor(() => {
+      const last = record.posted
+        .map((message) => parseToPanel(message))
+        .findLast((message) => message?.kind === "evidence");
+      expect(last?.evidence).toMatchObject(expected);
+    });
+  }
+
+  function listOf(record: WebviewViewRecord): number {
+    const last = record.posted
+      .map((message) => parseToPanel(message))
+      .findLast((message) => message?.kind === "evidence");
+    if (last === undefined) throw new Error("No list.");
+    return last.list;
+  }
+
+  const FOUND = {
+    apply: "Apply",
+    examples: {
+      note: undefined,
+      lines: [{ place: "guide.md:3", folder: "docs", text: "Please log in." }],
+    },
+  };
+
+  it("comes from the worker, opens an example and applies the fix", async () => {
+    const { workers, record, page } = await onFlag();
+    await evidence(record, FOUND);
+    const list = listOf(record);
+
+    record.receive({ kind: "open", list, index: 0, example: 0 });
+    await vi.waitFor(() => {
+      expect(shownDocuments).toHaveLength(1);
+    });
+    const [shown] = shownDocuments;
+    expect(shown?.document.uri.scheme).toBe("tulis-main");
+    expect(shown?.document.getText()).toBe(DOC);
+
+    record.receive({ kind: "apply", list, index: 0 });
+    await vi.waitFor(() => {
+      expect(executed).toContainEqual({
+        id: "tulis.recheckAfterFix",
+        args: [page.uri.toString()],
+      });
+    });
+    expect(page.getText()).toBe("Intro.\nPlease log in now.\n");
+    await run("tulis.recheckAfterFix", page.uri.toString());
+    expect(workers[0]?.checks).toEqual([true, false]);
+    expect(appliedEdits).toHaveLength(1);
+    expect(workers[0]?.asked).toEqual(["evidence", "example"]);
+  });
+
+  it("is what the hover's link answers with", async () => {
+    const { record, page } = await onFlag();
+    const [hover = ""] = hoverAt(page, ON_LOGIN);
+    const query = /\(command:tulis\.showEvidence\?([^)]*)\)/.exec(hover)?.[1];
+    if (query === undefined) throw new Error("No link.");
+    // As VS Code runs a link: the list's items are the command's arguments.
+    const args: unknown = JSON.parse(decodeURIComponent(query));
+    if (!Array.isArray(args)) throw new Error("Not a list.");
+    const items: unknown[] = args;
+    await expect(run("tulis.showEvidence", ...items)).resolves.toMatchObject(
+      FOUND,
+    );
+    await evidence(record, FOUND);
+  });
+
+  it("lets go of the docs it opened once Tulis is closed", async () => {
+    const register = vi.spyOn(workspace, "registerTextDocumentContentProvider");
+    const { dispose, record } = await onFlag();
+    await evidence(record, FOUND);
+    const list = listOf(record);
+    record.receive({ kind: "open", list, index: 0, example: 0 });
+    await vi.waitFor(() => {
+      expect(shownDocuments).toHaveLength(1);
+    });
+    const uri = shownDocuments[0]?.document.uri;
+    const provider = register.mock.calls[0]?.[1];
+    register.mockRestore();
+    if (uri === undefined || provider === undefined) throw new Error("None.");
+    const give: unknown = Reflect.get(provider, "provideTextDocumentContent");
+    if (typeof give !== "function") throw new Error("No text.");
+    const text = (): unknown => Reflect.apply(give, provider, [uri]);
+    expect(text()).toBe(DOC);
+    dispose();
+    expect(text()).toBe("");
+  });
+
+  it("fails quietly when the worker keeps crashing", async () => {
+    FakeWorker.crashing = true;
+    const { workers, record } = await onFlag();
+    await evidence(record, {
+      examples: { note: "Couldn't look for examples.", lines: [] },
+    });
+    expect(workers).toHaveLength(2);
+    expect(informationMessages).toEqual([]);
+  });
+
+  it("asks and reads nothing before the folder is trusted", async () => {
+    state.trusted = false;
+    const { workers } = start();
+    const page = openPage(TEXT, "docs/page.md");
+    showPages(page);
+    const record = openPanel();
+    await expect(
+      run("tulis.showEvidence", page.uri.toString(), 0),
+    ).resolves.toBeUndefined();
+    record.receive({ kind: "apply", list: 1, index: 0 });
+    record.receive({ kind: "open", list: 1, index: 0, example: 0 });
+    await settle();
+    expect(record.posted).toEqual([PAUSED]);
+    expect(executed).toEqual([]);
+    expect(shownDocuments).toEqual([]);
+    expect(folderReads).toEqual([]);
+    expect(workers).toEqual([]);
+    expect(appliedEdits).toEqual([]);
+  });
+
+  it("puts no words from a page or the repo in the log or a message", async () => {
+    const { record } = await onFlag();
+    await evidence(record, FOUND);
+    record.receive({
+      kind: "open",
+      list: listOf(record),
+      index: 0,
+      example: 0,
+    });
+    await vi.waitFor(() => {
+      expect(informationMessages).toHaveLength(1);
+    });
+    expect(informationMessages[0]?.message).toBe(EXAMPLE_FROM_MAIN_MESSAGE);
+    expect(errorMessages).toEqual([]);
+    expect(channels.flatMap(({ lines }) => lines).join("\n")).not.toMatch(
+      /login|log in|guide/,
+    );
   });
 });

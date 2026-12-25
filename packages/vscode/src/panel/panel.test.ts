@@ -241,6 +241,17 @@ describe("the flag at the cursor", () => {
     expect(second?.scrolls).toHaveLength(1);
   });
 
+  it("is scrolled to when it has the keyboard itself", async () => {
+    const panel = await openPanel();
+    panel.send(flags(2, { current: 0 }));
+    const [, second] = panel.buttons();
+    second?.focus();
+    // The evidence that closes above it moves it out of sight.
+    outsideScreen(second);
+    panel.send({ kind: "current", list: 1, current: 1 });
+    expect(second?.scrolls).toEqual([{ block: "nearest" }]);
+  });
+
   it("is scrolled to in a new list only when it has changed", async () => {
     const panel = await openPanel();
     // Every button made from now on is below the screen.
@@ -366,5 +377,415 @@ describe("a new list", () => {
     expect(panel.page.scrollY).toBe(40);
     panel.send(flags(3, { list: 3, page: "other.md" }));
     expect(panel.page.scrollY).toBe(0);
+  });
+});
+
+function evidence(change: object = {}) {
+  return {
+    apply: "Apply",
+    counts: {
+      heading: "Your docs",
+      rows: [
+        { label: '"log in"', text: "5 docs" },
+        { label: '"login"', text: "0 docs" },
+      ],
+    },
+    examples: examples(2),
+    ...change,
+  };
+}
+
+function examples(count: number, extra: object = {}) {
+  return {
+    heading: "Examples",
+    note: undefined,
+    lines: Array.from({ length: count }, (_, i) => ({
+      place: `page.md:${String(i + 1)}`,
+      folder: i === 0 ? "docs/start" : "",
+      text: `Line ${String(i)}`,
+    })),
+    ...extra,
+  };
+}
+
+function about(index: number, change: object = {}, list = 1) {
+  return { kind: "evidence", list, index, evidence: evidence(change) };
+}
+
+/** A panel with three flags and the second one open. */
+async function openFlag(change: object = {}) {
+  const panel = await openPanel();
+  panel.send(flags(3, { current: 1 }));
+  panel.send(about(1, change));
+  const byClass = (name: string) =>
+    panel.page.main.all().filter((element) => element.className === name);
+  return {
+    ...panel,
+    byClass,
+    part: () => byClass("evidence")[0],
+    fix: () => byClass("fix")[0],
+    examples: () => byClass("example"),
+    flagButtons: () => byClass("flag"),
+    note: () => byClass("examples-note")[0],
+    posts: () => panel.posted.slice(1),
+  };
+}
+
+function expanded(buttons: FakeElement[]): (string | undefined)[] {
+  return buttons.map((button) => button.attributes.get("aria-expanded"));
+}
+
+function controls(buttons: FakeElement[]): (string | undefined)[] {
+  return buttons.map((button) => button.attributes.get("aria-controls"));
+}
+
+describe("the open flag", () => {
+  it("shows the fix, the counts and the examples below its button", async () => {
+    const panel = await openFlag();
+    const part = panel.part();
+    expect(panel.all("li")[1]?.children).toEqual([
+      panel.flagButtons()[1],
+      part,
+    ]);
+    expect(part?.children.map((child) => child.className)).toEqual([
+      "fix",
+      "counts",
+      "examples",
+    ]);
+    expect(panel.fix()?.textContent).toBe("Apply");
+    expect(panel.fix()?.type).toBe("button");
+    expect(panel.all("h3").map((h) => h.textContent)).toEqual([
+      "Your docs",
+      "Examples",
+    ]);
+    expect(
+      panel
+        .byClass("counts")[0]
+        ?.children[1]?.children.map((line) => line.textContent),
+    ).toEqual(['"log in" 5 docs', '"login" 0 docs']);
+    expect(panel.examples().map((e) => e.textContent)).toEqual([
+      "page.md:1 docs/start Line 0",
+      "page.md:2  Line 1",
+    ]);
+    expect(panel.examples()[0]?.children.map((c) => c.className)).toEqual([
+      "place",
+      "folder",
+      "snippet",
+    ]);
+    expect(panel.examples()[0]?.type).toBe("button");
+  });
+
+  it("leaves out what there is nothing for", async () => {
+    const panel = await openFlag({
+      apply: undefined,
+      counts: { heading: "Your docs", rows: [] },
+      examples: examples(0, { note: "Finding examples..." }),
+    });
+    expect(panel.fix()).toBeUndefined();
+    expect(panel.byClass("counts")).toEqual([]);
+    expect(panel.all("h3").map((h) => h.textContent)).toEqual(["Examples"]);
+    expect(
+      panel
+        .part()
+        ?.all()
+        .filter((e) => e.tag === "ul"),
+    ).toEqual([]);
+    expect(panel.note()?.textContent).toBe("Finding examples...");
+  });
+
+  it("keeps the order when parts come and go", async () => {
+    const panel = await openFlag({ apply: undefined });
+    const order = () => panel.part()?.children.map((child) => child.className);
+    expect(order()).toEqual(["counts", "examples"]);
+    panel.send(about(1));
+    expect(order()).toEqual(["fix", "counts", "examples"]);
+    panel.send(about(1, { counts: { heading: "Your docs", rows: [] } }));
+    expect(order()).toEqual(["fix", "examples"]);
+    panel.send(about(1, { apply: undefined, examples: examples(0) }));
+    expect(order()).toEqual(["counts", "examples"]);
+  });
+
+  it("announces the note only, and only when it changes", async () => {
+    const panel = await openFlag({
+      examples: examples(0, { note: "Finding examples..." }),
+    });
+    const note = panel.note();
+    expect(note?.attributes.get("role")).toBe("status");
+    // The element is in the page, still empty, before its first words.
+    expect(note?.writesOutside).toBe(0);
+    const writes = note?.writes ?? 0;
+    panel.send(
+      about(1, { examples: examples(0, { note: "Finding examples..." }) }),
+    );
+    expect(note?.writes).toBe(writes);
+    panel.send(about(1));
+    expect(panel.note()).toBe(note);
+    expect(note?.textContent).toBe("");
+    expect(
+      panel
+        .part()
+        ?.all()
+        .filter((e) => e.attributes.has("aria-live") || e === note),
+    ).toEqual([note]);
+    expect(panel.part()?.attributes.get("role")).toBe("group");
+  });
+
+  it("says which button is open, and names the part after the flag", async () => {
+    const panel = await openFlag();
+    const buttons = panel.flagButtons();
+    expect(expanded(buttons)).toEqual(["false", "true", "false"]);
+    const id = panel.part()?.attributes.get("id");
+    expect(id).toBeDefined();
+    expect(controls(buttons)).toEqual([undefined, id, undefined]);
+    const label = panel.part()?.attributes.get("aria-labelledby");
+    expect(
+      panel.page.main.all().filter((e) => e.attributes.get("id") === label),
+    ).toEqual([buttons[1]?.children[0]]);
+    panel.send({ kind: "current", list: 1, current: 2 });
+    expect(expanded(buttons)).toEqual(["false", "false", "true"]);
+    expect(controls(buttons)).toEqual([undefined, undefined, undefined]);
+    expect(panel.part()).toBeUndefined();
+    panel.send(about(2));
+    expect(controls(buttons)).toEqual([undefined, undefined, id]);
+  });
+
+  it("ignores evidence for another list or another flag", async () => {
+    const panel = await openPanel();
+    panel.send(about(0));
+    panel.send(flags(3, { current: 1 }));
+    panel.send(about(1, {}, 2));
+    panel.send(about(0));
+    panel.send(about(7));
+    expect(panel.all("h3")).toEqual([]);
+    panel.send({ kind: "current", list: 1 });
+    panel.send(about(1));
+    expect(panel.all("h3")).toEqual([]);
+  });
+
+  it("goes away with a message in place of the list", async () => {
+    const panel = await openFlag();
+    panel.send({ kind: "message", text: "Not checked." });
+    expect(panel.part()).toBeUndefined();
+    panel.send(flags(3, { list: 2, current: 1 }));
+    expect(panel.part()).toBeUndefined();
+  });
+
+  it("posts the fix and the chosen example", async () => {
+    const panel = await openFlag();
+    panel.fix()?.fire("click");
+    panel.examples()[1]?.fire("click");
+    panel.send(about(1, { examples: examples(3) }));
+    panel.examples()[2]?.fire("click");
+    expect(panel.posts()).toEqual([
+      { kind: "apply", list: 1, index: 1 },
+      { kind: "open", list: 1, index: 1, example: 1 },
+      { kind: "open", list: 1, index: 1, example: 2 },
+    ]);
+  });
+
+  it("is not scrolled to when the examples arrive", async () => {
+    const panel = await openFlag({ examples: examples(0) });
+    outsideScreen(panel.flagButtons()[1]);
+    panel.page.scrollY = 40;
+    panel.send(about(1, { counts: { heading: "Your docs", rows: [] } }));
+    panel.page.scrollY = 40;
+    panel.send(
+      about(1, {
+        counts: { heading: "Your docs", rows: [] },
+        examples: examples(5),
+      }),
+    );
+    expect(panel.page.scrollY).toBe(40);
+    expect(panel.flagButtons()[1]?.scrolls).toEqual([]);
+    expect(panel.examples().flatMap((e) => e.scrolls)).toEqual([]);
+  });
+
+  it("shows hostile words as text and builds nothing from them", async () => {
+    const override = String.fromCodePoint(0x202e);
+    const words = `<img src=x onerror=alert(1)></script><b>x${override}abc`;
+    const panel = await openFlag({
+      apply: words,
+      counts: { heading: words, rows: [{ label: words, text: words }] },
+      examples: {
+        heading: words,
+        note: words,
+        lines: [{ place: words, folder: words, text: words }],
+      },
+    });
+    const inside = panel.part()?.all() ?? [];
+    expect(new Set(inside.map((e) => e.tag))).toEqual(
+      new Set(["div", "button", "h3", "ul", "li", "span", "p"]),
+    );
+    const texts = inside
+      .filter((e) => e.nodes.length === 1 && typeof e.nodes[0] === "string")
+      .map((e) => [e.className, e.textContent]);
+    expect(texts).toEqual([
+      ["fix", words],
+      ["heading", words],
+      ["value", words],
+      ["count", words],
+      ["heading", words],
+      ["examples-note", words],
+      ["place", words],
+      ["folder", words],
+      ["snippet", words],
+    ]);
+    expect(
+      inside.flatMap((e) => [...e.attributes.values()]).join(),
+    ).not.toContain("img");
+  });
+});
+
+describe("the keyboard in the open flag", () => {
+  it("leaves the fix and the examples as ordinary Tab stops", async () => {
+    const panel = await openFlag();
+    expect(tabStops(panel.flagButtons())).toEqual([-1, 0, -1]);
+    for (const button of [panel.fix(), ...panel.examples()]) {
+      // The stand-in's default; nothing may take a button out of the Tab order.
+      expect(button?.tabIndex).toBe(-1);
+      expect(press(button, { key: "ArrowDown" })).toBe(false);
+      expect(press(button, { key: "Home" })).toBe(false);
+    }
+  });
+
+  it("stays on the fix or the same example when the examples change", async () => {
+    const panel = await openFlag();
+    for (const chosen of [panel.fix(), panel.examples()[1]]) {
+      chosen?.focus();
+      panel.send(
+        about(1, { examples: examples(4, { heading: "Other examples" }) }),
+      );
+      expect(panel.page.activeElement).toBe(chosen);
+    }
+  });
+
+  it("goes to the flag's button when its button is gone", async () => {
+    const panel = await openFlag();
+    panel.examples()[1]?.focus();
+    panel.send(about(1, { examples: examples(1) }));
+    expect(panel.page.activeElement).toBe(panel.flagButtons()[1]);
+    panel.fix()?.focus();
+    panel.send(about(1, { apply: undefined }));
+    expect(panel.page.activeElement).toBe(panel.flagButtons()[1]);
+  });
+
+  it("goes to the flag's button when the cursor moves to another flag", async () => {
+    const panel = await openFlag();
+    panel.examples()[0]?.focus();
+    panel.send({ kind: "current", list: 1, current: 2 });
+    expect(panel.page.activeElement).toBe(panel.flagButtons()[1]);
+    expect(tabStops(panel.flagButtons())).toEqual([-1, 0, -1]);
+  });
+
+  it("is never taken into the panel", async () => {
+    const panel = await openFlag();
+    panel.fix()?.focus();
+    panel.examples()[1]?.focus();
+    // The keyboard has moved to the editor since.
+    panel.page.focused = false;
+    const fix = panel.fix();
+    const [first] = panel.examples();
+    const focuses = () => [fix?.focuses.length, first?.focuses.length];
+    panel.send(about(1, { examples: examples(1) }));
+    panel.send(flags(3, { list: 2, current: 1 }));
+    expect(panel.flagButtons().flatMap((b) => b.focuses)).toEqual([]);
+    panel.send(about(1, { apply: undefined }, 2));
+    panel.send({ kind: "current", list: 2, current: 0 });
+    expect(panel.flagButtons().flatMap((b) => b.focuses)).toEqual([]);
+    expect(focuses()).toEqual([1, 0]);
+  });
+});
+
+describe("a new list with the same flag open", () => {
+  it("holds the old part in place, and its buttons post nothing", async () => {
+    const panel = await openFlag();
+    const part = panel.part();
+    const fix = panel.fix();
+    const [first] = panel.examples();
+    panel.page.scrollY = 40;
+    panel.send(flags(3, { list: 2, current: 1 }));
+    expect(panel.part()).toBe(part);
+    expect(panel.all("li")[1]?.children[1]).toBe(part);
+    expect(panel.page.scrollY).toBe(40);
+    expect(controls(panel.flagButtons())[1]).toBe(part?.attributes.get("id"));
+    fix?.fire("click");
+    first?.fire("click");
+    panel.send(about(1));
+    expect(panel.posts()).toEqual([]);
+    panel.send(about(1, {}, 2));
+    expect(panel.part()).toBe(part);
+    fix?.fire("click");
+    first?.fire("click");
+    expect(panel.posts()).toEqual([
+      { kind: "apply", list: 2, index: 1 },
+      { kind: "open", list: 2, index: 1, example: 0 },
+    ]);
+  });
+
+  it("follows the flag to its new place in the list", async () => {
+    const panel = await openFlag();
+    const part = panel.part();
+    const moved = flags(3, { list: 2, current: 0 });
+    panel.send({ ...moved, flags: [flag("Flag 1"), flag("Flag 2")] });
+    expect(panel.all("li")[0]?.children[1]).toBe(part);
+    expect(part?.attributes.get("aria-labelledby")).toBe(
+      panel.flagButtons()[0]?.children[0]?.attributes.get("id"),
+    );
+    panel.send(about(0, {}, 2));
+    panel.fix()?.fire("click");
+    expect(panel.posts()).toEqual([{ kind: "apply", list: 2, index: 0 }]);
+  });
+
+  it("keeps the keyboard on the held button", async () => {
+    const panel = await openFlag();
+    const second = panel.examples()[1];
+    second?.focus();
+    panel.send(flags(3, { list: 2, current: 1 }));
+    expect(panel.page.activeElement).toBe(second);
+    expect(second?.focuses.at(-1)).toEqual({ preventScroll: true });
+    expect(tabStops(panel.flagButtons())).toEqual([-1, 0, -1]);
+    panel.send(flags(3, { list: 3, current: 1 }));
+    expect(panel.page.activeElement).toBe(second);
+  });
+
+  it.each<[string, object]>([
+    ["another page", { page: "other.md" }],
+    ["no flag at the cursor", { current: undefined }],
+    ["another flag at the cursor", { current: 2 }],
+    [
+      "a changed name",
+      { flags: [flag("Flag 0"), flag("Changed"), flag("Flag 2")] },
+    ],
+    [
+      "changed rows",
+      {
+        flags: [
+          flag("Flag 0"),
+          { ...flag("Flag 1"), rows: [{ label: "You wrote", text: "logon" }] },
+          flag("Flag 2"),
+        ],
+      },
+    ],
+  ])("drops the old part for %s", async (_what, change) => {
+    const panel = await openFlag();
+    panel.fix()?.focus();
+    panel.send(flags(3, { list: 2, current: 1, ...change }));
+    expect(panel.part()).toBeUndefined();
+    expect(controls(panel.flagButtons())).toEqual([
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    // The keyboard was in the part, so it goes to the flag's button.
+    expect(panel.page.activeElement).toBe(panel.flagButtons()[1]);
+  });
+
+  it("gives the keyboard to the last flag when the open one is gone", async () => {
+    const panel = await openFlag();
+    panel.fix()?.focus();
+    panel.send(flags(1, { list: 2 }));
+    expect(panel.page.activeElement).toBe(panel.flagButtons()[0]);
+    panel.send(flags(0, { list: 3 }));
+    expect(panel.page.activeElement).toBeNull();
   });
 });

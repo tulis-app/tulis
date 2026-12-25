@@ -86,12 +86,108 @@ export type FlagFix =
   /** There was a fix, but the writer has since typed where it goes. */
   | { readonly kind: "outdated" };
 
+/** What to look for when finding examples of a flag's house style. */
+export type EvidenceSubject =
+  | {
+      readonly kind: "value";
+      readonly dimension: string;
+      readonly value: string;
+      /** Undefined when the docs of every type count. */
+      readonly docType: string | undefined;
+    }
+  /** A common sentence pattern. */
+  | { readonly kind: "template"; readonly hash: string };
+
+/** How many docs write it one way. */
+export interface ValueCount {
+  /** Ready to show, and can hold words from the page or the repo. */
+  readonly text: string;
+  readonly docs: number;
+}
+
+/** What a flag's evidence starts from. */
+export interface FlagEvidence {
+  readonly subject: EvidenceSubject;
+  /** The house style first, then what the writer wrote. Empty for a sentence pattern. */
+  readonly counts: readonly ValueCount[];
+}
+
 export interface PageFlag {
   readonly level: "strong" | "hint";
   readonly start: PagePlace;
   readonly end: PagePlace;
   readonly details: FlagDetails;
   readonly fix: FlagFix;
+  /** Undefined when it is too long to send. */
+  readonly evidence: FlagEvidence | undefined;
+}
+
+/** Asks for examples of one flag's house style. */
+export interface EvidenceRequest {
+  readonly kind: "evidence";
+  readonly id: number;
+  /** The open folder that holds the page; both paths are absolute. */
+  readonly folder: string;
+  readonly file: string;
+  readonly subject: EvidenceSubject;
+}
+
+/** One place in the docs on the main branch that follows the house style. */
+export interface EvidenceExample {
+  /** From the repo's root, with forward slashes. Never shown as it is. */
+  readonly file: string;
+  /** The git ID of the doc's text on the main branch. */
+  readonly blob: string;
+  /** Counts from 0. */
+  readonly line: number;
+  /** The file's name, its folder ("" for the root) and the line's text, ready to show. */
+  readonly name: string;
+  readonly folder: string;
+  readonly text: string;
+}
+
+export type EvidenceOutcome =
+  | {
+      readonly kind: "found";
+      /** At most MAX_EXAMPLES, and none when there is nothing to show. */
+      readonly examples: readonly EvidenceExample[];
+    }
+  | Failed;
+
+export interface EvidenceReply {
+  readonly kind: "evidence-reply";
+  readonly id: number;
+  readonly outcome: EvidenceOutcome;
+}
+
+/** Asks for the doc an example is from. */
+export interface ExampleRequest {
+  readonly kind: "example";
+  readonly id: number;
+  readonly folder: string;
+  readonly file: string;
+  readonly blob: string;
+}
+
+export type ExampleOutcome =
+  | {
+      readonly kind: "read";
+      /** The doc's text on the main branch. */
+      readonly text: string;
+      /**
+       * The absolute path of the writer's own copy, proven to be a file inside
+       * the repo with no links on the way; undefined when there is none.
+       */
+      readonly ownCopy: string | undefined;
+    }
+  /** The main branch's text can't be read. */
+  | { readonly kind: "unavailable" }
+  | Failed;
+
+export interface ExampleReply {
+  readonly kind: "example-reply";
+  readonly id: number;
+  readonly outcome: ExampleOutcome;
 }
 
 /** Why a page was not checked. Holds no text from the page or the repo. */
@@ -131,8 +227,10 @@ export interface CheckReply {
   readonly outcome: CheckOutcome;
 }
 
-export type EngineRequest = IndexRequest | CheckRequest;
-export type EngineReply = IndexReply | CheckReply;
+export type EngineRequest =
+  IndexRequest | CheckRequest | EvidenceRequest | ExampleRequest;
+export type EngineReply =
+  IndexReply | CheckReply | EvidenceReply | ExampleReply;
 
 /** The longest text of a flag that is shown: a name, a value, a title. */
 export const MAX_SHOWN_LENGTH = 1_000;
@@ -140,8 +238,15 @@ export const MAX_SHOWN_LENGTH = 1_000;
 export const MAX_EDIT_LENGTH = 20_000;
 /** The most edits one fix may have. */
 export const MAX_EDITS = 5_000;
+/** The most examples one flag has. */
+export const MAX_EXAMPLES = 5;
+/** The most counts one flag has. */
+export const MAX_COUNTS = 5;
 
 const MAX_PATH_LENGTH = 32_768;
+const MAX_SUBJECT_LENGTH = 1_000;
+// A SHA-1 or SHA-256 object ID, so that nothing else can reach git.
+const BLOB_ID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 // A class name only, so that no text from a repo can travel in it.
 const ERROR_NAME = /^[A-Za-z]{1,64}$/;
 
@@ -149,7 +254,8 @@ function isCount(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
 
-function isPath(value: unknown): value is string {
+/** True for text that can be a path in a message. */
+export function isPath(value: unknown): value is string {
   return (
     typeof value === "string" &&
     value.length > 0 &&
@@ -182,6 +288,78 @@ export function parseSetup(value: unknown): WorkerSetup | undefined {
     return undefined;
   }
   return { gitPath };
+}
+
+function isSubjectPart(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    value.length > 0 &&
+    value.length <= MAX_SUBJECT_LENGTH
+  );
+}
+
+function parseSubject(value: unknown): EvidenceSubject | undefined {
+  if (typeof value !== "object" || value === null || !("kind" in value)) {
+    return undefined;
+  }
+  const { kind } = value;
+  if (kind === "template") {
+    if (!("hash" in value) || !isSubjectPart(value.hash)) {
+      return undefined;
+    }
+    return { kind, hash: value.hash };
+  }
+  if (
+    kind !== "value" ||
+    !("dimension" in value) ||
+    !("value" in value) ||
+    !("docType" in value)
+  ) {
+    return undefined;
+  }
+  const { dimension, value: houseStyle, docType } = value;
+  if (!isSubjectPart(dimension) || !isSubjectPart(houseStyle)) {
+    return undefined;
+  }
+  if (docType !== undefined && !isSubjectPart(docType)) {
+    return undefined;
+  }
+  return { kind, dimension, value: houseStyle, docType };
+}
+
+function parseEvidenceRequest(
+  value: object,
+  id: number,
+  folder: string,
+): EvidenceRequest | undefined {
+  if (!("file" in value) || !("subject" in value)) {
+    return undefined;
+  }
+  const { file } = value;
+  const subject = parseSubject(value.subject);
+  if (!isPath(file) || subject === undefined) {
+    return undefined;
+  }
+  return { kind: "evidence", id, folder, file, subject };
+}
+
+function isBlobId(value: unknown): value is string {
+  return typeof value === "string" && BLOB_ID.test(value);
+}
+
+function parseExampleRequest(
+  value: object,
+  id: number,
+  folder: string,
+): ExampleRequest | undefined {
+  if (!("file" in value) || !("blob" in value)) {
+    return undefined;
+  }
+  const { file, blob } = value;
+  if (!isPath(file) || !isBlobId(blob)) {
+    return undefined;
+  }
+  return { kind: "example", id, folder, file, blob };
 }
 
 function parseCheckRequest(
@@ -220,7 +398,16 @@ export function parseRequest(value: unknown): EngineRequest | undefined {
   if (kind === "index") {
     return { kind, id, folder };
   }
-  return kind === "check" ? parseCheckRequest(value, id, folder) : undefined;
+  switch (kind) {
+    case "check":
+      return parseCheckRequest(value, id, folder);
+    case "evidence":
+      return parseEvidenceRequest(value, id, folder);
+    case "example":
+      return parseExampleRequest(value, id, folder);
+    default:
+      return undefined;
+  }
 }
 
 function parseIndexed(value: object): IndexOutcome | undefined {
@@ -398,6 +585,56 @@ function parseFix(value: unknown): FlagFix | undefined {
     : undefined;
 }
 
+function parseValueCount(value: unknown): ValueCount | undefined {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("text" in value) ||
+    !("docs" in value)
+  ) {
+    return undefined;
+  }
+  const { text, docs } = value;
+  return isShown(text) && isCount(docs) ? { text, docs } : undefined;
+}
+
+/** Undefined when the list is too long or any item of it is bad. */
+function parseList<T>(
+  values: unknown,
+  most: number,
+  parse: (value: unknown) => T | undefined,
+): T[] | undefined {
+  if (!Array.isArray(values) || values.length > most) {
+    return undefined;
+  }
+  const items: T[] = [];
+  for (const value of values as readonly unknown[]) {
+    const item = parse(value);
+    if (item === undefined) {
+      return undefined;
+    }
+    items.push(item);
+  }
+  return items;
+}
+
+/** A fresh copy of a flag's evidence; undefined when a part breaks a limit. */
+export function parseEvidence(value: unknown): FlagEvidence | undefined {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("subject" in value) ||
+    !("counts" in value)
+  ) {
+    return undefined;
+  }
+  const subject = parseSubject(value.subject);
+  const counts = parseList(value.counts, MAX_COUNTS, parseValueCount);
+  return subject === undefined || counts === undefined
+    ? undefined
+    : { subject, counts };
+}
+
 function parseFlag(value: unknown): PageFlag | undefined {
   if (
     typeof value !== "object" ||
@@ -406,7 +643,8 @@ function parseFlag(value: unknown): PageFlag | undefined {
     !("start" in value) ||
     !("end" in value) ||
     !("details" in value) ||
-    !("fix" in value)
+    !("fix" in value) ||
+    !("evidence" in value)
   ) {
     return undefined;
   }
@@ -424,8 +662,14 @@ function parseFlag(value: unknown): PageFlag | undefined {
   if (details === undefined || fix === undefined) {
     return undefined;
   }
+  const evidence = parseEvidence(value.evidence);
+  if (value.evidence !== undefined && evidence === undefined) {
+    return undefined;
+  }
   // An empty flag can't be shown, so the end has to come after the start.
-  return isBefore(start, end) ? { level, start, end, details, fix } : undefined;
+  return isBefore(start, end)
+    ? { level, start, end, details, fix, evidence }
+    : undefined;
 }
 
 // One pass: a page can have tens of thousands of flags.
@@ -528,6 +772,75 @@ function parseCheckOutcome(value: unknown): CheckOutcome | undefined {
   }
 }
 
+/** A fresh copy of one example; undefined when a part breaks a limit. */
+export function parseExample(value: unknown): EvidenceExample | undefined {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("file" in value) ||
+    !("blob" in value) ||
+    !("line" in value) ||
+    !("name" in value) ||
+    !("folder" in value) ||
+    !("text" in value)
+  ) {
+    return undefined;
+  }
+  const { file, blob, line, name, folder, text } = value;
+  if (!isPath(file) || !isBlobId(blob) || !isCount(line)) {
+    return undefined;
+  }
+  if (!isShown(name) || !isShown(folder) || !isShown(text)) {
+    return undefined;
+  }
+  return { file, blob, line, name, folder, text };
+}
+
+function parseEvidenceOutcome(value: unknown): EvidenceOutcome | undefined {
+  if (typeof value !== "object" || value === null || !("kind" in value)) {
+    return undefined;
+  }
+  if (value.kind === "failed") {
+    return parseFailed(value);
+  }
+  if (value.kind !== "found" || !("examples" in value)) {
+    return undefined;
+  }
+  const examples = parseList(value.examples, MAX_EXAMPLES, parseExample);
+  return examples === undefined ? undefined : { kind: "found", examples };
+}
+
+function parseRead(value: object): ExampleOutcome | undefined {
+  if (!("text" in value) || !("ownCopy" in value)) {
+    return undefined;
+  }
+  const { text, ownCopy } = value;
+  // As with a page's text, the engine caps it, so there is no limit here.
+  if (typeof text !== "string") {
+    return undefined;
+  }
+  if (ownCopy !== undefined && !isPath(ownCopy)) {
+    return undefined;
+  }
+  return { kind: "read", text, ownCopy };
+}
+
+function parseExampleOutcome(value: unknown): ExampleOutcome | undefined {
+  if (typeof value !== "object" || value === null || !("kind" in value)) {
+    return undefined;
+  }
+  switch (value.kind) {
+    case "read":
+      return parseRead(value);
+    case "unavailable":
+      return { kind: "unavailable" };
+    case "failed":
+      return parseFailed(value);
+    default:
+      return undefined;
+  }
+}
+
 export function parseReply(value: unknown): EngineReply | undefined {
   if (
     typeof value !== "object" ||
@@ -548,6 +861,14 @@ export function parseReply(value: unknown): EngineReply | undefined {
   }
   if (kind === "check-reply") {
     const outcome = parseCheckOutcome(value.outcome);
+    return outcome === undefined ? undefined : { kind, id, outcome };
+  }
+  if (kind === "evidence-reply") {
+    const outcome = parseEvidenceOutcome(value.outcome);
+    return outcome === undefined ? undefined : { kind, id, outcome };
+  }
+  if (kind === "example-reply") {
+    const outcome = parseExampleOutcome(value.outcome);
     return outcome === undefined ? undefined : { kind, id, outcome };
   }
   return undefined;

@@ -43,6 +43,7 @@ export const WINDOW_CHECKS = {
     "Hover says what each flag is",
     "Quick fixes are offered where there is a fix",
     "Next and previous move between flags",
+    "Evidence shows examples from the docs",
     "A fix is checked again, and undone",
     "The flag panel opens",
     "Engine indexes the sample pages",
@@ -305,6 +306,7 @@ export const COMMANDS = [
   "tulis.previousDrift",
   "tulis.showFlags",
   "tulis.recheckAfterFix",
+  "tulis.showEvidence",
 ] as const;
 
 /**
@@ -660,6 +662,10 @@ export function tulisHover(markdown: string): string[] | undefined {
     );
 }
 
+// The last line of each hover: the link that opens the flag's evidence.
+const EVIDENCE_LINK =
+  /^\[Show evidence\]\(command:tulis\.showEvidence\?[A-Za-z0-9%._-]+\)$/;
+
 /** `hovers` holds, for each expected flag, the Markdown of every hover there. */
 export function judgeHovers(hovers: readonly (readonly string[])[]): Judgement {
   const wrong = FIX_FLAGS.flatMap(({ hover }, index) => {
@@ -671,6 +677,7 @@ export function judgeHovers(hovers: readonly (readonly string[])[]): Judgement {
     const right =
       ours.length === 1 &&
       hover.every((line) => lines?.includes(line)) &&
+      EVIDENCE_LINK.test(lines?.at(-1) ?? "") &&
       lines?.includes("No automatic fix") ===
         hover.includes("No automatic fix");
     return right ? [] : [`Flag ${String(index + 1)}: ${JSON.stringify(ours)}.`];
@@ -763,6 +770,84 @@ export function judgeFix(facts: FixFacts): Judgement {
   return { ok: wrong.length === 0, detail: wrong.join(" ") };
 }
 
+/** A line of a page of the sample repo, or undefined when there is none. */
+export type LineOf = (
+  folder: string,
+  name: string,
+  line: number,
+) => string | undefined;
+
+/** True when a count is of the word that the flag's fix puts in. */
+function countsHouseStyle(row: unknown): boolean {
+  return (
+    typeof row === "object" &&
+    row !== null &&
+    "label" in row &&
+    typeof row.label === "string" &&
+    row.label.includes(APPLIED.after)
+  );
+}
+
+/** The named list inside a part of an answer, or an empty one. */
+function listIn(value: unknown, part: string, list: string): unknown[] {
+  if (typeof value !== "object" || value === null) return [];
+  const inner: unknown = new Map(Object.entries(value)).get(part);
+  if (typeof inner !== "object" || inner === null) return [];
+  const found: unknown = new Map(Object.entries(inner)).get(list);
+  return Array.isArray(found) ? found : [];
+}
+
+/** True when the example's place and text are really in the sample pages. */
+function isInDocs(example: unknown, lineOf: LineOf): boolean {
+  if (
+    typeof example !== "object" ||
+    example === null ||
+    !("place" in example) ||
+    !("folder" in example) ||
+    !("text" in example)
+  ) {
+    return false;
+  }
+  const { place, folder, text } = example;
+  if (
+    typeof place !== "string" ||
+    typeof folder !== "string" ||
+    typeof text !== "string" ||
+    text === ""
+  ) {
+    return false;
+  }
+  const colon = place.lastIndexOf(":");
+  const line = Number(place.slice(colon + 1));
+  return (
+    colon > 0 &&
+    lineOf(folder, place.slice(0, colon), line)?.includes(text) === true
+  );
+}
+
+/** What the hover's link answered for the flag that has a word choice. */
+export function judgeEvidence(answer: unknown, lineOf: LineOf): Judgement {
+  if (typeof answer !== "object" || answer === null) {
+    return { ok: false, detail: "No answer." };
+  }
+  const counts = listIn(answer, "counts", "rows");
+  const examples = listIn(answer, "examples", "lines");
+  const wrong: string[] = [];
+  // Another flag of the page can have counts, examples and a button as well.
+  if (!counts.some(countsHouseStyle)) wrong.push("No counts for the flag.");
+  if (examples.length === 0) wrong.push("No examples.");
+  const missing = examples.filter((example) => !isInDocs(example, lineOf));
+  if (missing.length > 0) {
+    wrong.push(`Not in the docs: ${JSON.stringify(missing)}.`);
+  }
+  if (!("apply" in answer) || answer.apply !== "Apply") {
+    wrong.push("No Apply button.");
+  }
+  return wrong.length === 0
+    ? { ok: true, detail: `${String(examples.length)} examples` }
+    : { ok: false, detail: wrong.join(" ") };
+}
+
 export interface QuietFacts {
   /** Whether a page that could be checked was the active one. */
   readonly pageWasActive: boolean;
@@ -770,10 +855,12 @@ export interface QuietFacts {
   readonly hovers: readonly string[];
   readonly titles: readonly string[];
   readonly cursorMoved: boolean;
+  /** What the hover's command answered. */
+  readonly evidence: unknown;
 }
 
 export function judgeQuiet(facts: QuietFacts): Judgement {
-  const { pageWasActive, hovers, titles, cursorMoved } = facts;
+  const { pageWasActive, hovers, titles, cursorMoved, evidence } = facts;
   const wrong: string[] = [];
   if (!pageWasActive) wrong.push(NOT_ACTIVE);
   if (hovers.some((markdown) => tulisHover(markdown) !== undefined)) {
@@ -783,5 +870,6 @@ export function judgeQuiet(facts: QuietFacts): Judgement {
     wrong.push("Tulis offered a fix.");
   }
   if (cursorMoved) wrong.push("The cursor moved.");
+  if (evidence !== undefined) wrong.push("Tulis showed evidence.");
   return { ok: wrong.length === 0, detail: wrong.join(" ") };
 }

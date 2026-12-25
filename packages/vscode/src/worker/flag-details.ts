@@ -3,7 +3,9 @@
 import {
   ALL_DOC_TYPES_NOTE,
   TEAM_CHOICE_NOTE,
+  countValues,
   describeFlag,
+  evidenceSubjectFor,
   planFlagFix,
   toSafeText,
   type CheckFlag,
@@ -14,9 +16,12 @@ import {
   type TemplateRewrite,
 } from "@tulis/pena";
 import {
+  MAX_COUNTS,
   MAX_EDITS,
   MAX_EDIT_LENGTH,
+  parseEvidence,
   type FlagDetails,
+  type FlagEvidence,
   type FlagFix,
   type PageEdit,
   type PagePlace,
@@ -40,6 +45,7 @@ export interface FlaggedPage {
 export interface Described {
   readonly details: FlagDetails;
   readonly fix: FlagFix;
+  readonly evidence: FlagEvidence | undefined;
 }
 
 const BOM = String.fromCodePoint(0xfeff);
@@ -113,6 +119,18 @@ function toEdits(
   return edits.length === 0 ? undefined : edits;
 }
 
+/**
+ * What the flag's evidence starts from; undefined when it breaks a limit, so
+ * that one odd flag never makes the whole answer be refused.
+ */
+function toEvidence(subject: Subject): FlagEvidence | undefined {
+  return parseEvidence({
+    subject: evidenceSubjectFor(subject),
+    // A sentence pattern has no other way of writing it to count against.
+    counts: "observation" in subject ? countValues(subject, MAX_COUNTS) : [],
+  });
+}
+
 export function createFlagDescriber({
   text,
   docType,
@@ -135,6 +153,7 @@ export function createFlagDescriber({
               title: titleOf(subject, words.target.text),
               edits,
             },
+      evidence: toEvidence(subject),
     };
   };
 }

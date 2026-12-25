@@ -589,6 +589,20 @@ export type {
   SessionPageCheck,
 } from "./checker/page-session.js";
 export { collectCheckEvidence } from "./checker/collect-check-evidence.js";
+export {
+  collectFlagEvidence,
+  countValues,
+  evidenceSubjectFor,
+  readExampleDoc,
+} from "./checker/flag-evidence.js";
+export type {
+  EvidenceCount,
+  EvidenceExample,
+  EvidenceSubject,
+  ExampleDoc,
+  ExampleDocOptions,
+  FlagEvidenceOptions,
+} from "./checker/flag-evidence.js";
 export type { CollectCheckEvidenceOptions } from "./checker/collect-check-evidence.js";
 export { evidenceRequestsFor } from "./checker/pick-evidence.js";
 export {

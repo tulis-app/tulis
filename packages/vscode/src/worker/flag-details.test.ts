@@ -14,6 +14,7 @@ import {
 } from "@tulis/testkit";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { createFlagDescriber } from "./flag-details.js";
+import { createFolderTurns } from "./folder-turns.js";
 import { parseReply, type FlagFix, type PageFlag } from "./messages.js";
 import { createPageChecker, pageFlags } from "./page-checker.js";
 
@@ -148,7 +149,7 @@ interface Result {
 async function check(text: string, docs = repo): Promise<Result> {
   const checker = createPageChecker(
     { gitPath: undefined },
-    { settled: () => Promise.resolve() },
+    createFolderTurns({ settled: () => Promise.resolve() }),
   );
   control.pages.length = 0;
   const file = join(docs.dir, PAGE);
@@ -574,5 +575,49 @@ describe("a page with very many flags", SLOW, () => {
     expect(flags.at(-1)?.fix).toMatchObject({
       edits: [{ start: { line: 39_999, character: 0 }, before: "login" }],
     });
+  });
+});
+
+describe("what a flag's evidence starts from", SLOW, () => {
+  it("is the house style and its counts, and none for a sentence pattern", async () => {
+    const { flags } = await check(DRIFT);
+    expect(named(flags, "Wording: Log in (verb)").evidence).toEqual({
+      subject: {
+        kind: "value",
+        dimension: "term.log-in.verb",
+        value: "log in",
+        docType: "docs",
+      },
+      counts: [
+        { text: '"log in"', docs: 8 },
+        { text: '"login"', docs: 0 },
+      ],
+    });
+    expect(named(flags, "Common sentence pattern").evidence).toEqual({
+      subject: { kind: "template", hash: expect.any(String) as unknown },
+      counts: [],
+    });
+  });
+
+  it("is left out when too long, and the answer is still accepted", async () => {
+    const { page } = await check(DRIFT);
+    const [first, ...rest] = page.outcome.flags;
+    if (first === undefined) throw new Error("no flag");
+    const alter = (winner: string): PageFlag[] =>
+      pageFlags(DRIFT, {
+        ...page,
+        outcome: {
+          ...page.outcome,
+          flags: [{ ...first, winner }, ...rest],
+        },
+      });
+    const without = (flags: readonly PageFlag[]): number =>
+      flags.filter((flag) => flag.evidence === undefined).length;
+    expect(without(alter("w".repeat(1_000)))).toBe(0);
+    const flags = alter("w".repeat(1_001));
+    expect(without(flags)).toBe(1);
+    const outcome = { kind: "checked", lines: "all", flags };
+    const reply = { kind: "check-reply", id: 1, outcome };
+    expect(parseReply(reply)).toStrictEqual(reply);
   });
 });
