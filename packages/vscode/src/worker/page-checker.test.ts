@@ -735,7 +735,13 @@ describe("in the worker thread", SLOW, () => {
     });
   }
 
+  async function pagesCounted(): Promise<number> {
+    const saved = await readStats({ gitCommonDir: join(shared.dir, ".git") });
+    return saved.kind === "found" ? saved.stats.pagesChecked : 0;
+  }
+
   it("indexes a folder and then checks a page", async () => {
+    const before = await pagesCounted();
     const folder = shared.dir;
     const file = join(folder, PAGE);
     const text = DRIFT.replaceAll("\n", "\r\n");
@@ -750,5 +756,23 @@ describe("in the worker thread", SLOW, () => {
       throw new Error("not the answer to a check");
     }
     expect(covered(text, flagsOf(reply.outcome))).toEqual(DRIFT_FLAGS);
+
+    // The check above is counted after its answer, and the next one waits for
+    // that. Without it, git could still hold the folder when it is deleted,
+    // which Windows refuses.
+    const gone = join(folder, "gone.md");
+    const last = await ask({
+      kind: "check",
+      id: 3,
+      folder,
+      file: gone,
+      text: "",
+    });
+    expect(last).toMatchObject({
+      kind: "check-reply",
+      id: 3,
+      outcome: { kind: "not-checked", reason: { kind: "missing" } },
+    });
+    expect(await pagesCounted()).toBe(before + 1);
   });
 });
