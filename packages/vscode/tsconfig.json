@@ -5,5 +5,5 @@
     "outDir": "dist"
   },
   "include": ["src"],
-  "references": [{ "path": "../pena" }]
+  "references": [{ "path": "../pena" }, { "path": "../testkit" }]
 }

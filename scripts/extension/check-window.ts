@@ -1,20 +1,29 @@
 // Runs inside the VS Code window the check opens. VS Code calls run().
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Worker } from "node:worker_threads";
 import * as vscode from "vscode";
 import {
+  judgeLearned,
+  judgeNothingRan,
+  learnedLine,
+  PAUSED_LINE,
   START_LIMIT_MS,
+  type Judgement,
   type Row,
+  type Trust,
   type WindowCheckName,
 } from "./check-parts.ts";
+import { waitForTulisLog } from "./check-run.ts";
 
 export interface WindowSettings {
   readonly resultFile: string;
   readonly workerFile: string;
   readonly folder: string;
   readonly pages: number;
+  readonly userData: string;
+  readonly trust: Trust;
 }
 
 /** Filled in when the check packs this file. */
@@ -39,7 +48,7 @@ function save(done: boolean): void {
 async function check(
   name: WindowCheckName,
   limitMs: number,
-  run: () => Promise<{ ok: boolean; detail: string }>,
+  run: () => Promise<Judgement>,
 ): Promise<void> {
   const timer = new AbortController();
   try {
@@ -75,13 +84,15 @@ async function openPage(name: string): Promise<vscode.TextDocument> {
 
 /**
  * Times loading the starter and calling activate(): from just before the
- * import of the built extension.js until activate() returns. VS Code's own
- * startup and the wait for a page to open are not counted, and neither is the
- * engine, which the starter does not load. The file was built moments ago, so
- * the system may have it in memory: a first start of the day can be slower.
- * This is a second,
- * separate copy of the module, undone afterwards, so the real start that
- * follows is left alone.
+ * import until activate() returns. VS Code's own startup and the wait for a
+ * page to open are not counted, and neither is the engine, which the starter
+ * does not load. The file was written moments ago, so the system may have it
+ * in memory: a first start of the day can be slower.
+ *
+ * What is timed is a copy of the built extension.js that differs only in the
+ * name of its command, because the real starter, already running, holds that
+ * name. It runs after every other check, so nothing it does can pass for the
+ * real start, and what it set up is taken down again.
  */
 async function timeStart(): Promise<number> {
   const { packageJSON } = extension() as { packageJSON: unknown };
@@ -92,11 +103,10 @@ async function timeStart(): Promise<number> {
     starter.activate({ subscriptions, extension: { packageJSON } });
     return performance.now() - before;
   } finally {
-    // The command must go, or the real start can't register it. The log
-    // channel stays: VS Code shares it by name, and closing it here would
-    // close the real one too.
+    // All but the log channel: VS Code shares channels by name, and closing
+    // one can break another of the same name.
     for (const subscription of subscriptions) {
-      if (!("show" in subscription)) subscription.dispose();
+      if (!("appendLine" in subscription)) subscription.dispose();
     }
   }
 }
@@ -117,6 +127,39 @@ function indexInWorker(): Promise<number> {
   });
 }
 
+async function nothingRan(): Promise<Judgement> {
+  // Long enough for indexing, had it started, to have left its folder behind.
+  await sleep(3000);
+  const log = await waitForTulisLog(
+    CHECK_SETTINGS.userData,
+    (text) => text.includes(PAUSED_LINE),
+    10_000,
+  );
+  return judgeNothingRan({
+    trusted: vscode.workspace.isTrusted,
+    hasIndexFolder: existsSync(join(CHECK_SETTINGS.folder, ".git", "tulis")),
+    log,
+  });
+}
+
+async function learnsFromPages(): Promise<Judgement> {
+  const { userData, pages } = CHECK_SETTINGS;
+  const log = await waitForTulisLog(
+    userData,
+    (text) => learnedLine(text, pages) !== undefined,
+    60_000,
+  );
+  return judgeLearned(log, pages);
+}
+
+async function engineIndexes(): Promise<Judgement> {
+  const pages = await indexInWorker();
+  return {
+    ok: pages === CHECK_SETTINGS.pages,
+    detail: `${String(pages)} of ${String(CHECK_SETTINGS.pages)} pages`,
+  };
+}
+
 export async function run(): Promise<void> {
   save(false);
   await check("Extension is found", 5000, () => {
@@ -128,10 +171,6 @@ export async function run(): Promise<void> {
     await sleep(1000);
     const { isActive } = extension();
     return { ok: !isActive, detail: isActive ? "It had already started." : "" };
-  });
-  await check("Starts within 200 ms", 10_000, async () => {
-    const ms = await timeStart();
-    return { ok: ms <= START_LIMIT_MS, detail: `${ms.toFixed(1)} ms` };
   });
   await check("Starts when a Markdown page opens", 15_000, async () => {
     await openPage("docs/page-1.md");
@@ -160,12 +199,17 @@ export async function run(): Promise<void> {
     const { languageId } = await openPage("docs/guide.mdx");
     return { ok: languageId === "mdx", detail: `language: ${languageId}` };
   });
-  await check("Engine indexes the sample pages", 60_000, async () => {
-    const pages = await indexInWorker();
-    return {
-      ok: pages === CHECK_SETTINGS.pages,
-      detail: `${String(pages)} of ${String(CHECK_SETTINGS.pages)} pages`,
-    };
+  if (CHECK_SETTINGS.trust === "untrusted") {
+    await check("Nothing runs before trust", 20_000, nothingRan);
+  } else {
+    // More than the wait inside, so its own answer is the one reported.
+    await check("Learns from the sample pages", 65_000, learnsFromPages);
+    // Writes the engine's index into the repo, so never in an untrusted one.
+    await check("Engine indexes the sample pages", 60_000, engineIndexes);
+  }
+  await check("Starts within 200 ms", 10_000, async () => {
+    const ms = await timeStart();
+    return { ok: ms <= START_LIMIT_MS, detail: `${ms.toFixed(1)} ms` };
   });
   save(true);
 }

@@ -1,8 +1,10 @@
 import { execFile } from "node:child_process";
 import { readdir, readFile, rm, mkdir, mkdtemp } from "node:fs/promises";
 import {
+  existsSync,
   lstatSync,
   mkdirSync,
+  readFileSync,
   realpathSync,
   symlinkSync,
   writeFileSync,
@@ -10,7 +12,11 @@ import {
 import { isBuiltin } from "node:module";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { setTimeout as sleep } from "node:timers/promises";
 import { promisify } from "node:util";
+import { once } from "node:events";
+import { Worker } from "node:worker_threads";
+import { resolveGitPath } from "@tulis/pena";
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import type { Metafile } from "esbuild";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -20,6 +26,7 @@ const run = promisify(execFile);
 
 const ENGINE_ENTRIES = [
   "analysis-worker.js",
+  "editor-worker.js",
   "index.js",
   "prepare-worker.js",
   "spelling-worker.js",
@@ -90,7 +97,7 @@ describe("the built files", () => {
     expect(copy.equals(source)).toBe(true);
   });
 
-  it("keep the engine out of the starter, which imports only vscode", () => {
+  it("keep the engine out of the starter", () => {
     const [starter, ...others] = outputsOf(result.extension);
     expect(others).toEqual([]);
     expect(starter?.path).toBe(join(outDir, "bundle", "extension.js"));
@@ -102,8 +109,15 @@ describe("the built files", () => {
         /\/test-support\/|\.test\.ts$/.test(path),
     );
     expect(unwanted).toEqual([]);
+    expect(
+      inputs.filter((path) => /folder-indexer|editor-worker/.test(path)),
+    ).toEqual([]);
     const imported = starter?.imports.map((entry) => entry.path) ?? [];
-    expect([...new Set(imported)]).toEqual(["vscode"]);
+    expect([...new Set(imported)].sort()).toEqual([
+      "node:path",
+      "node:worker_threads",
+      "vscode",
+    ]);
   });
 
   it("have engine files that import only Node built-ins and each other", () => {
@@ -181,6 +195,17 @@ console.log(JSON.stringify({
 }));
 `;
 
+async function repoWithPages(count: number): Promise<TestRepo> {
+  const repo = await createTestRepo();
+  const files: Record<string, string> = {};
+  for (let i = 1; i <= count; i += 1) {
+    files[`docs/page-${String(i)}.md`] =
+      `# Set up page ${String(i)}\n\nSign in to the dashboard.\n`;
+  }
+  await repo.commit({ message: "Add docs", files });
+  return repo;
+}
+
 describe("the packed engine", () => {
   let repo: TestRepo | undefined;
 
@@ -189,13 +214,7 @@ describe("the packed engine", () => {
   });
 
   it("loads the word list, indexes a repo and starts its workers", async () => {
-    repo = await createTestRepo();
-    const files: Record<string, string> = {};
-    for (let i = 1; i <= 5; i += 1) {
-      files[`docs/page-${String(i)}.md`] =
-        `# Set up page ${String(i)}\n\nSign in to the dashboard.\n`;
-    }
-    await repo.commit({ message: "Add docs", files });
+    repo = await repoWithPages(5);
     const work = join(temp, "probe");
     await mkdir(work);
     const probe = join(work, "probe.mjs");
@@ -218,6 +237,137 @@ describe("the packed engine", () => {
     });
     expect(report).not.toHaveProperty("groups", 0);
   }, 90_000);
+});
+
+function startEditorWorker(workerData: unknown): Worker {
+  const file = join(outDir, "bundle", "engine", "editor-worker.js");
+  // No options from the test runner: the packed file must run on its own.
+  return new Worker(file, { workerData, execArgv: [] });
+}
+
+/**
+ * Whether the process is still doing anything. One that has ended keeps its
+ * number until it is collected, and a stopped worker can't collect it, so
+ * asking whether the number exists is not enough.
+ */
+async function isRunning(pid: number): Promise<boolean> {
+  try {
+    const { stdout } = await run("ps", ["-o", "stat=", "-p", String(pid)]);
+    return !stdout.trim().startsWith("Z");
+  } catch {
+    return false;
+  }
+}
+
+async function stillRunning(pids: readonly number[]): Promise<number[]> {
+  const running = await Promise.all(pids.map(isRunning));
+  return pids.filter((_pid, i) => running[i]);
+}
+
+async function until(done: () => boolean | Promise<boolean>): Promise<void> {
+  for (let i = 0; i < 400 && !(await done()); i += 1) await sleep(25);
+}
+
+describe("the packed worker", () => {
+  let repo: TestRepo;
+
+  beforeAll(async () => {
+    repo = await repoWithPages(5);
+  });
+
+  afterAll(() => {
+    repo.cleanup();
+  });
+
+  it("indexes a folder it is asked about", async () => {
+    const worker = startEditorWorker({ gitPath: undefined });
+    try {
+      const reply = once(worker, "message");
+      worker.postMessage({ kind: "index", id: 7, folder: repo.dir });
+      expect(await reply).toEqual([
+        {
+          kind: "index-reply",
+          id: 7,
+          outcome: {
+            kind: "indexed",
+            docs: 5,
+            ms: expect.any(Number) as unknown,
+          },
+        },
+      ]);
+    } finally {
+      await worker.terminate();
+    }
+  });
+
+  it("fails to start when its setup is wrong", async () => {
+    const worker = startEditorWorker({ gitPath: 5 });
+    try {
+      await expect(once(worker, "message")).rejects.toThrow(
+        "not started the way it expects",
+      );
+    } finally {
+      await worker.terminate();
+    }
+  });
+
+  // The stand-in for git is a POSIX shell script.
+  it.skipIf(process.platform === "win32")(
+    "leaves no git process behind when stopped during an index",
+    async () => {
+      const pids = join(temp, "git-pids");
+      const waiting = join(temp, "git-waiting");
+      const program = join(temp, "slow-git");
+      // Notes each process, then runs the real git in that same process. The
+      // long-lived file reader is swapped for one that never answers, so the
+      // index is certain to be under way when the worker is stopped. Like git,
+      // it ends only when what feeds it is closed.
+      writeFileSync(
+        program,
+        [
+          "#!/bin/sh",
+          `if [ "$1" = "--version" ]; then exec '${resolveGitPath()}' "$@"; fi`,
+          `echo $$ >> '${pids}'`,
+          'case " $* " in',
+          `  *" cat-file --batch "*) echo $$ > '${waiting}'; exec cat > /dev/null ;;`,
+          "esac",
+          `exec '${resolveGitPath()}' "$@"`,
+          "",
+        ].join("\n"),
+        { mode: 0o755 },
+      );
+      const fresh = await repoWithPages(5);
+      const worker = startEditorWorker({ gitPath: program });
+      let started: number[] = [];
+      try {
+        let replied = false;
+        worker.on("message", () => {
+          replied = true;
+        });
+        worker.postMessage({ kind: "index", id: 1, folder: fresh.dir });
+        const reader = (): number =>
+          existsSync(waiting) ? Number(readFileSync(waiting, "utf8")) : 0;
+        await until(() => reader() > 0);
+        const readerPid = reader();
+        expect(readerPid).toBeGreaterThan(0);
+        expect(await isRunning(readerPid)).toBe(true);
+        expect(replied).toBe(false);
+
+        await worker.terminate();
+
+        started = readFileSync(pids, "utf8").trim().split("\n").map(Number);
+        expect(started).toContain(readerPid);
+        await until(async () => (await stillRunning(started)).length === 0);
+        expect(await stillRunning(started)).toEqual([]);
+      } finally {
+        await worker.terminate();
+        for (const pid of await stillRunning(started)) {
+          process.kill(pid, "SIGKILL");
+        }
+        fresh.cleanup();
+      }
+    },
+  );
 });
 
 describe("a second build", () => {

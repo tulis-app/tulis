@@ -285,6 +285,9 @@ importers:
       '@tulis/pena':
         specifier: workspace:*
         version: link:../pena
+      '@tulis/testkit':
+        specifier: workspace:*
+        version: link:../testkit
       '@types/vscode':
         specifier: 1.107.0
         version: 1.107.0

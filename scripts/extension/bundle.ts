@@ -69,6 +69,8 @@ export async function bundleExtension(
       "prepare-worker": join(source, "prepare", "prepare-worker.ts"),
       "analysis-worker": join(source, "indexer", "analysis-worker.ts"),
       "spelling-worker": join(source, "discovery", "spelling-worker.ts"),
+      // The extension's own worker, packed here so it shares the engine's code.
+      "editor-worker": join(VSCODE, "src", "worker", "editor-worker.ts"),
     },
     outdir: join(bundleDir, "engine"),
     splitting: true,

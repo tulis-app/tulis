@@ -1,5 +1,6 @@
 // Opens a real VS Code window with an empty throwaway profile on a small
-// sample docs repo, and checks that the built extension loads and works.
+// sample docs repo, once untrusted and once trusted, and checks that the built
+// extension loads and works.
 import { existsSync, realpathSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -19,23 +20,30 @@ import {
   productFile,
   PROFILE_SETTINGS,
   renderTable,
+  WINDOW_HEADINGS,
   windowRows,
+  type Row,
+  type Trust,
 } from "./check-parts.ts";
 import {
   checkKeptApart,
   checkLogs,
   readSmallFile,
   runProgram,
+  writeTimedStarter,
 } from "./check-run.ts";
 import type { WindowSettings } from "./check-window.ts";
 
-const LIMIT_MS = 120_000;
+/** For each of the two windows. */
+const LIMIT_MS = 180_000;
 
 const EXTENSION = join(REPO_ROOT, "packages", "vscode");
 
+const DIST = join(EXTENSION, "dist");
+
 /** Points an import name at a built file, to be loaded when the check runs. */
-function builtFile(name: string, ...path: string[]): Plugin {
-  const url = pathToFileURL(join(EXTENSION, "dist", ...path)).href;
+function builtFile(name: string, file: string): Plugin {
+  const url = pathToFileURL(file).href;
   return {
     name,
     setup(setup) {
@@ -58,10 +66,13 @@ async function packChecks(
     format: "esm",
     entryPoints: [join(REPO_ROOT, "scripts", "extension", "check-worker.ts")],
     outfile: settings.workerFile,
-    plugins: [builtFile("tulis:engine", "bundle", "engine", "index.js")],
+    plugins: [
+      builtFile("tulis:engine", join(DIST, "bundle", "engine", "index.js")),
+    ],
     logLevel: "warning",
   });
   const tests = join(temp, "window.cjs");
+  const timed = await writeTimedStarter(DIST, join(temp, "timed"));
   await build({
     ...shared,
     format: "cjs",
@@ -69,7 +80,7 @@ async function packChecks(
     outfile: tests,
     external: ["vscode"],
     define: { CHECK_SETTINGS: JSON.stringify(settings) },
-    plugins: [builtFile("tulis:starter", "bundle", "extension.js")],
+    plugins: [builtFile("tulis:starter", timed)],
     logLevel: "warning",
   });
   return tests;
@@ -88,18 +99,22 @@ async function addSamplePages(repo: TestRepo): Promise<number> {
   return Object.keys(files).length;
 }
 
-async function check(program: string, keep: boolean): Promise<number> {
-  const stopper = new AbortController();
-  const limit = AbortSignal.timeout(LIMIT_MS);
-  const signal = AbortSignal.any([stopper.signal, limit]);
-  const interrupt = (): void => {
-    stopper.abort();
-  };
-  process.on("SIGINT", interrupt);
-  process.on("SIGTERM", interrupt);
-  process.on("SIGHUP", interrupt);
+interface WindowRun {
+  readonly program: string;
+  readonly trust: Trust;
+  readonly keep: boolean;
+  /** Fires when you stop the check. */
+  readonly stopped: AbortSignal;
+}
 
-  await bundleExtension();
+/**
+ * Opens one window, with its own throwaway folders and sample repo, and
+ * prints what came of it.
+ */
+async function checkWindow(options: WindowRun): Promise<Row[]> {
+  const { program, trust, keep, stopped } = options;
+  const limit = AbortSignal.timeout(LIMIT_MS);
+  const signal = AbortSignal.any([stopped, limit]);
   // A short name: macOS limits how long a socket path inside it can be.
   const temp = realpathSync.native(await mkdtemp(join(tmpdir(), "tc-")));
   let repo: TestRepo | undefined;
@@ -113,6 +128,8 @@ async function check(program: string, keep: boolean): Promise<number> {
       workerFile: join(temp, "worker.mjs"),
       folder: repo.dir,
       pages,
+      userData,
+      trust,
     };
     const tests = await packChecks(temp, settings);
     await mkdir(join(userData, "User"), { recursive: true });
@@ -133,6 +150,7 @@ async function check(program: string, keep: boolean): Promise<number> {
         sharedData: join(temp, "shared-data"),
         agentPlugins: join(temp, "agent-plugins"),
         folder: repo.dir,
+        trust,
       }),
       env: launchEnv(process.env, temp),
       signal,
@@ -140,7 +158,7 @@ async function check(program: string, keep: boolean): Promise<number> {
     const text = await readSmallFile(settings.resultFile);
     const report = text === undefined ? undefined : parseReport(text);
     const rows = [
-      ...windowRows(report),
+      ...windowRows(report, trust),
       closed,
       checkKeptApart(temp),
       await checkLogs(userData, [
@@ -150,18 +168,15 @@ async function check(program: string, keep: boolean): Promise<number> {
       ]),
     ];
 
-    console.log(renderTable(rows));
+    console.log(`\n${WINDOW_HEADINGS[trust]}\n${renderTable(rows)}`);
     if (report !== undefined) {
       console.log(
-        `\nVS Code ${oneLine(report.vscode)}, Node ${oneLine(report.node)}, ` +
+        `VS Code ${oneLine(report.vscode)}, Node ${oneLine(report.node)}, ` +
           `sample folder trusted: ${report.trusted ? "yes" : "no"}`,
       );
     }
-    return exitCodeFor(rows);
+    return rows;
   } finally {
-    process.off("SIGINT", interrupt);
-    process.off("SIGTERM", interrupt);
-    process.off("SIGHUP", interrupt);
     if (keep) {
       console.log(`Kept: ${temp}`);
       if (repo !== undefined) console.log(`Kept: ${repo.dir}`);
@@ -172,6 +187,28 @@ async function check(program: string, keep: boolean): Promise<number> {
         await rm(temp, { recursive: true, force: true, maxRetries: 10 });
       }
     }
+  }
+}
+
+async function check(program: string, keep: boolean): Promise<number> {
+  const stopper = new AbortController();
+  const interrupt = (): void => {
+    stopper.abort();
+  };
+  process.on("SIGINT", interrupt);
+  process.on("SIGTERM", interrupt);
+  process.on("SIGHUP", interrupt);
+  try {
+    await bundleExtension();
+    const shared = { program, keep, stopped: stopper.signal };
+    // One after the other: two windows at once would skew the start time.
+    const untrusted = await checkWindow({ ...shared, trust: "untrusted" });
+    const trusted = await checkWindow({ ...shared, trust: "trusted" });
+    return exitCodeFor([...untrusted, ...trusted]);
+  } finally {
+    process.off("SIGINT", interrupt);
+    process.off("SIGTERM", interrupt);
+    process.off("SIGHUP", interrupt);
   }
 }
 

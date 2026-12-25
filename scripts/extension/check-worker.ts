@@ -17,7 +17,8 @@ if (typeof folder !== "string") throw new Error("No folder to index.");
 const groups = await loadSeedGroups();
 const runner = createGitRunner(await findGit(), folder);
 const config = DEFAULT_CONFIG;
-const index = await buildIndex({ runner, config, groups });
+// In full, or an index saved earlier would answer and no page would be read.
+const index = await buildIndex({ runner, config, groups, refresh: "full" });
 
 const preparer = createDocPreparer();
 const prepared = await preparer.prepare("# Title\n\nOpen it.\n", "markdown");

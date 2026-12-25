@@ -4,7 +4,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { checkKeptApart, checkLogs, runProgram } from "./check-run.ts";
+import {
+  checkKeptApart,
+  checkLogs,
+  readTulisLog,
+  runProgram,
+  waitForTulisLog,
+  writeTimedStarter,
+} from "./check-run.ts";
 
 // The check itself never starts a program on Windows.
 const isWindows = process.platform === "win32";
@@ -159,6 +166,94 @@ describe("checkLogs", () => {
     expect(await checkLogs(join(temp, "none"), [])).toMatchObject({
       ok: false,
     });
+  });
+});
+
+/** Writes a log where VS Code keeps an extension's own channel. */
+async function writeLog(
+  window: string,
+  name: string,
+  text: string,
+): Promise<void> {
+  const parts = ["logs", "1", window, "exthost", "tulis-app.tulis"];
+  const folder = join(temp, ...parts);
+  mkdirSync(folder, { recursive: true });
+  await writeFile(join(folder, name), text);
+}
+
+describe("readTulisLog", () => {
+  it("reads the file named for the channel, and no other", async () => {
+    await writeLog("window1", "Tulis.log", "mine\n");
+    await writeLog("window1", "exthost.log", "other\n");
+    expect(await readTulisLog(temp)).toBe("mine\n");
+  });
+
+  it("is nothing without a log folder or a Tulis log", async () => {
+    expect(await readTulisLog(temp)).toBeUndefined();
+    await writeLog("window1", "exthost.log", "other\n");
+    expect(await readTulisLog(temp)).toBeUndefined();
+  });
+
+  it("is nothing when a log is too big to read", async () => {
+    await writeLog("window1", "Tulis.log", "mine\n");
+    await writeLog("window2", "Tulis.log", "x".repeat(5 * 1024 * 1024 + 1));
+    expect(await readTulisLog(temp)).toBeUndefined();
+  });
+});
+
+describe("waitForTulisLog", () => {
+  const wanted = (log: string): boolean => log.includes("done");
+
+  it("waits for a line written later", async () => {
+    await writeLog("window1", "Tulis.log", "started\n");
+    const waiting = waitForTulisLog(temp, wanted, 20_000);
+    await sleep(100);
+    await writeLog("window1", "Tulis.log", "started\ndone\n");
+    expect(await waiting).toBe("started\ndone\n");
+  });
+
+  it("gives back the last read when the time is up", async () => {
+    await writeLog("window1", "Tulis.log", "started\n");
+    expect(await waitForTulisLog(temp, wanted, 50)).toBe("started\n");
+  });
+});
+
+describe("writeTimedStarter", () => {
+  async function builtExtension(starter: string): Promise<string> {
+    const dist = join(temp, "dist");
+    mkdirSync(join(dist, "bundle", "engine"), { recursive: true });
+    mkdirSync(join(dist, "seeds"));
+    await writeFile(join(dist, "bundle", "extension.js"), starter);
+    await writeFile(join(dist, "bundle", "engine", "editor-worker.js"), "w");
+    await writeFile(join(dist, "seeds", "variants.yaml"), "s");
+    return dist;
+  }
+
+  it("writes the renamed copy with what it needs beside it", async () => {
+    const dist = await builtExtension('run("tulis.showLog");\n');
+    const out = join(temp, "timed");
+    const file = await writeTimedStarter(dist, out);
+    expect(file).toBe(join(out, "bundle", "starter.mjs"));
+    expect(await readFile(file, "utf8")).toBe('run("tulis.showLogTimed");\n');
+    // The starter finds its worker next to itself, and the engine finds the
+    // word list two folders up.
+    const worker = join(out, "bundle", "engine", "editor-worker.js");
+    expect(await readFile(worker, "utf8")).toBe("w");
+    const words = join(out, "seeds", "variants.yaml");
+    expect(await readFile(words, "utf8")).toBe("s");
+    const manifest = await readFile(join(out, "package.json"), "utf8");
+    expect(JSON.parse(manifest)).toEqual({ type: "module" });
+    expect(await readFile(join(dist, "bundle", "extension.js"), "utf8")).toBe(
+      'run("tulis.showLog");\n',
+    );
+    expect(existsSync(join(dist, "bundle", "starter.mjs"))).toBe(false);
+  });
+
+  it("writes nothing when the name can't be changed", async () => {
+    const dist = await builtExtension("run();\n");
+    const out = join(temp, "timed");
+    await expect(writeTimedStarter(dist, out)).rejects.toThrow("0 times");
+    expect(existsSync(out)).toBe(false);
   });
 });
 
