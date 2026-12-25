@@ -4,18 +4,45 @@ import { dirname, join, posix, win32 } from "node:path";
 
 export const START_LIMIT_MS = 200;
 
-/** Every check the window must report, in the order shown. */
-export const WINDOW_CHECKS = [
-  "Extension is found",
-  "Not started before a page opens",
-  "Starts within 200 ms",
-  "Starts when a Markdown page opens",
-  "Show Log command runs",
-  "MDX pages are recognised",
-  "Engine indexes the sample pages",
-] as const;
+/** The check opens one window per kind of folder. */
+export type Trust = "untrusted" | "trusted";
 
-export type WindowCheckName = (typeof WINDOW_CHECKS)[number];
+export const WINDOW_HEADINGS: Readonly<Record<Trust, string>> = {
+  untrusted: "Untrusted folder",
+  trusted: "Trusted folder",
+};
+
+/**
+ * Every check each window must report, in the order shown. The start is timed
+ * last: that runs a second copy of the starter, which must not be the one
+ * whose log lines and files the earlier checks look at.
+ */
+export const WINDOW_CHECKS = {
+  untrusted: [
+    "Extension is found",
+    "Not started before a page opens",
+    "Starts when a Markdown page opens",
+    "Show Log command runs",
+    "MDX pages are recognised",
+    "Nothing runs before trust",
+    "Starts within 200 ms",
+  ],
+  trusted: [
+    "Extension is found",
+    "Not started before a page opens",
+    "Starts when a Markdown page opens",
+    "Show Log command runs",
+    "MDX pages are recognised",
+    "Learns from the sample pages",
+    "Engine indexes the sample pages",
+    "Starts within 200 ms",
+  ],
+} as const;
+
+export type WindowCheckName = (typeof WINDOW_CHECKS)[Trust][number];
+
+/** What Tulis logs when it holds back in a folder that isn't trusted. */
+export const PAUSED_LINE = "Paused until you trust this folder.";
 
 export interface Row {
   readonly name: string;
@@ -83,6 +110,7 @@ export interface LaunchPaths {
   readonly sharedData: string;
   readonly agentPlugins: string;
   readonly folder: string;
+  readonly trust: Trust;
 }
 
 export function launchArgs(paths: LaunchPaths): string[] {
@@ -99,6 +127,8 @@ export function launchArgs(paths: LaunchPaths): string[] {
     "--disable-updates",
     "--skip-welcome",
     "--skip-release-notes",
+    // VS Code then reports every folder as trusted.
+    ...(paths.trust === "trusted" ? ["--disable-workspace-trust"] : []),
     // Always an absolute path, so it can't be read as an option.
     paths.folder,
   ];
@@ -256,9 +286,26 @@ export function parseReport(text: string): WindowReport | undefined {
   return { done, vscode, node, trusted, checks };
 }
 
+/**
+ * The built starter with another name for its command. VS Code refuses a name
+ * that is taken, and the real starter holds it while the copy is timed.
+ */
+export function renameShowLog(starter: string): string {
+  const parts = starter.split('"tulis.showLog"');
+  if (parts.length !== 2) {
+    throw new Error(
+      `Expected the command name once in the starter, found it ${String(parts.length - 1)} times.`,
+    );
+  }
+  return parts.join('"tulis.showLogTimed"');
+}
+
 /** One row for every expected check: anything not reported has failed. */
-export function windowRows(report: WindowReport | undefined): Row[] {
-  const rows = WINDOW_CHECKS.map((name): Row => {
+export function windowRows(
+  report: WindowReport | undefined,
+  trust: Trust,
+): Row[] {
+  const rows = WINDOW_CHECKS[trust].map((name): Row => {
     const found = report?.checks.filter((check) => check.name === name) ?? [];
     const [first] = found;
     if (first === undefined) {
@@ -266,10 +313,24 @@ export function windowRows(report: WindowReport | undefined): Row[] {
     }
     return { ...first, ok: found.every((check) => check.ok) };
   });
+  const asExpected = report?.trusted === (trust === "trusted");
+  rows.push({
+    name: `VS Code says the folder is ${trust}`,
+    ok: asExpected,
+    detail: asExpected ? "" : "It said otherwise, or said nothing.",
+  });
+  // The order matters: timing the start too early would let the timed copy do
+  // what the real one is checked for.
+  const inOrder =
+    report?.checks.map((check) => check.name).join("\n") ===
+    WINDOW_CHECKS[trust].join("\n");
+  const finished = report?.done === true && inOrder;
   rows.push({
     name: "Window finished its checks",
-    ok: report?.done === true,
-    detail: report?.done === true ? "" : "The result is missing or incomplete.",
+    ok: finished,
+    detail: finished
+      ? ""
+      : "The result is missing or incomplete, or out of order.",
   });
   return rows;
 }
@@ -286,3 +347,50 @@ export function renderTable(rows: readonly Row[]): string {
 export function exitCodeFor(rows: readonly Row[]): 0 | 1 {
   return rows.length > 0 && rows.every((row) => row.ok) ? 0 : 1;
 }
+
+export interface Judgement {
+  readonly ok: boolean;
+  readonly detail: string;
+}
+
+/** Tulis's line saying it learned from this many docs, if the log has it. */
+export function learnedLine(log: string, docs: number): string | undefined {
+  // Up to the end of the line: a folder's name comes first, and could hold
+  // these words itself.
+  const wanted = new RegExp(
+    `: learned from ${String(docs)} docs in \\d+\\.\\d s\\.$`,
+  );
+  return log.split(/\r?\n/).find((line) => wanted.test(line));
+}
+
+export function judgeLearned(log: string | undefined, docs: number): Judgement {
+  if (log === undefined) return { ok: false, detail: NO_LOG };
+  const line = learnedLine(log, docs);
+  if (line !== undefined) return { ok: true, detail: oneLine(line) };
+  const last = log.trimEnd().split(/\r?\n/).at(-1) ?? "";
+  return { ok: false, detail: oneLine(`The log ends: ${last}`) };
+}
+
+export interface UntrustedFacts {
+  readonly trusted: boolean;
+  /** Whether the sample repo has the folder the engine saves its index in. */
+  readonly hasIndexFolder: boolean;
+  /** Tulis's own log, or undefined when there is none to read. */
+  readonly log: string | undefined;
+}
+
+export function judgeNothingRan(facts: UntrustedFacts): Judgement {
+  const { trusted, hasIndexFolder, log } = facts;
+  const wrong: string[] = [];
+  if (trusted) wrong.push("The folder is trusted.");
+  if (hasIndexFolder) wrong.push("The repo has a .git/tulis folder.");
+  if (log === undefined) {
+    wrong.push(NO_LOG);
+  } else {
+    if (!log.includes(PAUSED_LINE)) wrong.push("The log has no paused line.");
+    if (log.includes("learned from")) wrong.push("Tulis learned from docs.");
+  }
+  return { ok: wrong.length === 0, detail: wrong.join(" ") };
+}
+
+const NO_LOG = "Tulis's log was not found, or can't be read.";

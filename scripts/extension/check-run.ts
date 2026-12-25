@@ -2,9 +2,15 @@
 // stopping it, and reading what it left behind.
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { readdir, readFile, stat } from "node:fs/promises";
+import { cp, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
-import { findLogErrors, hasLogEntries, type Row } from "./check-parts.ts";
+import { setTimeout as sleep } from "node:timers/promises";
+import {
+  findLogErrors,
+  hasLogEntries,
+  renameShowLog,
+  type Row,
+} from "./check-parts.ts";
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
@@ -80,23 +86,92 @@ export async function readSmallFile(path: string): Promise<string | undefined> {
   }
 }
 
+/**
+ * Writes the copy of the starter whose start is timed into `folder`, with the
+ * engine and word list where that copy looks for them, and returns its path.
+ * `dist` is the built extension's folder, which is only read.
+ */
+export async function writeTimedStarter(
+  dist: string,
+  folder: string,
+): Promise<string> {
+  const built = await readSmallFile(join(dist, "bundle", "extension.js"));
+  if (built === undefined) throw new Error("The built starter can't be read.");
+  const copy = renameShowLog(built);
+  for (const part of [join("bundle", "engine"), "seeds"]) {
+    await cp(join(dist, part), join(folder, part), { recursive: true });
+  }
+  // Without this, Node may not read the engine's .js files as modules.
+  await writeFile(join(folder, "package.json"), '{ "type": "module" }\n');
+  const file = join(folder, "bundle", "starter.mjs");
+  await writeFile(file, copy);
+  return file;
+}
+
+/** The files with this name under the profile's log folder. */
+async function findLogFiles(userData: string, name: string): Promise<string[]> {
+  const logs = join(userData, "logs");
+  if (!existsSync(logs)) return [];
+  const paths = await readdir(logs, { recursive: true });
+  return paths
+    .filter((path) => basename(path) === name)
+    .map((path) => join(logs, path));
+}
+
+/**
+ * What Tulis wrote to its own log channel. Undefined when there is no such
+ * file yet, or one can't be read.
+ */
+export async function readTulisLog(
+  userData: string,
+): Promise<string | undefined> {
+  let files: string[];
+  try {
+    files = await findLogFiles(userData, "Tulis.log");
+  } catch {
+    // VS Code can change the log folders while they are being listed.
+    return undefined;
+  }
+  if (files.length === 0) return undefined;
+  const texts: string[] = [];
+  for (const file of files) {
+    const text = await readSmallFile(file);
+    if (text === undefined) return undefined;
+    texts.push(text);
+  }
+  return texts.join("\n");
+}
+
+/**
+ * Reads Tulis's log until `wanted` is true of it or the time is up, and
+ * returns what it read last. VS Code writes its logs a little late.
+ */
+export async function waitForTulisLog(
+  userData: string,
+  wanted: (log: string) => boolean,
+  limitMs: number,
+): Promise<string | undefined> {
+  const deadline = Date.now() + limitMs;
+  let log = await readTulisLog(userData);
+  while ((log === undefined || !wanted(log)) && Date.now() < deadline) {
+    await sleep(200);
+    log = await readTulisLog(userData);
+  }
+  return log;
+}
+
 export async function checkLogs(
   userData: string,
   ignore: readonly string[],
 ): Promise<Row> {
   const name = "No errors in the extension log";
-  const logs = join(userData, "logs");
-  const files = existsSync(logs)
-    ? (await readdir(logs, { recursive: true })).filter(
-        (path) => basename(path) === "exthost.log",
-      )
-    : [];
+  const files = await findLogFiles(userData, "exthost.log");
   if (files.length === 0) {
     return { name, ok: false, detail: "No extension log was found." };
   }
   const errors: string[] = [];
   for (const file of files) {
-    const log = await readSmallFile(join(logs, file));
+    const log = await readSmallFile(file);
     if (log === undefined || !hasLogEntries(log)) {
       return { name, ok: false, detail: "The extension log can't be read." };
     }

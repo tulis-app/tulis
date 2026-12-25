@@ -449,6 +449,8 @@ export {
   MAX_MANIFEST_BYTES,
 } from "./cache/manifests.js";
 export type { Manifest } from "./cache/manifests.js";
+export { loadTeamSetup } from "./setup/load-team-setup.js";
+export type { TeamSetup } from "./setup/load-team-setup.js";
 export { buildIndex, MAX_INDEX_WARNINGS } from "./indexer/build-index.js";
 export type {
   BuildIndexOptions,

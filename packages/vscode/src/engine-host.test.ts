@@ -1,0 +1,458 @@
+import { EventEmitter } from "node:events";
+import { Worker, type ResourceLimits } from "node:worker_threads";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  createEngineHost,
+  type EngineHost,
+  type EngineHostOptions,
+  type EngineWorker,
+} from "./engine-host.js";
+
+const STOPPED = { kind: "stopped" };
+
+class FakeWorker extends EventEmitter {
+  readonly sent: unknown[] = [];
+  terminations = 0;
+  postMessage(value: unknown): void {
+    this.sent.push(value);
+  }
+  terminate(): Promise<number> {
+    this.terminations += 1;
+    return Promise.resolve(1);
+  }
+}
+
+const outcome = (docs: number) => ({ kind: "indexed", docs, ms: 1 }) as const;
+const reply = (id: number, docs = id) => ({
+  kind: "index-reply",
+  id,
+  outcome: outcome(docs),
+});
+const request = (id: number, folder: string) => ({
+  kind: "index",
+  id,
+  folder,
+});
+
+function setup(overrides: Partial<EngineHostOptions> = {}) {
+  const workers: FakeWorker[] = [];
+  const calls = { restarts: 0, stops: 0 };
+  const host = createEngineHost({
+    startWorker: () => {
+      const worker = new FakeWorker();
+      workers.push(worker);
+      return worker;
+    },
+    onRestart: () => {
+      calls.restarts += 1;
+    },
+    onStopped: () => {
+      calls.stops += 1;
+    },
+    ...overrides,
+  });
+  return { host, workers, calls };
+}
+
+function workerAt(workers: readonly FakeWorker[], index: number): FakeWorker {
+  const worker = workers[index];
+  if (worker === undefined) throw new Error(`no worker ${String(index)}`);
+  return worker;
+}
+
+describe("requests", () => {
+  it("starts the worker at the first request, not before", () => {
+    const { host, workers } = setup();
+    expect(workers).toHaveLength(0);
+    void host.indexFolder("/a");
+    void host.indexFolder("/b");
+    expect(workers).toHaveLength(1);
+    expect(workerAt(workers, 0).sent).toEqual([
+      request(1, "/a"),
+      request(2, "/b"),
+    ]);
+  });
+
+  it("gives each request the answer with its id", async () => {
+    const { host, workers } = setup();
+    const first = host.indexFolder("/a");
+    const second = host.indexFolder("/b");
+    workerAt(workers, 0).emit("message", reply(2, 20));
+    workerAt(workers, 0).emit("message", reply(1, 10));
+    await expect(first).resolves.toEqual(outcome(10));
+    await expect(second).resolves.toEqual(outcome(20));
+  });
+
+  it("drops a reply with an unknown id", async () => {
+    const { host, workers, calls } = setup();
+    const first = host.indexFolder("/a");
+    workerAt(workers, 0).emit("message", reply(99));
+    workerAt(workers, 0).emit("message", reply(1));
+    workerAt(workers, 0).emit("message", reply(1));
+    await expect(first).resolves.toEqual(outcome(1));
+    expect(calls).toEqual({ restarts: 0, stops: 0 });
+    expect(workers).toHaveLength(1);
+  });
+});
+
+describe("a first crash", () => {
+  it.each(["error", "messageerror", "exit"])(
+    "is caused by an %s event, and resends what is unanswered",
+    async (event) => {
+      const { host, workers, calls } = setup();
+      const answered = host.indexFolder("/a");
+      const second = host.indexFolder("/b");
+      const third = host.indexFolder("/c");
+      workerAt(workers, 0).emit("message", reply(1));
+      workerAt(workers, 0).emit(event, event === "exit" ? 0 : new Error("x"));
+      expect(calls).toEqual({ restarts: 1, stops: 0 });
+      expect(workers).toHaveLength(2);
+      expect(workerAt(workers, 0).terminations).toBe(1);
+      expect(workerAt(workers, 1).sent).toEqual([
+        request(2, "/b"),
+        request(3, "/c"),
+      ]);
+      workerAt(workers, 1).emit("message", reply(2));
+      workerAt(workers, 1).emit("message", reply(3));
+      await expect(answered).resolves.toEqual(outcome(1));
+      await expect(second).resolves.toEqual(outcome(2));
+      await expect(third).resolves.toEqual(outcome(3));
+    },
+  );
+
+  it("is caused by a reply that does not parse", () => {
+    const { host, workers, calls } = setup();
+    void host.indexFolder("/a");
+    workerAt(workers, 0).emit("message", { kind: "index-reply", id: 1 });
+    expect(calls).toEqual({ restarts: 1, stops: 0 });
+    expect(workerAt(workers, 0).terminations).toBe(1);
+    expect(workerAt(workers, 1).sent).toEqual([request(1, "/a")]);
+  });
+
+  it("is caused by startWorker throwing", () => {
+    const good = new FakeWorker();
+    let starts = 0;
+    const { host, calls } = setup({
+      startWorker: () => {
+        starts += 1;
+        if (starts === 1) throw new Error("no thread");
+        return good;
+      },
+    });
+    void host.indexFolder("/a");
+    expect(calls).toEqual({ restarts: 1, stops: 0 });
+    expect(good.sent).toEqual([request(1, "/a")]);
+  });
+
+  it("is caused by postMessage throwing on a new worker", () => {
+    const bad = new FakeWorker();
+    bad.postMessage = () => {
+      throw new Error("cannot clone");
+    };
+    const good = new FakeWorker();
+    const queue: EngineWorker[] = [bad, good];
+    const { host, calls } = setup({
+      startWorker: () => queue.shift() ?? good,
+    });
+    void host.indexFolder("/a");
+    void host.indexFolder("/b");
+    expect(calls).toEqual({ restarts: 1, stops: 0 });
+    expect(bad.terminations).toBe(1);
+    expect(good.sent).toEqual([request(1, "/a"), request(2, "/b")]);
+  });
+
+  it("is caused by postMessage throwing on a running worker", () => {
+    const { host, workers, calls } = setup();
+    void host.indexFolder("/a");
+    const running = workerAt(workers, 0);
+    running.postMessage = () => {
+      throw new Error("cannot clone");
+    };
+    void host.indexFolder("/b");
+    expect(calls).toEqual({ restarts: 1, stops: 0 });
+    expect(running.terminations).toBe(1);
+    expect(workerAt(workers, 1).sent).toEqual([
+      request(1, "/a"),
+      request(2, "/b"),
+    ]);
+  });
+
+  it("leaves no unhandled rejection when terminate fails", async () => {
+    const unhandled: unknown[] = [];
+    const record = (error: unknown) => unhandled.push(error);
+    process.on("unhandledRejection", record);
+    try {
+      const { host, workers } = setup();
+      void host.indexFolder("/a");
+      workerAt(workers, 0).terminate = () => Promise.reject(new Error("gone"));
+      workerAt(workers, 0).emit("exit", 1);
+      // Node reports unhandled rejections before the next setImmediate.
+      await new Promise((resolve) => setImmediate(resolve));
+      expect(workers).toHaveLength(2);
+      expect(unhandled).toEqual([]);
+    } finally {
+      process.off("unhandledRejection", record);
+    }
+  });
+
+  it("counts once although error and exit both fire", () => {
+    const { host, workers, calls } = setup();
+    void host.indexFolder("/a");
+    workerAt(workers, 0).emit("error", new Error("x"));
+    workerAt(workers, 0).emit("exit", 1);
+    expect(calls).toEqual({ restarts: 1, stops: 0 });
+    expect(workers).toHaveLength(2);
+  });
+
+  it("ignores everything from the replaced worker", async () => {
+    const { host, workers, calls } = setup();
+    const first = host.indexFolder("/a");
+    const old = workerAt(workers, 0);
+    old.emit("error", new Error("x"));
+    old.emit("message", reply(1, 50));
+    old.emit("message", "nonsense");
+    old.emit("messageerror", new Error("x"));
+    old.emit("error", new Error("again"));
+    workerAt(workers, 1).emit("message", reply(1, 7));
+    await expect(first).resolves.toEqual(outcome(7));
+    expect(calls).toEqual({ restarts: 1, stops: 0 });
+    expect(workers).toHaveLength(2);
+  });
+
+  it("starts a new worker at once when the worker was idle", async () => {
+    const { host, workers, calls } = setup();
+    const first = host.indexFolder("/a");
+    workerAt(workers, 0).emit("message", reply(1));
+    await first;
+    workerAt(workers, 0).emit("exit", 0);
+    expect(calls).toEqual({ restarts: 1, stops: 0 });
+    expect(workers).toHaveLength(2);
+    expect(workerAt(workers, 1).sent).toEqual([]);
+  });
+
+  it("still restarts when onRestart throws", () => {
+    const { host, workers } = setup({
+      onRestart: () => {
+        throw new Error("callback");
+      },
+    });
+    void host.indexFolder("/a");
+    workerAt(workers, 0).emit("exit", 1);
+    expect(workerAt(workers, 1).sent).toEqual([request(1, "/a")]);
+  });
+
+  it("starts one worker when onRestart makes a request", () => {
+    const context = setup({
+      onRestart: () => {
+        void context.host.indexFolder("/b");
+      },
+    });
+    void context.host.indexFolder("/a");
+    workerAt(context.workers, 0).emit("exit", 1);
+    expect(context.workers).toHaveLength(2);
+    expect(workerAt(context.workers, 1).sent).toEqual([
+      request(1, "/a"),
+      request(2, "/b"),
+    ]);
+  });
+
+  it("starts nothing when onRestart closes the host", async () => {
+    const context = setup({
+      onRestart: () => {
+        void context.host.close();
+      },
+    });
+    const first = context.host.indexFolder("/a");
+    workerAt(context.workers, 0).emit("exit", 1);
+    await expect(first).resolves.toEqual(STOPPED);
+    expect(context.workers).toHaveLength(1);
+  });
+});
+
+describe("a second crash", () => {
+  it("stops the host for good", async () => {
+    const { host, workers, calls } = setup();
+    const first = host.indexFolder("/a");
+    workerAt(workers, 0).emit("exit", 1);
+    workerAt(workers, 1).emit("message", reply(1));
+    await first;
+    const second = host.indexFolder("/b");
+    const third = host.indexFolder("/c");
+    workerAt(workers, 1).emit("error", new Error("much later"));
+    workerAt(workers, 1).emit("exit", 1);
+    await expect(second).resolves.toEqual(STOPPED);
+    await expect(third).resolves.toEqual(STOPPED);
+    await expect(host.indexFolder("/d")).resolves.toEqual(STOPPED);
+    expect(calls).toEqual({ restarts: 1, stops: 1 });
+    expect(workers).toHaveLength(2);
+    expect(workerAt(workers, 1).terminations).toBe(1);
+  });
+
+  it("is reached when startWorker always throws", async () => {
+    const { host, calls } = setup({
+      startWorker: () => {
+        throw new Error("no thread");
+      },
+    });
+    await expect(host.indexFolder("/a")).resolves.toEqual(STOPPED);
+    expect(calls).toEqual({ restarts: 1, stops: 1 });
+  });
+
+  it("sends nothing more to a worker whose send failed", async () => {
+    const first = new FakeWorker();
+    const second = new FakeWorker();
+    let posts = 0;
+    second.postMessage = () => {
+      posts += 1;
+      throw new Error("cannot clone");
+    };
+    const queue = [first, second];
+    const { host } = setup({
+      startWorker: () => queue.shift() ?? second,
+    });
+    const answers = [host.indexFolder("/a"), host.indexFolder("/b")];
+    first.emit("exit", 1);
+    await expect(Promise.all(answers)).resolves.toEqual([STOPPED, STOPPED]);
+    expect(posts).toBe(1);
+  });
+
+  it("settles requests although onStopped throws", async () => {
+    const { host, workers } = setup({
+      onStopped: () => {
+        throw new Error("callback");
+      },
+    });
+    const first = host.indexFolder("/a");
+    workerAt(workers, 0).emit("exit", 1);
+    workerAt(workers, 1).emit("exit", 1);
+    await expect(first).resolves.toEqual(STOPPED);
+  });
+});
+
+describe("close", () => {
+  it("terminates the worker and settles what is unanswered", async () => {
+    const { host, workers, calls } = setup();
+    const first = host.indexFolder("/a");
+    const worker = workerAt(workers, 0);
+    await host.close();
+    worker.emit("exit", 1);
+    worker.emit("message", reply(1));
+    await expect(first).resolves.toEqual(STOPPED);
+    await expect(host.indexFolder("/b")).resolves.toEqual(STOPPED);
+    expect(worker.terminations).toBe(1);
+    expect(workers).toHaveLength(1);
+    expect(calls).toEqual({ restarts: 0, stops: 0 });
+  });
+
+  it("is safe before any request and twice", async () => {
+    const { host, workers, calls } = setup();
+    await host.close();
+    await host.close();
+    await expect(host.indexFolder("/a")).resolves.toEqual(STOPPED);
+    expect(workers).toHaveLength(0);
+    expect(calls).toEqual({ restarts: 0, stops: 0 });
+  });
+
+  it("makes a second call wait for the worker to end too", async () => {
+    const worker = new FakeWorker();
+    let end: (code: number) => void = () => undefined;
+    const ended = new Promise<number>((resolve) => {
+      end = resolve;
+    });
+    worker.terminate = () => ended;
+    const { host } = setup({ startWorker: () => worker });
+    void host.indexFolder("/a");
+    const done: string[] = [];
+    const first = host.close().then(() => done.push("first"));
+    const second = host.close().then(() => done.push("second"));
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(done).toEqual([]);
+    end(0);
+    await Promise.all([first, second]);
+    expect(done).toEqual(["first", "second"]);
+  });
+
+  it("does not reject when terminate fails", async () => {
+    const worker = new FakeWorker();
+    worker.terminate = () => Promise.reject(new Error("gone"));
+    const { host } = setup({ startWorker: () => worker });
+    void host.indexFolder("/a");
+    await expect(host.close()).resolves.toBeUndefined();
+  });
+});
+
+// Answers every request with 7 docs.
+const ANSWERS = `
+const { parentPort } = require("node:worker_threads");
+parentPort.on("message", ({ id }) => {
+  parentPort.postMessage({ kind: "index-reply", id, outcome: { kind: "indexed", docs: 7, ms: 1 } });
+});
+`;
+
+/** A worker body that runs `statements` when the first message arrives. */
+const onMessage = (statements: string): string => `
+const { parentPort } = require("node:worker_threads");
+parentPort.once("message", () => { ${statements} });
+`;
+
+describe("with real worker threads", () => {
+  const hosts: EngineHost[] = [];
+  afterEach(async () => {
+    await Promise.all(hosts.splice(0).map((host) => host.close()));
+  });
+
+  /** Starts the bodies in turn; the last one is used again after that. */
+  function real(bodies: readonly string[], resourceLimits?: ResourceLimits) {
+    const calls = { restarts: vi.fn(), stops: vi.fn() };
+    let starts = 0;
+    const host = createEngineHost({
+      startWorker: () => {
+        const body = bodies[Math.min(starts, bodies.length - 1)] ?? ANSWERS;
+        starts += 1;
+        return new Worker(body, {
+          eval: true,
+          ...(resourceLimits && { resourceLimits }),
+        });
+      },
+      onRestart: calls.restarts,
+      onStopped: calls.stops,
+    });
+    hosts.push(host);
+    return { host, calls };
+  }
+
+  it("gets an answer", async () => {
+    const { host, calls } = real([ANSWERS]);
+    await expect(host.indexFolder("/a")).resolves.toEqual(outcome(7));
+    expect(calls.restarts).not.toHaveBeenCalled();
+  });
+
+  it("answers after a crash on the first message", async () => {
+    const crash = onMessage(`throw new Error("first");`);
+    const { host, calls } = real([crash, ANSWERS]);
+    await expect(host.indexFolder("/a")).resolves.toEqual(outcome(7));
+    expect(calls.restarts).toHaveBeenCalledTimes(1);
+    expect(calls.stops).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["a thrown error", onMessage(`throw new Error("boom");`)],
+    ["process.exit(0)", onMessage(`process.exit(0);`)],
+  ])("stops after two crashes from %s", async (_name, body) => {
+    const { host, calls } = real([body]);
+    await expect(host.indexFolder("/a")).resolves.toEqual(STOPPED);
+    expect(calls.restarts).toHaveBeenCalledTimes(1);
+    expect(calls.stops).toHaveBeenCalledTimes(1);
+  });
+
+  it("survives a worker that runs out of memory", async () => {
+    const hog = onMessage(
+      `const held = []; for (;;) held.push(new Array(100000).fill(1.5));`,
+    );
+    const { host, calls } = real([hog, ANSWERS], {
+      maxOldGenerationSizeMb: 32,
+    });
+    await expect(host.indexFolder("/a")).resolves.toEqual(outcome(7));
+    expect(calls.restarts).toHaveBeenCalledTimes(1);
+  });
+});

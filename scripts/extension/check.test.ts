@@ -6,10 +6,15 @@ import {
   exitCodeFor,
   findLogErrors,
   findVsCode,
+  judgeLearned,
+  judgeNothingRan,
   launchArgs,
+  learnedLine,
   launchEnv,
   oneLine,
   parseReport,
+  PAUSED_LINE,
+  renameShowLog,
   productFile,
   PROFILE_SETTINGS,
   renderTable,
@@ -70,7 +75,7 @@ describe("findVsCode", () => {
 });
 
 describe("launchArgs", () => {
-  const args = launchArgs({
+  const paths = {
     extension: "/r/ext",
     tests: "/t/window.cjs",
     userData: "/t/u",
@@ -78,7 +83,8 @@ describe("launchArgs", () => {
     sharedData: "/t/s",
     agentPlugins: "/t/a",
     folder: "/t/repo",
-  });
+  };
+  const args = launchArgs({ ...paths, trust: "untrusted" });
 
   it("uses only throwaway folders and opens the sample last", () => {
     expect(args).toEqual([
@@ -96,8 +102,14 @@ describe("launchArgs", () => {
     ]);
   });
 
-  it("leaves workspace trust on", () => {
+  it("turns workspace trust off for the trusted run only", () => {
     expect(args).not.toContain("--disable-workspace-trust");
+    const trusted = launchArgs({ ...paths, trust: "trusted" });
+    expect(trusted).toEqual([
+      ...args.slice(0, -1),
+      "--disable-workspace-trust",
+      "/t/repo",
+    ]);
   });
 });
 
@@ -207,7 +219,9 @@ describe("findLogErrors", () => {
   });
 });
 
-const passed = WINDOW_CHECKS.map((name) => ({ name, ok: true, detail: "" }));
+const passedIn = (trust: "untrusted" | "trusted") =>
+  WINDOW_CHECKS[trust].map((name) => ({ name, ok: true, detail: "" }));
+const passed = passedIn("untrusted");
 const whole = {
   done: true,
   vscode: "1.0.0",
@@ -217,10 +231,59 @@ const whole = {
 };
 
 describe("the result file", () => {
-  it("passes when every check is there and passed", () => {
-    const rows = windowRows(parseReport(JSON.stringify(whole)));
-    expect(rows).toHaveLength(WINDOW_CHECKS.length + 1);
-    expect(exitCodeFor(rows)).toBe(0);
+  it.each([
+    ["untrusted", false],
+    ["trusted", true],
+  ] as const)(
+    "passes the %s run when every check is there and passed",
+    (trust, trusted) => {
+      const report = { ...whole, trusted, checks: passedIn(trust) };
+      const rows = windowRows(parseReport(JSON.stringify(report)), trust);
+      expect(rows).toHaveLength(WINDOW_CHECKS[trust].length + 2);
+      expect(exitCodeFor(rows)).toBe(0);
+    },
+  );
+
+  it.each([
+    ["untrusted", true],
+    ["trusted", false],
+  ] as const)(
+    "fails the %s run when the folder's trust is the other way",
+    (trust, trusted) => {
+      const report = { ...whole, trusted, checks: passedIn(trust) };
+      const rows = windowRows(parseReport(JSON.stringify(report)), trust);
+      expect(rows.filter((row) => !row.ok).map((row) => row.name)).toEqual([
+        `VS Code says the folder is ${trust}`,
+      ]);
+    },
+  );
+
+  it("asks each run for its own checks", () => {
+    const rows = windowRows(parseReport(JSON.stringify(whole)), "trusted");
+    expect(rows.filter((row) => !row.ok).map((row) => row.name)).toEqual([
+      "Learns from the sample pages",
+      "Engine indexes the sample pages",
+      "VS Code says the folder is trusted",
+      "Window finished its checks",
+    ]);
+    expect(WINDOW_CHECKS.untrusted).not.toContain(
+      "Engine indexes the sample pages",
+    );
+  });
+
+  it("times the start after everything else in both runs", () => {
+    for (const names of Object.values(WINDOW_CHECKS)) {
+      expect(names.at(-1)).toBe("Starts within 200 ms");
+    }
+  });
+
+  it("fails when the start was timed before the other checks", () => {
+    const checks = [...passed.slice(-1), ...passed.slice(0, -1)];
+    const report = parseReport(JSON.stringify({ ...whole, checks }));
+    const rows = windowRows(report, "untrusted");
+    expect(rows.filter((row) => !row.ok).map((row) => row.name)).toEqual([
+      "Window finished its checks",
+    ]);
   });
 
   it.each([
@@ -236,16 +299,90 @@ describe("the result file", () => {
       "has a failed check",
       JSON.stringify({
         ...whole,
-        checks: [...passed, { ...passed[0], ok: false }],
+        checks: [{ ...passed[0], ok: false }, ...passed.slice(1)],
       }),
     ],
   ])("fails when it %s", (_why, text) => {
     const report = text === undefined ? undefined : parseReport(text);
-    expect(exitCodeFor(windowRows(report))).toBe(1);
+    expect(exitCodeFor(windowRows(report, "untrusted"))).toBe(1);
   });
 
   it("fails when there are no rows at all", () => {
     expect(exitCodeFor([])).toBe(1);
+  });
+});
+
+const entry = (text: string): string =>
+  `2026-01-01 10:00:00.000 [info] ${text}`;
+
+describe("the line saying what was learned", () => {
+  const line = entry("repo: learned from 6 docs in 1.2 s.");
+
+  it("is found for the right number of docs", () => {
+    const log = [entry("Tulis 0.0.0 started"), line, ""].join("\r\n");
+    expect(learnedLine(log, 6)).toBe(line);
+    expect(judgeLearned(log, 6)).toEqual({ ok: true, detail: line });
+  });
+
+  it.each([
+    ["another number", entry("repo: learned from 16 docs in 1.2 s.")],
+    ["a failure", entry("repo: couldn't find the main branch.")],
+    [
+      "a failure in a folder named like it",
+      entry("x: learned from 6 docs in 1.2 s.: couldn't find the main branch."),
+    ],
+    ["nothing", ""],
+  ])("is not found in a log with %s", (_why, log) => {
+    expect(learnedLine(log, 6)).toBeUndefined();
+    expect(judgeLearned(log, 6).ok).toBe(false);
+  });
+
+  it("shows how the log ends when it is missing", () => {
+    const log = `${entry("one")}\n${entry("repo: not a git repo")}\n`;
+    expect(judgeLearned(log, 6).detail).toContain("repo: not a git repo");
+    expect(judgeLearned(undefined, 6).detail).toContain("not found");
+  });
+});
+
+describe("nothing runs before trust", () => {
+  const paused = entry(PAUSED_LINE);
+  const quiet = { trusted: false, hasIndexFolder: false, log: paused };
+
+  it("passes when Tulis only said it was paused", () => {
+    expect(judgeNothingRan(quiet)).toEqual({ ok: true, detail: "" });
+  });
+
+  it.each([
+    ["the folder is trusted", { trusted: true }, "trusted"],
+    ["an index was saved", { hasIndexFolder: true }, ".git/tulis"],
+    ["there is no log", { log: undefined }, "not found"],
+    ["there is no paused line", { log: entry("started") }, "paused line"],
+    [
+      "docs were learned from",
+      { log: `${paused}\n${entry("repo: learned from 6 docs in 1.0 s.")}` },
+      "learned",
+    ],
+  ])("fails when %s", (_why, change, said) => {
+    const result = judgeNothingRan({ ...quiet, ...change });
+    expect(result.ok).toBe(false);
+    expect(result.detail).toContain(said);
+  });
+});
+
+describe("the timed copy's command name", () => {
+  const registers = 'registerCommand("tulis.showLog", show);';
+
+  it("is changed, and nothing else", () => {
+    expect(renameShowLog(`a();\n${registers}\n`)).toBe(
+      'a();\nregisterCommand("tulis.showLogTimed", show);\n',
+    );
+  });
+
+  it.each([
+    ["is not there", "registerCommand(name, show);", "found it 0 times"],
+    ["is there twice", registers + registers, "found it 2 times"],
+  ])("is refused when it %s", (_why, starter, said) => {
+    expect(() => renameShowLog(starter)).toThrow(said);
   });
 });
 

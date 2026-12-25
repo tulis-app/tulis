@@ -1,15 +1,10 @@
 import { statSync } from "node:fs";
 import { resolve } from "node:path";
 import {
-  TeamFileUseError,
-  VARIANTS_FILE,
   createGitRunner,
   findGit,
   findRepoRoot,
-  loadConfig,
-  loadSeedGroups,
-  loadVariants,
-  resolveVariantGroups,
+  loadTeamSetup,
   type GitRunner,
   type RejectedGroup,
   type TeamVariants,
@@ -95,30 +90,20 @@ async function openRepoAt(
 ): Promise<RepoContext> {
   const { root, runner } = await findRepo(io, where, typed);
 
-  const loadedConfig = await loadConfig(root);
-  const loadedVariants = await loadVariants(root);
-  const seeds = await loadSeedGroups();
-  const resolved = resolveVariantGroups(seeds, loadedVariants.variants);
-  if (
-    resolved.preferenceErrors.length > 0 &&
-    !loadedVariants.fromNewerVersion
-  ) {
-    throw new TeamFileUseError(VARIANTS_FILE, resolved.preferenceErrors);
-  }
+  const setup = await loadTeamSetup(root);
 
   return {
     root,
     runner,
-    config: loadedConfig.config,
-    groups: resolved.groups,
-    seeds,
-    team: loadedVariants.variants,
-    rejected: loadedVariants.variants.rejected,
+    config: setup.config,
+    groups: setup.groups,
+    seeds: setup.seeds,
+    team: setup.team,
+    rejected: setup.team.rejected,
     notes: [
-      ...loadedConfig.warnings,
-      ...loadedVariants.warnings,
-      ...resolved.unmatchedDisabled.map((id) => unmatchedDisabledMessage(id)),
-      ...resolved.unusedPreferences.map((id) => unusedPreferenceMessage(id)),
+      ...setup.warnings,
+      ...setup.unmatchedDisabled.map((id) => unmatchedDisabledMessage(id)),
+      ...setup.unusedPreferences.map((id) => unusedPreferenceMessage(id)),
     ],
   };
 }
