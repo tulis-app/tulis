@@ -48,8 +48,29 @@
         "command": "tulis.showLog",
         "title": "Show Log",
         "category": "Tulis"
+      },
+      {
+        "command": "tulis.validate",
+        "title": "Validate",
+        "category": "Tulis",
+        "icon": "$(checklist)"
       }
     ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "tulis.validate",
+          "when": "(resourceLangId == markdown || resourceLangId == mdx) && (resourceScheme == file || resourceScheme == untitled) && isWorkspaceTrusted",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "tulis.validate",
+          "when": "(editorLangId == markdown || editorLangId == mdx) && (resourceScheme == file || resourceScheme == untitled) && isWorkspaceTrusted"
+        }
+      ]
+    },
     "colors": [
       {
         "id": "tulis.driftBackground",
@@ -67,6 +88,16 @@
         "defaults": {
           "light": "#5B6B8C",
           "dark": "#9FB0D6",
+          "highContrast": "#FFFFFF",
+          "highContrastLight": "#1F2A44"
+        }
+      },
+      {
+        "id": "tulis.driftBorder",
+        "description": "Border of text that drifts from the house style, for high contrast themes.",
+        "defaults": {
+          "light": "#00000000",
+          "dark": "#00000000",
           "highContrast": "#FFFFFF",
           "highContrastLight": "#1F2A44"
         }

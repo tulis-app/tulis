@@ -21,6 +21,7 @@ function watch(): {
   lines: string[];
   answer: (request: number, outcome?: HostOutcome) => Promise<void>;
   fail: (request: number) => Promise<void>;
+  learning: (path: string) => Promise<void> | undefined;
   dispose: () => void;
 } {
   const asked: string[] = [];
@@ -55,6 +56,7 @@ function watch(): {
       waiting[request]?.reject(new Error("text from a repo"));
       return settled();
     },
+    learning: (path) => watcher.learning(resolve(path)),
     dispose: () => {
       watcher.dispose();
     },
@@ -168,5 +170,69 @@ describe("indexOpenFolders", () => {
     await answer(0, INDEXED);
     expect(asked).toHaveLength(1);
     expect(lines).toEqual([]);
+  });
+});
+
+describe("learning", () => {
+  /** Says when a promise has settled. */
+  function track(promise: Promise<void> | undefined): () => boolean {
+    if (promise === undefined) throw new Error("Nothing is being learned.");
+    let settled = false;
+    void promise.then(() => {
+      settled = true;
+    });
+    return () => settled;
+  }
+
+  it("is defined only while that folder is being learned", async () => {
+    state.folders = [folder("one"), folder("two")];
+    const { learning, answer } = watch();
+    const one = track(learning("one"));
+    const two = track(learning("two"));
+    expect(learning("other")).toBeUndefined();
+    await answer(1, INDEXED);
+    expect([one(), two()]).toEqual([false, true]);
+    expect(learning("two")).toBeUndefined();
+    expect(learning("one")).toBeDefined();
+    await answer(0, INDEXED);
+    expect(one()).toBe(true);
+    expect(learning("one")).toBeUndefined();
+  });
+
+  it("ends when the request fails", async () => {
+    state.folders = [folder("one")];
+    const { learning, fail } = watch();
+    const one = track(learning("one"));
+    await fail(0);
+    expect(one()).toBe(true);
+    expect(learning("one")).toBeUndefined();
+  });
+
+  it("is told for a folder that is added later", async () => {
+    const { learning, answer } = watch();
+    changeFolders({ added: [folder("late")] });
+    expect(learning("late")).toBeDefined();
+    await answer(0, INDEXED);
+    expect(learning("late")).toBeUndefined();
+  });
+
+  it("follows the newest request of a folder added again", async () => {
+    const back = folder("back");
+    state.folders = [back];
+    const { learning, answer } = watch();
+    changeFolders({ removed: [back] });
+    expect(learning("back")).toBeUndefined();
+    changeFolders({ added: [back] });
+    await answer(0, INDEXED);
+    expect(learning("back")).toBeDefined();
+    await answer(1, INDEXED);
+    expect(learning("back")).toBeUndefined();
+  });
+
+  it("is over once disposed", () => {
+    state.folders = [folder("one")];
+    const { learning, dispose } = watch();
+    dispose();
+    expect(learning("one")).toBeUndefined();
   });
 });

@@ -1,5 +1,5 @@
 /**
- * Reads the writer's page from the working tree for `tulis check`, through
+ * Finds and reads the writer's page in the working tree, through
  * the shared path check: the page must be a regular file inside the repo,
  * reached with no links on the way.
  */
@@ -53,13 +53,32 @@ export type PageFileRead =
   /** A name on the way is not allowed (control character, `..` left after resolving, too long). */
   | { readonly kind: "bad-name" };
 
-/**
- * Never throws for a problem with the page path; rejects only when the repo
- * root itself cannot be read, or for an unexpected file system error.
- */
-export async function readPageFile(
-  options: ReadPageFileOptions,
-): Promise<PageFileRead> {
+/** Why the path cannot be used as a page. */
+type PageFileProblem = Extract<
+  PageFileRead,
+  {
+    kind: "missing" | "not-a-file" | "link" | "outside-repo" | "bad-name";
+  }
+>;
+
+/** Finds the page's repo path through the same checks as readPageFile, without reading it. */
+export type PageFilePlace =
+  { readonly kind: "found"; readonly path: string } | PageFileProblem;
+
+type FoundPage =
+  | {
+      readonly kind: "found";
+      readonly path: string;
+      /** The checked path on disk. */
+      readonly file: string;
+      readonly size: number;
+    }
+  | PageFileProblem;
+
+/** Proves the page is a regular file inside the repo, reached with no links. */
+async function findPage(
+  options: Pick<ReadPageFileOptions, "repoRoot" | "absolutePath">,
+): Promise<FoundPage> {
   const realRoot = await resolveRealRoot(options.repoRoot);
 
   let info: Stats;
@@ -105,17 +124,41 @@ export async function readPageFile(
     const path = segments.join("/");
     const real = await stat(resolved);
     if (!real.isFile()) return { kind: "not-a-file" };
-    if (real.size > options.maxFileSize) {
-      return { kind: "too-large", path, size: real.size };
-    }
-    const bytes = await readCapped(resolved, options.maxFileSize);
+    return { kind: "found", path, file: resolved, size: real.size };
+  } catch (error) {
+    if (error instanceof SafePathError) return fromProblem(error.problem);
+    throw error;
+  }
+}
+
+/**
+ * Never throws for a problem with the page path; rejects only when the repo
+ * root itself cannot be read, or for an unexpected file system error.
+ */
+export async function locatePageFile(
+  options: Pick<ReadPageFileOptions, "repoRoot" | "absolutePath">,
+): Promise<PageFilePlace> {
+  const place = await findPage(options);
+  return place.kind === "found" ? { kind: "found", path: place.path } : place;
+}
+
+/**
+ * Never throws for a problem with the page path; rejects only when the repo
+ * root itself cannot be read, or for an unexpected file system error.
+ */
+export async function readPageFile(
+  options: ReadPageFileOptions,
+): Promise<PageFileRead> {
+  const place = await findPage(options);
+  if (place.kind !== "found") return place;
+  const { path, file, size } = place;
+  if (size > options.maxFileSize) return { kind: "too-large", path, size };
+  try {
+    const bytes = await readCapped(file, options.maxFileSize);
     if (bytes === "grew") {
       // The file grew after the size check above.
-      const size = Math.max(
-        (await stat(resolved)).size,
-        options.maxFileSize + 1,
-      );
-      return { kind: "too-large", path, size };
+      const grown = Math.max((await stat(file)).size, options.maxFileSize + 1);
+      return { kind: "too-large", path, size: grown };
     }
     return { kind: "read", path, text: bytes.toString("utf8") };
   } catch (error) {
@@ -140,7 +183,7 @@ async function readCapped(
 
 /** The typed path below the repo root (as given or as resolved), if it is below it. */
 function typedSegments(
-  options: ReadPageFileOptions,
+  options: Pick<ReadPageFileOptions, "repoRoot" | "absolutePath">,
   realRoot: string,
 ): string[] | undefined {
   const target = resolve(options.absolutePath);
@@ -150,7 +193,7 @@ function typedSegments(
   return undefined;
 }
 
-function fromProblem(problem: SafePathProblem): PageFileRead {
+function fromProblem(problem: SafePathProblem): PageFileProblem {
   switch (problem) {
     case "link-refused":
     case "not-a-real-folder":

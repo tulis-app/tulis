@@ -12,7 +12,7 @@ import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import type * as SafeFileModule from "../paths/safe-file.js";
 import { SafePathError } from "../paths/safe-path.js";
-import { readPageFile } from "./read-page-file.js";
+import { locatePageFile, readPageFile } from "./read-page-file.js";
 
 // Lets one test stand in for a file that grows after the size check.
 const growth = vi.hoisted(() => ({ active: false }));
@@ -150,6 +150,46 @@ describe("readPageFile", () => {
         kind: "read",
         path: "docs/Guide.md",
         text: "# Guide\n",
+      });
+    },
+  );
+});
+
+describe("locatePageFile", () => {
+  function locate(path: string) {
+    return locatePageFile({ repoRoot: repo, absolutePath: join(repo, path) });
+  }
+
+  it("finds a page and gives its repo path", async () => {
+    expect(await locate(join("docs", "Guide.md"))).toEqual({
+      kind: "found",
+      path: "docs/Guide.md",
+    });
+  });
+
+  it("finds a page of any size, as it does not read it", async () => {
+    growth.active = true;
+    try {
+      expect(await locate("big.md")).toEqual({
+        kind: "found",
+        path: "big.md",
+      });
+    } finally {
+      growth.active = false;
+    }
+  });
+
+  it("reports a missing path and a folder", async () => {
+    expect(await locate("nope.md")).toEqual({ kind: "missing" });
+    expect(await locate("docs")).toEqual({ kind: "not-a-file" });
+  });
+
+  it.skipIf(!isCaseInsensitive)(
+    "returns the stored spelling for a path typed in other case",
+    async () => {
+      expect(await locate(join("DOCS", "guide.MD"))).toEqual({
+        kind: "found",
+        path: "docs/Guide.md",
       });
     },
   );

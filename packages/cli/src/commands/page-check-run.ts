@@ -1,25 +1,14 @@
 import { resolve } from "node:path";
 import {
-  buildIndex,
-  checkPage,
-  createCacheKey,
-  createDocSelector,
-  findCacheLocation,
-  findChangedLines,
-  loadDecisions,
-  loadProdCopy,
-  openCache,
-  readHistoryState,
+  checkSessionPage,
+  openPageCheckSession,
   readPageFile,
   resolveBaseCommit,
-  sumDismissals,
-  syntaxForPath,
-  usableHistoryState,
   type BuiltIndex,
   type ChangedLines,
-  type HistoryState,
   type PageCheck,
-  type ProdCopy,
+  type PageCheckSession,
+  type PageToCheck,
 } from "@tulis/pena";
 import { createProgress } from "../progress.js";
 import { openRepo, type RepoContext } from "../repo-context.js";
@@ -71,34 +60,11 @@ function toLinesChecked(changed: ChangedLines): LinesChecked {
   }
 }
 
-async function buildProdIndex(repo: RepoContext, input: CommandInput) {
-  const progress = createProgress(input.io.stderr);
-  try {
-    return await buildIndex({
-      runner: repo.runner,
-      config: repo.config,
-      groups: repo.groups,
-      onProgress: (p) => {
-        progress.report(p);
-      },
-    });
-  } finally {
-    progress.done();
-  }
-}
-
 /** What one run opens once and uses for every page. */
-export interface CheckSession {
+export interface CheckSession extends PageCheckSession {
   readonly repo: RepoContext;
-  readonly index: BuiltIndex;
-  readonly cache: Awaited<ReturnType<typeof openCache>>;
   /** Full ID of the commit --base named; undefined without --base. */
   readonly baseCommit: string | undefined;
-  /** Past edits; undefined when there are none to use. */
-  readonly history: HistoryState | undefined;
-  readonly dismissals: ReturnType<typeof sumDismissals>;
-  /** True when the clone is too shallow to use past edits or tell docs apart by age. */
-  readonly shallow: boolean;
   readonly info: RunInfo;
 }
 
@@ -152,33 +118,29 @@ async function openSession(
   scope: CheckScopeOption,
   baseCommit: string | undefined,
 ): Promise<CheckSession> {
-  const decisions = await loadDecisions(repo.root);
-  const index = await buildProdIndex(repo, input);
-  const cache = await openCache(
-    await findCacheLocation(repo.runner),
-    createCacheKey(repo.groups),
-  );
-  // Only reads what `tulis index` stored. A shallow clone never uses it.
-  const shallow =
-    index.recency.kind === "equal" && index.recency.reason === "shallow-clone";
-  const history = shallow
-    ? undefined
-    : usableHistoryState(await readHistoryState(cache), repo.config);
+  const progress = createProgress(input.io.stderr);
+  let session: PageCheckSession;
+  try {
+    session = await openPageCheckSession(repo, {
+      onProgress: (p) => {
+        progress.report(p);
+      },
+    });
+  } finally {
+    progress.done();
+  }
+  const { prod } = session.index;
   return {
+    ...session,
     repo,
-    index,
-    cache,
     baseCommit,
-    history,
-    dismissals: sumDismissals(decisions.writers),
-    shallow,
     info: {
       scopeOption: scope,
-      prodBranch: index.prod.branch,
-      prodRef: index.prod.ref,
-      prodCommit: index.prod.commit,
+      prodBranch: prod.branch,
+      prodRef: prod.ref,
+      prodCommit: prod.commit,
       ...(baseCommit === undefined ? {} : { baseCommit }),
-      notes: [...repo.notes, ...decisions.warnings],
+      notes: [...repo.notes, ...session.decisionWarnings],
     },
   };
 }
@@ -218,84 +180,36 @@ export async function checkReadPage(
   session: CheckSession,
   read: ReadPage,
 ): Promise<PageCheckRun> {
-  const { repo, index, cache, baseCommit, history } = session;
+  const { repo, index, baseCommit } = session;
   const base: RunBase = { ...session.info, file: read.path };
-  const notChecked = (reason: NotCheckedReason): PageCheckRun => ({
-    kind: "not-checked",
-    base,
-    reason,
-  });
-
-  const syntax = syntaxForPath(read.path);
-  if (syntax === undefined) {
-    return notChecked({ kind: "not-markdown" });
+  const content: PageToCheck["content"] =
+    read.kind === "read"
+      ? { kind: "text", text: read.text }
+      : { kind: "too-large", size: read.size };
+  const result = await checkSessionPage(
+    session,
+    { path: read.path, content },
+    {
+      scope: base.scopeOption,
+      ...(baseCommit === undefined ? {} : { baseCommit }),
+    },
+  );
+  if (result.kind === "not-checked") {
+    return { kind: "not-checked", base, reason: result.reason };
   }
-  if (createDocSelector(repo.config)(read.path) === undefined) {
-    return notChecked({ kind: "not-in-docs-set" });
-  }
-  if (read.kind === "too-large") {
-    return notChecked({
-      kind: "too-large",
-      size: read.size,
-      limit: repo.config.maxFileSize,
-    });
+  if (read.kind !== "read") {
+    throw new Error("A page that was not read cannot have been checked.");
   }
 
-  const warnings: CheckWarning[] = [];
-  const prodCopyResult = await loadProdCopy({
-    index,
-    cache,
-    runner: repo.runner,
-    config: repo.config,
-    groups: repo.groups,
-    path: read.path,
-  });
-  let prodCopy: ProdCopy | undefined;
-  if (prodCopyResult.kind === "found") {
-    prodCopy = prodCopyResult.copy;
-  } else if (prodCopyResult.kind === "unavailable") {
-    warnings.push({
-      kind: "prod-copy-unavailable",
-      problem: prodCopyResult.problem,
-    });
-  }
-
-  let linesChecked: LinesChecked = { kind: "whole-page" };
-  let changedLines: ChangedLines | undefined;
-  if (base.scopeOption === "changed") {
-    changedLines = await findChangedLines({
-      runner: repo.runner,
-      prodCommit: index.prod.commit,
-      ...(baseCommit === undefined ? {} : { base: baseCommit }),
-      path: read.path,
-      text: read.text,
-      maxFileSize: repo.config.maxFileSize,
-    });
-    linesChecked = toLinesChecked(changedLines);
-  }
-
-  const page = checkPage({
-    index,
-    config: repo.config,
-    groups: repo.groups,
-    path: read.path,
-    text: read.text,
-    syntax,
-    ...(prodCopy === undefined ? {} : { prodCopy }),
-    ...(changedLines === undefined ? {} : { changedLines }),
-    ...(history === undefined ? {} : { groupSwaps: history.swaps.groups }),
-    dismissals: session.dismissals,
-  });
-  if (page.kind === "too-large") {
-    return notChecked({
-      kind: "too-large",
-      size: page.size,
-      limit: repo.config.maxFileSize,
-    });
-  }
-  if (page.kind === "skipped") {
-    return notChecked({ kind: "skipped", analysis: page.analysis });
-  }
+  const { page, changedLines, prodCopyProblem } = result;
+  const warnings: CheckWarning[] =
+    prodCopyProblem === undefined
+      ? []
+      : [{ kind: "prod-copy-unavailable", problem: prodCopyProblem }];
+  const linesChecked: LinesChecked =
+    changedLines === undefined
+      ? { kind: "whole-page" }
+      : toLinesChecked(changedLines);
 
   const ignoreWarnings: CheckWarning[] = page.ignoreWarnings.map(
     (warning): CheckWarning => ({ kind: "ignore-comment", warning }),

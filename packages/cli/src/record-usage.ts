@@ -1,6 +1,10 @@
-import { findCacheLocation, recordStats, type StatsEvent } from "@tulis/pena";
+import {
+  findCacheLocation,
+  localDay,
+  recordStats,
+  type StatsEvent,
+} from "@tulis/pena";
 import type { CommandInput } from "./commands/command-input.js";
-import { localDay } from "./local-day.js";
 import type { RepoContext } from "./repo-context.js";
 
 /** Adds one event to the local stats. Prints nothing and never throws. */

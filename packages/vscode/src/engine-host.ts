@@ -2,6 +2,10 @@
 // starts it once more if it crashes, and stops it.
 import {
   parseReply,
+  type CheckOutcome,
+  type CheckRequest,
+  type EngineReply,
+  type EngineRequest,
   type IndexOutcome,
   type IndexRequest,
 } from "./worker/messages.js";
@@ -21,19 +25,35 @@ export interface EngineHostOptions {
   readonly onStopped: () => void;
 }
 
-export type HostOutcome = IndexOutcome | { readonly kind: "stopped" };
+export type Stopped = { readonly kind: "stopped" };
+export type HostOutcome = IndexOutcome | Stopped;
+export type HostCheckOutcome = CheckOutcome | Stopped;
+
+/** The text of one open page, saved or not; both paths are absolute. */
+export interface PageToCheck {
+  readonly folder: string;
+  readonly file: string;
+  readonly text: string;
+}
 
 export interface EngineHost {
   indexFolder(folder: string): Promise<HostOutcome>;
+  checkPage(page: PageToCheck): Promise<HostCheckOutcome>;
   close(): Promise<void>;
 }
 
-interface Waiting {
-  readonly request: IndexRequest;
-  readonly settle: (outcome: HostOutcome) => void;
+/** How one unanswered request is finished. */
+interface Settler {
+  /** False when the reply is not the kind this request asks for. */
+  readonly settle: (reply: EngineReply) => boolean;
+  readonly stop: () => void;
 }
 
-const STOPPED: HostOutcome = { kind: "stopped" };
+interface Waiting extends Settler {
+  readonly request: EngineRequest;
+}
+
+const STOPPED: Stopped = { kind: "stopped" };
 
 async function terminate(worker: EngineWorker): Promise<void> {
   try {
@@ -71,11 +91,11 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
   }
 
   function settleAll(): void {
-    for (const { settle } of waiting.values()) settle(STOPPED);
+    for (const { stop } of waiting.values()) stop();
     waiting.clear();
   }
 
-  function send(target: EngineWorker, request: IndexRequest): void {
+  function send(target: EngineWorker, request: EngineRequest): void {
     try {
       target.postMessage(request);
     } catch {
@@ -90,8 +110,14 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
       crashed(source);
       return;
     }
+    const entry = waiting.get(reply.id);
     // An unknown id can be a late answer, so it is dropped.
-    waiting.get(reply.id)?.settle(reply.outcome);
+    if (entry === undefined) return;
+    // The wrong kind of answer is a fault of the worker.
+    if (!entry.settle(reply)) {
+      crashed(source);
+      return;
+    }
     waiting.delete(reply.id);
   }
 
@@ -139,14 +165,45 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
     }
   }
 
+  /** Keeps the request until it is answered, and sends it. */
+  function ask(request: EngineRequest, settler: Settler): void {
+    waiting.set(request.id, { request, ...settler });
+    if (worker === undefined) start();
+    else send(worker, request);
+  }
+
   return {
     indexFolder(folder) {
       if (isOff()) return Promise.resolve(STOPPED);
       const request: IndexRequest = { kind: "index", id: nextId++, folder };
-      return new Promise((settle) => {
-        waiting.set(request.id, { request, settle });
-        if (worker === undefined) start();
-        else send(worker, request);
+      return new Promise((resolve) => {
+        ask(request, {
+          settle(reply) {
+            if (reply.kind !== "index-reply") return false;
+            resolve(reply.outcome);
+            return true;
+          },
+          stop() {
+            resolve(STOPPED);
+          },
+        });
+      });
+    },
+    checkPage({ folder, file, text }) {
+      if (isOff()) return Promise.resolve(STOPPED);
+      const id = nextId++;
+      const request: CheckRequest = { kind: "check", id, folder, file, text };
+      return new Promise((resolve) => {
+        ask(request, {
+          settle(reply) {
+            if (reply.kind !== "check-reply") return false;
+            resolve(reply.outcome);
+            return true;
+          },
+          stop() {
+            resolve(STOPPED);
+          },
+        });
       });
     },
     close() {

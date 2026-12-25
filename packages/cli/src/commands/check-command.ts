@@ -1,12 +1,12 @@
 import {
+  checkStatsEvent,
   collectCheckEvidence,
   createPageLocator,
   evidenceRequestsFor,
   planPageFixes,
-  TEMPLATE_REWRITE_CHECK,
   type CheckEvidence,
   type FixItem,
-  type StatsEvent,
+  type PageCheck,
 } from "@tulis/pena";
 import { evidenceHistoryMessage, shallowCloneMessage } from "../messages.js";
 import { recordUsage } from "../record-usage.js";
@@ -16,7 +16,6 @@ import { breakLogCommands, inGitHubActions } from "../workflow-log.js";
 import { elapsedSince, writeJsonText } from "../json-output.js";
 import { githubStderrLines, renderCheckGithub } from "./check-github.js";
 import {
-  flagLevel,
   meetsFailLevel,
   orderReportedFlags,
   type CheckFormat,
@@ -190,26 +189,6 @@ function printReport(
   }
 }
 
-/** The shown flags of each page that was checked, for the local stats. */
-function checkEvent(pages: readonly PageResult[]): StatsEvent {
-  return {
-    kind: "check",
-    pages: pages.flatMap(({ result }) =>
-      result.kind === "checked"
-        ? [
-            result.flags.map((reported) => ({
-              check:
-                reported.kind === "check"
-                  ? reported.flag.verdict.dimension
-                  : TEMPLATE_REWRITE_CHECK,
-              level: flagLevel(reported),
-            })),
-          ]
-        : [],
-    ),
-  };
-}
-
 /** `tulis check <files...>`: checks pages against the house style of prod. */
 export async function runCheckCommand(
   input: CommandInput,
@@ -223,11 +202,15 @@ export async function runCheckCommand(
   const results: PageResult[] = [];
   const historyStatuses = new Set<HistoryStatus>();
   const fixable = new Set<FixItem["subject"]>();
+  const checkedPages: Extract<PageCheck, { kind: "checked" }>[] = [];
   for (const read of pages) {
     const run = await checkReadPage(session, read);
     // Only the JSON output says what can be fixed.
     if (options.format === "json") {
       addFixable(run, fixable);
+    }
+    if (run.kind === "checked") {
+      checkedPages.push(run.page);
     }
     const { page, historyStatus } = await pageResult(run);
     results.push(page);
@@ -245,6 +228,6 @@ export async function runCheckCommand(
     options.format,
     { docsCompared: session.index.counts.repo.docs, fixable },
   );
-  await recordUsage(input, session.repo, checkEvent(results));
+  await recordUsage(input, session.repo, checkStatsEvent(checkedPages));
   return failed ? 1 : 0;
 }

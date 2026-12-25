@@ -1,7 +1,12 @@
 // The entry only, with stand-ins for the thread and the indexer.
 import { EventEmitter } from "node:events";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { IndexOutcome, WorkerSetup } from "./messages.js";
+import type {
+  CheckOutcome,
+  CheckRequest,
+  IndexOutcome,
+  WorkerSetup,
+} from "./messages.js";
 
 const state = vi.hoisted(
   (): {
@@ -18,6 +23,20 @@ vi.mock("node:worker_threads", () => ({
   get parentPort() {
     return state.port;
   },
+}));
+
+vi.mock("./page-checker.js", () => ({
+  createPageChecker: () => ({
+    check: (request: CheckRequest): Promise<CheckOutcome> =>
+      Promise.resolve({
+        kind: "not-checked",
+        reason: {
+          kind: "too-large",
+          size: request.text.length,
+          limit: request.file.length,
+        },
+      }),
+  }),
 }));
 
 vi.mock("./folder-indexer.js", () => ({
@@ -72,6 +91,30 @@ describe("the worker entry", () => {
       },
     ]);
     expect(state.setups).toEqual([{ gitPath: "/usr/bin/git" }]);
+  });
+
+  it("answers a check request with the page's outcome", async () => {
+    await start();
+    port.emit("message", {
+      kind: "check",
+      id: 5,
+      folder: "ab",
+      file: "ab.md",
+      text: "word",
+    });
+    await vi.waitFor(() => {
+      expect(port.posted).toHaveLength(1);
+    });
+    expect(port.posted).toEqual([
+      {
+        kind: "check-reply",
+        id: 5,
+        outcome: {
+          kind: "not-checked",
+          reason: { kind: "too-large", size: 4, limit: 5 },
+        },
+      },
+    ]);
   });
 
   it("refuses to start with a wrong setup", async () => {

@@ -88,12 +88,18 @@ async function packChecks(
 
 /** Commits the sample pages and returns how many there are. */
 async function addSamplePages(repo: TestRepo): Promise<number> {
+  // Sentence case headings throughout, and "email" on all but two pages: a
+  // clear habit and a weaker one for Validate to find.
+  const page = (title: string, word: string): string =>
+    `# ${title}\n\n## Before you begin\n\nCheck your ${word} first.\n`;
   const files: Record<string, string> = {
-    "docs/guide.mdx": "# Set up the guide\n\nSign in to the dashboard.\n",
+    "docs/guide.mdx": page("Set up the guide", "email"),
   };
-  for (let i = 1; i <= 5; i += 1) {
-    files[`docs/page-${String(i)}.md`] =
-      `# Set up page ${String(i)}\n\nSign in to the dashboard.\n`;
+  for (let i = 1; i <= 9; i += 1) {
+    files[`docs/page-${String(i)}.md`] = page(
+      `Set up page ${String(i)}`,
+      i <= 2 ? "e-mail" : "email",
+    );
   }
   await repo.commit({ message: "Add docs", files });
   return Object.keys(files).length;

@@ -2,6 +2,7 @@
 import { parentPort, workerData } from "node:worker_threads";
 import { createFolderIndexer } from "./folder-indexer.js";
 import { parseRequest, parseSetup, type EngineReply } from "./messages.js";
+import { createPageChecker } from "./page-checker.js";
 
 const setup = parseSetup(workerData);
 if (setup === undefined || parentPort === null) {
@@ -9,6 +10,11 @@ if (setup === undefined || parentPort === null) {
 }
 const port = parentPort;
 const indexer = createFolderIndexer(setup);
+const checker = createPageChecker(setup, indexer);
+
+function answer(reply: EngineReply): void {
+  port.postMessage(reply);
+}
 
 port.on("message", (value: unknown) => {
   const request = parseRequest(value);
@@ -16,12 +22,14 @@ port.on("message", (value: unknown) => {
     // A bug on our side: failing loudly beats leaving a request unanswered.
     throw new Error("The worker got a message it can't read.");
   }
-  void indexer.index(request.folder).then((outcome) => {
-    const reply: EngineReply = {
-      kind: "index-reply",
-      id: request.id,
-      outcome,
-    };
-    port.postMessage(reply);
+  const { id } = request;
+  if (request.kind === "index") {
+    void indexer.index(request.folder).then((outcome) => {
+      answer({ kind: "index-reply", id, outcome });
+    });
+    return;
+  }
+  void checker.check(request).then((outcome) => {
+    answer({ kind: "check-reply", id, outcome });
   });
 });

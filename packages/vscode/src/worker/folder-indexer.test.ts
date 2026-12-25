@@ -176,6 +176,39 @@ describe("createFolderIndexer", () => {
     expect(builds.events).toEqual(["start", "end", "start", "end"]);
   });
 
+  it("settles when the work asked for a folder is done", async () => {
+    const repo = await repoWithDocs();
+    const one = indexer();
+    const order: string[] = [];
+    const asked = [1, 2].map(async (number) => {
+      await one.index(repo.dir);
+      order.push(`indexed ${String(number)}`);
+    });
+    const settled = one.settled(repo.dir).then(() => order.push("settled"));
+    await Promise.all([...asked, settled]);
+    expect(order).toEqual(["indexed 1", "indexed 2", "settled"]);
+  });
+
+  it("settles at once for a folder with no work, while another waits", async () => {
+    const repo = await repoWithDocs();
+    const one = indexer();
+    const order: string[] = [];
+    const indexing = one.index(repo.dir).then(() => order.push("indexed"));
+    await one.settled(plainFolder(repo));
+    order.push("settled");
+    await indexing;
+    expect(order).toEqual(["settled", "indexed"]);
+  });
+
+  it("settles after a failing folder", async () => {
+    const repo = await repoWithDocs();
+    const one = indexer();
+    const folder = plainFolder(repo);
+    const indexing = one.index(folder);
+    await expect(one.settled(folder)).resolves.toBeUndefined();
+    expect(await indexing).toEqual(failed("not-a-repo"));
+  });
+
   it("answers for two folders of one repo", async () => {
     const repo = await repoWithDocs();
     const one = indexer();

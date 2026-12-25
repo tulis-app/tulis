@@ -1,18 +1,25 @@
 // Runs inside the VS Code window the check opens. VS Code calls run().
-import { existsSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import { Worker } from "node:worker_threads";
 import * as vscode from "vscode";
 import {
+  DRIFT_TEXT,
+  judgeClean,
+  judgeDrift,
+  judgeGivenPage,
   judgeLearned,
   judgeNothingRan,
+  judgeValidateBeforeTrust,
   learnedLine,
+  parseFlags,
   PAUSED_LINE,
   START_LIMIT_MS,
   type Judgement,
   type Row,
   type Trust,
+  type Validation,
   type WindowCheckName,
 } from "./check-parts.ts";
 import { waitForTulisLog } from "./check-run.ts";
@@ -74,6 +81,10 @@ function extension(): vscode.Extension<unknown> {
   return found;
 }
 
+function isActive(document: vscode.TextDocument): boolean {
+  return vscode.window.activeTextEditor?.document === document;
+}
+
 async function openPage(name: string): Promise<vscode.TextDocument> {
   const document = await vscode.workspace.openTextDocument(
     join(CHECK_SETTINGS.folder, name),
@@ -90,8 +101,8 @@ async function openPage(name: string): Promise<vscode.TextDocument> {
  * in memory: a first start of the day can be slower.
  *
  * What is timed is a copy of the built extension.js that differs only in the
- * name of its command, because the real starter, already running, holds that
- * name. It runs after every other check, so nothing it does can pass for the
+ * names of its commands, because the real starter, already running, holds
+ * those names. It runs after every other check, so nothing it does can pass for the
  * real start, and what it set up is taken down again.
  */
 async function timeStart(): Promise<number> {
@@ -160,6 +171,120 @@ async function engineIndexes(): Promise<Judgement> {
   };
 }
 
+// Not one of the committed sample pages.
+const DRIFT_PAGE = "docs/new-page.md";
+
+function showPage(
+  document: vscode.TextDocument,
+  viewColumn: vscode.ViewColumn,
+): Thenable<vscode.TextEditor> {
+  return vscode.window.showTextDocument(document, {
+    viewColumn,
+    preview: false,
+  });
+}
+
+function openDriftPage(): Thenable<vscode.TextDocument> {
+  return vscode.workspace.openTextDocument(
+    join(CHECK_SETTINGS.folder, DRIFT_PAGE),
+  );
+}
+
+/** Runs Validate and reads the page's words under each flag it returns. */
+async function validate(
+  document: vscode.TextDocument,
+  ...args: unknown[]
+): Promise<Validation> {
+  const before = performance.now();
+  const result: unknown = await vscode.commands.executeCommand(
+    "tulis.validate",
+    ...args,
+  );
+  const ms = performance.now() - before;
+  const found = parseFlags(result)?.map(({ level, start, end }) => ({
+    level,
+    words: document.getText(
+      new vscode.Range(start.line, start.character, end.line, end.character),
+    ),
+  }));
+  return { found, ms };
+}
+
+/**
+ * Show Log leaves the cursor in the Output panel, where the log counts as the
+ * active page. Closing the panel gives the pages that place back.
+ */
+function closePanel(): Thenable<unknown> {
+  return vscode.commands.executeCommand("workbench.action.closePanel");
+}
+
+/** Types into a page that is empty on disk, and checks it unsaved. */
+async function findsTheDrift(): Promise<Judgement> {
+  const file = join(CHECK_SETTINGS.folder, DRIFT_PAGE);
+  writeFileSync(file, "");
+  await closePanel();
+  const document = await openDriftPage();
+  const editor = await showPage(document, vscode.ViewColumn.One);
+  const typed = await editor.edit((edit) => {
+    edit.insert(new vscode.Position(0, 0), DRIFT_TEXT);
+  });
+  if (!typed) return { ok: false, detail: "The text could not be typed." };
+  const pageWasActive = isActive(document);
+  const first = await validate(document);
+  const second = await validate(document);
+  const savedText = readFileSync(file, "utf8");
+  return judgeDrift({ pageWasActive, first, second, savedText });
+}
+
+/** As the button above a page does: it hands over that page's address. */
+async function checksTheGivenPage(): Promise<Judgement> {
+  const drift = await openDriftPage();
+  await showPage(drift, vscode.ViewColumn.One);
+  const other = await vscode.workspace.openTextDocument(
+    join(CHECK_SETTINGS.folder, "docs/page-3.md"),
+  );
+  await showPage(other, vscode.ViewColumn.Two);
+  const anotherWasActive = isActive(other);
+  const validation = await validate(drift, drift.uri);
+  return judgeGivenPage({ anotherWasActive, validation });
+}
+
+async function leavesOtherPagesAlone(): Promise<Judgement> {
+  // A page that writes "e-mail" on the main branch already.
+  const document = await openPage("docs/page-1.md");
+  const pageWasActive = isActive(document);
+  return judgeClean({ pageWasActive, validation: await validate(document) });
+}
+
+/** A page left unsaved could keep the window from closing. */
+async function discardDriftPage(): Promise<void> {
+  await showPage(await openDriftPage(), vscode.ViewColumn.One);
+  await vscode.commands.executeCommand(
+    "workbench.action.revertAndCloseActiveEditor",
+  );
+}
+
+async function validateDoesNothing(): Promise<Judgement> {
+  // On a page, so that a check that did run would have something to answer.
+  await closePanel();
+  const pageWasActive = isActive(await openPage("docs/page-1.md"));
+  const result: unknown =
+    await vscode.commands.executeCommand("tulis.validate");
+  // Long enough for a line from the worker, had it run, to reach the log.
+  await sleep(2000);
+  const log = await waitForTulisLog(
+    CHECK_SETTINGS.userData,
+    (text) => text.includes(PAUSED_LINE),
+    10_000,
+  );
+  return judgeValidateBeforeTrust({
+    pageWasActive,
+    result,
+    hasIndexFolder: existsSync(join(CHECK_SETTINGS.folder, ".git", "tulis")),
+    log,
+  });
+}
+
 export async function run(): Promise<void> {
   save(false);
   await check("Extension is found", 5000, () => {
@@ -201,9 +326,27 @@ export async function run(): Promise<void> {
   });
   if (CHECK_SETTINGS.trust === "untrusted") {
     await check("Nothing runs before trust", 20_000, nothingRan);
+    await check(
+      "Validate does nothing before trust",
+      20_000,
+      validateDoesNothing,
+    );
   } else {
     // More than the wait inside, so its own answer is the one reported.
     await check("Learns from the sample pages", 65_000, learnsFromPages);
+    await check("Validate finds the drift", 60_000, findsTheDrift);
+    await check(
+      "Validate checks the page it is given",
+      30_000,
+      checksTheGivenPage,
+    );
+    await check(
+      "Validate leaves other pages alone",
+      30_000,
+      leavesOtherPagesAlone,
+    );
+    // It was never made when the first of these rows failed early.
+    await discardDriftPage().catch(() => undefined);
     // Writes the engine's index into the repo, so never in an untrusted one.
     await check("Engine indexes the sample pages", 60_000, engineIndexes);
   }

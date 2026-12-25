@@ -9,7 +9,7 @@ import { capture, FIX_PAGE, repoForFix } from "./test-support.js";
 const SHORT_MS = 1000;
 
 // Writers have no setting for the limit, so the tests pass a short one here.
-vi.mock("@tulis/pena", async (importOriginal) => {
+vi.mock("../../pena/src/checker/check-page.js", async (importOriginal) => {
   const original = await importOriginal<typeof PenaModule>();
   return {
     ...original,

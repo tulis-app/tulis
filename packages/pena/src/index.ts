@@ -540,7 +540,7 @@ export type {
   TemplateRewrite,
 } from "./checker/check-model.js";
 export { TEMPLATE_REWRITE_CHECK } from "./checker/check-model.js";
-export { readPageFile } from "./checker/read-page-file.js";
+export { locatePageFile, readPageFile } from "./checker/read-page-file.js";
 export { writePageFile } from "./checker/write-page-file.js";
 export type {
   PageFileWrite,
@@ -559,9 +559,21 @@ export { applyFixEdits } from "./fix/apply-fix-edits.js";
 export { fixDiffHunks } from "./fix/fix-diff.js";
 export { createPageLocator } from "./checker/page-locator.js";
 export type {
+  PageFilePlace,
   PageFileRead,
   ReadPageFileOptions,
 } from "./checker/read-page-file.js";
+export {
+  checkSessionPage,
+  openPageCheckSession,
+} from "./checker/page-session.js";
+export type {
+  PageCheckRepo,
+  PageCheckSession,
+  PageNotCheckedReason,
+  PageToCheck,
+  SessionPageCheck,
+} from "./checker/page-session.js";
 export { collectCheckEvidence } from "./checker/collect-check-evidence.js";
 export type { CollectCheckEvidenceOptions } from "./checker/collect-check-evidence.js";
 export { evidenceRequestsFor } from "./checker/pick-evidence.js";
@@ -795,6 +807,8 @@ export type {
   TemplateVariantResult,
 } from "./discovery/pending-types.js";
 export { readStats, recordStats } from "./stats/stats-file.js";
+export { checkStatsEvent, shownLevel } from "./stats/check-stats-event.js";
+export { localDay } from "./stats/local-day.js";
 export type { StatsRead } from "./stats/stats-file.js";
 export type {
   LocalStats,

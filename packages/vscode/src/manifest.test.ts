@@ -90,11 +90,12 @@ describe("the manifest", () => {
     });
   });
 
-  it("contributes a language, a command and colours, and no settings", () => {
+  it("contributes no settings or keybindings", () => {
     expect(Object.keys(contributes).sort()).toEqual([
       "colors",
       "commands",
       "languages",
+      "menus",
     ]);
   });
 
@@ -107,6 +108,12 @@ describe("the manifest", () => {
   it("contributes exactly the commands that activate registers", () => {
     expect(contributes["commands"]).toEqual([
       { command: "tulis.showLog", title: "Show Log", category: "Tulis" },
+      {
+        command: "tulis.validate",
+        title: "Validate",
+        category: "Tulis",
+        icon: "$(checklist)",
+      },
     ]);
     activate({ subscriptions: [], extension: { packageJSON: manifest } });
     expect(registered.map((command) => command.id).sort()).toEqual(
@@ -114,6 +121,26 @@ describe("the manifest", () => {
         .map((command) => command["command"])
         .sort(),
     );
+  });
+
+  it("offers Validate only for trusted Markdown and MDX pages", () => {
+    const schemes =
+      "(resourceScheme == file || resourceScheme == untitled) && isWorkspaceTrusted";
+    expect(contributes["menus"]).toEqual({
+      "editor/title": [
+        {
+          command: "tulis.validate",
+          when: `(resourceLangId == markdown || resourceLangId == mdx) && ${schemes}`,
+          group: "navigation",
+        },
+      ],
+      commandPalette: [
+        {
+          command: "tulis.validate",
+          when: `(editorLangId == markdown || editorLangId == mdx) && ${schemes}`,
+        },
+      ],
+    });
   });
 
   it("gives every colour a default for all four kinds of theme", () => {
@@ -129,7 +156,7 @@ describe("the manifest", () => {
     }
   });
 
-  it("has the two house style colours", () => {
+  it("has the three house style colours", () => {
     expect(contributes["colors"]).toEqual([
       {
         id: "tulis.driftBackground",
@@ -147,6 +174,17 @@ describe("the manifest", () => {
         defaults: {
           light: "#5B6B8C",
           dark: "#9FB0D6",
+          highContrast: "#FFFFFF",
+          highContrastLight: "#1F2A44",
+        },
+      },
+      {
+        id: "tulis.driftBorder",
+        description:
+          "Border of text that drifts from the house style, for high contrast themes.",
+        defaults: {
+          light: "#00000000",
+          dark: "#00000000",
           highContrast: "#FFFFFF",
           highContrastLight: "#1F2A44",
         },

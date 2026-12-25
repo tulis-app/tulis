@@ -25,6 +25,7 @@ export const WINDOW_CHECKS = {
     "Show Log command runs",
     "MDX pages are recognised",
     "Nothing runs before trust",
+    "Validate does nothing before trust",
     "Starts within 200 ms",
   ],
   trusted: [
@@ -34,6 +35,9 @@ export const WINDOW_CHECKS = {
     "Show Log command runs",
     "MDX pages are recognised",
     "Learns from the sample pages",
+    "Validate finds the drift",
+    "Validate checks the page it is given",
+    "Validate leaves other pages alone",
     "Engine indexes the sample pages",
     "Starts within 200 ms",
   ],
@@ -286,18 +290,23 @@ export function parseReport(text: string): WindowReport | undefined {
   return { done, vscode, node, trusted, checks };
 }
 
+/** Every command the starter registers. */
+export const COMMANDS = ["tulis.showLog", "tulis.validate"] as const;
+
 /**
- * The built starter with another name for its command. VS Code refuses a name
- * that is taken, and the real starter holds it while the copy is timed.
+ * The built starter with other names for its commands. VS Code refuses a name
+ * that is taken, and the real starter holds them while the copy is timed.
  */
-export function renameShowLog(starter: string): string {
-  const parts = starter.split('"tulis.showLog"');
-  if (parts.length !== 2) {
-    throw new Error(
-      `Expected the command name once in the starter, found it ${String(parts.length - 1)} times.`,
-    );
+export function renameCommands(starter: string): string {
+  let renamed = starter;
+  for (const command of COMMANDS) {
+    const parts = renamed.split(`"${command}"`);
+    if (parts.length < 2) {
+      throw new Error(`The command ${command} is not in the starter.`);
+    }
+    renamed = parts.join(`"${command}Timed"`);
   }
-  return parts.join('"tulis.showLogTimed"');
+  return renamed;
 }
 
 /** One row for every expected check: anything not reported has failed. */
@@ -394,3 +403,169 @@ export function judgeNothingRan(facts: UntrustedFacts): Judgement {
 }
 
 const NO_LOG = "Tulis's log was not found, or can't be read.";
+const NOT_ACTIVE = "The page to check was not the active one.";
+
+/**
+ * Typed into a new page of the sample repo. Its pages write headings in
+ * sentence case, and most of them write "email".
+ */
+export const DRIFT_TEXT =
+  "# Invite Your Team\n\n## Before you begin\n\nCheck your e-mail first.\n";
+
+export interface FoundFlag {
+  readonly level: string;
+  /** The page's text under the flag. */
+  readonly words: string;
+}
+
+/** What Validate should find in the typed page, in page order. */
+export const DRIFT_FLAGS: readonly FoundFlag[] = [
+  { level: "strong", words: "Invite Your Team" },
+  { level: "hint", words: "e-mail" },
+];
+
+export interface Place {
+  readonly line: number;
+  readonly character: number;
+}
+
+export interface ReturnedFlag {
+  readonly level: string;
+  readonly start: Place;
+  readonly end: Place;
+}
+
+function isPlace(value: unknown): value is Place {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "line" in value &&
+    typeof value.line === "number" &&
+    "character" in value &&
+    typeof value.character === "number"
+  );
+}
+
+function isFlag(value: unknown): value is ReturnedFlag {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "level" in value &&
+    typeof value.level === "string" &&
+    "start" in value &&
+    isPlace(value.start) &&
+    "end" in value &&
+    isPlace(value.end)
+  );
+}
+
+/** The flags Validate returned, or undefined when it returned no such list. */
+export function parseFlags(value: unknown): ReturnedFlag[] | undefined {
+  return Array.isArray(value) && value.every(isFlag) ? value : undefined;
+}
+
+/** One run of the Validate command. */
+export interface Validation {
+  /** Undefined when nothing was checked. */
+  readonly found: readonly FoundFlag[] | undefined;
+  readonly ms: number;
+}
+
+function sayFound(found: readonly FoundFlag[] | undefined): string {
+  if (found === undefined) return "nothing checked";
+  if (found.length === 0) return "no flags";
+  return found.map(({ level, words }) => `${level} "${words}"`).join(", ");
+}
+
+function isDrift(found: readonly FoundFlag[] | undefined): boolean {
+  return sayFound(found) === sayFound(DRIFT_FLAGS);
+}
+
+function took({ ms }: Validation): string {
+  return `${ms.toFixed(0)} ms`;
+}
+
+export interface DriftFacts {
+  /** Whether the typed page was the active one. */
+  readonly pageWasActive: boolean;
+  readonly first: Validation;
+  readonly second: Validation;
+  /** What the page's file holds on disk. */
+  readonly savedText: string;
+}
+
+export function judgeDrift(facts: DriftFacts): Judgement {
+  const { pageWasActive, first, second, savedText } = facts;
+  const wrong: string[] = [];
+  if (!pageWasActive) wrong.push("The typed page was not the active one.");
+  if (DRIFT_FLAGS.some(({ words }) => savedText.includes(words))) {
+    wrong.push("The file on disk holds the typed text.");
+  }
+  if (!isDrift(first.found)) wrong.push(`First: ${sayFound(first.found)}.`);
+  if (!isDrift(second.found)) wrong.push(`Second: ${sayFound(second.found)}.`);
+  if (wrong.length > 0) return { ok: false, detail: wrong.join(" ") };
+  return {
+    ok: true,
+    detail: `2 flags (1 strong, 1 hint), first Validate ${took(first)}, second ${took(second)}`,
+  };
+}
+
+export interface GivenPageFacts {
+  /** Whether another page than the one handed to Validate was active. */
+  readonly anotherWasActive: boolean;
+  readonly validation: Validation;
+}
+
+export function judgeGivenPage(facts: GivenPageFacts): Judgement {
+  const { anotherWasActive, validation } = facts;
+  if (!anotherWasActive) {
+    return { ok: false, detail: "The other page was not the active one." };
+  }
+  if (!isDrift(validation.found)) {
+    return { ok: false, detail: `Found: ${sayFound(validation.found)}.` };
+  }
+  return { ok: true, detail: `2 flags, ${took(validation)}` };
+}
+
+export interface CleanFacts {
+  /** Whether the page to leave alone was the active one. */
+  readonly pageWasActive: boolean;
+  readonly validation: Validation;
+}
+
+/** For a page that is exactly as it is on the main branch. */
+export function judgeClean(facts: CleanFacts): Judgement {
+  const { pageWasActive, validation } = facts;
+  // Another page could have no flags for a reason of its own.
+  if (!pageWasActive) return { ok: false, detail: NOT_ACTIVE };
+  const ok = validation.found?.length === 0;
+  const said = sayFound(validation.found);
+  return {
+    ok,
+    detail: ok ? `${said}, ${took(validation)}` : `Found: ${said}.`,
+  };
+}
+
+export interface BeforeTrustFacts {
+  /** Whether a page that can be checked was the active one. */
+  readonly pageWasActive: boolean;
+  /** What the command returned. */
+  readonly result: unknown;
+  readonly hasIndexFolder: boolean;
+  /** Tulis's own log, or undefined when there is none to read. */
+  readonly log: string | undefined;
+}
+
+// Lines that only come after the background worker has been asked for work.
+const WORKER_LINE = /learned from|couldn't|background worker/;
+
+export function judgeValidateBeforeTrust(facts: BeforeTrustFacts): Judgement {
+  const { pageWasActive, result, hasIndexFolder, log } = facts;
+  const wrong: string[] = [];
+  if (!pageWasActive) wrong.push(NOT_ACTIVE);
+  if (result !== undefined) wrong.push("Validate returned a result.");
+  if (hasIndexFolder) wrong.push("The repo has a .git/tulis folder.");
+  if (log === undefined) wrong.push(NO_LOG);
+  else if (WORKER_LINE.test(log)) wrong.push("The log shows the worker ran.");
+  return { ok: wrong.length === 0, detail: wrong.join(" ") };
+}
