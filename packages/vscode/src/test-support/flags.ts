@@ -25,6 +25,7 @@ export function makeFlag(parts: Partial<PageFlag> = {}): PageFlag {
         { text: '"login"', docs: 0 },
       ],
     },
+    dismiss: "term.login.verb",
     ...parts,
   };
 }

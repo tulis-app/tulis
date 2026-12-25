@@ -29,6 +29,18 @@ describe("openFolder", () => {
     expect(opened?.seeds.length).toBeGreaterThan(0);
   });
 
+  it("gives the team's own word groups file", async () => {
+    const repo = await repoWithDocs();
+    repo.writeFile(
+      ".tulis/variants.yaml",
+      "version: 1\nrejected:\n  - variants: [tap, press]\n",
+    );
+    const opened = await openFolder(setup, repo.dir);
+    expect(opened?.team.rejected).toStrictEqual([
+      { variants: ["tap", "press"] },
+    ]);
+  });
+
   it("is undefined for a folder in no repo", async () => {
     const repo = await repoWithDocs();
     const plain = join(dirname(repo.dir), "plain");

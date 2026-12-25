@@ -18,6 +18,7 @@ describe("the panel's source", () => {
     );
     expect(sources).toContain("panel-list.ts");
     expect(sources).toContain("panel-evidence.ts");
+    expect(sources).toContain("panel-pairs.ts");
     expect(sources.filter((name) => MARKUP.test(read(name)))).toEqual([]);
   });
 
@@ -73,6 +74,16 @@ describe("the panel's source", () => {
     }
   });
 
+  it("gives Dismiss and the answers the quieter button colours", () => {
+    for (const part of [
+      "background: var(--vscode-button-secondaryBackground)",
+      "color: var(--vscode-button-secondaryForeground)",
+      "background: var(--vscode-button-secondaryHoverBackground)",
+    ]) {
+      expect(css).toContain(part);
+    }
+  });
+
   it("gives the flag buttons' look to them only", () => {
     // A rule for every button would reach the fix button and the examples.
     const shared = /(?:^|\n)button \{([^}]*)\}/.exec(css)?.[1];
@@ -96,6 +107,12 @@ describe("the panel's source", () => {
       ".place",
       ".folder",
       ".snippet",
+      ".dismiss",
+      ".answer",
+      ".words",
+      ".seen",
+      ".sample",
+      "summary",
     ]);
   });
 });

@@ -69,7 +69,9 @@ button {
 
 .flag:hover,
 .example:hover,
-.fix:hover {
+.fix:hover,
+.dismiss:hover,
+.answer:hover {
   outline: 1px dashed var(--vscode-contrastActiveBorder, transparent);
   outline-offset: -1px;
 }
@@ -84,7 +86,10 @@ button {
 
 .flag:focus-visible,
 .example:focus-visible,
-.fix:focus-visible {
+.fix:focus-visible,
+.dismiss:focus-visible,
+.answer:focus-visible,
+summary:focus-visible {
   outline: 1px solid var(--vscode-focusBorder);
   outline-offset: -1px;
 }
@@ -94,23 +99,84 @@ button {
   padding: 4px 12px 8px;
 }
 
-.fix {
+.actions,
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.fix,
+.dismiss,
+.answer {
+  min-width: 0;
   max-width: 100%;
   padding: 4px 14px;
   border: 1px solid var(--vscode-contrastBorder, transparent);
   border-radius: 2px;
+  text-align: center;
+}
+
+.fix {
   background: var(--vscode-button-background);
   color: var(--vscode-button-foreground);
-  text-align: center;
 }
 
 .fix:hover {
   background: var(--vscode-button-hoverBackground);
 }
 
+.dismiss,
+.answer {
+  background: var(--vscode-button-secondaryBackground);
+  color: var(--vscode-button-secondaryForeground);
+}
+
+.dismiss:hover,
+.answer:hover {
+  background: var(--vscode-button-secondaryHoverBackground);
+}
+
 /* Outside the button, where it shows against the button's own colour. */
-.fix:focus-visible {
+.fix:focus-visible,
+.dismiss:focus-visible,
+.answer:focus-visible {
   outline-offset: 2px;
+}
+
+.pairs {
+  /* Its line covers the last flag's, so that the two never show as one thick line. */
+  margin-top: -1px;
+  padding: 4px 12px 8px;
+  border-top: 1px solid var(--vscode-contrastBorder, var(--vscode-panel-border));
+}
+
+.question {
+  margin-bottom: 10px;
+}
+
+.pairs p {
+  margin: 2px 0;
+}
+
+.pairs .answers {
+  margin-top: 6px;
+}
+
+summary {
+  cursor: pointer;
+}
+
+.pair-list > li {
+  padding: 8px 0 2px;
+}
+
+.words {
+  font-weight: bold;
+}
+
+.seen {
+  color: var(--vscode-descriptionForeground);
 }
 
 .heading {
@@ -190,6 +256,12 @@ button {
 .count,
 .place,
 .folder,
-.snippet {
+.snippet,
+.dismiss,
+.answer,
+.words,
+.seen,
+.sample,
+summary {
   unicode-bidi: isolate;
 }

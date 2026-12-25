@@ -23,6 +23,8 @@ export class FakeElement {
   className = "";
   type = "";
   tabIndex = -1;
+  /** Whether a <details> shows what is in it. */
+  open = false;
   parent: FakeElement | undefined;
   nodes: (FakeElement | string)[] = [];
   /** How often the text was written. */

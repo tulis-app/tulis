@@ -46,6 +46,7 @@ export const WINDOW_CHECKS = {
     "Evidence shows examples from the docs",
     "A fix is checked again, and undone",
     "The flag panel opens",
+    "Dismissals and answers are saved",
     "Engine indexes the sample pages",
     "Starts within 200 ms",
   ],
@@ -767,6 +768,49 @@ export function judgeFix(facts: FixFacts): Judgement {
     wrong.push("One undo did not give the old text back.");
   }
   if (!facts.flaggedAfterUndo) wrong.push("The flag did not come back.");
+  return { ok: wrong.length === 0, detail: wrong.join(" ") };
+}
+
+/** Typed text that uses a word of the sample pages' one word pair. */
+export const PAIR_TEXT = "# Set up\n\nPress the big round button.\n";
+
+export interface SaveFacts {
+  /** The check that was dismissed; undefined when the page had none. */
+  readonly check: string | undefined;
+  /** The words of the pair that was answered; empty when none was found. */
+  readonly words: readonly string[];
+  /** What the worker said to the dismissal and to the answer. */
+  readonly dismissed: unknown;
+  readonly answered: unknown;
+  /** The text of the writer's decision files, and of the team's words. */
+  readonly decisions: string;
+  readonly variants: string;
+}
+
+function isSaved(outcome: unknown): boolean {
+  return (
+    typeof outcome === "object" &&
+    outcome !== null &&
+    "kind" in outcome &&
+    outcome.kind === "saved"
+  );
+}
+
+export function judgeSaved(facts: SaveFacts): Judgement {
+  const { check, words, decisions, variants } = facts;
+  const wrong: string[] = [];
+  if (check === undefined) wrong.push("No flag could be dismissed.");
+  else if (!isSaved(facts.dismissed)) {
+    wrong.push(`The dismissal gave ${JSON.stringify(facts.dismissed)}.`);
+  } else if (!decisions.includes(check)) {
+    wrong.push("The dismissal is not in .tulis/decisions.");
+  }
+  if (words.length !== 2) wrong.push("No word pair was found.");
+  else if (!isSaved(facts.answered)) {
+    wrong.push(`The answer gave ${JSON.stringify(facts.answered)}.`);
+  } else if (!words.every((word) => variants.includes(word))) {
+    wrong.push("The answer is not in .tulis/variants.yaml.");
+  }
   return { ok: wrong.length === 0, detail: wrong.join(" ") };
 }
 

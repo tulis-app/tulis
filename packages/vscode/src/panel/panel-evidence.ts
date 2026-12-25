@@ -1,10 +1,10 @@
-// The part below the open flag: the button that fixes it, how many docs write
-// it each way, and example lines from the docs.
+// The part below the open flag: the buttons that fix or dismiss it, how many
+// docs write it each way, and example lines from the docs.
 
 import type { FromPanel, PanelEvidence } from "./panel-messages.js";
 
-/** A button of the part: the fix button, or an example by its number. */
-export type PartPlace = "fix" | number;
+/** A button of the part: fix, dismiss, or an example by its number. */
+export type PartPlace = "fix" | "dismiss" | number;
 
 export interface EvidencePart {
   readonly element: HTMLDivElement;
@@ -25,6 +25,10 @@ interface ExampleButton {
   readonly folder: HTMLSpanElement;
   readonly snippet: HTMLSpanElement;
 }
+
+// How long a clicked Dismiss button waits for the panel to change. A save that
+// fails changes nothing, and then the button has to work again.
+const DISMISS_HOLD_MS = 2_000;
 
 function element<Tag extends keyof HTMLElementTagNameMap>(
   tag: Tag,
@@ -71,7 +75,11 @@ export function createEvidencePart(
   part.append(examples);
 
   let target: { list: number; index: number } | undefined;
+  let actions: HTMLDivElement | undefined;
   let fix: HTMLButtonElement | undefined;
+  let dismiss: HTMLButtonElement | undefined;
+  // Set from a click on Dismiss, so that a second click does not count twice.
+  let dismissing: ReturnType<typeof setTimeout> | undefined;
   let counts: HTMLDivElement | undefined;
   // Kept by number, so the keyboard stays on an example that changes.
   const buttons: ExampleButton[] = [];
@@ -85,6 +93,23 @@ export function createEvidencePart(
       }
     });
     return button;
+  }
+
+  function dismissButton(): HTMLButtonElement {
+    const button = element("button", "dismiss");
+    button.type = "button";
+    button.addEventListener("click", () => {
+      if (target !== undefined && dismissing === undefined) {
+        dismissing = setTimeout(releaseDismiss, DISMISS_HOLD_MS);
+        post({ kind: "dismiss", ...target });
+      }
+    });
+    return button;
+  }
+
+  function releaseDismiss(): void {
+    clearTimeout(dismissing);
+    dismissing = undefined;
   }
 
   function exampleButton(example: number): ExampleButton {
@@ -104,18 +129,47 @@ export function createEvidencePart(
     return { item, button, place, folder, snippet };
   }
 
-  function showFix(words: string | undefined): void {
-    if (words === undefined) {
+  /** Apply and Dismiss, side by side. A button that stays is not remade. */
+  function showActions(
+    fixWords: string | undefined,
+    dismissWords: string | undefined,
+  ): void {
+    if (fixWords === undefined) {
       fix?.remove();
       fix = undefined;
+    }
+    if (dismissWords === undefined) {
+      dismiss?.remove();
+      dismiss = undefined;
+    }
+    if (fixWords === undefined && dismissWords === undefined) {
+      actions?.remove();
+      actions = undefined;
       return;
     }
-    if (fix === undefined) {
-      fix = fixButton();
+    if (actions === undefined) {
+      actions = element("div", "actions");
       // The counts are put back after this, so they end up below it.
-      examples.before(fix);
+      examples.before(actions);
     }
-    fix.textContent = words;
+    if (dismissWords !== undefined) {
+      if (dismiss === undefined) {
+        dismiss = dismissButton();
+        actions.append(dismiss);
+      }
+      dismiss.textContent = dismissWords;
+    }
+    if (fixWords !== undefined) {
+      if (fix === undefined) {
+        fix = fixButton();
+        if (dismiss === undefined) {
+          actions.append(fix);
+        } else {
+          dismiss.before(fix);
+        }
+      }
+      fix.textContent = fixWords;
+    }
   }
 
   function showLines(shownLines: PanelEvidence["examples"]["lines"]): void {
@@ -142,14 +196,18 @@ export function createEvidencePart(
   }
 
   function buttonAt(place: PartPlace): HTMLButtonElement | undefined {
-    return place === "fix" ? fix : buttons[place]?.button;
+    if (place === "fix") {
+      return fix;
+    }
+    return place === "dismiss" ? dismiss : buttons[place]?.button;
   }
 
   return {
     element: part,
     show(evidence, flag) {
       target = flag;
-      showFix(evidence.apply);
+      releaseDismiss();
+      showActions(evidence.apply, evidence.dismiss);
       counts?.remove();
       counts = undefined;
       if (evidence.counts.rows.length > 0) {
@@ -174,6 +232,9 @@ export function createEvidencePart(
       const active = document.activeElement;
       if (fix !== undefined && active === fix) {
         return "fix";
+      }
+      if (dismiss !== undefined && active === dismiss) {
+        return "dismiss";
       }
       const number = buttons.findIndex((entry) => entry.button === active);
       return number === -1 ? undefined : number;

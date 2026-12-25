@@ -1,6 +1,24 @@
 // The messages between the extension and its worker, and the checks made on
-// each one as it arrives. Nothing is imported here, because the file VS Code
-// loads first uses it too.
+// each one as it arrives. Only other message files are imported here, because
+// the file VS Code loads first uses it too.
+import {
+  isCount,
+  isPath,
+  isShown,
+  parseFailed,
+  parseList,
+  type Failed,
+} from "./message-parts.js";
+import {
+  isCheck,
+  parseTeamReply,
+  parseTeamRequest,
+  type TeamReply,
+  type TeamRequest,
+} from "./team-messages.js";
+
+export { isErrorName, isPath, MAX_SHOWN_LENGTH } from "./message-parts.js";
+export type { FolderProblem } from "./message-parts.js";
 
 /** Handed to the worker when it starts. */
 export interface WorkerSetup {
@@ -13,18 +31,9 @@ export interface IndexRequest {
   readonly folder: string;
 }
 
-export type FolderProblem =
-  "not-a-repo" | "no-git" | "no-prod-branch" | "team-file" | "other";
-
 export type IndexOutcome =
   | { readonly kind: "indexed"; readonly docs: number; readonly ms: number }
-  | {
-      readonly kind: "failed";
-      readonly problem: FolderProblem;
-      readonly errorName: string | undefined;
-    };
-
-type Failed = Extract<IndexOutcome, { kind: "failed" }>;
+  | Failed;
 
 export interface IndexReply {
   readonly kind: "index-reply";
@@ -120,6 +129,11 @@ export interface PageFlag {
   readonly fix: FlagFix;
   /** Undefined when it is too long to send. */
   readonly evidence: FlagEvidence | undefined;
+  /**
+   * The ID of the check to dismiss, shared by every flag of this kind.
+   * Undefined when the team chose the term, which no dismissal changes.
+   */
+  readonly dismiss: string | undefined;
 }
 
 /** Asks for examples of one flag's house style. */
@@ -228,12 +242,10 @@ export interface CheckReply {
 }
 
 export type EngineRequest =
-  IndexRequest | CheckRequest | EvidenceRequest | ExampleRequest;
+  IndexRequest | CheckRequest | EvidenceRequest | ExampleRequest | TeamRequest;
 export type EngineReply =
-  IndexReply | CheckReply | EvidenceReply | ExampleReply;
+  IndexReply | CheckReply | EvidenceReply | ExampleReply | TeamReply;
 
-/** The longest text of a flag that is shown: a name, a value, a title. */
-export const MAX_SHOWN_LENGTH = 1_000;
 /** The longest text an edit may take out of the page, or put into it. */
 export const MAX_EDIT_LENGTH = 20_000;
 /** The most edits one fix may have. */
@@ -243,41 +255,9 @@ export const MAX_EXAMPLES = 5;
 /** The most counts one flag has. */
 export const MAX_COUNTS = 5;
 
-const MAX_PATH_LENGTH = 32_768;
 const MAX_SUBJECT_LENGTH = 1_000;
 // A SHA-1 or SHA-256 object ID, so that nothing else can reach git.
 const BLOB_ID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
-// A class name only, so that no text from a repo can travel in it.
-const ERROR_NAME = /^[A-Za-z]{1,64}$/;
-
-function isCount(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
-}
-
-/** True for text that can be a path in a message. */
-export function isPath(value: unknown): value is string {
-  return (
-    typeof value === "string" &&
-    value.length > 0 &&
-    value.length <= MAX_PATH_LENGTH &&
-    !value.includes("\0")
-  );
-}
-
-/** True for a plain class name, the only text about an error a reply may hold. */
-export function isErrorName(value: unknown): value is string {
-  return typeof value === "string" && ERROR_NAME.test(value);
-}
-
-function isProblem(value: unknown): value is FolderProblem {
-  return (
-    value === "not-a-repo" ||
-    value === "no-git" ||
-    value === "no-prod-branch" ||
-    value === "team-file" ||
-    value === "other"
-  );
-}
 
 export function parseSetup(value: unknown): WorkerSetup | undefined {
   if (typeof value !== "object" || value === null || !("gitPath" in value)) {
@@ -406,7 +386,7 @@ export function parseRequest(value: unknown): EngineRequest | undefined {
     case "example":
       return parseExampleRequest(value, id, folder);
     default:
-      return undefined;
+      return parseTeamRequest(value);
   }
 }
 
@@ -422,23 +402,6 @@ function parseIndexed(value: object): IndexOutcome | undefined {
     return undefined;
   }
   return { kind: "indexed", docs, ms };
-}
-
-function parseFailed(value: object): Failed | undefined {
-  if (!("problem" in value) || !("errorName" in value)) {
-    return undefined;
-  }
-  const { problem, errorName } = value;
-  if (!isProblem(problem)) {
-    return undefined;
-  }
-  if (errorName === undefined) {
-    return { kind: "failed", problem, errorName };
-  }
-  if (problem !== "other" || !isErrorName(errorName)) {
-    return undefined;
-  }
-  return { kind: "failed", problem, errorName };
 }
 
 function parseIndexOutcome(value: unknown): IndexOutcome | undefined {
@@ -465,10 +428,6 @@ function parsePlace(value: unknown): PagePlace | undefined {
     return undefined;
   }
   return { line, character };
-}
-
-function isShown(value: unknown): value is string {
-  return typeof value === "string" && value.length <= MAX_SHOWN_LENGTH;
 }
 
 function isEditText(value: unknown): value is string {
@@ -598,26 +557,6 @@ function parseValueCount(value: unknown): ValueCount | undefined {
   return isShown(text) && isCount(docs) ? { text, docs } : undefined;
 }
 
-/** Undefined when the list is too long or any item of it is bad. */
-function parseList<T>(
-  values: unknown,
-  most: number,
-  parse: (value: unknown) => T | undefined,
-): T[] | undefined {
-  if (!Array.isArray(values) || values.length > most) {
-    return undefined;
-  }
-  const items: T[] = [];
-  for (const value of values as readonly unknown[]) {
-    const item = parse(value);
-    if (item === undefined) {
-      return undefined;
-    }
-    items.push(item);
-  }
-  return items;
-}
-
 /** A fresh copy of a flag's evidence; undefined when a part breaks a limit. */
 export function parseEvidence(value: unknown): FlagEvidence | undefined {
   if (
@@ -666,9 +605,13 @@ function parseFlag(value: unknown): PageFlag | undefined {
   if (value.evidence !== undefined && evidence === undefined) {
     return undefined;
   }
+  const dismiss = "dismiss" in value ? value.dismiss : undefined;
+  if (dismiss !== undefined && !isCheck(dismiss)) {
+    return undefined;
+  }
   // An empty flag can't be shown, so the end has to come after the start.
   return isBefore(start, end)
-    ? { level, start, end, details, fix, evidence }
+    ? { level, start, end, details, fix, evidence, dismiss }
     : undefined;
 }
 
@@ -871,5 +814,5 @@ export function parseReply(value: unknown): EngineReply | undefined {
     const outcome = parseExampleOutcome(value.outcome);
     return outcome === undefined ? undefined : { kind, id, outcome };
   }
-  return undefined;
+  return parseTeamReply(kind, id, value.outcome);
 }

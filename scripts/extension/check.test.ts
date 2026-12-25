@@ -27,6 +27,7 @@ import {
   judgeGivenPage,
   judgeLearned,
   judgeNothingRan,
+  judgeSaved,
   judgeValidateBeforeTrust,
   parseFlags,
   launchArgs,
@@ -292,12 +293,16 @@ describe("the result file", () => {
       "Next and previous move between flags",
       "Evidence shows examples from the docs",
       "A fix is checked again, and undone",
+      "Dismissals and answers are saved",
       "Engine indexes the sample pages",
       "VS Code says the folder is trusted",
       "Window finished its checks",
     ]);
     expect(WINDOW_CHECKS.untrusted).not.toContain(
       "Engine indexes the sample pages",
+    );
+    expect(WINDOW_CHECKS.untrusted).not.toContain(
+      "Dismissals and answers are saved",
     );
   });
 
@@ -804,5 +809,33 @@ describe("the evidence of a flag", () => {
     ["a text is empty", answer(lines({ text: "" }))],
   ])("fails when %s", (_why, given) => {
     expect(judgeEvidence(given, lineOf).ok).toBe(false);
+  });
+});
+
+describe("the saved dismissal and answer", () => {
+  const facts = {
+    check: "term.email",
+    words: ["press", "tap"],
+    dismissed: { kind: "saved" },
+    answered: { kind: "saved" },
+    decisions: "- check: term.email\n",
+    variants: "variants: [press, tap]\n",
+  };
+
+  it("pass when both files hold them", () => {
+    expect(judgeSaved(facts)).toEqual({ ok: true, detail: "" });
+  });
+
+  it.each([
+    [{ check: undefined }, "No flag"],
+    [{ dismissed: { kind: "refused" } }, "refused"],
+    [{ decisions: "" }, ".tulis/decisions"],
+    [{ words: [] }, "No word pair"],
+    [{ answered: undefined }, "The answer gave"],
+    [{ variants: "variants: [press]" }, ".tulis/variants.yaml"],
+  ])("fail with %j", (changed, said) => {
+    const judged = judgeSaved({ ...facts, ...changed });
+    expect(judged.ok).toBe(false);
+    expect(judged.detail).toContain(said);
   });
 });

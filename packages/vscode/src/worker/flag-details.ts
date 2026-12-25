@@ -2,6 +2,7 @@
 // edits that fix it. Runs in the worker.
 import {
   ALL_DOC_TYPES_NOTE,
+  TEMPLATE_REWRITE_CHECK,
   TEAM_CHOICE_NOTE,
   countValues,
   describeFlag,
@@ -26,6 +27,7 @@ import {
   type PageEdit,
   type PagePlace,
 } from "./messages.js";
+import { isCheck } from "./team-messages.js";
 
 /** A title is one row of a menu, so what it quotes is cut short. */
 const TITLE_VALUE = { maxLength: 60 };
@@ -46,6 +48,7 @@ export interface Described {
   readonly details: FlagDetails;
   readonly fix: FlagFix;
   readonly evidence: FlagEvidence | undefined;
+  readonly dismiss: string | undefined;
 }
 
 const BOM = String.fromCodePoint(0xfeff);
@@ -131,6 +134,19 @@ function toEvidence(subject: Subject): FlagEvidence | undefined {
   });
 }
 
+/**
+ * The check a dismissal of this flag counts for; undefined when the messages
+ * don't accept its ID, so that one odd flag never makes the whole answer be
+ * refused.
+ */
+function dismissedCheck(subject: Subject): string | undefined {
+  if (!("observation" in subject)) {
+    return TEMPLATE_REWRITE_CHECK;
+  }
+  const { dimension, teamChoice } = subject.verdict;
+  return teamChoice === undefined && isCheck(dimension) ? dimension : undefined;
+}
+
 export function createFlagDescriber({
   text,
   docType,
@@ -154,6 +170,7 @@ export function createFlagDescriber({
               edits,
             },
       evidence: toEvidence(subject),
+      dismiss: dismissedCheck(subject),
     };
   };
 }

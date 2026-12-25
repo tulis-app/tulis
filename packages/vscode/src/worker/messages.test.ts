@@ -927,3 +927,64 @@ describe("parseReply with examples", () => {
     }
   });
 });
+
+describe("messages about team decisions", () => {
+  const request = {
+    kind: "dismiss",
+    id: 1,
+    folder: "/docs",
+    check: "term.sign-in",
+  };
+  const reply = {
+    kind: "dismiss-reply",
+    id: 1,
+    outcome: { kind: "team-choice" },
+  };
+
+  it("are read as requests and replies", () => {
+    expect(parseRequest({ ...request, more: 1 })).toStrictEqual(request);
+    expect(parseReply({ ...reply, more: 1 })).toStrictEqual(reply);
+  });
+
+  it("are refused when a part is wrong", () => {
+    expect(parseRequest({ ...request, check: "term" })).toBeUndefined();
+    expect(parseReply({ ...reply, outcome: {} })).toBeUndefined();
+    expect(parseReply({ ...reply, id: -1 })).toBeUndefined();
+  });
+});
+
+describe("parseReply for the check a flag is dismissed under", () => {
+  const flag = makeFlag();
+  const reply = (value: unknown): object => ({
+    kind: "check-reply",
+    id: 1,
+    outcome: { kind: "checked", lines: "all", flags: [value] },
+  });
+
+  it("accepts a check ID, or none", () => {
+    const longest = `${"a".repeat(63)}.${"b".repeat(64)}`;
+    for (const dismiss of ["term.sign-in", longest, undefined]) {
+      const value = reply({ ...flag, dismiss });
+      expect(parseReply(value)).toStrictEqual(value);
+    }
+    expect(parseReply(reply(without(flag, "dismiss")))).toStrictEqual(
+      reply({ ...flag, dismiss: undefined }),
+    );
+  });
+
+  it("refuses anything else", () => {
+    for (const dismiss of [
+      "",
+      "term",
+      "Term.a",
+      "term.a b",
+      "a.b.c.d.e",
+      `${"a".repeat(64)}.${"b".repeat(64)}`,
+      null,
+      1,
+      ["term.a"],
+    ]) {
+      expect(parseReply(reply({ ...flag, dismiss }))).toBeUndefined();
+    }
+  });
+});

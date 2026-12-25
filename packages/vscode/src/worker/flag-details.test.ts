@@ -320,6 +320,37 @@ describe("what a flag says and how it is fixed", SLOW, () => {
     expect(fix).toMatchObject({ title: 'Tulis: change to "widget"' });
   });
 
+  it("names the check a dismissal counts for, but none for a chosen term", async () => {
+    const { flags } = await check(DRIFT);
+    const dismissed = (name: string) => named(flags, name).dismiss;
+    expect(dismissed("Wording: Log in (verb)")).toBe("term.log-in.verb");
+    expect(dismissed("Common sentence pattern")).toBe("template.rewrite");
+    expect(dismissed("Wording: Team widget")).toBeUndefined();
+  });
+
+  it("names no check when its ID can't be sent, and the answer is still accepted", async () => {
+    const { page } = await check(DRIFT);
+    const first = page.outcome.flags.find(
+      ({ verdict }) => verdict.teamChoice === undefined,
+    );
+    if (first === undefined) throw new Error("no flag to dismiss");
+    const under = (dimension: string): PageFlag[] =>
+      pageFlags(DRIFT, {
+        ...page,
+        outcome: {
+          ...page.outcome,
+          flags: [{ ...first, verdict: { ...first.verdict, dimension } }],
+        },
+        rewrites: [],
+      });
+    expect(under("term.a").map((flag) => flag.dismiss)).toEqual(["term.a"]);
+    const flags = under("term.Not an ID");
+    expect(flags.map((flag) => flag.dismiss)).toEqual([undefined]);
+    const outcome = { kind: "checked", lines: "all", flags };
+    const reply = { kind: "check-reply", id: 1, outcome };
+    expect(parseReply(reply)).toStrictEqual(reply);
+  });
+
   it("says when the count is of all doc types", async () => {
     const { page } = await check(DRIFT);
     const flag = page.outcome.flags.find(

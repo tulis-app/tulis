@@ -1,7 +1,8 @@
 // What the side panel shows for the page being written: its flags as a list, or
 // words in place of one.
-import { window, type TextDocument } from "vscode";
+import { window, workspace, type TextDocument } from "vscode";
 import { flagsTouching } from "./hover.js";
+import type { PairPlace } from "./pair-questions.js";
 import {
   MAX_PANEL_FLAGS,
   type PanelFlag,
@@ -43,6 +44,38 @@ function message(text: string): Content {
   return { kind: "message", text };
 }
 
+/** The active editor's page, when it is Markdown or MDX. */
+function activePage(): TextDocument | undefined {
+  const page = window.activeTextEditor?.document;
+  return page?.languageId === "markdown" || page?.languageId === "mdx"
+    ? page
+    : undefined;
+}
+
+/**
+ * The folder whose word pairs the panel shows: the one that holds the active
+ * page, or else the only one there is.
+ */
+export function placeFor(source: PageResults): PairPlace | undefined {
+  const page = activePage();
+  if (page?.uri.scheme === "file") {
+    const holding = workspace.getWorkspaceFolder(page.uri);
+    if (holding?.uri.scheme === "file") {
+      const checked = source.flags(page) !== undefined;
+      return {
+        folder: holding.uri.fsPath,
+        page: checked ? page : undefined,
+      };
+    }
+  }
+  const [only, another] = (workspace.workspaceFolders ?? []).filter(
+    ({ uri }) => uri.scheme === "file",
+  );
+  return only === undefined || another !== undefined
+    ? undefined
+    : { folder: only.uri.fsPath, page: undefined };
+}
+
 /** What there is to show for the active editor's page. */
 export function contentFor(
   source: PageResults | undefined,
@@ -50,11 +83,10 @@ export function contentFor(
 ): Content {
   if (source === undefined) return message(PAUSED_MESSAGE);
   const editor = window.activeTextEditor;
-  const language = editor?.document.languageId;
-  if (editor === undefined || (language !== "markdown" && language !== "mdx")) {
+  const page = activePage();
+  if (editor === undefined || page === undefined) {
     return message(NO_PAGE_MESSAGE);
   }
-  const page = editor.document;
   const flags = source.flags(page);
   const status = source.status(page);
   const summary = status === undefined ? "" : panelSummary(status);

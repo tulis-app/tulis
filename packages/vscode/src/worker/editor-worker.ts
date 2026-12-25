@@ -1,10 +1,15 @@
 // The worker thread that runs the engine, so the editor never freezes.
 import { parentPort, workerData } from "node:worker_threads";
+import { createDismisser } from "./dismisser.js";
 import { createEvidenceFinder } from "./evidence-finder.js";
 import { createFolderIndexer } from "./folder-indexer.js";
+import { createFolderLearning } from "./folder-learning.js";
 import { createFolderTurns } from "./folder-turns.js";
 import { parseRequest, parseSetup, type EngineReply } from "./messages.js";
 import { createPageChecker } from "./page-checker.js";
+import { createPairAnswerer } from "./pair-answerer.js";
+import { openDiscovery } from "./pair-discovery.js";
+import { createPairFinder } from "./pair-finder.js";
 
 const setup = parseSetup(workerData);
 if (setup === undefined || parentPort === null) {
@@ -15,6 +20,17 @@ const indexer = createFolderIndexer(setup);
 const turns = createFolderTurns(indexer);
 const checker = createPageChecker(setup, turns);
 const finder = createEvidenceFinder(setup, turns);
+// Saving a decision never waits for the folder to be learned, but two are
+// never saved at once.
+const saves = createFolderTurns({ settled: () => Promise.resolve() });
+const dismisser = createDismisser(setup, saves, turns);
+const pairFinder = createPairFinder(setup, turns);
+const answerer = createPairAnswerer(setup, saves, turns);
+const learning = createFolderLearning({
+  indexer,
+  turns,
+  discover: (folder) => openDiscovery(setup, folder),
+});
 
 function answer(reply: EngineReply): void {
   port.postMessage(reply);
@@ -28,7 +44,7 @@ port.on("message", (value: unknown) => {
   }
   const { id } = request;
   if (request.kind === "index") {
-    void indexer.index(request.folder).then((outcome) => {
+    void learning.learn(request.folder).then((outcome) => {
       answer({ kind: "index-reply", id, outcome });
     });
     return;
@@ -45,7 +61,32 @@ port.on("message", (value: unknown) => {
     });
     return;
   }
-  void finder.read(request).then((outcome) => {
-    answer({ kind: "example-reply", id, outcome });
+  if (request.kind === "example") {
+    void finder.read(request).then((outcome) => {
+      answer({ kind: "example-reply", id, outcome });
+    });
+    return;
+  }
+  if (request.kind === "dismiss") {
+    void dismisser.dismiss(request).then((outcome) => {
+      answer({ kind: "dismiss-reply", id, outcome });
+    });
+    return;
+  }
+  if (request.kind === "pairs") {
+    const { folder } = request;
+    // An empty turn first: after it, a learning asked for earlier is done and
+    // its look for word pairs has started, so that look can be waited for.
+    void turns
+      .run(folder, () => Promise.resolve())
+      .then(() => learning.discovered(folder))
+      .then(() => pairFinder.find(request))
+      .then((outcome) => {
+        answer({ kind: "pairs-reply", id, outcome });
+      });
+    return;
+  }
+  void answerer.answer(request).then((outcome) => {
+    answer({ kind: "answer-reply", id, outcome });
   });
 });

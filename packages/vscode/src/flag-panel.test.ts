@@ -84,6 +84,8 @@ function createSource() {
   return {
     evidence: createEvidenceSource(() => Promise.resolve(undefined)),
     openExample: () => Promise.resolve(),
+    dismiss: () => Promise.resolve(),
+    pairs: { show: () => undefined, answer: () => Promise.resolve() },
     flags: (page: TextDocument) => flags.get(page.uri.toString()),
     status: (page: TextDocument) => statuses.get(page.uri.toString()),
     onDidChange(listener: () => void): Disposable {

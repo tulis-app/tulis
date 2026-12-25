@@ -32,6 +32,8 @@ async function openPanel() {
     listeningAtPost,
     acquire,
     all,
+    /** The part of the page that the flags are drawn in. */
+    flagsArea: () => page.main.children[0],
     buttons: () => all("button"),
     status: () => all("p").find((p) => p.attributes.get("role") === "status"),
     send: (data: unknown) => {
@@ -110,7 +112,7 @@ describe("the list", () => {
   it("shows the page, summary, note and flags", async () => {
     const panel = await openPanel();
     panel.send(flags(2, { note: "Only the first 2 are listed." }));
-    expect(panel.page.main.children.map((child) => child.tag)).toEqual([
+    expect(panel.flagsArea()?.children.map((child) => child.tag)).toEqual([
       "h2",
       "p",
       "p",
@@ -130,7 +132,7 @@ describe("the list", () => {
   it("has no note and no list when there is nothing for them", async () => {
     const panel = await openPanel();
     panel.send(flags(0));
-    expect(panel.page.main.children.map((child) => child.tag)).toEqual([
+    expect(panel.flagsArea()?.children.map((child) => child.tag)).toEqual([
       "h2",
       "p",
     ]);
@@ -144,7 +146,7 @@ describe("the list", () => {
     expect(status?.writes).toBe(2);
     panel.send({ kind: "message", text: "Not checked." });
     expect(panel.status()).toBe(status);
-    expect(panel.page.main.children).toEqual([status]);
+    expect(panel.flagsArea()?.children).toEqual([status]);
     expect(panel.page.main.textContent).toBe("Not checked.");
     panel.send({ kind: "message", text: "Not checked." });
     expect(status?.writes).toBe(3);
@@ -164,7 +166,7 @@ describe("the list", () => {
       ],
     });
     expect(new Set(panel.page.main.all().map((e) => e.tag))).toEqual(
-      new Set(["main", "h2", "p", "ul", "li", "button", "span"]),
+      new Set(["main", "div", "h2", "p", "ul", "li", "button", "span"]),
     );
     expect(panel.all("h2")[0]?.textContent).toBe(words);
     expect(panel.status()?.textContent).toBe(words);
@@ -448,7 +450,7 @@ describe("the open flag", () => {
       part,
     ]);
     expect(part?.children.map((child) => child.className)).toEqual([
-      "fix",
+      "actions",
       "counts",
       "examples",
     ]);
@@ -498,9 +500,9 @@ describe("the open flag", () => {
     const order = () => panel.part()?.children.map((child) => child.className);
     expect(order()).toEqual(["counts", "examples"]);
     panel.send(about(1));
-    expect(order()).toEqual(["fix", "counts", "examples"]);
+    expect(order()).toEqual(["actions", "counts", "examples"]);
     panel.send(about(1, { counts: { heading: "Your docs", rows: [] } }));
-    expect(order()).toEqual(["fix", "examples"]);
+    expect(order()).toEqual(["actions", "examples"]);
     panel.send(about(1, { apply: undefined, examples: examples(0) }));
     expect(order()).toEqual(["counts", "examples"]);
   });
@@ -787,5 +789,92 @@ describe("a new list with the same flag open", () => {
     expect(panel.page.activeElement).toBe(panel.flagButtons()[0]);
     panel.send(flags(0, { list: 3 }));
     expect(panel.page.activeElement).toBeNull();
+  });
+});
+
+describe("Apply and Dismiss", () => {
+  const rowOf = (panel: Awaited<ReturnType<typeof openFlag>>) =>
+    panel.byClass("actions")[0]?.children.map((button) => button.textContent);
+  const dismissOf = (panel: Awaited<ReturnType<typeof openFlag>>) =>
+    panel.byClass("dismiss")[0];
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("are side by side in one row, Apply first", async () => {
+    const panel = await openFlag({ dismiss: "Dismiss" });
+    expect(rowOf(panel)).toEqual(["Apply", "Dismiss"]);
+    expect(dismissOf(panel)?.type).toBe("button");
+  });
+
+  it("can each be missing, and the row goes when both are", async () => {
+    const panel = await openFlag({ apply: undefined, dismiss: "Dismiss" });
+    expect(rowOf(panel)).toEqual(["Dismiss"]);
+    const dismiss = dismissOf(panel);
+    panel.send(about(1, { dismiss: "Dismiss" }));
+    expect(rowOf(panel)).toEqual(["Apply", "Dismiss"]);
+    expect(dismissOf(panel)).toBe(dismiss);
+    panel.send(about(1));
+    expect(rowOf(panel)).toEqual(["Apply"]);
+    panel.send(about(1, { apply: undefined }));
+    expect(panel.byClass("actions")).toEqual([]);
+    panel.send(about(1, { dismiss: "Dismiss" }));
+    expect(panel.part()?.children.map((child) => child.className)).toEqual([
+      "actions",
+      "counts",
+      "examples",
+    ]);
+  });
+
+  it("posts one dismissal for two clicks", async () => {
+    const panel = await openFlag({ dismiss: "Dismiss" });
+    dismissOf(panel)?.fire("click");
+    dismissOf(panel)?.fire("click");
+    expect(panel.posts()).toEqual([{ kind: "dismiss", list: 1, index: 1 }]);
+  });
+
+  it("lets Dismiss work again after 2 seconds", async () => {
+    vi.useFakeTimers();
+    const panel = await openFlag({ dismiss: "Dismiss" });
+    dismissOf(panel)?.fire("click");
+    vi.advanceTimersByTime(1_999);
+    dismissOf(panel)?.fire("click");
+    expect(panel.posts()).toHaveLength(1);
+    vi.advanceTimersByTime(1);
+    dismissOf(panel)?.fire("click");
+    expect(panel.posts()).toHaveLength(2);
+  });
+
+  it("lets Dismiss work again when the flag is shown again", async () => {
+    vi.useFakeTimers();
+    const panel = await openFlag({ dismiss: "Dismiss" });
+    dismissOf(panel)?.fire("click");
+    vi.advanceTimersByTime(1_500);
+    panel.send(about(1, { dismiss: "Dismiss" }));
+    dismissOf(panel)?.fire("click");
+    expect(panel.posts()).toHaveLength(2);
+    // The first click's wait must not end the second one's early.
+    vi.advanceTimersByTime(600);
+    dismissOf(panel)?.fire("click");
+    expect(panel.posts()).toHaveLength(2);
+  });
+
+  it("posts nothing while the part is held for a new list", async () => {
+    const panel = await openFlag({ dismiss: "Dismiss" });
+    const dismiss = dismissOf(panel);
+    panel.send(flags(3, { list: 2, current: 1 }));
+    dismiss?.fire("click");
+    expect(panel.posts()).toEqual([]);
+  });
+
+  it("keeps the keyboard on Dismiss, or gives it to the flag", async () => {
+    const panel = await openFlag({ dismiss: "Dismiss" });
+    const dismiss = dismissOf(panel);
+    dismiss?.focus();
+    panel.send(about(1, { apply: undefined, dismiss: "Dismiss" }));
+    expect(panel.page.activeElement).toBe(dismiss);
+    panel.send(about(1));
+    expect(panel.page.activeElement).toBe(panel.flagButtons()[1]);
   });
 });
