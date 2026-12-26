@@ -186,6 +186,24 @@ describe("recordDismissal keeps what a person typed", () => {
     );
   });
 
+  it.each([
+    [
+      "after the entries of a CRLF file",
+      `version: 1\ndismissals:\n${entry(CHECK, 1, "2026-11-01")}`,
+      `version: 1\ndismissals:\n${entry(CHECK, 1, "2026-11-01")}${entry("term.e-mail", 1, "2026-11-27")}`,
+    ],
+    [
+      "in a new list in a CRLF file",
+      "version: 1\n",
+      `version: 1\ndismissals:\n${entry("term.e-mail", 1, "2026-11-27")}`,
+    ],
+  ])("adds CRLF lines %s", async (_name, before, after) => {
+    const repo = makeRepo();
+    seed(repo, before.replaceAll("\n", "\r\n"));
+    await recordDismissal(repo, NAME, "term.e-mail", "2026-11-27");
+    expect(read(repo)).toBe(after.replaceAll("\n", "\r\n"));
+  });
+
   it("keeps a byte order mark", async () => {
     const repo = makeRepo();
     seed(

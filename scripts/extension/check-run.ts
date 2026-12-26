@@ -1,6 +1,6 @@
 // The parts of the VS Code check that touch the system: running the program,
 // stopping it, and reading what it left behind.
-import { spawn } from "node:child_process";
+import { execFile, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { cp, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
@@ -10,10 +10,12 @@ import {
   findLogErrors,
   hasLogEntries,
   renameCommands,
+  windowsStopCommand,
   type Row,
 } from "./check-parts.ts";
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const STOP_COMMAND_LIMIT_MS = 10_000;
 
 /** The program's file descriptors 3 and 4, seen from this side. */
 export interface DebugPipe {
@@ -35,8 +37,10 @@ export interface RunOptions {
 }
 
 /**
- * Runs the program until it closes or `signal` fires. It gets a process group
- * of its own, so what it started can be stopped with it, and nothing else.
+ * Runs the program until it closes or `signal` fires. What it started is
+ * stopped with it, and nothing else: elsewhere than on Windows it gets a
+ * process group of its own for that, and on Windows its tree of processes is
+ * stopped, at once, since there is no gentle way there.
  */
 export function runProgram(options: RunOptions): Promise<Row> {
   const { program, args, env, signal, graceMs = 5000, pipe } = options;
@@ -45,6 +49,7 @@ export function runProgram(options: RunOptions): Promise<Row> {
   if (signal.aborted) {
     return Promise.resolve({ name, ok: false, detail: stopped });
   }
+  const windows = process.platform === "win32";
   return new Promise((resolve) => {
     const child = spawn(program, args, {
       env,
@@ -52,7 +57,7 @@ export function runProgram(options: RunOptions): Promise<Row> {
         pipe === undefined
           ? "ignore"
           : ["ignore", "ignore", "ignore", "pipe", "pipe"],
-      detached: true,
+      detached: !windows,
     });
     const [, , , commands, answers] = child.stdio;
     if (
@@ -74,8 +79,25 @@ export function runProgram(options: RunOptions): Promise<Row> {
         // Nothing of it is running any more.
       }
     };
+    const stopTree = (): void => {
+      if (child.pid === undefined) return;
+      const { file, args } = windowsStopCommand(child.pid, process.env);
+      // What it prints is not passed on.
+      execFile(
+        file,
+        [...args],
+        { windowsHide: true, timeout: STOP_COMMAND_LIMIT_MS },
+        (error) => {
+          if (error !== null) child.kill();
+        },
+      );
+    };
     let force: NodeJS.Timeout | undefined;
     const stop = (): void => {
+      if (windows) {
+        stopTree();
+        return;
+      }
       stopGroup("SIGTERM");
       force = setTimeout(() => {
         stopGroup("SIGKILL");
@@ -90,8 +112,10 @@ export function runProgram(options: RunOptions): Promise<Row> {
       finish(false, `It could not start: ${error.message}`);
     });
     child.once("exit", (code, killedBy) => {
-      // Whatever it started and left behind goes too.
-      stopGroup("SIGKILL");
+      // Whatever it started and left behind goes too. Not on Windows: a tree
+      // can't be found once its first process has ended, and that process's
+      // number may already belong to another program.
+      if (!windows) stopGroup("SIGKILL");
       // Something that left the group could still hold them open.
       commands?.destroy();
       answers?.destroy();

@@ -1,9 +1,10 @@
+import type { SpawnOptions } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   checkKeptApart,
   checkLogs,
@@ -15,8 +16,56 @@ import {
 } from "./check-run.ts";
 import { COMMANDS } from "./check-parts.ts";
 
-// The check itself never starts a program on Windows.
 const isWindows = process.platform === "win32";
+
+/** Notes how programs are started, and can stand in for taskkill. */
+const system = vi.hoisted(
+  (): {
+    spawned: SpawnOptions[];
+    ran: { file: string; args: string[]; options: object }[];
+    /**
+     * Unset, the real command runs. With "late" the program has ended by
+     * itself before the command looks for it.
+     */
+    taskkill: "works" | "fails" | "late" | undefined;
+    /** Answers a "late" command. */
+    answer: (() => void) | undefined;
+  } => ({ spawned: [], ran: [], taskkill: undefined, answer: undefined }),
+);
+
+vi.mock("node:child_process", async (importOriginal) => {
+  const real = await importOriginal<typeof import("node:child_process")>();
+  return {
+    ...real,
+    spawn: (program: string, args: string[], options: SpawnOptions) => {
+      system.spawned.push(options);
+      return real.spawn(program, args, options);
+    },
+    execFile: (
+      file: string,
+      args: string[],
+      options: object,
+      done: (error: Error | null) => void,
+    ) => {
+      system.ran.push({ file, args, options });
+      if (system.taskkill === undefined) {
+        real.execFile(file, args, options, done);
+      } else if (system.taskkill === "fails") {
+        done(new Error("taskkill failed"));
+      } else if (system.taskkill === "late") {
+        process.kill(Number(args[1]), "SIGKILL");
+        system.answer = () => {
+          done(new Error("not found"));
+        };
+      } else {
+        process.kill(Number(args[1]), "SIGKILL");
+        done(null);
+      }
+    },
+  };
+});
+
+const realPlatform = Object.getOwnPropertyDescriptor(process, "platform");
 
 let temp: string;
 
@@ -25,6 +74,13 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  if (realPlatform) Object.defineProperty(process, "platform", realPlatform);
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+  system.spawned.length = 0;
+  system.ran.length = 0;
+  system.taskkill = undefined;
+  system.answer = undefined;
   rmSync(temp, { recursive: true, force: true });
 });
 
@@ -70,7 +126,7 @@ async function childPid(): Promise<number> {
   return Number(await readFile(join(temp, "pid"), "utf8"));
 }
 
-describe.skipIf(isWindows)("runProgram", () => {
+describe("runProgram", () => {
   it("passes on a clean close and fails on any other", async () => {
     expect(await runCode("")).toMatchObject({ ok: true });
     expect(await runCode("process.exit(3)")).toMatchObject({
@@ -78,17 +134,21 @@ describe.skipIf(isWindows)("runProgram", () => {
       detail: "code 3",
     });
     expect(await runCode('process.kill(process.pid, "SIGKILL")')).toMatchObject(
-      { ok: false, detail: "code SIGKILL" },
+      // Windows has no signals: a killed program just ends with 1.
+      { ok: false, detail: isWindows ? "code 1" : "code SIGKILL" },
     );
   });
 
   it("gives the program only the environment it was handed", async () => {
+    vi.stubEnv("TULIS_NOT_HANDED_OVER", "x");
     const code =
       'require("node:fs").writeFileSync(process.argv[1] + "/env", JSON.stringify(process.env))';
     await runCode(code, { env: { VSCODE_PORTABLE: "/t" } });
     const env: unknown = JSON.parse(await readFile(join(temp, "env"), "utf8"));
     expect(env).toMatchObject({ VSCODE_PORTABLE: "/t" });
-    expect(env).not.toHaveProperty("PATH");
+    expect(env).not.toHaveProperty("TULIS_NOT_HANDED_OVER");
+    // Windows gives every program a few of its own settings, PATH among them.
+    if (!isWindows) expect(env).not.toHaveProperty("PATH");
   });
 
   it("fails when the program can't start", async () => {
@@ -111,29 +171,130 @@ describe.skipIf(isWindows)("runProgram", () => {
     expect(existsSync(join(temp, "ran"))).toBe(false);
   });
 
-  it("stops a program that ignores the first request, and its children", async () => {
+  // Windows has no request to ignore: see the next test for its stop.
+  it.skipIf(isWindows)(
+    "stops a program that ignores the first request, and its children",
+    async () => {
+      const stopper = new AbortController();
+      const running = runCode(
+        `process.on("SIGTERM", () => {}); setTimeout(() => {}, 60000); ${START_CHILD}`,
+        { signal: stopper.signal },
+      );
+      const pid = await childPid();
+      expect(isRunning(pid)).toBe(true);
+      stopper.abort();
+      expect(await running).toMatchObject({ ok: false });
+      await waitFor(() => !isRunning(pid));
+      expect(isRunning(pid)).toBe(false);
+    },
+  );
+
+  it.runIf(isWindows)("stops the program and all it started", async () => {
     const stopper = new AbortController();
-    const running = runCode(
-      `process.on("SIGTERM", () => {}); setTimeout(() => {}, 60000); ${START_CHILD}`,
-      { signal: stopper.signal },
+    // Detached, so that only stopping the whole tree ends it.
+    const apart = START_CHILD.replace(
+      '{ stdio: "ignore" }',
+      '{ stdio: "ignore", detached: true }',
     );
+    const running = runCode(`setTimeout(() => {}, 60000); ${apart}`, {
+      signal: stopper.signal,
+    });
     const pid = await childPid();
-    expect(isRunning(pid)).toBe(true);
-    stopper.abort();
-    expect(await running).toMatchObject({ ok: false });
-    await waitFor(() => !isRunning(pid));
-    expect(isRunning(pid)).toBe(false);
+    try {
+      expect(isRunning(pid)).toBe(true);
+      stopper.abort();
+      expect(await running).toMatchObject({ ok: false });
+      await waitFor(() => !isRunning(pid));
+      expect(isRunning(pid)).toBe(false);
+    } finally {
+      stopper.abort();
+      if (isRunning(pid)) process.kill(pid);
+    }
   });
 
-  it("stops what a program leaves behind when it closes", async () => {
-    expect(await runCode(START_CHILD)).toMatchObject({ ok: true });
-    const pid = await childPid();
-    await waitFor(() => !isRunning(pid));
-    expect(isRunning(pid)).toBe(false);
+  // By its process group, which Windows does not have. There nothing is
+  // called once the program has ended: see the tests of the stop on Windows.
+  it.skipIf(isWindows)(
+    "stops what a program leaves behind when it closes",
+    async () => {
+      expect(await runCode(START_CHILD)).toMatchObject({ ok: true });
+      const pid = await childPid();
+      await waitFor(() => !isRunning(pid));
+      expect(isRunning(pid)).toBe(false);
+    },
+  );
+});
+
+describe("how runProgram stops a program on Windows", () => {
+  function onWindows(taskkill: "works" | "fails" | "late"): void {
+    Object.defineProperty(process, "platform", {
+      ...realPlatform,
+      value: "win32",
+    });
+    system.taskkill = taskkill;
+  }
+
+  /** Stops a program that would run for a minute. */
+  async function stopOne() {
+    const stopper = new AbortController();
+    const running = runCode(
+      'require("node:fs").writeFileSync(process.argv[1] + "/up", ""); setTimeout(() => {}, 60000)',
+      { signal: stopper.signal },
+    );
+    await waitFor(() => existsSync(join(temp, "up")));
+    stopper.abort();
+    return running;
+  }
+
+  it("stops its whole tree with taskkill, in no group of its own", async () => {
+    onWindows("works");
+    vi.stubEnv("SystemRoot", "C:\\Windows");
+    const kill = vi.spyOn(process, "kill");
+    const row = await stopOne();
+    expect(row).toMatchObject({
+      ok: false,
+      detail: "Stopped: time ran out, or by you.",
+    });
+    expect(system.spawned).toMatchObject([{ detached: false }]);
+    const pid = system.ran[0]?.args[1];
+    expect(system.ran).toEqual([
+      {
+        file: "C:\\Windows\\System32\\taskkill.exe",
+        args: ["/PID", pid, "/T", "/F"],
+        options: { windowsHide: true, timeout: 10_000 },
+      },
+    ]);
+    // Only the stand-in's own call, and no signal to a group.
+    expect(kill.mock.calls).toEqual([[Number(pid), "SIGKILL"]]);
+  });
+
+  it("ends the program itself when taskkill fails", async () => {
+    onWindows("fails");
+    expect(await stopOne()).toMatchObject({ ok: false });
+    expect(system.ran).toHaveLength(1);
+  });
+
+  it("leaves the number alone when the program ended before taskkill", async () => {
+    onWindows("late");
+    const kill = vi.spyOn(process, "kill");
+    expect(await stopOne()).toMatchObject({ ok: false });
+    // The stand-in's own call. The number may be another program's by now.
+    expect(kill).toHaveBeenCalledTimes(1);
+    system.answer?.();
+    expect(system.ran).toHaveLength(1);
+    expect(kill).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls nothing for a program that has closed by itself", async () => {
+    onWindows("works");
+    const kill = vi.spyOn(process, "kill");
+    expect(await runCode("")).toMatchObject({ ok: true });
+    expect(system.ran).toEqual([]);
+    expect(kill).not.toHaveBeenCalled();
   });
 });
 
-describe.skipIf(isWindows)("runProgram with a pipe", () => {
+describe("runProgram with a pipe", () => {
   function runPiped(code: string, pipe: (pipe: DebugPipe) => void) {
     return runProgram({
       program: process.execPath,
@@ -158,11 +319,22 @@ describe.skipIf(isWindows)("runProgram with a pipe", () => {
   });
 
   it("gives it neither of them when no pipe is asked for", async () => {
+    // Without a pipe Windows has nothing at these numbers, and fstat throws.
+    // With one it succeeds, but calls it no known kind. Elsewhere a passed
+    // pipe is a socket, and Node has pipes of its own on macOS.
+    const isPassed = isWindows ? "true" : "found.isSocket()";
     const code = `const fs = require("node:fs");
       for (const fd of [3, 4]) {
-        try { if (fs.fstatSync(fd).isSocket()) process.exit(1); } catch {}
+        try {
+          const found = fs.fstatSync(fd);
+          if (${isPassed}) process.exit(1);
+        } catch {}
       }`;
     expect(await runCode(code)).toMatchObject({ ok: true });
+    // The same look does find the pipes when they are asked for.
+    expect(await runPiped(code, () => undefined)).toMatchObject({
+      detail: "code 1",
+    });
   });
 
   it("closes both when something that left the group still holds them", async () => {

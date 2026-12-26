@@ -7,6 +7,7 @@ import {
   findOldestGitProblems,
   findSmokeProblems,
   findUnpinnedActions,
+  findWindowsSmokeProblems,
   findWritePermissions,
   hasTopLevelReadPermissions,
   type WorkflowFinding,
@@ -81,14 +82,20 @@ describe("CI guard", () => {
     expect(findOldestGitProblems(readWorkflow("ci.yml"))).toEqual([]);
   });
 
-  it("checks the extension in the pinned VS Code versions", () => {
-    const manifest: unknown = JSON.parse(
-      readFileSync(join(repoRoot, "packages/vscode/package.json"), "utf8"),
-    );
-    expect(
-      findSmokeProblems(readWorkflow("ci.yml"), enginesOf(manifest)),
-    ).toEqual([]);
-  });
+  it.each([
+    ["Linux", findSmokeProblems],
+    ["Windows", findWindowsSmokeProblems],
+  ])(
+    "checks the extension on %s in the pinned VS Code versions",
+    (_system, findProblems) => {
+      const manifest: unknown = JSON.parse(
+        readFileSync(join(repoRoot, "packages/vscode/package.json"), "utf8"),
+      );
+      expect(findProblems(readWorkflow("ci.yml"), enginesOf(manifest))).toEqual(
+        [],
+      );
+    },
+  );
 
   it("sets read-only permissions at the top level", () => {
     const missing = files

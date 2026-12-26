@@ -299,6 +299,27 @@ function crafted(...entries: string[]): Buffer {
   return Buffer.from(entries.join(""));
 }
 
+describe("listHistoryCommits with output that was let go", () => {
+  it("rejects, although what arrived reads well", async () => {
+    // What start() reports then: no exit code.
+    const fake = fakeLog(
+      await findGit(),
+      [crafted(header(ID_A, 1000), addedRecord("a.md", true))],
+      { exitCode: null },
+    );
+    await expect(
+      listHistoryCommits(fake.runner, {
+        prodCommit: ID_A,
+        isDoc: isMarkdown,
+        maxCommits: 7,
+      }),
+    ).rejects.toMatchObject({
+      name: "GitCommandError",
+      message: "Reading the history failed.",
+    });
+  });
+});
+
 describe("listHistoryCommits with crafted output", () => {
   let git: GitExecutable;
 

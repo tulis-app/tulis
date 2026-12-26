@@ -99,6 +99,33 @@ describe("choosing a term", () => {
     expect(fileOf(repo)).toBe(OWN);
   });
 
+  it("writes CRLF lines in a CRLF file", async () => {
+    const { id, words } = await builtIn();
+    const word = words[1] ?? "";
+    const crlf = (text: string): string => text.replaceAll("\n", "\r\n");
+    const repo = await repoWith(crlf(OWN));
+    // A key added to an entry, then changed, then a whole entry added.
+    await setPreferredTerm(repo.dir, "team-widget", "gizmo");
+    expect(fileOf(repo)).toBe(crlf(`${OWN}    preferred: gizmo\n`));
+    await setPreferredTerm(repo.dir, "team-widget", "widget");
+    expect(fileOf(repo)).toBe(crlf(`${OWN}    preferred: widget\n`));
+    await setPreferredTerm(repo.dir, id, word);
+    expect(fileOf(repo)).toBe(
+      crlf(
+        `${OWN}    preferred: widget\n  - id: ${id}\n    preferred: ${word}\n`,
+      ),
+    );
+  });
+
+  it("keeps a CRLF file without a final line break as it is", async () => {
+    const before = OWN.trimEnd().replaceAll("\n", "\r\n");
+    const repo = await repoWith(before);
+    await setPreferredTerm(repo.dir, "team-widget", "gizmo");
+    expect(fileOf(repo)).toBe(`${before}\r\n    preferred: gizmo`);
+    await setPreferredTerm(repo.dir, "team-widget", undefined);
+    expect(fileOf(repo)).toBe(before);
+  });
+
   it("adds and removes a short entry for a built-in group", async () => {
     const { id, words } = await builtIn();
     const word = words[1] ?? "";

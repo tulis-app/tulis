@@ -216,3 +216,76 @@ jobs:
         run: test "$(jq -r .version "$RUNNER_TEMP/vscode/resources/app/product.json")" = "$VERSION"
       - name: Check the extension in VS Code
         run: TULIS_VSCODE="$RUNNER_TEMP/vscode/code" xvfb-run --auto-servernum --server-args='-screen 0 1280x960x24' pnpm check:extension
+
+  smoke-windows:
+    # The same check on Windows. The names stay the same when the versions
+    # change, because branch rules use them.
+    name: Smoke tests on Windows (${{ matrix.label }} VS Code)
+    runs-on: windows-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: oldest
+            version: "1.107.0"
+            sha256: 9ff926a0cabc98e356f66d64c0e068cf1252caa841215e4d951c2301f7e74fa1
+          - label: newer
+            version: "1.151.1"
+            sha256: 4e6ab3d7468ea9c0aeb743c81a38af44031605be9e410f62d6f830ed5e46d75a
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up pnpm (version from package.json)
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Set up Node (version from .node-version)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Type check (also builds what the window check needs)
+        run: pnpm typecheck
+      # Only the download is kept, never the unpacked program, so the file is
+      # checked again on every run.
+      - name: Cache the VS Code download
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/vscode.zip
+          key: vscode-${{ matrix.sha256 }}
+      - name: Download VS Code (does nothing when cached)
+        env:
+          VERSION: ${{ matrix.version }}
+        run: |
+          mkdir -p .cache
+          test -f .cache/vscode.zip || curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 5 --retry-all-errors --max-time 300 --output .cache/vscode.zip "https://update.code.visualstudio.com/$VERSION/win32-x64-archive/stable"
+      - name: Check the VS Code download
+        env:
+          SHA256: ${{ matrix.sha256 }}
+        run: echo "$SHA256  .cache/vscode.zip" | sha256sum --check --strict
+      # Outside the checkout: its path holds "tulis", and VS Code's own errors
+      # would be blamed on Tulis. Windows' own tar reads zip files.
+      - name: Unpack VS Code
+        run: |
+          mkdir "$RUNNER_TEMP/vscode"
+          /c/Windows/System32/tar.exe -xf .cache/vscode.zip -C "$(cygpath -w "$RUNNER_TEMP/vscode")"
+      # Newer versions keep resources in a folder named after the build. The
+      # [n] makes the first path a pattern too, so it is dropped when missing.
+      - name: Check that VS Code is the pinned version
+        env:
+          VERSION: ${{ matrix.version }}
+        run: |
+          shopt -s nullglob
+          root="$(cygpath -u "$RUNNER_TEMP/vscode")"
+          hex="[0-9a-fA-F]"
+          files=("$root"/resources/app/product.jso[n] "$root"/$hex$hex$hex$hex$hex$hex$hex$hex$hex$hex/resources/app/product.json)
+          test "${#files[@]}" -eq 1
+          test "$(jq -j .version "${files[0]}")" = "$VERSION"
+      - name: Check the extension in VS Code
+        run: TULIS_VSCODE="$(cygpath -w "$RUNNER_TEMP/vscode/Code.exe")" pnpm check:extension

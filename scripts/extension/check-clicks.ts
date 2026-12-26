@@ -6,6 +6,7 @@ import {
   CLICK_CHECKS,
   CLICK_TEXT,
   CLICK_WORD,
+  inLineEndings,
   judgeApplied,
   judgeHighlight,
   judgeListed,
@@ -352,6 +353,17 @@ function asSpot(value: unknown, session: string): Spot {
   return value === "covered" ? "covered" : "missing";
 }
 
+type Point = Exclude<Spot, string>;
+
+function isSameSpot(seen: Spot, spot: Point): boolean {
+  return (
+    typeof seen !== "string" &&
+    seen.x === spot.x &&
+    seen.y === spot.y &&
+    seen.session === spot.session
+  );
+}
+
 /** The parts of one VS Code window that are looked at and clicked. */
 function windowOver({ send }: Connection) {
   const sessions = new Map<string, string>();
@@ -421,6 +433,15 @@ function windowOver({ send }: Connection) {
     return undefined;
   }
 
+  async function mouse(type: string, button: string, spot: Point) {
+    const { x, y, session } = spot;
+    await send(
+      "Input.dispatchMouseEvent",
+      { type, x, y, button, clickCount: 1 },
+      session,
+    );
+  }
+
   return {
     send,
     main,
@@ -441,16 +462,14 @@ function windowOver({ send }: Connection) {
       const found = await inPanel(FLAGS);
       return found === undefined ? undefined : itemsOf(found.value).map(String);
     },
-    async click(spot: Exclude<Spot, string>): Promise<void> {
-      const { x, y, session } = spot;
-      for (const type of ["mouseMoved", "mousePressed", "mouseReleased"]) {
-        const button = type === "mouseMoved" ? "none" : "left";
-        await send(
-          "Input.dispatchMouseEvent",
-          { type, x, y, button, clickCount: 1 },
-          session,
-        );
-      }
+    /** Puts the pointer there, with no button down. */
+    async move(spot: Point): Promise<void> {
+      await mouse("mouseMoved", "none", spot);
+    },
+    /** One click where the pointer was put. */
+    async press(spot: Point): Promise<void> {
+      await mouse("mousePressed", "left", spot);
+      await mouse("mouseReleased", "left", spot);
     },
   };
 }
@@ -474,7 +493,7 @@ export function undoKey(platform: NodeJS.Platform): object[] {
 
 export interface ClickLimits {
   readonly answerMs: number;
-  /** For the window to be found and to say it is ready. */
+  /** For the window to be found, and again for it to say it is ready, which can wait GIT_WAIT_MS for git. */
   readonly readyMs: number;
   /** For Validate, which learns from the repo first. */
   readonly validateMs: number;
@@ -484,7 +503,7 @@ export interface ClickLimits {
 
 const LIMITS: ClickLimits = {
   answerMs: 10_000,
-  readyMs: 30_000,
+  readyMs: 45_000,
   validateMs: 45_000,
   stepMs: 15_000,
 };
@@ -520,6 +539,8 @@ export async function driveClicks(options: ClickOptions): Promise<ClickResult> {
     connect(pipe, { answerMs: limits.answerMs, signal }),
   );
   let vscode: string | undefined;
+  // What the page had at first: a step that changes it must not pass.
+  let pageEol = "\n";
 
   async function state(): Promise<ClickState> {
     const text = await readSmallFile(stateFile);
@@ -531,8 +552,17 @@ export async function driveClicks(options: ClickOptions): Promise<ClickResult> {
     return found;
   }
 
+  /** On Windows a look can fail while the window puts a new file in place. */
+  function soundState(limitMs = limits.stepMs): Promise<ClickState> {
+    return lookUntil(state, () => true, limitMs, waits);
+  }
+
   const drawn = async (): Promise<Drawn> =>
     parseDrawn(await window.runMain(DRAWN));
+
+  /** The window may not be ready to be looked at. */
+  const soundDrawn = (): Promise<Drawn> =>
+    lookUntil(drawn, () => true, limits.stepMs, waits);
 
   /** Looks until the judge is satisfied, and gives its last word. */
   async function judgedWhen(
@@ -542,8 +572,25 @@ export async function driveClicks(options: ClickOptions): Promise<ClickResult> {
     return lookUntil(look, ({ ok }) => ok, limitMs, waits);
   }
 
+  /**
+   * Clicks once, on a point that is still the same after the pointer got
+   * there: the layout can change at any moment, and a click must not land on a
+   * neighbour. A click is never repeated, which could hide a fault.
+   */
   async function clickOn(what: string, look: () => Promise<Spot>) {
-    await window.click(await stillSpot(what, look, limits.stepMs, waits));
+    const deadline = Date.now() + limits.stepMs;
+    for (;;) {
+      const left = Math.max(0, deadline - Date.now());
+      const spot = await stillSpot(what, look, left, waits);
+      await window.move(spot);
+      // A look that fails is not the same point either.
+      const seen = await look().catch((): Spot => "missing");
+      if (isSameSpot(seen, spot)) {
+        await window.press(spot);
+        return;
+      }
+      if (Date.now() >= deadline) throw new Error(`${what} kept moving.`);
+    }
   }
 
   let ready: Promise<unknown> | undefined;
@@ -561,21 +608,16 @@ export async function driveClicks(options: ClickOptions): Promise<ClickResult> {
         { enabled: true },
         session,
       );
-      await lookUntil(state, () => true, limits.readyMs, waits);
+      pageEol = (await soundState(limits.readyMs)).eol;
     })();
     await ready;
   }
 
   async function validates(): Promise<Judgement> {
     const button = labelledSpot(".editor-actions a.action-label", "Validate");
-    const spot = await stillSpot(
-      "The Validate button",
-      () => window.mainSpot(button),
-      limits.stepMs,
-      waits,
-    );
-    const before = (await drawn()).marks;
-    await window.click(spot);
+    // Looked at first, so that nothing slow comes before the press.
+    const before = (await soundDrawn()).marks;
+    await clickOn("The Validate button", () => window.mainSpot(button));
     return judgedWhen(
       async () => judgeHighlight({ before, after: await drawn() }),
       limits.validateMs,
@@ -589,7 +631,7 @@ export async function driveClicks(options: ClickOptions): Promise<ClickResult> {
   }
 
   async function goes(): Promise<Judgement> {
-    const from = (await state()).line;
+    const from = (await soundState()).line;
     await clickOn("The flag in the panel", () =>
       window.panelSpot(panelSpot("button.flag")),
     );
@@ -605,17 +647,24 @@ export async function driveClicks(options: ClickOptions): Promise<ClickResult> {
     );
     return judgedWhen(async () => {
       const { text } = await state();
-      return judgeApplied({ text, marks: (await drawn()).marks });
+      const { marks } = await drawn();
+      return judgeApplied({ text, eol: pageEol, marks });
     });
   }
 
   async function undoes(): Promise<Judgement> {
-    const applied = (await state()).text !== CLICK_TEXT;
+    const applied =
+      (await soundState()).text !== inLineEndings(CLICK_TEXT, pageEol);
     const look = async (): Promise<Judgement> => {
       const { text } = await state();
-      return judgeUndone({ applied, text, drawn: await drawn() });
+      return judgeUndone({
+        applied,
+        text,
+        eol: pageEol,
+        drawn: await drawn(),
+      });
     };
-    if (!applied) return look();
+    if (!applied) return lookUntil(look, () => true, limits.stepMs, waits);
     // The keyboard is still in the panel: click back into the page.
     await clickOn("The page's heading", () =>
       window.mainSpot(lineSpot("Before you begin")),

@@ -448,6 +448,47 @@ describe("the packed worker", () => {
     }
   });
 
+  // Windows refuses to delete a folder that a running program works in, so a
+  // git left behind would keep the repo there.
+  it.runIf(process.platform === "win32")(
+    "lets its folder be deleted when stopped during an index",
+    async () => {
+      // Enough pages that reading them takes a while.
+      const fresh = await repoWithPages(400);
+      const worker = startEditorWorker({ gitPath: undefined });
+      try {
+        const messages: unknown[] = [];
+        worker.on("message", (message: unknown) => {
+          messages.push(message);
+        });
+        worker.postMessage({ kind: "index", id: 1, folder: fresh.dir });
+        await until(() => messages.length > 0);
+
+        await worker.terminate();
+
+        expect(messages[0]).toMatchObject({ kind: "index-progress", done: 0 });
+        expect(JSON.stringify(messages)).not.toContain("index-reply");
+        const deadline = Date.now() + 5000;
+        while (existsSync(fresh.dir) && Date.now() < deadline) {
+          try {
+            await rm(fresh.dir, { recursive: true, force: true });
+          } catch {
+            await sleep(100);
+          }
+        }
+        expect(existsSync(fresh.dir)).toBe(false);
+      } finally {
+        await worker.terminate();
+        try {
+          fresh.cleanup();
+        } catch {
+          // A folder that is still held has already failed the test.
+        }
+      }
+    },
+    90_000,
+  );
+
   // The stand-in for git is a POSIX shell script.
   it.skipIf(process.platform === "win32")(
     "leaves no git process behind when stopped during an index",

@@ -73,6 +73,16 @@ describe("loadDecisions", () => {
     ]);
   });
 
+  it("reads a file with CRLF line endings the same as with LF", async () => {
+    const lf = makeRepo();
+    writeDecision(lf, "amy.yaml", file("a.amy", 4));
+    const crlf = makeRepo();
+    writeDecision(crlf, "amy.yaml", file("a.amy", 4).replaceAll("\n", "\r\n"));
+    const loaded = await loadDecisions(crlf);
+    expect(loaded.writers[0]?.dismissals).toHaveLength(1);
+    expect(loaded).toStrictEqual(await loadDecisions(lf));
+  });
+
   it("ignores files that do not end in .yaml", async () => {
     const repo = makeRepo();
     writeDecision(repo, "amy.yaml", file("a.amy"));

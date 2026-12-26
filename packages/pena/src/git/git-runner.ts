@@ -4,6 +4,13 @@ import path, { isAbsolute } from "node:path";
 import type { Readable, Writable } from "node:stream";
 import type { GitExecutable } from "./find-git.js";
 import { buildGitEnv } from "./git-env.js";
+import {
+  runToWholeOutput,
+  STOP_COMMAND_TIMEOUT_MS,
+  watchOutputEnd,
+  type OutputEnd,
+  type OutputWatch,
+} from "./output-end.js";
 import { toSafeText } from "./safe-text.js";
 
 export const GIT_COMMANDS = [
@@ -163,7 +170,7 @@ export function isNotFoundExit(error: unknown): boolean {
 }
 
 export interface GitExit {
-  /** git's exit code, or null when it was stopped by a signal or never started. */
+  /** git's exit code, or null when it was stopped by a signal, never started, or its output did not end and may be cut short. */
   readonly exitCode: number | null;
   /** The signal that stopped git, or null. */
   readonly signal: NodeJS.Signals | null;
@@ -178,9 +185,9 @@ export interface GitProcess {
   readonly stdin: Writable;
   /** git's stdout as raw bytes (Buffer chunks, no encoding set). */
   readonly stdout: Readable;
-  /** Resolves once git has exited (or failed to start). Never rejects. */
+  /** Resolves once git has exited and its output has ended or been let go (or git failed to start). Never rejects. */
   readonly exited: Promise<GitExit>;
-  /** Stops git and everything it started (taskkill /T /F on Windows, SIGKILL elsewhere). Safe to call more than once, and after git has exited (then it does nothing). */
+  /** Stops git and everything it started (taskkill /T /F on Windows, SIGKILL elsewhere). Safe to call more than once. After git has exited it only shortens the wait for output that does not end. */
   stop(): void;
 }
 
@@ -215,6 +222,10 @@ function checkLimit(name: string, value: number): void {
   }
 }
 
+function timeoutMessage(command: GitCommand, timeoutMs: number): string {
+  return `git ${command} took longer than ${String(timeoutMs)} ms and was stopped.`;
+}
+
 function toGitError(
   command: GitCommand,
   error: ExecFileException,
@@ -231,7 +242,7 @@ function toGitError(
     return new GitCommandError(
       command,
       "timeout",
-      `git ${command} took longer than ${String(timeoutMs)} ms and was stopped.`,
+      timeoutMessage(command, timeoutMs),
       { stderr, cause: error },
     );
   }
@@ -293,8 +304,6 @@ export function buildStopCommand(
   };
 }
 
-const STOP_COMMAND_TIMEOUT_MS = 10_000;
-
 /** Stops git and, on Windows, everything it started. Falls back to a plain kill. */
 function stopGit(child: ChildProcess): void {
   const stop =
@@ -338,44 +347,47 @@ export function createGitRunner(
       checkLimit("maxOutputBytes", maxOutputBytes);
       const gitArgs = buildGitArgs(command, args, options?.paths);
 
-      return await new Promise<string>((resolve, reject) => {
-        // The runner keeps its own timer instead of execFile's "timeout": on
-        // Windows git.exe is a launcher, and Node would stop only the launcher.
-        let timedOut = false;
-        const child = execFile(
-          git.path,
-          gitArgs,
-          {
-            cwd: repoDir,
-            env: buildGitEnv(env),
-            killSignal: "SIGKILL",
-            maxBuffer: maxOutputBytes,
-            encoding: "utf8",
-            windowsHide: true,
-          },
-          (error, stdout, stderr) => {
-            clearTimeout(timer);
-            if (error === null) {
-              resolve(stdout);
-              return;
-            }
-            reject(
-              toGitError(
-                command,
-                error,
-                stderr,
-                timeoutMs,
-                maxOutputBytes,
-                timedOut,
-              ),
-            );
-          },
-        );
-        const timer = setTimeout(() => {
-          timedOut = true;
-          stopGit(child);
-        }, timeoutMs);
+      // Every command here only reads, so running one again is safe.
+      const result = await runToWholeOutput({
+        timeoutMs,
+        // Its own timer, not execFile's "timeout": on Windows git.exe is a
+        // launcher, and Node would stop only the launcher.
+        stop: stopGit,
+        start: (done) =>
+          execFile(
+            git.path,
+            gitArgs,
+            {
+              cwd: repoDir,
+              env: buildGitEnv(env),
+              killSignal: "SIGKILL",
+              maxBuffer: maxOutputBytes,
+              encoding: "utf8",
+              windowsHide: true,
+            },
+            done,
+          ),
       });
+      if (result.kind === "unfinished") {
+        throw new GitCommandError(
+          command,
+          "timeout",
+          result.timedOut
+            ? timeoutMessage(command, timeoutMs)
+            : `git ${command} did not finish sending its output.`,
+        );
+      }
+      if (result.error === null) {
+        return result.stdout;
+      }
+      throw toGitError(
+        command,
+        result.error,
+        result.stderr,
+        timeoutMs,
+        maxOutputBytes,
+        result.timedOut,
+      );
     },
     start(command, args, options) {
       const gitArgs = buildGitArgs(command, args, options?.paths);
@@ -402,6 +414,7 @@ export function createGitRunner(
       });
 
       let finished = false;
+      let watch: OutputWatch | undefined;
       const exited = new Promise<GitExit>((resolve) => {
         child.on("error", (error) => {
           if (finished) {
@@ -420,21 +433,23 @@ export function createGitRunner(
             ),
           });
         });
-        // "close" comes after stdio has ended, so stderr is complete.
-        child.on("close", (exitCode, signal) => {
+        const ended = (end: OutputEnd): void => {
           if (finished) {
             return;
           }
           finished = true;
           resolve({
-            exitCode,
-            signal,
+            // Readers treat no exit code as a failed git, which is what
+            // output that may be cut short must be.
+            exitCode: end === "ended" ? child.exitCode : null,
+            signal: child.signalCode,
             stderr: toSafeText(Buffer.concat(stderrChunks).toString("utf8"), {
               maxLength: 2000,
               keepNewlines: true,
             }),
           });
-        });
+        };
+        watch = watchOutputEnd(child, ended);
       });
 
       return {
@@ -448,6 +463,8 @@ export function createGitRunner(
           if (!finished && !ended) {
             stopGit(child);
           }
+          // The caller is done with the output, and may wait for `exited`.
+          watch?.hurry();
         },
       };
     },

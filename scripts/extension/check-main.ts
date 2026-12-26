@@ -1,7 +1,7 @@
 // Opens a real VS Code window with an empty throwaway profile on a small
 // sample docs repo, once untrusted and once trusted, and checks that the built
 // extension loads and works. A third window is used with real clicks.
-import { existsSync, realpathSync } from "node:fs";
+import { existsSync, readdirSync, realpathSync } from "node:fs";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
@@ -16,12 +16,12 @@ import {
   CLICK_HEADING,
   clickRows,
   exitCodeFor,
+  findProductFile,
   findVsCode,
   launchArgs,
   launchEnv,
   oneLine,
   parseReport,
-  productFile,
   PROFILE_SETTINGS,
   renderTable,
   WINDOW_HEADINGS,
@@ -383,6 +383,27 @@ async function check(program: string, keep: boolean): Promise<number> {
   }
 }
 
+function foldersIn(folder: string): string[] {
+  return readdirSync(folder, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+}
+
+/** The text of the program's product file, when there is one to be read. */
+async function readProduct(program: string): Promise<string | undefined> {
+  try {
+    const file = findProductFile({
+      program: realpathSync(program),
+      platform: process.platform,
+      foldersIn,
+      exists: existsSync,
+    });
+    return file === undefined ? undefined : await readSmallFile(file);
+  } catch {
+    return undefined;
+  }
+}
+
 const program = findVsCode({
   platform: process.platform,
   env: process.env,
@@ -394,10 +415,7 @@ if (program === undefined) {
   );
   process.exitCode = 2;
 } else if (
-  !canKeepApart(
-    process.platform,
-    await readSmallFile(productFile(realpathSync(program), process.platform)),
-  )
+  !canKeepApart(process.platform, await readProduct(program), process.env)
 ) {
   console.error(
     "This check can't be sure to leave your own VS Code settings alone here, so it did not start.",

@@ -71,6 +71,14 @@ describe("loadVariants", () => {
     expect(result.variants).toBe(EMPTY_TEAM_VARIANTS);
   });
 
+  it("reads a file with CRLF line endings the same as with LF", async () => {
+    const lf = makeRepo();
+    writeVariants(lf, VALID);
+    const crlf = makeRepo();
+    writeVariants(crlf, VALID.replaceAll("\n", "\r\n"));
+    expect(await loadVariants(crlf)).toStrictEqual(await loadVariants(lf));
+  });
+
   it("loads a valid file", async () => {
     const repo = makeRepo();
     writeVariants(repo, VALID);

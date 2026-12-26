@@ -19,6 +19,7 @@ import {
   DRIFT_TEXT,
   FIX_FLAGS,
   FIX_TEXT,
+  inLineEndings,
   judgeActions,
   judgeCache,
   judgeFolders,
@@ -358,6 +359,10 @@ function setSetting(name: string, value: boolean | undefined) {
   return vscode.workspace
     .getConfiguration("tulis")
     .update(name, value, vscode.ConfigurationTarget.Global);
+}
+
+function lineEndingOf(document: vscode.TextDocument): string {
+  return document.eol === vscode.EndOfLine.CRLF ? "\r\n" : "\n";
 }
 
 function problemsOf(document: vscode.TextDocument): vscode.Diagnostic[] {
@@ -799,6 +804,8 @@ async function fixesAndUndoes(): Promise<Judgement> {
   if (action?.edit === undefined || action.command === undefined) {
     return { ok: false, detail: "The fix was not offered." };
   }
+  // Read before the fix, so that a fix that changes it does not pass.
+  const eol = lineEndingOf(document);
   await vscode.workspace.applyEdit(action.edit);
   const args: unknown[] = action.command.arguments ?? [];
   const result: unknown = await vscode.commands.executeCommand(
@@ -819,6 +826,7 @@ async function fixesAndUndoes(): Promise<Judgement> {
   return judgeFix({
     fixed,
     undone,
+    eol,
     flaggedAfterFix,
     flaggedAfterUndo,
     rechecked,
@@ -894,6 +902,8 @@ async function checkReview(): Promise<void> {
   const file = join(CHECK_SETTINGS.folder, REVIEW_PAGE);
   let document: vscode.TextDocument | undefined;
   let before: FixCounts | undefined;
+  // The page's line ending before any fix.
+  let eol = "\n";
   await check("Review all fixes puts in the ticked ones", 20_000, async () => {
     writeFileSync(file, "");
     await closePanel();
@@ -902,6 +912,7 @@ async function checkReview(): Promise<void> {
     await editor.edit((edit) => {
       edit.insert(new vscode.Position(0, 0), REVIEW_TEXT);
     });
+    eol = lineEndingOf(document);
     await validate(document);
     before = statsNow();
     const opened = await openReview();
@@ -919,8 +930,9 @@ async function checkReview(): Promise<void> {
       await vscode.commands.executeCommand("refactorPreview.apply");
     }
     const page = document;
-    await until(() => page.getText() !== REVIEW_TEXT, 5000);
-    return judgeReview(opened, page.getText());
+    const typed = inLineEndings(REVIEW_TEXT, eol);
+    await until(() => page.getText() !== typed, 5000);
+    return judgeReview(opened, page.getText(), eol);
   });
   await check("One undo takes the reviewed set back", 20_000, async () => {
     const page = document;
@@ -929,7 +941,7 @@ async function checkReview(): Promise<void> {
     const saved = before?.saved ?? 0;
     await until(() => statsNow().saved > saved && isActive(page), 5000);
     await vscode.commands.executeCommand("undo");
-    const restored = page.getText() === REVIEW_TEXT;
+    const restored = page.getText() === inLineEndings(REVIEW_TEXT, eol);
     // The check after an undo waits for a pause, so it takes a moment.
     let flagged = await flaggedPlaces(page);
     for (

@@ -567,6 +567,20 @@ describe("readLastChangedDates with a stand-in git", () => {
     expect([...result.dates]).toEqual([["a.md", 1000]]);
   });
 
+  it("says unavailable when the output was let go", async () => {
+    const fake = makeFake(git);
+    const pending = readLastChangedDates(
+      fake.runner,
+      COMMIT,
+      wanted("a.md", "b.md"),
+      { timeLimitMs: 20_000 },
+    );
+    fake.stdout.write(tokens("1000", meta("M"), "a.md"));
+    // What start() reports then: no exit code.
+    fake.exit({ exitCode: null });
+    expect((await pending).status).toBe("unavailable");
+  });
+
   it("stops git as soon as every path is dated, without waiting for the rest", async () => {
     const fake = makeFake(git);
     const pending = readLastChangedDates(

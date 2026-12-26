@@ -109,6 +109,42 @@ async function gitFailureOf(
   return error;
 }
 
+describe("blob reader with output that was let go", () => {
+  // What start() reports then: no exit code, although git may have said 0.
+  const letGo = { exitCode: null };
+  let git: GitExecutable;
+
+  beforeAll(async () => {
+    git = await findGit();
+  });
+
+  it("fails the reads still pending", async () => {
+    const fake = makeFake(git);
+    const reader = openBlobReader(fake.runner);
+    const first = reader.read(ID1);
+    const second = reader.read(ID2);
+    // Cut in the middle of the first answer.
+    fake.stdout.write(blobAnswer(ID1, "hello").subarray(0, 45));
+    fake.exit(letGo);
+    for (const read of [first, second]) {
+      expect((await gitFailureOf(read)).failure).toBe("exit");
+    }
+    await reader.close();
+  });
+
+  it("closes normally with nothing pending", async () => {
+    const fake = makeFake(git);
+    const reader = openBlobReader(fake.runner);
+    const read = reader.read(ID1);
+    fake.stdout.write(blobAnswer(ID1, "hello"));
+    expect(await read).toMatchObject({ kind: "content", size: 5 });
+    const closing = reader.close();
+    fake.exit(letGo);
+    await expect(closing).resolves.toBeUndefined();
+    expect(fake.stopCalls()).toBe(0);
+  });
+});
+
 describe("blob reader protocol (fake git)", () => {
   let git: GitExecutable;
   let readers: BlobReader[] = [];
