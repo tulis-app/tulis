@@ -383,19 +383,29 @@ describe("the packed worker", () => {
   it("indexes a folder it is asked about", async () => {
     const worker = startEditorWorker({ gitPath: undefined });
     try {
-      const reply = once(worker, "message");
+      const messages: unknown[] = [];
+      worker.on("message", (message: unknown) => {
+        messages.push(message);
+      });
       worker.postMessage({ kind: "index", id: 7, folder: repo.dir });
-      expect(await reply).toEqual([
-        {
-          kind: "index-reply",
-          id: 7,
-          outcome: {
-            kind: "indexed",
-            docs: 5,
-            ms: expect.any(Number) as unknown,
-          },
+      await until(() => JSON.stringify(messages).includes("index-reply"));
+      // How far it has got comes first, and the answer last.
+      expect(messages[0]).toEqual({
+        kind: "index-progress",
+        id: 7,
+        done: 0,
+        total: 5,
+      });
+      expect(messages.at(-1)).toEqual({
+        kind: "index-reply",
+        id: 7,
+        outcome: {
+          kind: "indexed",
+          docs: 5,
+          conventions: expect.any(Number) as unknown,
+          ms: expect.any(Number) as unknown,
         },
-      ]);
+      });
     } finally {
       await worker.terminate();
     }
@@ -442,8 +452,9 @@ describe("the packed worker", () => {
       let started: number[] = [];
       try {
         let replied = false;
-        worker.on("message", () => {
-          replied = true;
+        worker.on("message", (message: unknown) => {
+          // Progress is not the answer.
+          if (JSON.stringify(message).includes("index-reply")) replied = true;
         });
         worker.postMessage({ kind: "index", id: 1, folder: fresh.dir });
         const reader = (): number =>

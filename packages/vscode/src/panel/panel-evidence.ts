@@ -30,6 +30,17 @@ interface ExampleButton {
 // fails changes nothing, and then the button has to work again.
 const DISMISS_HOLD_MS = 2_000;
 
+let headings = 0;
+
+/** A heading that can name a list, with an ID no other element has had. */
+function namingHeading(text: string): { heading: HTMLElement; id: string } {
+  headings += 1;
+  const id = `heading-${String(headings)}`;
+  const heading = element("h3", "heading", text);
+  heading.setAttribute("id", id);
+  return { heading, id };
+}
+
 function element<Tag extends keyof HTMLElementTagNameMap>(
   tag: Tag,
   className: string,
@@ -56,21 +67,24 @@ function countsElement({
     lines.append(line);
   }
   const counts = element("div", "counts");
-  counts.append(element("h3", "heading", heading), lines);
+  const named = namingHeading(heading);
+  lines.setAttribute("aria-labelledby", named.id);
+  counts.append(named.heading, lines);
   return counts;
 }
 
+/** `say` has words read out; the note on show is not announced by itself. */
 export function createEvidencePart(
   post: (message: FromPanel) => void,
+  say: (words: string) => void,
 ): EvidencePart {
   const part = element("div", "evidence");
   part.setAttribute("role", "group");
   const examples = element("div", "examples");
-  const heading = element("h3", "heading");
-  // Stays in place when the part is filled again, so a new note is announced.
+  const { heading, id } = namingHeading("");
   const note = element("p", "examples-note");
-  note.setAttribute("role", "status");
   const lines = element("ul", "");
+  lines.setAttribute("aria-labelledby", id);
   examples.append(heading, note);
   part.append(examples);
 
@@ -216,10 +230,8 @@ export function createEvidencePart(
       }
       heading.textContent = evidence.examples.heading;
       const words = evidence.examples.note ?? "";
-      // Writing the same words again would have them announced again.
-      if (note.textContent !== words) {
-        note.textContent = words;
-      }
+      note.textContent = words;
+      say(words);
       showLines(evidence.examples.lines);
     },
     hold() {

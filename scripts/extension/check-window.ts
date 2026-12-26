@@ -6,6 +6,16 @@ import { Worker } from "node:worker_threads";
 import * as vscode from "vscode";
 import {
   APPLIED,
+  fixCounts,
+  type FixCounts,
+  judgeCounted,
+  judgeDiscard,
+  judgeReview,
+  judgeUndo,
+  REVIEW_COUNTS,
+  REVIEW_PLACES,
+  REVIEW_TEXT,
+  UNTICKED_FIX,
   DRIFT_TEXT,
   FIX_FLAGS,
   FIX_TEXT,
@@ -133,6 +143,11 @@ async function timeStart(): Promise<number> {
       subscriptions,
       extension: { packageJSON },
       extensionUri,
+      // The copy remembers nothing: the real starter holds the workspace's memory.
+      workspaceState: {
+        get: () => undefined,
+        update: () => Promise.resolve(),
+      },
     });
     return performance.now() - before;
   } finally {
@@ -618,6 +633,143 @@ async function discardFixPage(): Promise<void> {
   );
 }
 
+// A page of its own, so the other rows stay true.
+const REVIEW_PAGE = "docs/review-page.md";
+
+/**
+ * How VS Code's name for the comparison it opens from its change preview
+ * starts; the number of files follows.
+ */
+const PREVIEW_TAB = "Refactor Preview";
+
+async function until(done: () => boolean, limitMs: number): Promise<boolean> {
+  const deadline = Date.now() + limitMs;
+  while (!done() && Date.now() < deadline) await sleep(50);
+  return done();
+}
+
+function previewTabs(): vscode.Tab[] {
+  return vscode.window.tabGroups.all
+    .flatMap(({ tabs }) => tabs)
+    .filter(({ label }) => label.startsWith(PREVIEW_TAB));
+}
+
+/**
+ * Opens the preview of all fixes and moves to the page's row. VS Code has no
+ * event for the preview being ready, and its list commands do nothing before
+ * that. Moving to a row opens its comparison, so that tab is the sign.
+ */
+async function openReview(): Promise<boolean> {
+  await vscode.window.tabGroups.close(previewTabs());
+  // The preview's list takes the keyboard by itself, which VS Code only
+  // hears of when its window has it.
+  await vscode.commands.executeCommand("workbench.action.focusWindow");
+  await vscode.commands.executeCommand("tulis.reviewAllFixes");
+  const deadline = Date.now() + 5000;
+  while (previewTabs().length === 0 && Date.now() < deadline) {
+    await vscode.commands.executeCommand("list.focusFirst");
+    await until(() => previewTabs().length > 0, 200);
+  }
+  return previewTabs().length > 0;
+}
+
+function statsNow(): FixCounts {
+  return fixCounts(
+    textOf(join(CHECK_SETTINGS.folder, ".git", "tulis", "stats.json")),
+  );
+}
+
+async function flaggedPlaces(document: vscode.TextDocument): Promise<number> {
+  let flagged = 0;
+  for (const place of REVIEW_PLACES) {
+    if (await isFlagged(document, place)) flagged += 1;
+  }
+  return flagged;
+}
+
+/** The four rows about reviewing all fixes, which build on one another. */
+async function checkReview(): Promise<void> {
+  const file = join(CHECK_SETTINGS.folder, REVIEW_PAGE);
+  let document: vscode.TextDocument | undefined;
+  let before: FixCounts | undefined;
+  await check("Review all fixes puts in the ticked ones", 20_000, async () => {
+    writeFileSync(file, "");
+    await closePanel();
+    document = await vscode.workspace.openTextDocument(file);
+    const editor = await showPage(document, vscode.ViewColumn.One);
+    await editor.edit((edit) => {
+      edit.insert(new vscode.Position(0, 0), REVIEW_TEXT);
+    });
+    await validate(document);
+    before = statsNow();
+    const opened = await openReview();
+    if (opened) {
+      // Ticking the page's row ticks every fix; then one is unticked.
+      await vscode.commands.executeCommand(
+        "refactorPreview.toggleCheckedState",
+      );
+      for (let row = 0; row <= UNTICKED_FIX; row += 1) {
+        await vscode.commands.executeCommand("list.focusDown");
+      }
+      await vscode.commands.executeCommand(
+        "refactorPreview.toggleCheckedState",
+      );
+      await vscode.commands.executeCommand("refactorPreview.apply");
+    }
+    const page = document;
+    await until(() => page.getText() !== REVIEW_TEXT, 5000);
+    return judgeReview(opened, page.getText());
+  });
+  await check("One undo takes the reviewed set back", 20_000, async () => {
+    const page = document;
+    if (page === undefined) return { ok: false, detail: "No page to undo." };
+    // The save is counted after the new check, so both are done by then.
+    const saved = before?.saved ?? 0;
+    await until(() => statsNow().saved > saved && isActive(page), 5000);
+    await vscode.commands.executeCommand("undo");
+    const restored = page.getText() === REVIEW_TEXT;
+    // The check after an undo waits for a pause, so it takes a moment.
+    let flagged = await flaggedPlaces(page);
+    for (
+      let waited = 0;
+      flagged < REVIEW_PLACES.length && waited < 5000;
+      waited += 100
+    ) {
+      await sleep(100);
+      flagged = await flaggedPlaces(page);
+    }
+    return judgeUndo({ restored, flagged });
+  });
+  await check("Discarding the review changes nothing", 20_000, async () => {
+    const page = document;
+    if (page === undefined) return { ok: false, detail: "No page to review." };
+    await showPage(page, vscode.ViewColumn.One);
+    const text = page.getText();
+    const opened = await openReview();
+    if (opened) {
+      await vscode.commands.executeCommand("refactorPreview.discard");
+    }
+    return judgeDiscard({ opened, unchanged: page.getText() === text });
+  });
+  await check("Reviewed fixes are counted", 10_000, async () => {
+    if (before === undefined) return { ok: false, detail: "Nothing to count." };
+    const start = before;
+    await until(
+      () => statsNow().previews >= start.previews + REVIEW_COUNTS.previews,
+      5000,
+    );
+    return judgeCounted(start, statsNow());
+  });
+  await vscode.window.tabGroups.close(previewTabs());
+  if (document !== undefined) {
+    await showPage(document, vscode.ViewColumn.One);
+    await vscode.commands.executeCommand(
+      "workbench.action.revertAndCloseActiveEditor",
+    );
+  }
+  await closePanel();
+}
+
 async function quietBeforeTrust(): Promise<Judgement> {
   // On text with flags to show, so that a check that did run would show them.
   const editor = await typeFixPage();
@@ -743,6 +895,8 @@ export async function run(): Promise<void> {
     await check("Evidence shows examples from the docs", 60_000, showsEvidence);
     await closeSidebar();
     await check("A fix is checked again, and undone", 60_000, fixesAndUndoes);
+    // A page that can't be closed must not stop the rows that follow.
+    await checkReview().catch(() => undefined);
     await checkPanel();
     await discardFixPage().catch(() => undefined);
     // These two write into the repo, so never in an untrusted one.

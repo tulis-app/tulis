@@ -27,6 +27,8 @@ const state = vi.hoisted(
     discovered: [WorkerSetup, string][];
     /** Reading past edits ends when this does. */
     reading: Promise<void>;
+    /** What was given to count. */
+    counted: unknown[];
   } => ({
     data: undefined,
     port: null,
@@ -36,6 +38,7 @@ const state = vi.hoisted(
     indexFails: false,
     discovered: [],
     reading: Promise.resolve(),
+    counted: [],
   }),
 );
 
@@ -55,6 +58,19 @@ vi.mock("./dismisser.js", () => ({
     dismiss: ({ check }: { check: string }) =>
       Promise.resolve({ kind: "saved", total: check.length, hiddenFrom: 5 }),
   }),
+}));
+
+// Never ends, so the reply can't have waited for it.
+vi.mock("./fix-counter.js", () => ({
+  createFixCounter: (_setup: WorkerSetup, turns: FolderTurns) => {
+    state.turns.push(turns);
+    return {
+      count: (request: unknown): Promise<void> => {
+        state.counted.push(request);
+        return new Promise(() => undefined);
+      },
+    };
+  },
 }));
 
 vi.mock("./pair-finder.js", () => ({
@@ -132,7 +148,7 @@ vi.mock("./folder-indexer.js", () => ({
         await state.learned;
         return state.indexFails
           ? { kind: "failed", problem: "no-git", errorName: undefined }
-          : { kind: "indexed", docs: folder.length, ms: 1 };
+          : { kind: "indexed", docs: folder.length, conventions: 0, ms: 1 };
       },
       settled: () => state.learned,
     };
@@ -177,22 +193,36 @@ describe("the worker entry", () => {
       {
         kind: "index-reply",
         id: 3,
-        outcome: { kind: "indexed", docs: 2, ms: 1 },
+        outcome: { kind: "indexed", docs: 2, conventions: 0, ms: 1 },
       },
       {
         kind: "index-reply",
         id: 4,
-        outcome: { kind: "indexed", docs: 3, ms: 1 },
+        outcome: { kind: "indexed", docs: 3, conventions: 0, ms: 1 },
       },
     ]);
     expect(state.setups).toEqual([{ gitPath: "/usr/bin/git" }]);
   });
 
-  it("gives checks and searches the same turns", async () => {
+  it("answers a count before it is counted", async () => {
+    state.counted.length = 0;
     await start();
-    const [checks, searches] = state.turns;
-    expect(state.turns).toHaveLength(2);
-    expect(searches).toBe(checks);
+    const request = {
+      kind: "count",
+      id: 11,
+      folder: "ab",
+      event: { kind: "preview" },
+    };
+    port.emit("message", request);
+    expect(port.posted).toEqual([{ kind: "count-reply", id: 11 }]);
+    expect(state.counted).toEqual([request]);
+  });
+
+  it("gives checks, searches and counts the same turns", async () => {
+    await start();
+    const [first, ...others] = state.turns;
+    expect(others).toHaveLength(2);
+    for (const turns of others) expect(turns).toBe(first);
   });
 
   it("answers a check request with the page's outcome", async () => {

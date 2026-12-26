@@ -39,7 +39,9 @@ describe("outcomeLine", () => {
     [240, 1234, "learned from 240 docs in 1.2 s."],
     [1200, 65_000, "learned from 1,200 docs in 65.0 s."],
   ])("says how many docs: %i", (docs, ms, text) => {
-    expect(outcomeLine("site", { kind: "indexed", docs, ms })).toEqual({
+    expect(
+      outcomeLine("site", { kind: "indexed", docs, conventions: 0, ms }),
+    ).toEqual({
       level: "info",
       text: `site: ${text}`,
     });

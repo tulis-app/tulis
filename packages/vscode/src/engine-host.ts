@@ -14,6 +14,12 @@ import {
   type IndexOutcome,
   type IndexRequest,
 } from "./worker/messages.js";
+import {
+  MAX_COUNTED_CHECKS,
+  type CountEvent,
+  type CountRequest,
+} from "./worker/count-messages.js";
+import type { Progress } from "./worker/progress-throttle.js";
 import type {
   AnswerOutcome,
   AnswerRequest,
@@ -67,6 +73,12 @@ export interface ExampleToRead {
   readonly blob: string;
 }
 
+/** A preview of a page's fixes, or a save of them, for the local stats. */
+export interface FixesToCount {
+  readonly folder: string;
+  readonly event: CountEvent;
+}
+
 export type DismissalToSave = Pick<DismissRequest, "folder" | "check">;
 export type PairsToFind = Pick<PairsRequest, "folder" | "page">;
 export type AnswerToSave = Pick<
@@ -75,7 +87,11 @@ export type AnswerToSave = Pick<
 >;
 
 export interface EngineHost {
-  indexFolder(folder: string): Promise<HostOutcome>;
+  /** `onProgress` starts over when the request is sent again after a crash. */
+  indexFolder(
+    folder: string,
+    onProgress?: (progress: Progress) => void,
+  ): Promise<HostOutcome>;
   checkPage(page: PageToCheck): Promise<HostCheckOutcome>;
   findEvidence(wanted: EvidenceToFind): Promise<EvidenceOutcome | Stopped>;
   readExample(example: ExampleToRead): Promise<ExampleOutcome | Stopped>;
@@ -83,6 +99,8 @@ export interface EngineHost {
   dismiss(wanted: DismissalToSave): Promise<DismissOutcome | Stopped | Unsure>;
   findPairs(wanted: PairsToFind): Promise<PairsOutcome | Stopped>;
   answerPair(wanted: AnswerToSave): Promise<AnswerOutcome | Stopped | Unsure>;
+  /** Sent to a worker at most once. Resolves whether it was counted or not. */
+  countFixes(wanted: FixesToCount): Promise<void>;
   close(): Promise<void>;
 }
 
@@ -93,6 +111,8 @@ interface Settler {
   readonly stop: () => void;
   /** Only a save has one: it must not run twice. */
   readonly unsure: (() => void) | undefined;
+  /** Only an indexing has one. */
+  readonly progress: ((progress: Progress) => void) | undefined;
 }
 
 interface Waiting extends Settler {
@@ -174,6 +194,18 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
     const entry = waiting.get(reply.id);
     // An unknown id can be a late answer, so it is dropped.
     if (entry === undefined) return;
+    if (reply.kind === "index-progress") {
+      // Only an indexing is told how far it has got.
+      if (entry.request.kind !== "index") {
+        crashed(source);
+        return;
+      }
+      const { done, total } = reply;
+      notify(() => {
+        entry.progress?.({ done, total });
+      });
+      return;
+    }
     // The wrong kind of answer is a fault of the worker.
     if (!entry.settle(reply)) {
       crashed(source);
@@ -245,6 +277,7 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
     request: EngineRequest,
     outcomeOf: (reply: EngineReply) => T | undefined,
     lost?: L,
+    progress?: (progress: Progress) => void,
   ): Promise<T | L | Stopped> {
     if (isOff()) return Promise.resolve(STOPPED);
     return new Promise((resolve) => {
@@ -258,6 +291,7 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
         stop() {
           resolve(STOPPED);
         },
+        progress,
         unsure:
           lost === undefined
             ? undefined
@@ -269,10 +303,13 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
   }
 
   return {
-    indexFolder(folder) {
+    indexFolder(folder, onProgress) {
       const request: IndexRequest = { kind: "index", id: nextId++, folder };
-      return outcomeFor(request, (reply) =>
-        reply.kind === "index-reply" ? reply.outcome : undefined,
+      return outcomeFor<IndexOutcome>(
+        request,
+        (reply) => (reply.kind === "index-reply" ? reply.outcome : undefined),
+        undefined,
+        onProgress,
       );
     },
     checkPage({ folder, file, text, count }) {
@@ -348,6 +385,26 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
       return outcomeFor(
         request,
         (reply) => (reply.kind === "answer-reply" ? reply.outcome : undefined),
+        UNSURE,
+      );
+    },
+    async countFixes({ folder, event }) {
+      const request: CountRequest = {
+        kind: "count",
+        id: nextId++,
+        folder,
+        // Cut here, so that a huge page is never refused.
+        event:
+          event.kind === "preview"
+            ? event
+            : {
+                kind: event.kind,
+                checks: event.checks.slice(0, MAX_COUNTED_CHECKS),
+              },
+      };
+      await outcomeFor(
+        request,
+        (reply) => (reply.kind === "count-reply" ? reply : undefined),
         UNSURE,
       );
     },

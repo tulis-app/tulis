@@ -342,11 +342,31 @@ describe("the keyboard in the word pairs", () => {
   it.each<[string, (panel: Panel) => FakeElement | undefined]>([
     ["the question", (panel) => panel.asked()[0]],
     ["the list", (panel) => panel.listed(0)[0]],
-  ])("goes nowhere from %s when no pair is left", async (_where, button) => {
-    const panel = await shown();
-    button(panel)?.focus();
+  ])(
+    "goes to the flags from %s when no pair is left",
+    async (_where, button) => {
+      const panel = await shown();
+      panel.send(flagList);
+      button(panel)?.focus();
+      panel.send(message([]));
+      expect(panel.page.activeElement).toBe(panel.byClass("flag")[0]);
+    },
+  );
+
+  it("goes to the status from the summary when nothing else is left", async () => {
+    const panel = await openPanel();
+    panel.send(message());
+    panel.summary()?.focus();
     panel.send(message([]));
-    expect(panel.page.activeElement).toBeNull();
+    expect(panel.byClass("status")).toEqual([panel.page.activeElement]);
+  });
+
+  it("names the list by the summary's words", async () => {
+    const panel = await shown();
+    const id = panel.summary()?.attributes.get("id");
+    const list = panel.byClass("pair-list")[0];
+    expect(id).toBeDefined();
+    expect(list?.attributes.get("aria-labelledby")).toBe(id);
   });
 
   it("stays on the summary", async () => {

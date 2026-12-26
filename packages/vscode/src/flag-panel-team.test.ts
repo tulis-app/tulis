@@ -77,6 +77,11 @@ function createSource() {
     evidence: createEvidenceSource(() => Promise.resolve(undefined)),
     openExample: () => Promise.resolve(),
     dismiss,
+    fixes: {
+      fixCount: () => 0,
+      review: () => Promise.resolve(),
+      applied: () => undefined,
+    },
     pairs: {
       show: (place: PairPlace | undefined) => {
         places.push(place);

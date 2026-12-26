@@ -49,7 +49,12 @@ async function settle(): Promise<void> {
   await new Promise((done) => setImmediate(done));
 }
 
-const INDEXED: IndexOutcome = { kind: "indexed", docs: 1, ms: 1 };
+const INDEXED: IndexOutcome = {
+  kind: "indexed",
+  docs: 1,
+  conventions: 0,
+  ms: 1,
+};
 const FAILED: IndexOutcome = {
   kind: "failed",
   problem: "no-git",

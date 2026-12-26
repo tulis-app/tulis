@@ -293,7 +293,16 @@ describe("while the writer types", () => {
     const { start: from, end: to } = flag;
     const edit = { start: from, end: to, before: "big button", after: "key" };
     highlights.set(page, [
-      { ...flag, fix: { kind: "edits", title: "Fix", edits: [edit] } },
+      {
+        ...flag,
+        fix: {
+          kind: "edits",
+          title: "Fix",
+          edits: [edit],
+          order: 3,
+          check: undefined,
+        },
+      },
     ]);
     editPage(page, [{ range: { start: to, end: to }, text: " now" }]);
     expect(highlights.flags(page)).toEqual([

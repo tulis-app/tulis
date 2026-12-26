@@ -236,13 +236,32 @@ export interface Replacement {
   readonly uri: Uri;
   readonly range: Range;
   readonly newText: string;
+  /** Set for a change the writer has to tick. */
+  readonly metadata?: vscode.WorkspaceEditEntryMetadata;
+}
+
+/** The change preview, with every row unticked. It stays open until answered. */
+export interface Preview {
+  readonly rows: readonly Replacement[];
+  /** Ticks these rows and presses Apply. */
+  apply(...ticked: number[]): void;
+  discard(): void;
 }
 
 export class WorkspaceEdit {
   readonly replacements: Replacement[] = [];
 
-  replace(uri: Uri, range: Range, newText: string): void {
-    this.replacements.push({ uri, range, newText });
+  replace(
+    uri: Uri,
+    range: Range,
+    newText: string,
+    metadata?: vscode.WorkspaceEditEntryMetadata,
+  ): void {
+    this.replacements.push(
+      metadata === undefined
+        ? { uri, range, newText }
+        : { uri, range, newText, metadata },
+    );
   }
 }
 
@@ -399,6 +418,10 @@ const NEVER_CANCELLED: CancelState = { isCancellationRequested: false };
 const contentProviders = new Map<string, ContentProvider>();
 /** Every change that was asked for, whether it was made or not. */
 export const appliedEdits: WorkspaceEdit[] = [];
+/** Every change preview that was opened, answered or not. */
+export const previews: Preview[] = [];
+/** Turns down the preview that is still open, when a new one takes its place. */
+let dropPreview: (() => void) | undefined;
 
 export const channels: ChannelRecord[] = [];
 export const registered: CommandRecord[] = [];
@@ -817,6 +840,18 @@ export function pageListenerCount(): number {
   );
 }
 
+/** A workspace's memory, which a test can keep from one start to the next. */
+export function createMemento(saved = new Map<string, unknown>()) {
+  return {
+    saved,
+    get: (key: string): unknown => saved.get(key),
+    update: (key: string, value: unknown): Promise<void> => {
+      saved.set(key, value);
+      return Promise.resolve();
+    },
+  };
+}
+
 /** Forgets what earlier tests created. */
 export function reset(): void {
   for (const list of [
@@ -832,6 +867,7 @@ export function reset(): void {
     shownDocuments,
     webviewProviders,
     appliedEdits,
+    previews,
   ]) {
     list.length = 0;
   }
@@ -846,6 +882,7 @@ export function reset(): void {
   } satisfies State);
   files.clear();
   contentProviders.clear();
+  dropPreview = undefined;
   trustListeners.clear();
   folderListeners.clear();
   extensionListeners.clear();
@@ -1094,13 +1131,11 @@ export const workspace = {
   applyEdit(edit: WorkspaceEdit): Promise<boolean> {
     appliedEdits.push(edit);
     if (state.refusesEdits) return Promise.resolve(false);
-    for (const document of openDocuments) {
-      const address = document.uri.toString();
-      const changes = edit.replacements
-        .filter(({ uri }) => uri.toString() === address)
-        .map(({ range, newText }) => ({ range, text: newText }));
-      if (changes.length > 0) editPage(document, changes);
-    }
+    const confirm = edit.replacements.some(
+      ({ metadata }) => metadata?.needsConfirmation === true,
+    );
+    if (confirm) return openPreview(edit.replacements);
+    makeChanges(edit.replacements);
     return Promise.resolve(true);
   },
   /** The open page at this address, or else one opened for it. */
@@ -1135,6 +1170,51 @@ export const workspace = {
     };
   },
 };
+
+function makeChanges(replacements: readonly Replacement[]): void {
+  for (const document of openDocuments) {
+    const address = document.uri.toString();
+    const changes = replacements
+      .filter(({ uri }) => uri.toString() === address)
+      .map(({ range, newText }) => ({ range, text: newText }));
+    if (changes.length > 0) editPage(document, changes);
+  }
+}
+
+/**
+ * As VS Code does it: Apply puts the ticked rows in as one change, and refuses
+ * when a page has changed since the preview opened.
+ */
+function openPreview(rows: readonly Replacement[]): Promise<boolean> {
+  dropPreview?.();
+  const opened = openDocuments.map((document) => ({
+    document,
+    version: document.version,
+  }));
+  const changed = () =>
+    opened.some(
+      ({ document, version }) =>
+        document.version !== version &&
+        rows.some(({ uri }) => uri.toString() === document.uri.toString()),
+    );
+  return new Promise((resolve) => {
+    dropPreview = () => {
+      resolve(false);
+    };
+    previews.push({
+      rows,
+      apply(...ticked) {
+        const chosen = rows.filter((_row, index) => ticked.includes(index));
+        const refused = chosen.length === 0 || changed();
+        if (!refused) makeChanges(chosen);
+        resolve(!refused);
+      },
+      discard() {
+        resolve(false);
+      },
+    });
+  });
+}
 
 /**
  * Asks a provider again for a page that is open, and puts the new text in

@@ -41,21 +41,22 @@ export function pairExample(sentence: string): string {
   return `"${sentence}"`;
 }
 
-/** `hidden` is how many flags left the page. */
+/**
+ * `hidden` is how many flags left the page. Kept short, because VS Code cuts a
+ * notice to one line.
+ */
 export function dismissedMessage(
   hidden: number,
   total: number,
   hiddenFrom: number,
 ): string {
   const done =
-    hidden === 0
-      ? "Dismissed."
-      : `Dismissed ${counted(hidden, "flag")} on this page.`;
+    hidden === 0 ? "Dismissed" : `Dismissed ${counted(hidden, "flag")}`;
   const effect =
     total >= hiddenFrom
-      ? "These flags are now hidden."
-      : `At ${hiddenFrom.toLocaleString("en-US")}, these flags are hidden.`;
-  return `${done} Team total: ${total.toLocaleString("en-US")}. ${effect} Commit .tulis/decisions to share.`;
+      ? ", now hidden"
+      : ` (team: ${total.toLocaleString("en-US")} of ${hiddenFrom.toLocaleString("en-US")})`;
+  return `${done}${effect}. Commit .tulis/decisions to share.`;
 }
 
 function failedSave(problem: FolderProblem): string {

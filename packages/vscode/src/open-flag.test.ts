@@ -87,7 +87,13 @@ function flag(line: number, parts: Partial<PageFlag> = {}): PageFlag {
   return makeFlag({
     start,
     end,
-    fix: { kind: "edits", title: "Fix", edits: [edit] },
+    fix: {
+      kind: "edits",
+      title: "Fix",
+      edits: [edit],
+      order: 3,
+      check: undefined,
+    },
     ...parts,
   });
 }
@@ -185,6 +191,11 @@ function setUp(flags: readonly PageFlag[], { view = true } = {}) {
     },
     openExample,
     dismiss: () => Promise.resolve(),
+    fixes: {
+      fixCount: () => 0,
+      review: () => Promise.resolve(),
+      applied: () => undefined,
+    },
     pairs: { show: () => undefined, answer: () => Promise.resolve() },
   });
   const record = view ? resolveView() : createWebviewView();

@@ -63,17 +63,22 @@ describe("the words about word pairs", () => {
 
 describe("the words after a dismissal", () => {
   it("say what was hidden and when the team hides it", () => {
-    expect(dismissedMessage(3, 1, 5)).toBe(
-      "Dismissed 3 flags on this page. Team total: 1. At 5, these flags are hidden. Commit .tulis/decisions to share.",
+    const share = "Commit .tulis/decisions to share.";
+    expect(dismissedMessage(2, 1, 5)).toBe(
+      `Dismissed 2 flags (team: 1 of 5). ${share}`,
     );
-    expect(dismissedMessage(1, 5, 5)).toBe(
-      "Dismissed 1 flag on this page. Team total: 5. These flags are now hidden. Commit .tulis/decisions to share.",
+    expect(dismissedMessage(1, 4, 5)).toBe(
+      `Dismissed 1 flag (team: 4 of 5). ${share}`,
     );
-    expect(dismissedMessage(0, 2, 5)).toBe(
-      "Dismissed. Team total: 2. At 5, these flags are hidden. Commit .tulis/decisions to share.",
+    expect(dismissedMessage(2, 5, 5)).toBe(
+      `Dismissed 2 flags, now hidden. ${share}`,
     );
+    expect(dismissedMessage(0, 1, 5)).toBe(
+      `Dismissed (team: 1 of 5). ${share}`,
+    );
+    expect(dismissedMessage(0, 6, 5)).toBe(`Dismissed, now hidden. ${share}`);
     expect(dismissedMessage(1_000, 1_001, 2_000)).toBe(
-      "Dismissed 1,000 flags on this page. Team total: 1,001. At 2,000, these flags are hidden. Commit .tulis/decisions to share.",
+      `Dismissed 1,000 flags (team: 1,001 of 2,000). ${share}`,
     );
   });
 

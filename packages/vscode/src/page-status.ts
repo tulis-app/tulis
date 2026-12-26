@@ -23,10 +23,12 @@ function createItem(): StatusBarItem {
 
 /**
  * Shows the text for the active editor's page, and hides the item when there
- * is none.
+ * is none. A screen reader is given `labelFor`, which holds nothing that
+ * changes many times a second.
  */
 export function createPageStatus(
   textFor: (page: TextDocument) => string | undefined,
+  labelFor: (page: TextDocument) => string | undefined = textFor,
 ): PageStatus {
   // Made when there is first something to say.
   let item: StatusBarItem | undefined;
@@ -34,13 +36,17 @@ export function createPageStatus(
   function refresh(): void {
     const page = window.activeTextEditor?.document;
     const text = page === undefined ? undefined : textFor(page);
-    if (text === undefined) {
+    if (page === undefined || text === undefined) {
       item?.hide();
       return;
     }
     item ??= createItem();
     item.text = text;
-    item.accessibilityInformation = { label: text };
+    const label = labelFor(page) ?? text;
+    // Setting the same label again could have it read out again.
+    if (item.accessibilityInformation?.label !== label) {
+      item.accessibilityInformation = { label };
+    }
     item.show();
   }
 

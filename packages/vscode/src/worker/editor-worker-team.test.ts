@@ -17,8 +17,10 @@ import {
 import { Uri } from "vscode";
 import type { EngineWorker } from "../engine-host.js";
 import { activate } from "../extension.js";
+import { NOTICE_KEY } from "../learned-notice.js";
 import { parseToPanel, type ToPanel } from "../panel/panel-messages.js";
 import {
+  createMemento,
   changeFolders,
   createWebviewView,
   executed,
@@ -34,7 +36,7 @@ import {
   type FakeEditor,
   type WebviewViewRecord,
 } from "../test-support/vscode.js";
-import { parseRequest, type EngineRequest } from "./messages.js";
+import { parseReply, parseRequest, type EngineRequest } from "./messages.js";
 
 const thread = vi.hoisted((): { port: unknown } => ({ port: null }));
 
@@ -54,7 +56,8 @@ const WAIT = { timeout: 50_000, interval: 25 };
 let engine = new EventEmitter();
 const port = Object.assign(new EventEmitter(), {
   postMessage(reply: unknown): void {
-    unanswered -= 1;
+    // Progress leaves its request open.
+    if (parseReply(reply)?.kind !== "index-progress") unanswered -= 1;
     engine.emit("message", structuredClone(reply));
   },
 });
@@ -121,7 +124,7 @@ afterAll(() => {
 beforeEach(() => {
   reset();
   requests.length = 0;
-  state.folders = [{ name: "repo", uri: { scheme: "file", fsPath: repo.dir } }];
+  state.folders = [{ name: "repo", uri: Uri.file(repo.dir) }];
   // Listed, but with no path to give. Without one Tulis waits for it.
   state.extension = {
     isActive: true,
@@ -151,6 +154,10 @@ function start(): void {
       subscriptions,
       extension: { packageJSON: { version: "1.0.0" } },
       extensionUri: Uri.file(join(repo.dir, "installed")),
+      // The first notice is not what these tests are about.
+      workspaceState: createMemento(
+        new Map([[NOTICE_KEY, [Uri.file(repo.dir).toString()]]]),
+      ),
     },
     startWorker,
   );
@@ -246,7 +253,7 @@ describe("Dismiss, from the panel to the writer's file", () => {
 
     await vi.waitFor(() => {
       expect(told()).toContain(
-        "Dismissed 2 flags on this page. Team total: 1. At 5, these flags are hidden. Commit .tulis/decisions to share.",
+        "Dismissed 2 flags (team: 1 of 5). Commit .tulis/decisions to share.",
       );
       expect(written(record)).toEqual(
         before.filter((words) => words !== '"e-mail"'),

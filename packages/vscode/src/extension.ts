@@ -11,6 +11,7 @@ import {
   type Extension,
   type ExtensionContext,
   type LogOutputChannel,
+  type TextDocument,
 } from "vscode";
 import { createDismissals } from "./dismiss-flag.js";
 import {
@@ -26,6 +27,7 @@ import { createFlagHover, SHOW_EVIDENCE_COMMAND } from "./hover.js";
 import { RESTART_LINE, STOPPED_LINE } from "./log-text.js";
 import { goToFlag } from "./next-flag.js";
 import { createExampleOpener, MAIN_BRANCH_SCHEME } from "./open-example.js";
+import { createLearnedNotice, type NoticeMemory } from "./learned-notice.js";
 import { indexOpenFolders } from "./open-folders.js";
 import { createPairQuestions } from "./pair-questions.js";
 import {
@@ -33,20 +35,28 @@ import {
   providedCodeActionKinds,
   RECHECK_AFTER_FIX_COMMAND,
 } from "./quick-fix.js";
+import { createFixReview } from "./review-fixes.js";
 import { saveFailedLine } from "./team-text.js";
 import { startWhenTrusted } from "./trust-gate.js";
-import { PAUSED_MESSAGE, SHOW_LOG } from "./validate-text.js";
+import {
+  NO_PAGE_MESSAGE,
+  PAUSED_MESSAGE,
+  RUN_VALIDATE_MESSAGE,
+  SHOW_LOG,
+} from "./validate-text.js";
 import {
   createValidator,
   tell,
   type Checked,
   type Validator,
 } from "./validate.js";
+import type { CountEvent } from "./worker/count-messages.js";
 import {
   isErrorName,
   type FolderProblem,
   type WorkerSetup,
 } from "./worker/messages.js";
+import { isCheck } from "./worker/team-messages.js";
 
 /** The parts of VS Code's context that starting up needs. */
 export type StartContext = Pick<
@@ -54,6 +64,7 @@ export type StartContext = Pick<
   "subscriptions" | "extensionUri"
 > & {
   readonly extension: Pick<Extension<unknown>, "packageJSON">;
+  readonly workspaceState: NoticeMemory;
 };
 
 export type StartWorker = (setup: WorkerSetup) => EngineWorker;
@@ -73,8 +84,16 @@ const PAGES: DocumentSelector = [
 /** What the commands run once the folder is trusted. */
 interface Engine {
   readonly validate: Validator["validate"];
-  /** Takes whatever the command was run with: the address of an open page. */
-  readonly recheckAfterFix: (argument: unknown) => Checked;
+  /**
+   * Takes whatever the command was run with: the address of an open page, and
+   * from the lightbulb the page's version and the fix's check.
+   */
+  readonly recheckAfterFix: (
+    address: unknown,
+    offered: unknown,
+    check: unknown,
+  ) => Checked;
+  readonly reviewAllFixes: () => Promise<void>;
   readonly goToFlag: (direction: "next" | "previous") => Promise<void>;
 }
 
@@ -158,6 +177,7 @@ function startEngine(
   log: LogOutputChannel,
   startWorker: StartWorker,
   panel: FlagPanel,
+  memory: NoticeMemory,
 ): Engine {
   const closing = new AbortController();
   let host: EngineHost | undefined;
@@ -198,19 +218,28 @@ function startEngine(
     },
     tell,
   });
+  const notice = createLearnedNotice(memory, tell);
   // Folders are asked for first, so a check never gets ahead of the learning.
-  const folders = indexOpenFolders(async (folder) => {
-    const outcome = await (await ready)?.indexFolder(folder);
-    // A list asked for before the learning may be the old one.
-    if (outcome !== undefined && outcome.kind !== "stopped") {
-      pairs.learned(folder);
-    }
-    return outcome;
-  }, log);
+  const folders = indexOpenFolders(
+    async (folder, onProgress) => {
+      const outcome = await (await ready)?.indexFolder(folder, onProgress);
+      // A list asked for before the learning may be the old one.
+      if (outcome !== undefined && outcome.kind !== "stopped") {
+        pairs.learned(folder);
+      }
+      return outcome;
+    },
+    log,
+    (folder, outcome) => {
+      notice(folder.toString(), outcome);
+    },
+  );
   const highlights = createHighlights();
   const validator = createValidator({
     check: async (page) => (await ready)?.checkPage(page),
     learning: (folder) => folders.learning(folder),
+    progress: (folder) => folders.progress(folder),
+    onProgress: (listener) => folders.onDidChange(listener),
     highlights,
     log,
     isStopped: () => stopped,
@@ -232,6 +261,19 @@ function startEngine(
   const examples = createExampleOpener({
     read: async (request) => (await ready)?.readExample(request),
   });
+  const countFixes = (page: TextDocument, event: CountEvent): void => {
+    const folder = workspace.getWorkspaceFolder(page.uri)?.uri.fsPath;
+    if (folder === undefined) return;
+    // Not waited for, and a count that is lost changes nothing.
+    ready
+      .then((started) => started?.countFixes({ folder, event }))
+      .catch(() => undefined);
+  };
+  const fixReview = createFixReview({
+    flags: (page) => highlights.flags(page),
+    count: countFixes,
+    tell,
+  });
   const providers: Disposable[] = [
     workspace.registerTextDocumentContentProvider(
       MAIN_BRANCH_SCHEME,
@@ -251,6 +293,7 @@ function startEngine(
     }),
     pairs,
     examples,
+    fixReview,
     ...providers,
   );
   panel.start({
@@ -260,20 +303,60 @@ function startEngine(
     evidence,
     openExample: (folder, example) => examples.open(folder, example),
     dismiss: (page, flag) => dismissals.dismiss(page, flag),
+    fixes: {
+      fixCount: fixReview.fixCount,
+      review: fixReview.review,
+      applied: (page, check) => {
+        const checks = check === undefined ? [] : [check];
+        countFixes(page, { kind: "saved", checks });
+      },
+    },
     pairs,
   });
   return {
     validate: validator.validate,
-    recheckAfterFix(argument) {
+    recheckAfterFix(address, offered, check) {
       const page =
-        typeof argument === "string"
+        typeof address === "string"
           ? workspace.textDocuments.find(
-              (document) => document.uri.toString() === argument,
+              (document) => document.uri.toString() === address,
             )
           : undefined;
-      return page === undefined
-        ? Promise.resolve(undefined)
-        : validator.recheckAfterFix(page);
+      if (page === undefined) return Promise.resolve(undefined);
+      // Only the lightbulb gives a version. The same one means the writer
+      // looked at the fix and turned it down.
+      const wentIn =
+        typeof offered === "number" &&
+        Number.isSafeInteger(offered) &&
+        offered >= 0 &&
+        offered !== page.version &&
+        (check === undefined || isCheck(check));
+      const rechecked = validator.recheckAfterFix(page);
+      if (wentIn) {
+        const checks = check === undefined ? [] : [check];
+        // Counted after the check, which would have to wait for it.
+        const count = (): void => {
+          countFixes(page, { kind: "saved", checks });
+        };
+        rechecked.then(count, count);
+      }
+      return rechecked;
+    },
+    reviewAllFixes() {
+      const page = window.activeTextEditor?.document;
+      const language = page?.languageId;
+      if (
+        page === undefined ||
+        (language !== "markdown" && language !== "mdx")
+      ) {
+        tell(NO_PAGE_MESSAGE);
+      } else if (highlights.flags(page) === undefined) {
+        tell(RUN_VALIDATE_MESSAGE);
+      } else {
+        // The preview may never be answered, so the command does not wait.
+        fixReview.review(page).catch(() => undefined);
+      }
+      return Promise.resolve();
     },
     goToFlag: (direction) => goToFlag(highlights, direction),
   };
@@ -317,6 +400,9 @@ export function activate(
       withEngine((started) => started.goToFlag("previous")),
     ),
     commands.registerCommand("tulis.showFlags", () => panel.show()),
+    commands.registerCommand("tulis.reviewAllFixes", () =>
+      withEngine((started) => started.reviewAllFixes()),
+    ),
     // Run by the link in a hover, never by hand. VS Code hands the link's list
     // over as separate arguments.
     commands.registerCommand(SHOW_EVIDENCE_COMMAND, (...args: unknown[]) =>
@@ -325,12 +411,19 @@ export function activate(
     // Run by a quick fix, never by the writer, so there is nothing to say.
     commands.registerCommand(
       RECHECK_AFTER_FIX_COMMAND,
-      (argument: unknown) =>
-        engine?.recheckAfterFix(argument) ?? Promise.resolve(undefined),
+      (address: unknown, offered: unknown, check: unknown) =>
+        engine?.recheckAfterFix(address, offered, check) ??
+        Promise.resolve(undefined),
     ),
   );
   log.info(`Tulis ${versionOf(context.extension.packageJSON)} started`);
   startWhenTrusted(context.subscriptions, log, () => {
-    engine = startEngine(context.subscriptions, log, startWorker, panel);
+    engine = startEngine(
+      context.subscriptions,
+      log,
+      startWorker,
+      panel,
+      context.workspaceState,
+    );
   });
 }

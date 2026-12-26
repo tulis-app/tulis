@@ -6,6 +6,8 @@ export interface KeyPress {
   readonly ctrlKey?: boolean;
   readonly metaKey?: boolean;
   readonly shiftKey?: boolean;
+  /** True for the events of a key that is held down. */
+  readonly repeat?: boolean;
 }
 
 interface FakeEvent {
@@ -14,6 +16,7 @@ interface FakeEvent {
   readonly ctrlKey: boolean;
   readonly metaKey: boolean;
   readonly shiftKey: boolean;
+  readonly repeat: boolean;
   preventDefault(): void;
 }
 
@@ -116,7 +119,10 @@ export class FakeElement {
     this.listeners.set(type, [...(this.listeners.get(type) ?? []), listener]);
   }
 
-  /** Runs the listeners; true when one stopped the browser's own action. */
+  /**
+   * Runs the listeners, and then those of what the element is in, as a browser
+   * does for all but focus. True when one stopped the browser's own action.
+   */
   fire(type: string, press: KeyPress = { key: "" }): boolean {
     let prevented = false;
     for (const listener of this.listeners.get(type) ?? []) {
@@ -125,11 +131,15 @@ export class FakeElement {
         ctrlKey: false,
         metaKey: false,
         shiftKey: false,
+        repeat: false,
         ...press,
         preventDefault: () => {
           prevented = true;
         },
       });
+    }
+    if (type !== "focus" && this.parent?.fire(type, press) === true) {
+      prevented = true;
     }
     return prevented;
   }

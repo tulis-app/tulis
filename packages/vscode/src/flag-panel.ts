@@ -39,6 +39,7 @@ import {
   type ToPanel,
 } from "./panel/panel-messages.js";
 import { applyFix } from "./quick-fix.js";
+import type { FixReview } from "./review-fixes.js";
 import { FINDING_EXAMPLES } from "./validate-text.js";
 import type { PageFlag } from "./worker/messages.js";
 
@@ -48,6 +49,10 @@ export interface FlagSource extends PageResults {
   readonly evidence: EvidenceSource;
   readonly openExample: ExampleOpener["open"];
   readonly dismiss: Dismissals["dismiss"];
+  readonly fixes: Pick<FixReview, "fixCount" | "review"> & {
+    /** Counts one fix that went in by itself. */
+    readonly applied: (page: TextDocument, check: string | undefined) => void;
+  };
   readonly pairs: Pick<PairQuestions, "show" | "answer">;
 }
 
@@ -98,7 +103,7 @@ function linkedFlag(
 }
 
 /** Shows the page with focus, in the column it is in now. */
-function showPage(page: TextDocument): Thenable<TextEditor> {
+export function showPage(page: TextDocument): Thenable<TextEditor> {
   const address = page.uri.toString();
   // The active editor comes first, for a page that is on screen twice.
   const open = [window.activeTextEditor, ...window.visibleTextEditors].find(
@@ -241,7 +246,9 @@ export function createFlagPanel(extensionUri: Uri): FlagPanel {
     }
     lists += 1;
     sent = { ...content, list: lists };
-    post(to, listMessage(lists, content));
+    const { page, flags } = content;
+    const fixes = source?.fixes.fixCount(page, flags) ?? 0;
+    post(to, listMessage(lists, content, fixes));
   }
 
   function refresh(): void {
@@ -307,13 +314,27 @@ export function createFlagPanel(extensionUri: Uri): FlagPanel {
     return click.listing.current === index ? click : undefined;
   }
 
+  /** Opens the preview of all fixes, which may never be answered. */
+  function review(list: number): Promise<void> {
+    if (sent?.kind !== "flags" || sent.list !== list || !stillHolds(sent)) {
+      schedule();
+      return Promise.resolve();
+    }
+    if (sent.page.isClosed) return Promise.resolve();
+    return source?.fixes.review(sent.page) ?? Promise.resolve();
+  }
+
   async function apply(list: number, index: number): Promise<void> {
     const click = clickedOpen(list, index);
     if (click === undefined || applying) return;
     const { page } = click.listing;
     applying = true;
     try {
-      if (!(await applyFix(page, click.flag.fix))) {
+      const { fix } = click.flag;
+      const count = (): void => {
+        if (fix.kind === "edits") source?.fixes.applied(page, fix.check);
+      };
+      if (!(await applyFix(page, fix, count))) {
         schedule();
         return;
       }
@@ -353,6 +374,7 @@ export function createFlagPanel(extensionUri: Uri): FlagPanel {
         source?.pairs.answer(set, pair, received.answer) ?? Promise.resolve()
       );
     }
+    if (received.kind === "review") return review(received.list);
     const { list, index } = received;
     switch (received.kind) {
       case "dismiss":

@@ -18,6 +18,7 @@ const list = {
   page: "guide.md",
   summary: "1 flag",
   note: "Only the first are listed.",
+  review: undefined,
   flags: [flag],
   current: 0,
 };
@@ -483,5 +484,42 @@ describe("parseFromPanel for what a writer decides", () => {
     ]),
   ])("refuses %s", (_what, value) => {
     expect(parseFromPanel(value)).toBeUndefined();
+  });
+});
+
+describe("the button that reviews all fixes", () => {
+  const list = {
+    kind: "flags",
+    list: 1,
+    page: "guide.md",
+    summary: "",
+    note: undefined,
+    review: "Review all fixes (6)",
+    flags: [],
+    current: undefined,
+  };
+
+  it("has its words, or none", () => {
+    expect(parseToPanel(list)).toStrictEqual(list);
+    const none = { ...list, review: undefined };
+    expect(parseToPanel(none)).toStrictEqual(none);
+  });
+
+  it.each([null, "", 6, ["Review"], "x".repeat(1_001)])(
+    "refuses the words %s",
+    (review) => {
+      expect(parseToPanel({ ...list, review })).toBeUndefined();
+    },
+  );
+
+  it("posts the list it was on", () => {
+    expect(parseFromPanel({ kind: "review", list: 3, more: 1 })).toStrictEqual({
+      kind: "review",
+      list: 3,
+    });
+  });
+
+  it.each([undefined, -1, 1.5, "1"])("refuses the list %s", (number) => {
+    expect(parseFromPanel({ kind: "review", list: number })).toBeUndefined();
   });
 });

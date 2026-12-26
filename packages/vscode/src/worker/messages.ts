@@ -2,6 +2,11 @@
 // each one as it arrives. Only other message files are imported here, because
 // the file VS Code loads first uses it too.
 import {
+  parseCountRequest,
+  type CountReply,
+  type CountRequest,
+} from "./count-messages.js";
+import {
   isCount,
   isPath,
   isShown,
@@ -32,13 +37,28 @@ export interface IndexRequest {
 }
 
 export type IndexOutcome =
-  | { readonly kind: "indexed"; readonly docs: number; readonly ms: number }
+  | {
+      readonly kind: "indexed";
+      readonly docs: number;
+      /** How many conventions the docs have; 0 when that isn't known. */
+      readonly conventions: number;
+      readonly ms: number;
+    }
   | Failed;
 
 export interface IndexReply {
   readonly kind: "index-reply";
   readonly id: number;
   readonly outcome: IndexOutcome;
+}
+
+/** How far an indexing has got. The request stays open. */
+export interface IndexProgress {
+  readonly kind: "index-progress";
+  readonly id: number;
+  /** Docs read so far, never more than the total. */
+  readonly done: number;
+  readonly total: number;
 }
 
 /** Asks for the text in the editor to be checked, saved or not. */
@@ -89,6 +109,16 @@ export type FlagFix =
       readonly title: string;
       /** In page order; at least one, and they never overlap. */
       readonly edits: readonly PageEdit[];
+      /**
+       * The order in which fixes are picked when they can't all go in: 1 a
+       * sentence rewrite, 2 a word with a suggestion, 3 any other.
+       */
+      readonly order: 1 | 2 | 3;
+      /**
+       * The check the fix is counted for in the local stats, also for a team's
+       * chosen term. Undefined when its ID is not one the messages accept.
+       */
+      readonly check: string | undefined;
     }
   /** Tulis has no safe fix for this flag. */
   | { readonly kind: "none" }
@@ -242,9 +272,20 @@ export interface CheckReply {
 }
 
 export type EngineRequest =
-  IndexRequest | CheckRequest | EvidenceRequest | ExampleRequest | TeamRequest;
+  | IndexRequest
+  | CheckRequest
+  | EvidenceRequest
+  | ExampleRequest
+  | CountRequest
+  | TeamRequest;
 export type EngineReply =
-  IndexReply | CheckReply | EvidenceReply | ExampleReply | TeamReply;
+  | IndexReply
+  | IndexProgress
+  | CheckReply
+  | EvidenceReply
+  | ExampleReply
+  | CountReply
+  | TeamReply;
 
 /** The longest text an edit may take out of the page, or put into it. */
 export const MAX_EDIT_LENGTH = 20_000;
@@ -385,23 +426,25 @@ export function parseRequest(value: unknown): EngineRequest | undefined {
       return parseEvidenceRequest(value, id, folder);
     case "example":
       return parseExampleRequest(value, id, folder);
+    case "count":
+      return parseCountRequest(value, id, folder);
     default:
       return parseTeamRequest(value);
   }
 }
 
 function parseIndexed(value: object): IndexOutcome | undefined {
-  if (!("docs" in value) || !("ms" in value)) {
+  if (!("docs" in value) || !("conventions" in value) || !("ms" in value)) {
     return undefined;
   }
-  const { docs, ms } = value;
-  if (!isCount(docs) || typeof ms !== "number") {
+  const { docs, conventions, ms } = value;
+  if (!isCount(docs) || !isCount(conventions) || typeof ms !== "number") {
     return undefined;
   }
   if (!Number.isFinite(ms) || ms < 0) {
     return undefined;
   }
-  return { kind: "indexed", docs, ms };
+  return { kind: "indexed", docs, conventions, ms };
 }
 
 function parseIndexOutcome(value: unknown): IndexOutcome | undefined {
@@ -534,13 +577,25 @@ function parseFix(value: unknown): FlagFix | undefined {
   if (kind === "none") {
     return { kind };
   }
-  if (kind !== "edits" || !("title" in value) || !("edits" in value)) {
+  if (
+    kind !== "edits" ||
+    !("title" in value) ||
+    !("edits" in value) ||
+    !("order" in value) ||
+    !("check" in value)
+  ) {
     return undefined;
   }
-  const { title } = value;
+  const { title, order, check } = value;
   const edits = parseEdits(value.edits);
+  if (order !== 1 && order !== 2 && order !== 3) {
+    return undefined;
+  }
+  if (check !== undefined && !isCheck(check)) {
+    return undefined;
+  }
   return isShown(title) && edits !== undefined
-    ? { kind, title, edits }
+    ? { kind, title, edits, order, check }
     : undefined;
 }
 
@@ -784,18 +839,38 @@ function parseExampleOutcome(value: unknown): ExampleOutcome | undefined {
   }
 }
 
+function parseProgress(value: object, id: number): IndexProgress | undefined {
+  if (!("done" in value) || !("total" in value)) {
+    return undefined;
+  }
+  const { done, total } = value;
+  if (!isCount(done) || !isCount(total) || done > total) {
+    return undefined;
+  }
+  return { kind: "index-progress", id, done, total };
+}
+
 export function parseReply(value: unknown): EngineReply | undefined {
   if (
     typeof value !== "object" ||
     value === null ||
     !("kind" in value) ||
-    !("id" in value) ||
-    !("outcome" in value)
+    !("id" in value)
   ) {
     return undefined;
   }
   const { kind, id } = value;
   if (!isCount(id)) {
+    return undefined;
+  }
+  // Counting has nothing to tell, so its reply has no outcome.
+  if (kind === "count-reply") {
+    return { kind, id };
+  }
+  if (kind === "index-progress") {
+    return parseProgress(value, id);
+  }
+  if (!("outcome" in value)) {
     return undefined;
   }
   if (kind === "index-reply") {

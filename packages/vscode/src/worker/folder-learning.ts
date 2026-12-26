@@ -4,13 +4,17 @@
 import type { FolderIndexer } from "./folder-indexer.js";
 import type { FolderTurns } from "./folder-turns.js";
 import type { IndexOutcome } from "./messages.js";
+import type { Progress } from "./progress-throttle.js";
 
 export interface FolderLearning {
   /**
    * Learns the folder and opens the look for word pairs, both in the folder's
    * turn, then leaves the rest of the look running. Never rejects.
    */
-  learn(folder: string): Promise<IndexOutcome>;
+  learn(
+    folder: string,
+    onProgress?: (progress: Progress) => void,
+  ): Promise<IndexOutcome>;
   /** Settles when the last look for word pairs in this folder has ended; at once when there is none. */
   discovered(folder: string): Promise<void>;
 }
@@ -52,11 +56,11 @@ export function createFolderLearning(options: {
 
   return {
     discovered,
-    learn(folder) {
+    learn(folder, onProgress) {
       return turns.run(folder, async () => {
         // A look that still runs could save its older index over the new one.
         await discovered(folder);
-        const outcome = await indexer.index(folder);
+        const outcome = await indexer.index(folder, onProgress);
         if (outcome.kind !== "indexed") return outcome;
         const rest = await open(folder);
         // Not awaited, so that the folder's turn ends without it.

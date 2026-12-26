@@ -7,6 +7,7 @@ import {
   parseSetup,
   type EvidenceSubject,
 } from "./messages.js";
+import { MAX_COUNTED_CHECKS } from "./count-messages.js";
 
 const LONGEST = "a".repeat(32_768);
 const NUL = String.fromCodePoint(0);
@@ -94,7 +95,7 @@ describe("parseRequest", () => {
 });
 
 describe("parseReply", () => {
-  const indexed = { kind: "indexed", docs: 2, ms: 1.5 };
+  const indexed = { kind: "indexed", docs: 2, conventions: 0, ms: 1.5 };
   const failed = { kind: "failed", problem: "other", errorName: "TypeError" };
   const reply = (outcome: unknown): object => ({
     kind: "index-reply",
@@ -105,7 +106,7 @@ describe("parseReply", () => {
   it("accepts both outcomes, at the limits too", () => {
     for (const outcome of [
       indexed,
-      { kind: "indexed", docs: 0, ms: 0 },
+      { kind: "indexed", docs: 0, conventions: 0, ms: 0 },
       failed,
       { ...failed, errorName: "a".repeat(64) },
       { ...failed, errorName: undefined },
@@ -157,6 +158,10 @@ describe("parseReply", () => {
     expect(parseReply(reply({ ...indexed, kind: "done" }))).toBeUndefined();
     for (const docs of BAD_COUNTS) {
       expect(parseReply(reply({ ...indexed, docs }))).toBeUndefined();
+    }
+    for (const conventions of BAD_COUNTS) {
+      const outcome = { ...indexed, conventions };
+      expect(parseReply(reply(outcome))).toBeUndefined();
     }
     for (const ms of [-0.1, Number.NaN, Number.POSITIVE_INFINITY, "1"]) {
       expect(parseReply(reply({ ...indexed, ms }))).toBeUndefined();
@@ -426,7 +431,7 @@ describe("parseReply for a check", () => {
   });
 
   it("refuses the outcome of the other kind of request", () => {
-    refused({ kind: "indexed", docs: 1, ms: 1 });
+    refused({ kind: "indexed", docs: 1, conventions: 0, ms: 1 });
     for (const outcome of [checked, notChecked({ kind: "link" })]) {
       const value = { ...reply(outcome), kind: "index-reply" };
       expect(parseReply(value)).toBeUndefined();
@@ -453,6 +458,8 @@ describe("parseReply for a check", () => {
                     after: "b",
                   },
                 ],
+                order: 2,
+                check: "term.login.verb",
               },
             }),
           ),
@@ -486,6 +493,8 @@ describe("parseReply for a flag's details and fix", () => {
     kind: "edits",
     title: 'Tulis: change to "log in"',
     edits: [edit],
+    order: 2,
+    check: "term.login.verb",
   };
   const { details } = makeFlag();
   const flag = { ...makeFlag(), fix };
@@ -517,6 +526,32 @@ describe("parseReply for a flag's details and fix", () => {
         target: { kind: "suggestion", text: "Log in." },
       }),
     );
+  });
+
+  it("accepts each order, and a fix with no check", () => {
+    for (const order of [1, 2, 3]) accepted(withFix({ ...fix, order }));
+    accepted(withFix({ ...fix, check: undefined }));
+  });
+
+  it.each([undefined, null, 0, 4, 1.5, "1", true])(
+    "refuses the order %s",
+    (order) => {
+      refused(withFix({ ...fix, order }));
+    },
+  );
+
+  it.each([null, 1, "", "login", "term.Not an ID", {}])(
+    "refuses the check %s",
+    (check) => {
+      refused(withFix({ ...fix, check }));
+    },
+  );
+
+  it("refuses a fix that leaves out its order or its check", () => {
+    refused(withFix({ ...fix, order: undefined }));
+    const { kind, title, edits, order, check } = fix;
+    refused(withFix({ kind, title, edits, check }));
+    refused(withFix({ kind, title, edits, order }));
   });
 
   it("drops extra keys at every level", () => {
@@ -986,5 +1021,67 @@ describe("parseReply for the check a flag is dismissed under", () => {
     ]) {
       expect(parseReply(reply({ ...flag, dismiss }))).toBeUndefined();
     }
+  });
+});
+
+describe("the messages that count fixes", () => {
+  const request = { kind: "count", id: 1, folder: "/docs" };
+  const saved = (checks: unknown) => ({
+    ...request,
+    event: { kind: "saved", checks },
+  });
+
+  it("accepts a preview and a save", () => {
+    const preview = { ...request, event: { kind: "preview" } };
+    expect(parseRequest(preview)).toStrictEqual(preview);
+    const many = saved(["term.a", "term.a", "heading.case.h1"]);
+    expect(parseRequest(many)).toStrictEqual(many);
+    expect(parseRequest(saved([]))).toStrictEqual(saved([]));
+  });
+
+  it.each([
+    ["no event", request],
+    ["an event that is no object", { ...request, event: "preview" }],
+    ["another kind", { ...request, event: { kind: "index" } }],
+    ["no checks", { ...request, event: { kind: "saved" } }],
+    ["checks that are no list", saved("term.a")],
+    ["a check that is not one", saved(["term.a", "words from a page"])],
+    ["too many", saved(new Array(MAX_COUNTED_CHECKS + 1).fill("term.a"))],
+  ])("refuses a request with %s", (_name, value) => {
+    expect(parseRequest(value)).toBeUndefined();
+  });
+
+  it("accepts the most checks", () => {
+    const most = saved(new Array(MAX_COUNTED_CHECKS).fill("term.a"));
+    expect(parseRequest(most)).toStrictEqual(most);
+  });
+
+  it("reads the reply, which has no outcome", () => {
+    const reply = { kind: "count-reply", id: 2 };
+    expect(parseReply({ ...reply, more: 1 })).toStrictEqual(reply);
+    expect(parseReply({ ...reply, id: -1 })).toBeUndefined();
+    expect(parseReply({ kind: "count-reply" })).toBeUndefined();
+  });
+});
+
+describe("parseReply for how far an indexing has got", () => {
+  const progress = { kind: "index-progress", id: 1, done: 2, total: 5 };
+
+  it("reads it, from none done to all", () => {
+    for (const done of [0, 2, 5]) {
+      const value = { ...progress, done };
+      expect(parseReply({ ...value, more: 1 })).toStrictEqual(value);
+    }
+  });
+
+  it.each(["id", "done", "total"])("refuses a wrong %s", (key) => {
+    expect(parseReply(without(progress, key))).toBeUndefined();
+    for (const bad of BAD_COUNTS) {
+      expect(parseReply({ ...progress, [key]: bad })).toBeUndefined();
+    }
+  });
+
+  it("refuses more done than there is", () => {
+    expect(parseReply({ ...progress, done: 6 })).toBeUndefined();
   });
 });
