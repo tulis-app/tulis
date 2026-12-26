@@ -22,16 +22,24 @@ import {
   SHOW_LOG,
   checkFailedLine,
   failedMessage,
+  learningStatus,
   notCheckedMessage,
   resultStatus,
 } from "./validate-text.js";
 import type { CheckOutcome, PageFlag } from "./worker/messages.js";
+import type { Progress } from "./worker/progress-throttle.js";
 
 export interface ValidatorOptions {
   /** Undefined when Tulis was closed before the page could be sent. */
   readonly check: (page: PageToCheck) => Promise<HostCheckOutcome | undefined>;
   /** Defined while the folder is still being learned. */
   readonly learning: (folder: string) => Promise<void> | undefined;
+  /** How far the folder's learning has got, once numbers have come. */
+  readonly progress?: (folder: string) => Progress | undefined;
+  /** Says when `progress` may have changed for a folder. */
+  readonly onProgress?: (listener: (folder: string) => void) => {
+    dispose(): void;
+  };
   readonly highlights: Highlights;
   readonly log: Pick<LogOutputChannel, "warn" | "show">;
   /** True once the worker has crashed twice and stays off. */
@@ -152,28 +160,66 @@ export function createValidator(options: ValidatorOptions): Validator {
   /** Re-checks that wait for the writer to pause. */
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
 
-  function statusFor(page: TextDocument): string | undefined {
+  /**
+   * How far the learning of the page's folder has got. Undefined for a page
+   * that is not one Tulis checks.
+   */
+  function progressFor(page: TextDocument): Progress | undefined {
+    // Nothing to look up while no folder has numbers, which is nearly always.
+    if (counting.size === 0) return undefined;
+    const folder = folderOf(page);
+    return typeof folder === "string"
+      ? undefined
+      : options.progress?.(folder.uri.fsPath);
+  }
+
+  /** `numbers` is false for what must not change with each step. */
+  function statusFor(page: TextDocument, numbers: boolean): string | undefined {
     const address = page.uri.toString();
     const check = checks.get(address);
     // A re-check is quiet: the count stays while it runs.
     if (check?.counted === true) {
-      return options.learning(check.folder) === undefined
-        ? CHECKING_STATUS
+      if (options.learning(check.folder) === undefined) return CHECKING_STATUS;
+      return numbers
+        ? learningStatus(options.progress?.(check.folder))
         : LEARNING_STATUS;
     }
     const flags = highlights.flags(page);
     const result = results.get(address);
-    if (flags === undefined || result === undefined) return undefined;
+    if (flags === undefined || result === undefined) {
+      // Only once numbers have come, so a saved index shows nothing.
+      const progress = progressFor(page);
+      if (progress === undefined) return undefined;
+      return numbers ? learningStatus(progress) : LEARNING_STATUS;
+    }
     return resultStatus(flags, result.lines, result.hadFlags);
   }
 
-  const status = createPageStatus(statusFor);
+  /** The folders that have numbers now. */
+  const counting = new Set<string>();
+  const status = createPageStatus(
+    (page) => statusFor(page, true),
+    (page) => statusFor(page, false),
+  );
   const listeners = new Set<() => void>();
   const validated = new Set<(page: TextDocument) => void>();
 
   function refresh(): void {
     status.refresh();
     for (const listener of [...listeners]) listener();
+  }
+
+  function progressed(folder: string): void {
+    const has = options.progress?.(folder) !== undefined;
+    // Only the status bar shows each step. The others hear when numbers start
+    // or end.
+    if (has === counting.has(folder)) {
+      status.refresh();
+      return;
+    }
+    if (has) counting.add(folder);
+    else counting.delete(folder);
+    refresh();
   }
 
   /** The same list when nothing is hidden, and the same flags always. */
@@ -340,7 +386,7 @@ export function createValidator(options: ValidatorOptions): Validator {
     );
   }
 
-  const subscriptions = [
+  const subscriptions: { dispose(): void }[] = [
     workspace.onDidChangeTextDocument(
       ({ document, contentChanges, reason }) => {
         // Only an undo or a redo has a reason. Saving sends no changes.
@@ -363,6 +409,9 @@ export function createValidator(options: ValidatorOptions): Validator {
     highlights.onDidChange(refresh),
     status,
   ];
+  if (options.onProgress !== undefined) {
+    subscriptions.push(options.onProgress(progressed));
+  }
 
   return {
     validate(argument) {
@@ -409,7 +458,7 @@ export function createValidator(options: ValidatorOptions): Validator {
         }
       }
     },
-    status: statusFor,
+    status: (page) => statusFor(page, false),
     onDidValidate(listener) {
       validated.add(listener);
       return {
@@ -436,6 +485,7 @@ export function createValidator(options: ValidatorOptions): Validator {
       fixed.clear();
       hidden.clear();
       listeners.clear();
+      counting.clear();
       validated.clear();
     },
   };

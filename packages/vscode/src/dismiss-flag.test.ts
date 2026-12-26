@@ -83,7 +83,7 @@ describe("dismissing a flag", () => {
     await done;
     expect(test.hidden).toEqual([[page, "term.login.verb"]]);
     expect(test.told).toEqual([
-      "Dismissed 3 flags on this page. Team total: 1. At 5, these flags are hidden. Commit .tulis/decisions to share.",
+      "Dismissed 3 flags (team: 1 of 5). Commit .tulis/decisions to share.",
     ]);
   });
 
@@ -92,7 +92,7 @@ describe("dismissing a flag", () => {
     const done = test.dismissals.dismiss(docPage(), makeFlag());
     test.answer(SAVED);
     await done;
-    expect(test.told).toEqual([expect.stringMatching(/^Dismissed\. /)]);
+    expect(test.told).toEqual([expect.stringMatching(/^Dismissed \(team: /)]);
   });
 
   it("still says it was saved when hiding fails", async () => {
@@ -107,7 +107,7 @@ describe("dismissing a flag", () => {
       },
     });
     await dismissals.dismiss(docPage(), makeFlag());
-    expect(told).toEqual([expect.stringMatching(/^Dismissed\. /)]);
+    expect(told).toEqual([expect.stringMatching(/^Dismissed \(team: /)]);
   });
 
   it("does nothing for a flag that can't be dismissed", async () => {

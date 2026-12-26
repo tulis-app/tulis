@@ -9,12 +9,17 @@ import {
   WorkspaceEdit,
   type CodeActionProvider,
   type TextDocument,
+  type WorkspaceEditEntryMetadata,
 } from "vscode";
 import type { Highlights } from "./highlights.js";
 import { flagsTouching } from "./hover.js";
+import { sameButForLineEndings } from "./page-fixes.js";
 import type { FlagFix, PageEdit } from "./worker/messages.js";
 
-/** Run by VS Code once a fix is in the page, with the page's address. */
+/**
+ * Run once a fix is in the page, with the page's address. The lightbulb also
+ * gives the page's version and the fix's check, so the fix can be counted.
+ */
 export const RECHECK_AFTER_FIX_COMMAND = "tulis.recheckAfterFix";
 
 export const providedCodeActionKinds = [CodeActionKind.QuickFix];
@@ -27,10 +32,7 @@ function rangeOf({ start, end }: PageEdit): Range {
 
 /** True while the page still holds what was checked where the edit goes. */
 function stillThere(document: TextDocument, edit: PageEdit): boolean {
-  const now = document.getText(rangeOf(edit));
-  return (
-    now.replace(LINE_BREAKS, "\n") === edit.before.replace(LINE_BREAKS, "\n")
-  );
+  return sameButForLineEndings(document.getText(rangeOf(edit)), edit.before);
 }
 
 /** The fix's edits, when the page still holds everything they were made for. */
@@ -45,15 +47,16 @@ function editsFor(
 }
 
 /** All the edits as one change, so that one undo takes them back. */
-function changeFor(
+export function changeFor(
   document: TextDocument,
   edits: readonly PageEdit[],
+  metadata?: WorkspaceEditEntryMetadata,
 ): WorkspaceEdit {
   const lineEnding = document.eol === EndOfLine.CRLF ? "\r\n" : "\n";
   const change = new WorkspaceEdit();
   for (const edit of edits) {
     const text = edit.after.replace(LINE_BREAKS, lineEnding);
-    change.replace(document.uri, rangeOf(edit), text);
+    change.replace(document.uri, rangeOf(edit), text, metadata);
   }
   return change;
 }
@@ -62,10 +65,14 @@ export function canApply(document: TextDocument, fix: FlagFix): boolean {
   return editsFor(document, fix) !== undefined;
 }
 
-/** True when the fix is now in the page. */
+/**
+ * True when the fix is now in the page. `rechecked` is called only then, once
+ * the new check is over.
+ */
 export async function applyFix(
   document: TextDocument,
   fix: FlagFix,
+  rechecked: () => void = () => undefined,
 ): Promise<boolean> {
   const edits = editsFor(document, fix);
   if (edits === undefined) return false;
@@ -76,15 +83,26 @@ export async function applyFix(
   }
   // The fix is in the page whatever becomes of the new check, so it isn't
   // waited for.
-  commands
-    .executeCommand(RECHECK_AFTER_FIX_COMMAND, document.uri.toString())
-    .then(undefined, () => undefined);
+  void recheckFixedPage(document).then(rechecked);
   return true;
+}
+
+/**
+ * Checks a page again after a fix. Resolves once that check is over, however it
+ * went, so that counting the fix never holds it up.
+ */
+export async function recheckFixedPage(document: TextDocument): Promise<void> {
+  try {
+    const address = document.uri.toString();
+    await commands.executeCommand(RECHECK_AFTER_FIX_COMMAND, address);
+  } catch {
+    // The fix is in the page all the same.
+  }
 }
 
 function quickFix(
   document: TextDocument,
-  title: string,
+  { title, check }: Extract<FlagFix, { readonly kind: "edits" }>,
   edits: readonly PageEdit[],
 ): CodeAction {
   const action = new CodeAction(title, CodeActionKind.QuickFix);
@@ -92,7 +110,13 @@ function quickFix(
   action.command = {
     command: RECHECK_AFTER_FIX_COMMAND,
     title,
-    arguments: [document.uri.toString()],
+    // VS Code also runs this when the writer previews the fix and turns it
+    // down. Only a new version of the page shows that the fix went in.
+    arguments: [
+      document.uri.toString(),
+      document.version,
+      ...(check === undefined ? [] : [check]),
+    ],
   };
   return action;
 }
@@ -107,7 +131,7 @@ export function createQuickFixes(
       return flagsTouching(flags, range.start, range.end).flatMap(({ fix }) => {
         const edits = editsFor(document, fix);
         return fix.kind === "edits" && edits !== undefined
-          ? [quickFix(document, fix.title, edits)]
+          ? [quickFix(document, fix, edits)]
           : [];
       });
     },

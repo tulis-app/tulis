@@ -66,6 +66,23 @@ describe("createPageStatus", () => {
     expect(statusBarItems).toHaveLength(1);
   });
 
+  it("gives a screen reader the steady text, and only when it changes", () => {
+    const page = openPage("text");
+    showPages(page);
+    let done = 1;
+    const status = createPageStatus(
+      () => `learning (${String(done)})`,
+      () => "learning",
+    );
+    status.refresh();
+    const first = statusBarItems[0]?.item.accessibilityInformation;
+    done = 2;
+    status.refresh();
+    expect(statusBarItems[0]?.item.text).toBe("learning (2)");
+    expect(statusBarItems[0]?.item.accessibilityInformation).toBe(first);
+    expect(first).toEqual({ label: "learning" });
+  });
+
   it("stops listening and removes its item when disposed", () => {
     const page = openPage("text");
     const status = statusWith(new Map([[page.uri.toString(), "text"]]));

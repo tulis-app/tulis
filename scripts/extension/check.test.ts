@@ -19,6 +19,12 @@ import {
   judgeMoves,
   judgePanel,
   judgeQuiet,
+  fixCounts,
+  judgeCounted,
+  judgeDiscard,
+  judgeReview,
+  judgeUndo,
+  REVIEW_TEXT,
   MOVES,
   tulisHover,
   judgeClean,
@@ -293,6 +299,10 @@ describe("the result file", () => {
       "Next and previous move between flags",
       "Evidence shows examples from the docs",
       "A fix is checked again, and undone",
+      "Review all fixes puts in the ticked ones",
+      "One undo takes the reviewed set back",
+      "Discarding the review changes nothing",
+      "Reviewed fixes are counted",
       "Dismissals and answers are saved",
       "Engine indexes the sample pages",
       "VS Code says the folder is trusted",
@@ -837,5 +847,81 @@ describe("the saved dismissal and answer", () => {
     const judged = judgeSaved({ ...facts, ...changed });
     expect(judged.ok).toBe(false);
     expect(judged.detail).toContain(said);
+  });
+});
+
+describe("the reviewed set of fixes", () => {
+  const ticked = REVIEW_TEXT.replace("e-mail", "email").replace(
+    "Click the button",
+    "Click the button.",
+  );
+
+  it("passes when the page holds the ticked fixes only", () => {
+    expect(judgeReview(true, ticked)).toEqual({ ok: true, detail: "" });
+  });
+
+  it.each([
+    ["nothing went in", REVIEW_TEXT, "it holds none"],
+    [
+      "the unticked one went in too",
+      ticked.replace("Open the menu", "Open the menu."),
+      "it holds 1, 2, 3",
+    ],
+    ["something else changed", `${ticked}x`, "something else changed"],
+  ])("fails when %s, without the page's words", (_why, text, seen) => {
+    expect(judgeReview(true, text)).toEqual({
+      ok: false,
+      detail: `The page should hold fixes 1, 3: ${seen}.`,
+    });
+  });
+
+  it("fails when the preview never showed", () => {
+    expect(judgeReview(false, ticked).ok).toBe(false);
+    expect(judgeDiscard({ opened: false, unchanged: true }).ok).toBe(false);
+  });
+
+  it("wants the old text and every flag back after an undo", () => {
+    expect(judgeUndo({ restored: true, flagged: 3 }).ok).toBe(true);
+    expect(judgeUndo({ restored: false, flagged: 3 }).ok).toBe(false);
+    expect(judgeUndo({ restored: true, flagged: 2 }).detail).toBe(
+      "2 of 3 flags came back.",
+    );
+  });
+
+  it("wants a discard to leave the page alone", () => {
+    expect(judgeDiscard({ opened: true, unchanged: true }).ok).toBe(true);
+    expect(judgeDiscard({ opened: true, unchanged: false }).ok).toBe(false);
+  });
+});
+
+describe("the counts of fixes", () => {
+  const stats = JSON.stringify({
+    fixPreviews: 2,
+    fixesSaved: 3,
+    checks: { "a.one": { fixed: 4 }, "a.two": { fixed: 1 } },
+    teamGroups: { fixed: 2 },
+  });
+
+  it("are read from the stats file, the team's groups too", () => {
+    expect(fixCounts(stats)).toEqual({ saved: 3, previews: 2, fixed: 7 });
+  });
+
+  it.each(["", "{", "null", "[]"])("are zero for the file %j", (text) => {
+    expect(fixCounts(text)).toEqual({ saved: 0, previews: 0, fixed: 0 });
+  });
+
+  const before = { saved: 1, previews: 0, fixed: 1 };
+
+  it("pass with one set of two fixes and one preview more", () => {
+    const after = { saved: 2, previews: 1, fixed: 3 };
+    expect(judgeCounted(before, after)).toEqual({ ok: true, detail: "" });
+  });
+
+  it.each([
+    ["saved", { saved: 3, previews: 1, fixed: 3 }],
+    ["previewed", { saved: 2, previews: 0, fixed: 3 }],
+    ["fixed", { saved: 2, previews: 1, fixed: 4 }],
+  ])("fail when another number is %s", (_what, after) => {
+    expect(judgeCounted(before, after).ok).toBe(false);
   });
 });

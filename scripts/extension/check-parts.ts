@@ -45,6 +45,10 @@ export const WINDOW_CHECKS = {
     "Next and previous move between flags",
     "Evidence shows examples from the docs",
     "A fix is checked again, and undone",
+    "Review all fixes puts in the ticked ones",
+    "One undo takes the reviewed set back",
+    "Discarding the review changes nothing",
+    "Reviewed fixes are counted",
     "The flag panel opens",
     "Dismissals and answers are saved",
     "Engine indexes the sample pages",
@@ -306,6 +310,7 @@ export const COMMANDS = [
   "tulis.nextDrift",
   "tulis.previousDrift",
   "tulis.showFlags",
+  "tulis.reviewAllFixes",
   "tulis.recheckAfterFix",
   "tulis.showEvidence",
 ] as const;
@@ -769,6 +774,151 @@ export function judgeFix(facts: FixFacts): Judgement {
   }
   if (!facts.flaggedAfterUndo) wrong.push("The flag did not come back.");
   return { ok: wrong.length === 0, detail: wrong.join(" ") };
+}
+
+/** Typed into a new page: a word and two steps that each have one fix. */
+export const REVIEW_TEXT =
+  "# Invite your team\n\n## Before you begin\n\nCheck your e-mail first.\n\n1. Open the menu\n2. Click the button\n";
+
+/** The fixes of that page, in the order the preview lists them. */
+const REVIEW_FIXES: readonly (readonly [string, string])[] = [
+  ["e-mail", "email"],
+  ["Open the menu", "Open the menu."],
+  ["Click the button", "Click the button."],
+];
+
+/** Inside each flag that has a fix, in the same order. */
+export const REVIEW_PLACES: readonly Place[] = [
+  { line: 4, character: 13 },
+  { line: 6, character: 8 },
+  { line: 7, character: 8 },
+];
+
+/** The fix, counted from 0, that is unticked again. */
+export const UNTICKED_FIX = 1;
+
+/** Which fixes the text holds, counted from 1; undefined for another change. */
+function fixesIn(text: string): number[] | undefined {
+  for (let ticks = 0; ticks < 2 ** REVIEW_FIXES.length; ticks += 1) {
+    let made = REVIEW_TEXT;
+    const held: number[] = [];
+    REVIEW_FIXES.forEach(([before, after], index) => {
+      if (((ticks >> index) & 1) === 0) return;
+      made = made.replace(before, after);
+      held.push(index + 1);
+    });
+    if (made === text) return held;
+  }
+  return undefined;
+}
+
+/** `text` is the page after Apply. */
+export function judgeReview(opened: boolean, text: string): Judgement {
+  if (!opened) return { ok: false, detail: "The preview did not show." };
+  const held = fixesIn(text);
+  const wanted = REVIEW_FIXES.flatMap((_fix, index) =>
+    index === UNTICKED_FIX ? [] : [index + 1],
+  );
+  if (held?.join() === wanted.join()) return { ok: true, detail: "" };
+  const seen =
+    held === undefined
+      ? "something else changed"
+      : `it holds ${held.length === 0 ? "none" : held.join(", ")}`;
+  return {
+    ok: false,
+    detail: `The page should hold fixes ${wanted.join(", ")}: ${seen}.`,
+  };
+}
+
+export interface UndoFacts {
+  /** Whether one undo gave the typed text back exactly. */
+  readonly restored: boolean;
+  /** How many of the places with a fix are flagged again. */
+  readonly flagged: number;
+}
+
+export function judgeUndo({ restored, flagged }: UndoFacts): Judgement {
+  const wrong: string[] = [];
+  if (!restored) wrong.push("One undo did not give the old text back.");
+  if (flagged !== REVIEW_FIXES.length) {
+    wrong.push(
+      `${String(flagged)} of ${String(REVIEW_FIXES.length)} flags came back.`,
+    );
+  }
+  return { ok: wrong.length === 0, detail: wrong.join(" ") };
+}
+
+export interface DiscardFacts {
+  readonly opened: boolean;
+  readonly unchanged: boolean;
+}
+
+export function judgeDiscard({ opened, unchanged }: DiscardFacts): Judgement {
+  if (!opened) return { ok: false, detail: "The preview did not show." };
+  return unchanged
+    ? { ok: true, detail: "" }
+    : { ok: false, detail: "The page changed." };
+}
+
+/** What the local stats have counted about fixes. */
+export interface FixCounts {
+  readonly saved: number;
+  readonly previews: number;
+  /** Single fixes, of all checks together. */
+  readonly fixed: number;
+}
+
+/** A part of a value read from a file, or undefined. */
+function field(value: unknown, name: string): unknown {
+  return typeof value === "object" && value !== null
+    ? new Map(Object.entries(value)).get(name)
+    : undefined;
+}
+
+function amount(value: unknown): number {
+  return typeof value === "number" ? value : 0;
+}
+
+/** Zeros for a stats file that is missing or damaged. */
+export function fixCounts(statsFile: string): FixCounts {
+  let stats: unknown;
+  try {
+    stats = JSON.parse(statsFile);
+  } catch {
+    stats = undefined;
+  }
+  const checks = field(stats, "checks");
+  const each: readonly unknown[] =
+    typeof checks === "object" && checks !== null ? Object.values(checks) : [];
+  return {
+    saved: amount(field(stats, "fixesSaved")),
+    previews: amount(field(stats, "fixPreviews")),
+    fixed: [...each, field(stats, "teamGroups")].reduce<number>(
+      (sum, counts) => sum + amount(field(counts, "fixed")),
+      0,
+    ),
+  };
+}
+
+/** What one applied set and one discarded preview add. */
+export const REVIEW_COUNTS: FixCounts = {
+  saved: 1,
+  previews: 1,
+  fixed: REVIEW_FIXES.length - 1,
+};
+
+export function judgeCounted(before: FixCounts, after: FixCounts): Judgement {
+  const added: FixCounts = {
+    saved: after.saved - before.saved,
+    previews: after.previews - before.previews,
+    fixed: after.fixed - before.fixed,
+  };
+  const ok =
+    added.saved === REVIEW_COUNTS.saved &&
+    added.previews === REVIEW_COUNTS.previews &&
+    added.fixed === REVIEW_COUNTS.fixed;
+  const said = `Added: ${String(added.saved)} saved, ${String(added.previews)} previewed, ${String(added.fixed)} fixes.`;
+  return { ok, detail: ok ? "" : said };
 }
 
 /** Typed text that uses a word of the sample pages' one word pair. */

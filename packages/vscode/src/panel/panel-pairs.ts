@@ -22,6 +22,7 @@ interface Held {
 
 const HEADING_ID = "question-heading";
 const WORDS_ID = "question-words";
+const SUMMARY_ID = "pairs-summary";
 
 function element<Tag extends keyof HTMLElementTagNameMap>(
   tag: Tag,
@@ -39,15 +40,20 @@ function seenLines({ about }: PanelPair): HTMLParagraphElement[] {
   return about === "" ? [] : [element("p", "seen", about)];
 }
 
-/** Sets up the part inside `container` and returns what shows each message. */
+/**
+ * Sets up the part inside `container` and returns what shows each message.
+ * `lost` takes the keyboard when the part goes while it has it.
+ */
 export function createPairsPart(
   container: HTMLElement,
   post: (message: FromPanel) => void,
+  lost: () => void,
 ): (pairs: PanelPairs) => void {
   const part = element("div", "pairs");
   // Kept for good, so the list stays open or closed as the writer left it.
   const details = element("details", "");
   const summary = element("summary", "");
+  summary.setAttribute("id", SUMMARY_ID);
   details.append(summary);
   part.append(details);
 
@@ -172,6 +178,7 @@ export function createPairsPart(
   return (message) => {
     const { pairs, heading } = message;
     const held = focused();
+    const onSummary = document.hasFocus() && document.activeElement === summary;
     const scrolled = window.scrollY;
     answered = false;
 
@@ -194,6 +201,7 @@ export function createPairsPart(
       const items = pairs.map((pair, index) => listItem(message, index, pair));
       listed = items.map((entry) => entry.choices);
       list = element("ul", "pair-list");
+      list.setAttribute("aria-labelledby", SUMMARY_ID);
       list.append(...items.map((entry) => entry.item));
       details.append(list);
       if (!container.contains(part)) {
@@ -201,7 +209,11 @@ export function createPairsPart(
       }
     }
     window.scrollTo(0, scrolled);
-    if (held !== undefined && pairs.length > 0) {
+    if (pairs.length === 0) {
+      if (held !== undefined || onSummary) {
+        lost();
+      }
+    } else if (held !== undefined) {
       nextFocus(held)?.focus({ preventScroll: true });
     }
   };

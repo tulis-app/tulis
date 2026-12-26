@@ -3,17 +3,13 @@ import {
   checkSessionPage,
   checkStatsEvent,
   createPageLocator,
-  findCacheLocation,
-  localDay,
   locatePageFile,
   openPageCheckSession,
-  recordStats,
   shownLevel,
   type PageCheck,
   type PageNotCheckedReason,
-  type VariantGroup,
-  type GitRunner,
 } from "@tulis/pena";
+import { recordCount } from "./fix-counter.js";
 import { createFlagDescriber, toPlace } from "./flag-details.js";
 import type { FolderTurns } from "./folder-turns.js";
 import type {
@@ -100,24 +96,6 @@ export function pageFlags(text: string, page: CheckedPage): PageFlag[] {
   );
 }
 
-/** Never rejects: a problem with the stats must change nothing else. */
-async function countCheck(
-  runner: GitRunner,
-  seeds: readonly VariantGroup[],
-  page: CheckedPage,
-): Promise<void> {
-  try {
-    await recordStats({
-      location: await findCacheLocation(runner),
-      seeds,
-      day: localDay(new Date()),
-      event: checkStatsEvent([page]),
-    });
-  } catch {
-    // Stats are a side note.
-  }
-}
-
 /** Never rejects. */
 async function checkOnce(
   setup: WorkerSetup,
@@ -153,7 +131,10 @@ async function checkOnce(
       flags: pageFlags(text, page),
     };
     return count
-      ? { outcome, count: () => countCheck(repo.runner, seeds, page) }
+      ? {
+          outcome,
+          count: () => recordCount(repo.runner, seeds, checkStatsEvent([page])),
+        }
       : { outcome };
   } catch (error) {
     return { outcome: failureFor(error) };

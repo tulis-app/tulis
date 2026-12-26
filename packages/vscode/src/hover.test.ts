@@ -106,7 +106,13 @@ describe("the hover over a flag", () => {
         target: { kind: "suggestion", text: "log in" },
         usedIn: undefined,
       },
-      fix: { kind: "edits", title: "Fix", edits: [] },
+      fix: {
+        kind: "edits",
+        title: "Fix",
+        edits: [],
+        order: 3,
+        check: undefined,
+      },
     });
     expect(hoverAt([flag], 0, 2)).toEqual([
       `**Wording** · Hint  \nYou wrote: login  \nSuggestion: log in  \n${link(0)}`,

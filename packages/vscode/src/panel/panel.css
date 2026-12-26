@@ -84,14 +84,29 @@ button {
   );
 }
 
+/* The softer colour is too faint on the open flag. */
+.flag[aria-current="true"] .label {
+  color: var(--vscode-foreground);
+}
+
 .flag:focus-visible,
 .example:focus-visible,
 .fix:focus-visible,
 .dismiss:focus-visible,
 .answer:focus-visible,
+.status:focus-visible,
 summary:focus-visible {
   outline: 1px solid var(--vscode-focusBorder);
   outline-offset: -1px;
+}
+
+/* The theme's focus colour is too faint on the open flag. */
+.flag[aria-current="true"]:focus-visible {
+  outline-color: var(--vscode-foreground);
+}
+
+.review {
+  padding: 2px 12px 8px;
 }
 
 /* Lines up with the flag's text: its border and its padding. */
@@ -163,7 +178,15 @@ summary:focus-visible {
   margin-top: 6px;
 }
 
+/* Large enough to press. */
+button,
 summary {
+  min-height: 24px;
+}
+
+summary {
+  box-sizing: border-box;
+  padding: 4px 0;
   cursor: pointer;
 }
 
@@ -242,6 +265,46 @@ summary {
 
 .row {
   flex-basis: 100%;
+}
+
+/* High contrast themes: no softer text, and thicker focus rings. */
+body.vscode-high-contrast
+  :is(.note, .label, .seen, .folder, .count, .examples-note),
+body.vscode-high-contrast-light
+  :is(.note, .label, .seen, .folder, .count, .examples-note) {
+  color: var(--vscode-foreground);
+}
+
+body.vscode-high-contrast
+  :is(.flag, .example, .fix, .dismiss, .answer, .status, summary):focus-visible,
+body.vscode-high-contrast-light
+  :is(
+    .flag,
+    .example,
+    .fix,
+    .dismiss,
+    .answer,
+    .status,
+    summary
+  ):focus-visible {
+  outline-width: 2px;
+}
+
+body.vscode-high-contrast :is(.flag, .example, .status, summary):focus-visible,
+body.vscode-high-contrast-light
+  :is(.flag, .example, .status, summary):focus-visible {
+  outline-offset: -2px;
+}
+
+/* Read out, and not seen. */
+.spoken {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .page,

@@ -507,31 +507,6 @@ describe("the open flag", () => {
     expect(order()).toEqual(["counts", "examples"]);
   });
 
-  it("announces the note only, and only when it changes", async () => {
-    const panel = await openFlag({
-      examples: examples(0, { note: "Finding examples..." }),
-    });
-    const note = panel.note();
-    expect(note?.attributes.get("role")).toBe("status");
-    // The element is in the page, still empty, before its first words.
-    expect(note?.writesOutside).toBe(0);
-    const writes = note?.writes ?? 0;
-    panel.send(
-      about(1, { examples: examples(0, { note: "Finding examples..." }) }),
-    );
-    expect(note?.writes).toBe(writes);
-    panel.send(about(1));
-    expect(panel.note()).toBe(note);
-    expect(note?.textContent).toBe("");
-    expect(
-      panel
-        .part()
-        ?.all()
-        .filter((e) => e.attributes.has("aria-live") || e === note),
-    ).toEqual([note]);
-    expect(panel.part()?.attributes.get("role")).toBe("group");
-  });
-
   it("says which button is open, and names the part after the flag", async () => {
     const panel = await openFlag();
     const buttons = panel.flagButtons();
@@ -788,7 +763,7 @@ describe("a new list with the same flag open", () => {
     panel.send(flags(1, { list: 2 }));
     expect(panel.page.activeElement).toBe(panel.flagButtons()[0]);
     panel.send(flags(0, { list: 3 }));
-    expect(panel.page.activeElement).toBeNull();
+    expect(panel.page.activeElement).toBe(panel.status());
   });
 });
 
@@ -876,5 +851,372 @@ describe("Apply and Dismiss", () => {
     expect(panel.page.activeElement).toBe(dismiss);
     panel.send(about(1));
     expect(panel.page.activeElement).toBe(panel.flagButtons()[1]);
+  });
+});
+
+describe("the button that reviews all fixes", () => {
+  const WORDS = "Review all fixes (6)";
+  const withButton = (extra: object = {}) =>
+    flags(2, { review: WORDS, ...extra });
+
+  async function shown(message: object) {
+    const panel = await openPanel();
+    panel.send(message);
+    const review = () =>
+      panel.buttons().find(({ textContent }) => textContent === WORDS);
+    return { ...panel, review };
+  }
+
+  it("is not there without words", async () => {
+    const { buttons } = await shown(flags(2));
+    expect(buttons()).toHaveLength(2);
+  });
+
+  it("sits above the list, and posts the list it is on", async () => {
+    const { review, buttons, posted } = await shown(
+      withButton({ list: 4, note: "A note." }),
+    );
+    expect(buttons()[0]).toBe(review());
+    expect(review()?.type).toBe("button");
+    expect(review()?.className).toBe("fix");
+    review()?.fire("click");
+    expect(posted.at(-1)).toEqual({ kind: "review", list: 4 });
+  });
+
+  it("keeps the keyboard when the list is drawn again", async () => {
+    const { review, page, send, posted } = await shown(withButton());
+    review()?.focus();
+    send(withButton({ list: 2 }));
+    expect(page.activeElement).toBe(review());
+    review()?.fire("click");
+    expect(posted.at(-1)).toEqual({ kind: "review", list: 2 });
+  });
+
+  it("gives the keyboard to the list when it goes", async () => {
+    const { review, page, send, buttons } = await shown(withButton());
+    review()?.focus();
+    send(flags(2, { list: 2 }));
+    expect(page.activeElement).toBe(buttons()[0]);
+  });
+
+  it("does not take the keyboard from the editor", async () => {
+    const { review, page, send } = await shown(withButton());
+    // The button was used last, and then the writer went to the page.
+    review()?.focus();
+    page.focused = false;
+    send(withButton({ list: 2 }));
+    expect(review()?.focuses).toEqual([]);
+    expect(page.focused).toBe(false);
+  });
+
+  it("goes with the list", async () => {
+    const { send, review } = await shown(withButton());
+    send({ kind: "message", text: "Run Validate first." });
+    expect(review()).toBeUndefined();
+  });
+});
+
+const FINDING = { examples: examples(0, { note: "Finding examples..." }) };
+const NONE = { examples: examples(0, { note: "No examples found." }) };
+
+describe("what is read out", () => {
+  const spoken = (panel: Awaited<ReturnType<typeof openFlag>>) =>
+    panel.byClass("spoken")[0];
+
+  /** The open flag with the keyboard in the panel, on its button. */
+  async function focusedPanel(change: object = FINDING) {
+    const panel = await openFlag();
+    panel.flagButtons()[1]?.focus();
+    panel.send(about(1, change));
+    return panel;
+  }
+
+  it("has one status element for the note, there from the start", async () => {
+    const panel = await openPanel();
+    const [element] = panel.page.main
+      .all()
+      .filter((e) => e.className === "spoken");
+    expect(element?.attributes.get("role")).toBe("status");
+    panel.send(flags(3, { current: 1 }));
+    panel.send({ kind: "message", text: "Run Validate first." });
+    expect(panel.page.main.contains(element ?? panel.page.main)).toBe(true);
+    expect(panel.page.main.children.at(-1)).toBe(element);
+  });
+
+  it("is the note, while the panel has the keyboard", async () => {
+    const panel = await focusedPanel();
+    expect(spoken(panel)?.textContent).toBe("Finding examples...");
+    expect(panel.note()?.textContent).toBe("Finding examples...");
+    expect(panel.note()?.attributes.has("role")).toBe(false);
+    const writes = spoken(panel)?.writes;
+    panel.send(about(1, FINDING));
+    expect(spoken(panel)?.writes).toBe(writes);
+    panel.send(about(1, NONE));
+    expect(spoken(panel)?.textContent).toBe("No examples found.");
+    panel.send(about(1));
+    expect(spoken(panel)?.textContent).toBe("");
+  });
+
+  it("is nothing while the writer is in the page", async () => {
+    const panel = await openFlag(FINDING);
+    const writes = spoken(panel)?.writes;
+    panel.send(about(1, NONE));
+    panel.send({ kind: "current", list: 1, current: 2 });
+    panel.send(about(2, FINDING));
+    expect(panel.note()?.textContent).toBe("Finding examples...");
+    expect(spoken(panel)?.writes).toBe(writes);
+    expect(spoken(panel)?.textContent).toBe("");
+  });
+
+  it("does not take in a new note once the keyboard has left", async () => {
+    const panel = await focusedPanel();
+    panel.page.focused = false;
+    panel.send(about(1, NONE));
+    expect(spoken(panel)?.textContent).toBe("");
+  });
+
+  it.each<[string, object]>([
+    ["the cursor moves off the flag", { kind: "current", list: 1 }],
+    ["another flag opens", flags(3, { list: 2, current: 2 })],
+    ["a message takes the list's place", { kind: "message", text: "No." }],
+  ])("is emptied when %s", async (_when, sent) => {
+    const panel = await focusedPanel();
+    panel.send(sent);
+    expect(spoken(panel)?.textContent).toBe("");
+  });
+
+  it("keeps a message in place of a list in the element that stays", async () => {
+    const panel = await openPanel();
+    const status = panel.status();
+    panel.send(flags(2));
+    panel.send({ kind: "message", text: "Run Validate first." });
+    expect(panel.status()).toBe(status);
+    expect(status?.textContent).toBe("Run Validate first.");
+    expect(status?.writesOutside).toBe(0);
+  });
+});
+
+describe("the names of the lists", () => {
+  it("are their headings, with IDs that never come back", async () => {
+    const panel = await openFlag();
+    const seen: string[] = [];
+    const named = () => {
+      const all = panel.page.main.all();
+      const lists = (panel.part()?.all() ?? []).filter((e) => e.tag === "ul");
+      expect(lists).toHaveLength(2);
+      return lists.map((list) => {
+        const id = list.attributes.get("aria-labelledby") ?? "";
+        const headings = all.filter((e) => e.attributes.get("id") === id);
+        expect(headings).toHaveLength(1);
+        return { id, words: headings[0]?.textContent };
+      });
+    };
+    expect(named().map(({ words }) => words)).toEqual([
+      "Your docs",
+      "Examples",
+    ]);
+    seen.push(...named().map(({ id }) => id));
+    // The counts are drawn again, and then the whole part.
+    panel.send(about(1));
+    seen.push(named()[0]?.id ?? "");
+    panel.send({ kind: "current", list: 1, current: 2 });
+    panel.send(about(2));
+    seen.push(...named().map(({ id }) => id));
+    expect(new Set(seen).size).toBe(seen.length);
+  });
+});
+
+function focusedOf(panel: Awaited<ReturnType<typeof openPanel>>): FakeElement {
+  const { activeElement } = panel.page;
+  if (activeElement === null) throw new Error("Nothing has the keyboard.");
+  return activeElement;
+}
+
+describe("where the keyboard goes", () => {
+  const named = (...names: string[]) => names.map((name) => flag(name));
+  const list = (names: readonly string[], extra: object = {}) =>
+    flags(0, { list: 2, flags: named(...names), ...extra });
+  const FIVE = ["a", "b", "c", "d", "e"];
+
+  /** Five flags, the third open with the keyboard on Dismiss. */
+  async function onDismiss() {
+    const panel = await openPanel();
+    panel.send(list(FIVE, { list: 1, current: 2 }));
+    panel.send(about(2, { dismiss: "Dismiss" }));
+    panel.page.main
+      .all()
+      .find((e) => e.className === "dismiss")
+      ?.focus();
+    const on = () => panel.page.activeElement?.textContent.split(" ")[0];
+    return { ...panel, on };
+  }
+
+  it.each<[string, string[], string]>([
+    ["the next flag", ["a", "b", "d", "e"], "d"],
+    ["the next one left, with others gone before", ["b", "e"], "e"],
+    ["the one before when none follows", ["a", "b"], "b"],
+    ["the first when all before went too", ["d", "e"], "d"],
+  ])("goes after Dismiss to %s", async (_where, left, expected) => {
+    const panel = await onDismiss();
+    panel.send(list(left));
+    expect(panel.on()).toBe(expected);
+    expect(panel.page.activeElement?.tabIndex).toBe(0);
+  });
+
+  it("goes to the summary's line when no flag is left", async () => {
+    const panel = await onDismiss();
+    panel.send(list([]));
+    expect(panel.page.activeElement).toBe(panel.status());
+    expect(panel.status()?.tabIndex).toBe(-1);
+  });
+
+  it.each<[string, string[], string]>([
+    ["stays on its flag when others come above", ["x", "y", "b", "c"], "b"],
+    ["goes to the nearest when its flag goes", ["a", "c", "d"], "c"],
+  ])("%s", async (_name, left, expected) => {
+    const panel = await openPanel();
+    panel.send(list(FIVE, { list: 1 }));
+    panel.buttons()[1]?.focus();
+    panel.send(list(left));
+    expect(panel.page.activeElement?.textContent.split(" ")[0]).toBe(expected);
+  });
+
+  it("stays on an example that is still there", async () => {
+    const panel = await openFlag();
+    panel.examples()[1]?.focus();
+    panel.send(flags(3, { list: 2, current: 1 }));
+    expect(panel.page.activeElement).toBe(panel.examples()[1]);
+  });
+
+  it("finds its flag quickly among many that all changed", async () => {
+    const panel = await openPanel();
+    const names = (start: string) =>
+      Array.from({ length: 1_000 }, (_, i) => `${start}${String(i)}`);
+    panel.send(list(names("a"), { list: 1 }));
+    panel.buttons().at(-1)?.focus();
+    const old = panel.page.activeElement;
+    panel.send(list(names("b")));
+    expect(panel.page.activeElement).not.toBe(old);
+    expect(panel.page.activeElement).toBe(panel.buttons()[0]);
+  });
+
+  it("takes a message's place, never the body", async () => {
+    const panel = await openPanel();
+    panel.send(flags(2));
+    panel.buttons()[1]?.focus();
+    panel.send({ kind: "message", text: "Run Validate first." });
+    expect(panel.page.activeElement).toBe(panel.status());
+  });
+
+  it("goes to a message from the open flag or the review button too", async () => {
+    const message = { kind: "message", text: "Run Validate first." };
+    const first = await onDismiss();
+    first.send(message);
+    expect(first.page.activeElement).toBe(first.status());
+    const second = await openPanel();
+    second.send(list(FIVE, { list: 1, review: "Review all fixes (2)" }));
+    second.buttons()[0]?.focus();
+    second.send(message);
+    expect(second.page.activeElement).toBe(second.status());
+  });
+
+  it("knows flags that say the same by their line, then by their place", async () => {
+    const alike = (...abouts: string[]) =>
+      abouts.map((about) => ({ ...flag("same"), about }));
+    const panel = await openPanel();
+    const held = () => panel.buttons().indexOf(focusedOf(panel));
+    const three = alike("line 1", "line 2", "line 3");
+    panel.send(flags(0, { flags: three }));
+    panel.buttons()[2]?.focus();
+    // The one on its line, though another is now in its place.
+    const moved = alike("line 3", "line 8", "line 9");
+    panel.send(flags(0, { list: 2, flags: moved }));
+    expect(held()).toBe(0);
+    // None is on its line, so the nearest.
+    panel.buttons()[2]?.focus();
+    const other = alike("line 4", "line 5", "line 6");
+    panel.send(flags(0, { list: 3, flags: other }));
+    expect(held()).toBe(2);
+  });
+
+  it("is left alone by a message when it is in the page", async () => {
+    const panel = await openPanel();
+    panel.send(flags(2));
+    panel.send({ kind: "message", text: "Run Validate first." });
+    expect(panel.page.activeElement).toBeNull();
+  });
+});
+
+describe("a second click on Review all fixes", () => {
+  const WORDS = "Review all fixes (2)";
+
+  async function shown() {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const panel = await openPanel();
+    panel.send(flags(2, { review: WORDS }));
+    const button = () =>
+      panel.buttons().find(({ textContent }) => textContent === WORDS);
+    const reviews = () => panel.posted.length - 1;
+    return { ...panel, button, reviews };
+  }
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("is ignored for a second, and the button does not change", async () => {
+    const { button, reviews, page } = await shown();
+    button()?.focus();
+    button()?.fire("click");
+    const before = [...(button()?.attributes ?? [])];
+    vi.advanceTimersByTime(999);
+    button()?.fire("click");
+    expect(reviews()).toBe(1);
+    expect([...(button()?.attributes ?? [])]).toEqual(before);
+    expect(page.activeElement).toBe(button());
+    vi.advanceTimersByTime(1);
+    button()?.fire("click");
+    expect(reviews()).toBe(2);
+  });
+
+  it("is ignored on the button drawn after it too", async () => {
+    const { button, reviews, send } = await shown();
+    button()?.fire("click");
+    send(flags(2, { list: 2, review: WORDS }));
+    button()?.fire("click");
+    expect(reviews()).toBe(1);
+  });
+
+  it.each(["Enter", " "])("is not made by holding %j", async (key) => {
+    const { button } = await shown();
+    expect(press(button(), { key })).toBe(false);
+    expect(press(button(), { key, repeat: true })).toBe(true);
+  });
+
+  it.each(["Enter", " "])(
+    "is not made on any other button by holding %j",
+    async (key) => {
+      const panel = await openFlag();
+      panel.send(about(1, { dismiss: "Dismiss" }));
+      const all = panel.buttons();
+      expect(all.map(({ className }) => className)).toEqual([
+        "flag",
+        "flag",
+        "fix",
+        "dismiss",
+        "example",
+        "example",
+        "flag",
+      ]);
+      for (const button of all) {
+        expect(press(button, { key })).toBe(false);
+        expect(press(button, { key, repeat: true })).toBe(true);
+      }
+    },
+  );
+
+  it("leaves other held keys alone", async () => {
+    const { button } = await shown();
+    expect(press(button(), { key: "ArrowDown", repeat: true })).toBe(false);
   });
 });

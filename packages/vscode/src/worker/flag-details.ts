@@ -134,6 +134,21 @@ function toEvidence(subject: Subject): FlagEvidence | undefined {
   });
 }
 
+/** When this fix is picked, if not every fix on the page can go in. */
+function fixOrder(subject: Subject): 1 | 2 | 3 {
+  if (!("observation" in subject)) return 1;
+  return subject.suggestion === undefined ? 3 : 2;
+}
+
+/** The check a fix of this flag is counted for. */
+function fixedCheck(subject: Subject): string | undefined {
+  if (!("observation" in subject)) {
+    return TEMPLATE_REWRITE_CHECK;
+  }
+  const { dimension } = subject.observation;
+  return isCheck(dimension) ? dimension : undefined;
+}
+
 /**
  * The check a dismissal of this flag counts for; undefined when the messages
  * don't accept its ID, so that one odd flag never makes the whole answer be
@@ -168,6 +183,8 @@ export function createFlagDescriber({
               kind: "edits",
               title: titleOf(subject, words.target.text),
               edits,
+              order: fixOrder(subject),
+              check: fixedCheck(subject),
             },
       evidence: toEvidence(subject),
       dismiss: dismissedCheck(subject),

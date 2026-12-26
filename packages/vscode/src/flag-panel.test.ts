@@ -2,7 +2,11 @@ import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TextDocument } from "vscode";
 import { createEvidenceSource } from "./evidence-source.js";
-import { createFlagPanel, type FlagPanel } from "./flag-panel.js";
+import {
+  createFlagPanel,
+  type FlagPanel,
+  type FlagSource,
+} from "./flag-panel.js";
 import { makeFlag } from "./test-support/flags.js";
 import {
   closePage,
@@ -85,6 +89,13 @@ function createSource() {
     evidence: createEvidenceSource(() => Promise.resolve(undefined)),
     openExample: () => Promise.resolve(),
     dismiss: () => Promise.resolve(),
+    fixes: {
+      // One tick for each flag with a fix, which is enough for the panel.
+      fixCount: (_page: TextDocument, found: readonly PageFlag[]) =>
+        found.filter(({ fix }) => fix.kind === "edits").length,
+      review: vi.fn<FlagSource["fixes"]["review"]>(() => Promise.resolve()),
+      applied: vi.fn<FlagSource["fixes"]["applied"]>(),
+    },
     pairs: { show: () => undefined, answer: () => Promise.resolve() },
     flags: (page: TextDocument) => flags.get(page.uri.toString()),
     status: (page: TextDocument) => statuses.get(page.uri.toString()),
@@ -875,5 +886,62 @@ describe("showing the panel", () => {
     await pass();
     expect(seen.answer).toBe(false);
     expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+describe("reviewing all fixes from the panel", () => {
+  const FIXABLE = flag(0, 0, 6, {
+    fix: {
+      kind: "edits",
+      title: "Fix",
+      edits: [],
+      order: 3,
+      check: undefined,
+    },
+  });
+
+  it("names the number of ticks, or has no button", () => {
+    const { record, editor } = listed([FIXABLE, SECOND]);
+    expect(about(record).at(-1)).toMatchObject({
+      review: "Review all fixes (1)",
+    });
+    source.set(editor.document, [SECOND], STATUS);
+    gather();
+    expect(about(record).at(-1)).toMatchObject({ review: undefined });
+  });
+
+  it("does not work the number out again when only the cursor moves", () => {
+    const { editor } = listed([FIXABLE, SECOND]);
+    const count = vi.spyOn(source.fixes, "fixCount");
+    moveCursor(editor, 1, 6);
+    gather();
+    moveCursor(editor, 0, 0);
+    gather();
+    expect(count).not.toHaveBeenCalled();
+    source.set(editor.document, [FIXABLE], STATUS);
+    gather();
+    expect(count).toHaveBeenCalledOnce();
+  });
+
+  it("opens the preview for the list on show only", () => {
+    const { record, editor } = listed([FIXABLE]);
+    const old = lastList(record);
+    record.receive({ kind: "review", list: old + 1 });
+    expect(source.fixes.review).not.toHaveBeenCalled();
+    record.receive({ kind: "review", list: old });
+    expect(source.fixes.review).toHaveBeenCalledExactlyOnceWith(
+      editor.document,
+    );
+    // The flags moved, and the panel has not yet shown them.
+    source.set(editor.document, [FIXABLE], STATUS);
+    record.receive({ kind: "review", list: old });
+    expect(source.fixes.review).toHaveBeenCalledOnce();
+  });
+
+  it("does nothing for a page that is closed", () => {
+    const { record, editor } = listed([FIXABLE]);
+    closePage(editor.document);
+    record.receive({ kind: "review", list: lastList(record) });
+    expect(source.fixes.review).not.toHaveBeenCalled();
   });
 });

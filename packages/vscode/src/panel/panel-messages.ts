@@ -87,6 +87,8 @@ export type ToPanel =
       readonly summary: string;
       /** Set when there are more flags than the panel lists. */
       readonly note: string | undefined;
+      /** The words on the button that reviews all fixes; undefined when there are none. */
+      readonly review: string | undefined;
       readonly flags: readonly PanelFlag[];
       /** The flag at the cursor, by its place in the list. It is the open one. */
       readonly current: number | undefined;
@@ -113,6 +115,8 @@ export type FromPanel =
   | { readonly kind: "go"; readonly list: number; readonly index: number }
   /** The writer asked for a flag's fix. */
   | { readonly kind: "apply"; readonly list: number; readonly index: number }
+  /** The writer asked to review all the page's fixes. */
+  | { readonly kind: "review"; readonly list: number }
   /** The writer dismissed a flag. */
   | { readonly kind: "dismiss"; readonly list: number; readonly index: number }
   /** The writer answered about a pair, in the question or in the list. */
@@ -223,6 +227,7 @@ function parseList(value: object): ToPanel | undefined {
   // A key that holds undefined can be dropped on the way.
   const note = "note" in value ? value.note : undefined;
   const current = "current" in value ? value.current : undefined;
+  const review = "review" in value ? value.review : undefined;
   const flags = parseItems(value.flags, MAX_PANEL_FLAGS, parseFlag);
   if (!isCount(list) || !isText(page) || !isText(summary) || !flags) {
     return undefined;
@@ -233,7 +238,10 @@ function parseList(value: object): ToPanel | undefined {
   if (current !== undefined && !(isCount(current) && current < flags.length)) {
     return undefined;
   }
-  return { kind: "flags", list, page, summary, note, flags, current };
+  if (review !== undefined && !isWords(review)) {
+    return undefined;
+  }
+  return { kind: "flags", list, page, summary, note, review, flags, current };
 }
 
 function parseExample(value: unknown): PanelExample | undefined {
@@ -451,6 +459,11 @@ export function parseFromPanel(value: unknown): FromPanel | undefined {
   }
   if (value.kind === "answer") {
     return parseAnswer(value);
+  }
+  if (value.kind === "review") {
+    return "list" in value && isCount(value.list)
+      ? { kind: "review", list: value.list }
+      : undefined;
   }
   if (!("list" in value) || !("index" in value)) {
     return undefined;

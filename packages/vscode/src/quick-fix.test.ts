@@ -69,7 +69,7 @@ function flag(
   return makeFlag({
     start: { line: 0, character: 7 },
     end: { line: 0, character: 12 },
-    fix: { kind: "edits", title, edits },
+    fix: { kind: "edits", title, edits, order: 3, check: undefined },
   });
 }
 
@@ -107,7 +107,7 @@ describe("the quick fixes", () => {
     expect(action?.command).toEqual({
       command: RECHECK_AFTER_FIX_COMMAND,
       title: action?.title,
-      arguments: [address],
+      arguments: [address, 1],
     });
     expect(RECHECK_AFTER_FIX_COMMAND).toBe("tulis.recheckAfterFix");
   });
@@ -188,14 +188,18 @@ describe("the quick fixes", () => {
 
 /** The two ways to a fix, as far as the stand-in's pages reach. */
 interface Fixes {
-  apply(page: FakeDocument, fix: FlagFix): Promise<boolean>;
+  apply(
+    page: FakeDocument,
+    fix: FlagFix,
+    rechecked?: () => void,
+  ): Promise<boolean>;
   can(page: FakeDocument, fix: FlagFix): boolean;
 }
 
 const fixes: Fixes = { apply: applyFix, can: canApply };
 
 function editsFix(...edits: PageEdit[]): FlagFix {
-  return { kind: "edits", title: "Fix", edits };
+  return { kind: "edits", title: "Fix", edits, order: 3, check: undefined };
 }
 
 interface Case {
@@ -284,13 +288,40 @@ describe.each(CASES)("fixing with $name", ({ text, fix, after }) => {
 describe("applyFix", () => {
   it("is false when VS Code refuses or fails the edit", async () => {
     const page = openPage(TEXT);
+    const rechecked = vi.fn();
     state.refusesEdits = true;
-    expect(await fixes.apply(page, editsFix(LOGIN))).toBe(false);
+    expect(await fixes.apply(page, editsFix(LOGIN), rechecked)).toBe(false);
     state.refusesEdits = false;
     vi.spyOn(workspace, "applyEdit").mockRejectedValueOnce(new Error("no"));
-    expect(await fixes.apply(page, editsFix(LOGIN))).toBe(false);
+    expect(await fixes.apply(page, editsFix(LOGIN), rechecked)).toBe(false);
+    expect(rechecked).not.toHaveBeenCalled();
     expect(page.getText()).toBe(TEXT);
     expect(executed).toEqual([]);
+    vi.restoreAllMocks();
+  });
+
+  it("says when the new check is over, and only for a fix that went in", async () => {
+    let finish = (): void => undefined;
+    const spy = vi.spyOn(commands, "executeCommand").mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          finish = () => {
+            resolve(undefined);
+          };
+        }),
+    );
+    const rechecked = vi.fn();
+    const page = openPage(TEXT);
+    expect(await fixes.apply(page, editsFix(LOGIN), rechecked)).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(rechecked).not.toHaveBeenCalled();
+    finish();
+    await new Promise((resolve) => setTimeout(resolve));
+    expect(rechecked).toHaveBeenCalledOnce();
+    // The word is no longer there.
+    expect(await fixes.apply(page, editsFix(LOGIN), rechecked)).toBe(false);
+    expect(spy).toHaveBeenCalledOnce();
+    expect(rechecked).toHaveBeenCalledOnce();
     vi.restoreAllMocks();
   });
 

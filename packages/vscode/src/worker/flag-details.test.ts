@@ -261,6 +261,8 @@ describe("what a flag says and how it is fixed", SLOW, () => {
       kind: "edits",
       title: "Tulis: change to house style (Period)",
       edits: [{ start: at, end: at, before: "", after: "." }],
+      order: 3,
+      check: "procedure.step-end-punct",
     });
     expect(at.character).toBeGreaterThanOrEqual(flag.end.character);
   });
@@ -349,6 +351,34 @@ describe("what a flag says and how it is fixed", SLOW, () => {
     const outcome = { kind: "checked", lines: "all", flags };
     const reply = { kind: "check-reply", id: 1, outcome };
     expect(parseReply(reply)).toStrictEqual(reply);
+  });
+
+  it("says when each fix is picked, and the check it counts for", async () => {
+    const { flags } = await check(DRIFT);
+    const fixed = (name: string) => {
+      const { fix } = named(flags, name);
+      return fix.kind === "edits" ? [fix.order, fix.check] : undefined;
+    };
+    expect(fixed("Common sentence pattern")).toEqual([1, "template.rewrite"]);
+    expect(fixed("Wording: Log in (verb)")).toEqual([2, "term.log-in.verb"]);
+    // A chosen term is not dismissed, but its fix is counted.
+    expect(fixed("Wording: Team widget")).toEqual([2, "term.team-widget"]);
+    expect(fixed("UI label format")?.[0]).toBe(3);
+  });
+
+  it("names no check for a fix when its ID can't be sent", async () => {
+    const { page } = await check(DRIFT);
+    const word = page.outcome.flags.find(
+      ({ suggestion }) => suggestion !== undefined,
+    );
+    if (word === undefined) throw new Error("no word flag");
+    const observation = { ...word.observation, dimension: "term.Not an ID" };
+    const [flag] = pageFlags(DRIFT, {
+      ...page,
+      outcome: { ...page.outcome, flags: [{ ...word, observation }] },
+      rewrites: [],
+    });
+    expect(flag?.fix).toMatchObject({ kind: "edits", check: undefined });
   });
 
   it("says when the count is of all doc types", async () => {

@@ -7,6 +7,7 @@ import { activate, type StartContext } from "./extension.js";
 import { parseToPanel } from "./panel/panel-messages.js";
 import { makeFlag } from "./test-support/flags.js";
 import {
+  createMemento,
   appliedEdits,
   changeExtensions,
   changeFolders,
@@ -17,6 +18,7 @@ import {
   createWebviewView,
   focusEditor,
   moveCursor,
+  previews,
   decorationTypes,
   editPage,
   errorMessages,
@@ -48,6 +50,7 @@ import {
   type WebviewViewRecord,
 } from "./test-support/vscode.js";
 import { EXAMPLE_FROM_MAIN_MESSAGE } from "./validate-text.js";
+import type { CountEvent } from "./worker/count-messages.js";
 import {
   parseRequest,
   type EvidenceExample,
@@ -86,7 +89,13 @@ function loginFlags(text: string): PageFlag[] {
     const end = { line: row, character: character + 5 };
     const edit = { start, end, before: "login", after: "log in" };
     const title = 'Tulis: change to "log in"';
-    const fix = { kind: "edits", title, edits: [edit] } as const;
+    const fix = {
+      kind: "edits",
+      title,
+      edits: [edit],
+      order: 2,
+      check: "term.login.verb",
+    } as const;
     return [makeFlag({ start, end, fix })];
   });
 }
@@ -139,6 +148,10 @@ class FakeWorker extends EventEmitter {
   readonly checks: boolean[] = [];
   /** The requests about evidence, in order. */
   readonly asked: ("evidence" | "example")[] = [];
+  /** What was given to count, in order. */
+  readonly counts: CountEvent[] = [];
+  /** What was asked for, in order. */
+  readonly kinds: string[] = [];
   /** The requests about what the writer decides, in order. */
   readonly team: TeamRequest[] = [];
   /** The word pairs this worker finds in each folder. */
@@ -153,6 +166,7 @@ class FakeWorker extends EventEmitter {
   postMessage(message: unknown): void {
     const request = parseRequest(message);
     if (request === undefined) throw new Error("Not a request.");
+    this.kinds.push(request.kind);
     if (request.kind === "check") {
       this.checks.push(request.count);
       const flags = loginFlags(request.text);
@@ -191,6 +205,13 @@ class FakeWorker extends EventEmitter {
       });
       return;
     }
+    if (request.kind === "count") {
+      this.counts.push(request.event);
+      setImmediate(() => {
+        this.emit("message", { kind: "count-reply", id: request.id });
+      });
+      return;
+    }
     if (request.kind !== "index") {
       this.team.push(request);
       setImmediate(() => {
@@ -204,7 +225,7 @@ class FakeWorker extends EventEmitter {
       this.emit("message", {
         kind: "index-reply",
         id: request.id,
-        outcome: { kind: "indexed", docs: 3, ms: 500 },
+        outcome: { kind: "indexed", docs: 3, conventions: 0, ms: 500 },
       });
     });
   }
@@ -226,16 +247,28 @@ interface Started {
 // The real type, which the stand-in stands for while the tests run.
 const EXTENSION_URI = Uri.file(resolve("installed/tulis"));
 
+/** What the test under way has started. */
+const started: Disposable[][] = [];
+
+// Else a learning that ends late would act on the pages of the next test.
+afterEach(() => {
+  for (const subscriptions of started.splice(0)) {
+    for (const subscription of subscriptions.splice(0)) subscription.dispose();
+  }
+});
+
 /** A context that notes which of its parts were read, and fake workers. */
 function start(packageJSON: unknown = { version: "1.2.3" }): Started {
   const subscriptions: Disposable[] = [];
   const read: string[] = [];
   const workers: FakeWorker[] = [];
   const setups: WorkerSetup[] = [];
+  started.push(subscriptions);
   const context: StartContext = {
     subscriptions,
     extension: { packageJSON },
     extensionUri: EXTENSION_URI,
+    workspaceState: createMemento(),
   };
   activate(
     new Proxy(context, {
@@ -313,6 +346,7 @@ describe("activate", () => {
       "tulis.nextDrift",
       "tulis.previousDrift",
       "tulis.showFlags",
+      "tulis.reviewAllFixes",
       "tulis.showEvidence",
       "tulis.recheckAfterFix",
     ]);
@@ -340,6 +374,7 @@ describe("activate", () => {
       "extension",
       "extensionUri",
       "subscriptions",
+      "workspaceState",
     ]);
   });
 
@@ -360,7 +395,7 @@ describe("activate", () => {
   ])("still starts with %s", (_name, manifest) => {
     start(manifest);
     expect(channels[0]?.lines).toEqual(["Tulis (unknown version) started"]);
-    expect(registered).toHaveLength(7);
+    expect(registered).toHaveLength(8);
   });
 });
 
@@ -643,6 +678,7 @@ describe("when the worker crashes", () => {
         subscriptions: [],
         extension: { packageJSON: {} },
         extensionUri: EXTENSION_URI,
+        workspaceState: createMemento(),
       },
       (): EngineWorker => {
         attempts += 1;
@@ -1425,5 +1461,239 @@ describe("the word pairs", () => {
     await run("tulis.recheckAfterFix", page.uri.toString());
     await settle();
     expect(searches()).toBe(2);
+  });
+});
+
+describe("reviewing all fixes", () => {
+  beforeEach(() => {
+    state.folders = [folder("docs")];
+  });
+
+  const THREE = "login\nlogin\nlogin\n";
+  const saved = (...checks: string[]): CountEvent => ({
+    kind: "saved",
+    checks,
+  });
+  const CHECK = "term.login.verb";
+
+  async function checked(text = THREE) {
+    const started = start();
+    const page = openPage(text, "docs/page.md");
+    const [editor] = showPages(page);
+    if (editor === undefined) throw new Error("No editor.");
+    const record = openPanel();
+    await run("tulis.validate");
+    return { ...started, page, editor, record };
+  }
+
+  /** The last list the panel was sent. */
+  function list(record: WebviewViewRecord) {
+    const found = record.posted
+      .map((message) => parseToPanel(message))
+      .findLast((message) => message?.kind === "flags");
+    if (found?.kind !== "flags") throw new Error("No list.");
+    return found;
+  }
+
+  async function button(record: WebviewViewRecord, words: string | undefined) {
+    await vi.waitFor(() => {
+      expect(list(record).review).toBe(words);
+    });
+  }
+
+  it("goes from the button to the re-check and the count", async () => {
+    const { workers, page, record } = await checked();
+    await button(record, "Review all fixes (3)");
+    record.receive({ kind: "review", list: list(record).list });
+    await settle();
+    expect(previews).toHaveLength(1);
+    expect(page.getText()).toBe(THREE);
+    previews[0]?.apply(0, 2);
+    await vi.waitFor(() => {
+      expect(workers[0]?.counts).toEqual([saved(CHECK, CHECK)]);
+    });
+    expect(page.getText()).toBe("log in\nlogin\nlog in\n");
+    const address = page.uri.toString();
+    expect(executed).toContainEqual({
+      id: "tulis.recheckAfterFix",
+      args: [address],
+    });
+    await run("tulis.recheckAfterFix", address);
+    expect(workers[0]?.checks).toEqual([true, false]);
+    await button(record, "Review all fixes (1)");
+    // The re-check counts nothing more.
+    expect(workers[0]?.counts).toHaveLength(1);
+
+    // One undo takes them back, and the page is checked again.
+    editPage(
+      page,
+      [{ range: new Range(0, 0, 3, 0), text: THREE }],
+      // VS Code gives 1 as the reason for an undo.
+      1,
+    );
+    await vi.waitFor(() => {
+      expect(workers[0]?.checks).toEqual([true, false, false]);
+    });
+    await button(record, "Review all fixes (3)");
+  });
+
+  it("follows typing on a page with Windows line endings", async () => {
+    const { workers, page, record } = await checked("login\r\nlogin\r\n");
+    editPage(page, [{ range: new Range(0, 0, 0, 0), text: "New\r\n" }]);
+    await button(record, "Review all fixes (2)");
+    // Typing inside a word takes its flag and its fix away.
+    editPage(page, [{ range: new Range(2, 2, 2, 2), text: "x" }]);
+    await button(record, "Review all fixes (1)");
+    record.receive({ kind: "review", list: list(record).list });
+    await settle();
+    expect(previews[0]?.rows).toHaveLength(1);
+    previews[0]?.apply(0);
+    await vi.waitFor(() => {
+      expect(workers[0]?.counts).toEqual([saved(CHECK)]);
+    });
+    expect(page.getText()).toBe("New\r\nlog in\r\nloxgin\r\n");
+  });
+
+  it("has a command that does not wait for the answer", async () => {
+    const { workers } = await checked();
+    await expect(run("tulis.reviewAllFixes")).resolves.toBeUndefined();
+    expect(previews).toHaveLength(1);
+    previews[0]?.discard();
+    await vi.waitFor(() => {
+      expect(workers[0]?.counts).toEqual([{ kind: "preview" }]);
+    });
+  });
+
+  it("says what is missing before there is anything to review", async () => {
+    start();
+    await run("tulis.reviewAllFixes");
+    showPages(openPage(TEXT, "docs/notes.txt"));
+    await run("tulis.reviewAllFixes");
+    showPages(openPage(TEXT, "docs/page.md"));
+    await run("tulis.reviewAllFixes");
+    expect(informationMessages.map(({ message }) => message)).toEqual([
+      "Open a Markdown or MDX page first, then run Validate.",
+      "Open a Markdown or MDX page first, then run Validate.",
+      "Run Validate first.",
+    ]);
+    expect(previews).toEqual([]);
+  });
+
+  it("says there are no fixes, and offers no button", async () => {
+    const { record } = await checked("Nothing here.\n");
+    await run("tulis.reviewAllFixes");
+    expect(informationMessages.at(-1)?.message).toBe(
+      "No automatic fixes on this page.",
+    );
+    expect(previews).toEqual([]);
+    await button(record, undefined);
+  });
+
+  it("is paused before the folder is trusted", async () => {
+    state.trusted = false;
+    start();
+    showPages(openPage(TEXT, "docs/page.md"));
+    await run("tulis.reviewAllFixes");
+    expect(informationMessages.at(-1)?.message).toBe(PAUSED.text);
+    expect(previews).toEqual([]);
+  });
+
+  it("counts an answer that never comes as nothing", async () => {
+    const { workers, page, dispose } = await checked();
+    const listening = pageListenerCount();
+    await run("tulis.reviewAllFixes");
+    expect(pageListenerCount()).toBe(listening);
+    closePage(page);
+    await settle();
+    expect(workers[0]?.counts).toEqual([]);
+    dispose();
+    expect(pageListenerCount()).toBe(0);
+    previews[0]?.apply(0);
+    await settle();
+    expect(workers[0]?.counts).toEqual([]);
+    expect(executed).toEqual([]);
+  });
+
+  /** The lightbulb's fix on the first line, and its command. */
+  function lightbulb(page: FakeDocument) {
+    const [action] = actionsAt(page, new Range(0, 2, 0, 2));
+    const args: unknown[] = action?.command?.arguments ?? [];
+    return {
+      apply: () => {
+        const changes = action?.edit?.replacements ?? [];
+        editPage(
+          page,
+          changes.map(({ range, newText }) => ({ range, text: newText })),
+        );
+      },
+      run: () => run(action?.command?.command ?? "", ...args),
+    };
+  }
+
+  it("counts a lightbulb fix only once it is in the page", async () => {
+    const { workers, page } = await checked();
+    const offered = lightbulb(page);
+    // Previewed and turned down: VS Code still runs the command.
+    await offered.run();
+    await settle();
+    expect(workers[0]?.counts).toEqual([]);
+    offered.apply();
+    await offered.run();
+    await settle();
+    expect(workers[0]?.counts).toEqual([saved(CHECK)]);
+  });
+
+  it("counts a lightbulb fix after the new check, also one that waits", async () => {
+    const { workers, page } = await checked();
+    // The new check waits for this one.
+    const running = run("tulis.validate");
+    const offered = lightbulb(page);
+    offered.apply();
+    await offered.run();
+    await running;
+    await settle();
+    expect(workers[0]?.kinds.slice(-3)).toEqual(["check", "check", "count"]);
+  });
+
+  it.each<[string, unknown[]]>([
+    ["no version", []],
+    ["a version that is text", ["1", CHECK]],
+    ["a version that is no number", [Number.NaN, CHECK]],
+    ["a version below zero", [-1, CHECK]],
+    ["a check that is not one", [0, "words from a page"]],
+    ["a check that is no text", [0, 7]],
+  ])("counts nothing for a command with %s", async (_name, rest) => {
+    const { workers, page } = await checked();
+    await run("tulis.recheckAfterFix", page.uri.toString(), ...rest);
+    await settle();
+    expect(workers[0]?.counts).toEqual([]);
+    // A request that the worker can't read would have made it crash.
+    expect(workers).toHaveLength(1);
+  });
+
+  it("counts a lightbulb fix that has no check", async () => {
+    const { workers, page } = await checked();
+    await run("tulis.recheckAfterFix", page.uri.toString(), 0);
+    await settle();
+    expect(workers[0]?.counts).toEqual([saved()]);
+  });
+
+  it("counts the panel's Apply once", async () => {
+    const { workers, page, editor, record } = await checked();
+    moveCursor(editor, 0, 2);
+    await vi.waitFor(() => {
+      expect(list(record).current).toBe(0);
+    });
+    const click = { kind: "apply", list: list(record).list, index: 0 };
+    record.receive(click);
+    record.receive(click);
+    await vi.waitFor(() => {
+      expect(page.getText()).toBe("log in\nlogin\nlogin\n");
+      expect(workers[0]?.counts).toHaveLength(1);
+    });
+    // What VS Code runs for the fix that applyFix put in.
+    await run("tulis.recheckAfterFix", page.uri.toString());
+    await settle();
+    expect(workers[0]?.counts).toEqual([saved(CHECK)]);
   });
 });

@@ -1,3 +1,5 @@
+import { MAX_COUNTED_CHECKS } from "./worker/count-messages.js";
+import { parseRequest } from "./worker/messages.js";
 import { EventEmitter } from "node:events";
 import { Worker, type ResourceLimits } from "node:worker_threads";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -23,7 +25,8 @@ class FakeWorker extends EventEmitter {
   }
 }
 
-const outcome = (docs: number) => ({ kind: "indexed", docs, ms: 1 }) as const;
+const outcome = (docs: number) =>
+  ({ kind: "indexed", docs, conventions: 0, ms: 1 }) as const;
 const reply = (id: number, docs = id) => ({
   kind: "index-reply",
   id,
@@ -596,6 +599,9 @@ const saves = {
 };
 const UNSURE = { kind: "unsure" };
 
+/** A count has no outcome to give back. */
+const COUNTED = { kind: "count-reply", id: 1 };
+
 /** One reply of every kind, all for the first request. */
 function everyReply(): { readonly kind: string }[] {
   return [
@@ -603,6 +609,7 @@ function everyReply(): { readonly kind: string }[] {
     checkReply(1),
     ...Object.values(examples).map((example) => example.reply),
     ...Object.values(saves).map((save) => save.reply(1)),
+    COUNTED,
   ];
 }
 
@@ -661,7 +668,7 @@ describe.each(Object.entries(examples))(
 
     it("treats an answer of any other kind as a crash", async () => {
       const others = everyReply().filter((other) => other.kind !== reply.kind);
-      expect(others).toHaveLength(6);
+      expect(others).toHaveLength(7);
       for (const other of others) {
         const { host, workers, calls } = setup();
         const answer = call(host);
@@ -720,7 +727,7 @@ describe.each(Object.entries(saves))(
       const others = everyReply().filter(
         (other) => other.kind !== saved(1).kind,
       );
-      expect(others).toHaveLength(6);
+      expect(others).toHaveLength(7);
       for (const other of others) {
         const { host, workers, calls } = setup();
         const answer = call(host);
@@ -842,11 +849,133 @@ describe.each(Object.entries(saves))(
   },
 );
 
+describe("how far an indexing has got", () => {
+  const step = (id: number, done: number) => ({
+    kind: "index-progress",
+    id,
+    done,
+    total: 9,
+  });
+
+  it("is passed on while the request stays open", async () => {
+    const { host, workers } = setup();
+    const seen: number[] = [];
+    const answer = host.indexFolder("/a", ({ done }) => seen.push(done));
+    workerAt(workers, 0).emit("message", step(1, 0));
+    workerAt(workers, 0).emit("message", step(1, 9));
+    workerAt(workers, 0).emit("message", reply(1));
+    workerAt(workers, 0).emit("message", step(1, 9));
+    await expect(answer).resolves.toEqual(outcome(1));
+    expect(seen).toEqual([0, 9]);
+  });
+
+  it("is dropped for an id that waits for nothing", () => {
+    const { host, workers, calls } = setup();
+    const seen: unknown[] = [];
+    void host.indexFolder("/a", (progress) => seen.push(progress));
+    workerAt(workers, 0).emit("message", step(7, 1));
+    expect(seen).toEqual([]);
+    expect(calls).toEqual({ restarts: 0, stops: 0 });
+  });
+
+  it("is a fault for a request of another kind", () => {
+    const { host, workers, calls } = setup();
+    void host.checkPage(page("a"));
+    workerAt(workers, 0).emit("message", step(1, 1));
+    expect(calls).toEqual({ restarts: 1, stops: 0 });
+  });
+
+  it("starts over when the request is sent again after a crash", async () => {
+    const { host, workers } = setup();
+    const seen: number[] = [];
+    const answer = host.indexFolder("/a", ({ done }) => seen.push(done));
+    workerAt(workers, 0).emit("message", step(1, 4));
+    workerAt(workers, 0).emit("exit", 1);
+    expect(workerAt(workers, 1).sent).toStrictEqual([request(1, "/a")]);
+    workerAt(workers, 1).emit("message", step(1, 0));
+    workerAt(workers, 1).emit("message", reply(1));
+    await answer;
+    expect(seen).toEqual([4, 0]);
+  });
+
+  it("does no harm when the callback throws", async () => {
+    const { host, workers, calls } = setup();
+    const answer = host.indexFolder("/a", () => {
+      throw new Error("x");
+    });
+    workerAt(workers, 0).emit("message", step(1, 1));
+    workerAt(workers, 0).emit("message", reply(1));
+    await expect(answer).resolves.toEqual(outcome(1));
+    expect(calls).toEqual({ restarts: 0, stops: 0 });
+  });
+
+  it("is taken without a callback", async () => {
+    const { host, workers, calls } = setup();
+    const answer = host.indexFolder("/a");
+    workerAt(workers, 0).emit("message", step(1, 1));
+    workerAt(workers, 0).emit("message", reply(1));
+    await expect(answer).resolves.toEqual(outcome(1));
+    expect(calls).toEqual({ restarts: 0, stops: 0 });
+  });
+});
+
+describe("counting fixes", () => {
+  const preview = { folder: "/docs", event: { kind: "preview" } } as const;
+  const counted = (id: number) => ({ kind: "count-reply", id });
+
+  it("sends the event, and resolves once it is answered", async () => {
+    const { host, workers } = setup();
+    const answer = host.countFixes({ ...preview, ...{ more: 1 } });
+    expect(workerAt(workers, 0).sent).toStrictEqual([
+      { kind: "count", id: 1, ...preview },
+    ]);
+    workerAt(workers, 0).emit("message", counted(1));
+    await expect(answer).resolves.toBeUndefined();
+  });
+
+  it("is not sent again after a crash, and still resolves", async () => {
+    const { host, workers } = setup();
+    const answer = host.countFixes(preview);
+    workerAt(workers, 0).emit("exit", 1);
+    expect(workerAt(workers, 1).sent).toEqual([]);
+    await expect(answer).resolves.toBeUndefined();
+  });
+
+  it("treats an answer of another kind as a crash", async () => {
+    const { host, workers, calls } = setup();
+    const answer = host.countFixes(preview);
+    workerAt(workers, 0).emit("message", reply(1));
+    await expect(answer).resolves.toBeUndefined();
+    expect(calls).toEqual({ restarts: 1, stops: 0 });
+  });
+
+  it("resolves once the host is closed", async () => {
+    const { host } = setup();
+    const unanswered = host.countFixes(preview);
+    await host.close();
+    await expect(unanswered).resolves.toBeUndefined();
+    await expect(host.countFixes(preview)).resolves.toBeUndefined();
+  });
+
+  it("cuts the checks to the most one save counts", () => {
+    const { host, workers } = setup();
+    const checks = new Array<string>(MAX_COUNTED_CHECKS + 5).fill("term.a");
+    void host.countFixes({
+      folder: "/docs",
+      event: { kind: "saved", checks },
+    });
+    const [sent] = workerAt(workers, 0).sent;
+    expect(parseRequest(sent)).toMatchObject({
+      event: { checks: { length: MAX_COUNTED_CHECKS } },
+    });
+  });
+});
+
 // Answers every request with 7 docs.
 const ANSWERS = `
 const { parentPort } = require("node:worker_threads");
 parentPort.on("message", ({ id }) => {
-  parentPort.postMessage({ kind: "index-reply", id, outcome: { kind: "indexed", docs: 7, ms: 1 } });
+  parentPort.postMessage({ kind: "index-reply", id, outcome: { kind: "indexed", docs: 7, conventions: 0, ms: 1 } });
 });
 `;
 

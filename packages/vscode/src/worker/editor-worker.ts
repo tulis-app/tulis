@@ -1,6 +1,7 @@
 // The worker thread that runs the engine, so the editor never freezes.
 import { parentPort, workerData } from "node:worker_threads";
 import { createDismisser } from "./dismisser.js";
+import { createFixCounter } from "./fix-counter.js";
 import { createEvidenceFinder } from "./evidence-finder.js";
 import { createFolderIndexer } from "./folder-indexer.js";
 import { createFolderLearning } from "./folder-learning.js";
@@ -10,6 +11,7 @@ import { createPageChecker } from "./page-checker.js";
 import { createPairAnswerer } from "./pair-answerer.js";
 import { openDiscovery } from "./pair-discovery.js";
 import { createPairFinder } from "./pair-finder.js";
+import { throttleProgress } from "./progress-throttle.js";
 
 const setup = parseSetup(workerData);
 if (setup === undefined || parentPort === null) {
@@ -26,6 +28,7 @@ const saves = createFolderTurns({ settled: () => Promise.resolve() });
 const dismisser = createDismisser(setup, saves, turns);
 const pairFinder = createPairFinder(setup, turns);
 const answerer = createPairAnswerer(setup, saves, turns);
+const counter = createFixCounter(setup, turns);
 const learning = createFolderLearning({
   indexer,
   turns,
@@ -44,7 +47,10 @@ port.on("message", (value: unknown) => {
   }
   const { id } = request;
   if (request.kind === "index") {
-    void learning.learn(request.folder).then((outcome) => {
+    const progress = throttleProgress(({ done, total }) => {
+      answer({ kind: "index-progress", id, done, total });
+    });
+    void learning.learn(request.folder, progress).then((outcome) => {
       answer({ kind: "index-reply", id, outcome });
     });
     return;
@@ -65,6 +71,12 @@ port.on("message", (value: unknown) => {
     void finder.read(request).then((outcome) => {
       answer({ kind: "example-reply", id, outcome });
     });
+    return;
+  }
+  if (request.kind === "count") {
+    // Answered at once: the folder's turn can be long.
+    void counter.count(request);
+    answer({ kind: "count-reply", id });
     return;
   }
   if (request.kind === "dismiss") {

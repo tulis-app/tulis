@@ -2,13 +2,11 @@
 import {
   addConfirmedGroup,
   addRejectedGroup,
-  findCacheLocation,
-  localDay,
-  recordStats,
   seedGroupsSwitchedOff,
   toConfirmedGroup,
   type VariantGroup,
 } from "@tulis/pena";
+import { recordCount } from "./fix-counter.js";
 import { SAVES_KEY, type FolderTurns } from "./folder-turns.js";
 import type { WorkerSetup } from "./messages.js";
 import {
@@ -88,23 +86,6 @@ async function saveOnce(
   }
 }
 
-/** Never rejects: a problem with the stats must change nothing else. */
-async function countAnswer(
-  { repo, seeds }: OpenedRepo,
-  answer: Given["answer"],
-): Promise<void> {
-  try {
-    await recordStats({
-      location: await findCacheLocation(repo.runner),
-      seeds,
-      day: localDay(new Date()),
-      event: { kind: answer === "yes" ? "pair-accepted" : "pair-rejected" },
-    });
-  } catch {
-    // Stats are a side note.
-  }
-}
-
 export function createPairAnswerer(
   setup: WorkerSetup,
   saves: FolderTurns,
@@ -116,9 +97,12 @@ export function createPairAnswerer(
         saveOnce(setup, request),
       );
       if (written !== undefined) {
+        const { repo, seeds } = written;
+        const kind =
+          request.answer === "yes" ? "pair-accepted" : "pair-rejected";
         // In the folder's turn, like other counts; the answer does not wait.
         void turns.run(request.folder, () =>
-          countAnswer(written, request.answer),
+          recordCount(repo.runner, seeds, { kind }),
         );
       }
       return outcome;

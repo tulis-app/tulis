@@ -28,6 +28,8 @@ interface Open {
 }
 
 const PART_ID = "evidence";
+/** How long after a click on Review all fixes another one is ignored. */
+const REVIEW_HOLD_MS = 1_000;
 const nameId = (index: number) => `flag-name-${String(index)}`;
 const sameAs = (flag: PanelFlag) => JSON.stringify([flag.name, flag.rows]);
 
@@ -116,6 +118,57 @@ function keyTarget(
   }
 }
 
+/**
+ * The place in `flags` of the listed flag that is `flag`. `keys` holds what
+ * `sameAs` gives for each of them, worked out once. Of several alike,
+ * the one on the same line, and then the nearest.
+ */
+function placeOf(
+  flag: PanelFlag,
+  around: number,
+  flags: readonly PanelFlag[],
+  keys: readonly string[],
+): number | undefined {
+  const wanted = sameAs(flag);
+  let best: number | undefined;
+  let score = Infinity;
+  flags.forEach((listed, place) => {
+    if (keys[place] !== wanted) {
+      return;
+    }
+    const moved = listed.about === flag.about ? 0 : flags.length + 1;
+    const distance = moved + Math.abs(place - around);
+    if (distance < score) {
+      best = place;
+      score = distance;
+    }
+  });
+  return best;
+}
+
+/**
+ * Where the keyboard goes from the flag at `held` in the old list: that flag,
+ * or else the one now after the last listed flag that came before it. That is
+ * the next one, or the one before when none follows.
+ */
+function nearestPlace(
+  old: readonly PanelFlag[],
+  held: number,
+  flags: readonly PanelFlag[],
+): number | undefined {
+  const keys = flags.map(sameAs);
+  for (let place = held; place >= 0; place -= 1) {
+    const flag = old[place];
+    const found =
+      flag === undefined ? undefined : placeOf(flag, place, flags, keys);
+    if (found !== undefined) {
+      const next = place === held ? found : found + 1;
+      return Math.min(next, flags.length - 1);
+    }
+  }
+  return flags.length === 0 ? undefined : 0;
+}
+
 /** Sets up the panel inside `root` and returns what shows each message. */
 export function createPanelList(
   root: HTMLElement,
@@ -125,16 +178,49 @@ export function createPanelList(
   // Stays in the page from the start, so screen readers announce its changes.
   const status = textElement("p", "status", "");
   status.setAttribute("role", "status");
+  // It takes the keyboard when there is no flag left to take it.
+  status.tabIndex = -1;
+  // Out of sight, and there for the page's whole life, so that what is written
+  // to it is read out.
+  const spoken = textElement("p", "spoken", "");
+  spoken.setAttribute("role", "status");
+  let reviewHeld = false;
   const note = textElement("p", "note", "");
   let list: HTMLUListElement | undefined;
   let shown: Shown | undefined;
   let open: Open | undefined;
+  /** The button that reviews all fixes, and the box it sits in. */
+  let review:
+    | { readonly box: HTMLDivElement; readonly button: HTMLButtonElement }
+    | undefined;
   // A container each, so that new flags never rebuild the word pairs.
   const flagsArea = document.createElement("div");
   const pairsArea = document.createElement("div");
-  const pairs = createPairsPart(pairsArea, post);
+  const pairs = createPairsPart(pairsArea, post, () => {
+    // The last flag is the one nearest to the word pairs.
+    (shown?.buttons.at(-1) ?? review?.button ?? status).focus();
+  });
   flagsArea.append(status);
-  root.append(flagsArea, pairsArea);
+  root.append(flagsArea, pairsArea, spoken);
+  root.addEventListener("keydown", (event) => {
+    // A key held down would click again and again, also on whatever button the
+    // keyboard has moved to since.
+    if (event.repeat && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+    }
+  });
+
+  /**
+   * Has words read out, but only to a writer who is in the panel: never while
+   * they type in the page. An empty text takes the words away.
+   */
+  function say(words: string): void {
+    const text = document.hasFocus() ? words : "";
+    // Writing the same words again would have them read again.
+    if (spoken.textContent !== words && spoken.textContent !== text) {
+      spoken.textContent = text;
+    }
+  }
 
   function setStatus(text: string): void {
     // Writing the same words again would have them announced again.
@@ -153,9 +239,38 @@ export function createPanelList(
     );
   }
 
+  function hasKeyboard(element: HTMLElement | undefined): boolean {
+    return document.hasFocus() && document.activeElement === element;
+  }
+
+  function reviewButton(list: number, words: string) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "fix";
+    button.textContent = words;
+    // A second preview would have VS Code ask about the first. No new look,
+    // and the keyboard stays.
+    button.addEventListener("click", () => {
+      if (reviewHeld) {
+        return;
+      }
+      reviewHeld = true;
+      setTimeout(() => {
+        reviewHeld = false;
+      }, REVIEW_HOLD_MS);
+      post({ kind: "review", list });
+    });
+    const box = document.createElement("div");
+    box.className = "review";
+    box.append(button);
+    return { box, button };
+  }
+
   function clear(): void {
     heading.remove();
     note.remove();
+    review?.box.remove();
+    review = undefined;
     list?.remove();
     list = undefined;
     shown = undefined;
@@ -182,6 +297,7 @@ export function createPanelList(
     open.part.element.remove();
     button?.removeAttribute("aria-controls");
     open = undefined;
+    say("");
     if (hadKeyboard) {
       button?.focus({ preventScroll: true });
     }
@@ -233,11 +349,12 @@ export function createPanelList(
         ? { ...before, index: current }
         : undefined;
     // A flag whose evidence goes away gets the keyboard that was in it.
-    const held =
+    const held: number =
       inPart !== undefined && kept === undefined
         ? (before?.index ?? -1)
         : focusedIndex();
     const scrolled = samePage ? window.scrollY : 0;
+    const onReview = review !== undefined && hasKeyboard(review.button);
     const items: HTMLLIElement[] = [];
     const buttons: HTMLButtonElement[] = [];
 
@@ -248,6 +365,10 @@ export function createPanelList(
     if (message.note !== undefined) {
       note.textContent = message.note;
       flagsArea.append(note);
+    }
+    if (message.review !== undefined) {
+      review = reviewButton(message.list, message.review);
+      flagsArea.append(review.box);
     }
     if (message.flags.length > 0) {
       list = document.createElement("ul");
@@ -275,13 +396,27 @@ export function createPanelList(
       attach(shown, kept);
     }
 
-    const tabStop =
-      held === -1 ? (current ?? 0) : Math.min(held, buttons.length - 1);
+    if (kept === undefined) {
+      say("");
+    }
+
+    // The flag that had the keyboard, or the one nearest to it.
+    const nearest =
+      held === -1
+        ? undefined
+        : samePage
+          ? nearestPlace(previous.flags, held, message.flags)
+          : Math.min(held, buttons.length - 1);
+    const tabStop = nearest ?? current ?? 0;
     markCurrent(buttons, current);
     setTabStop(buttons, tabStop);
     window.scrollTo(0, scrolled);
-    if (held !== -1) {
-      buttons[tabStop]?.focus({ preventScroll: samePage });
+    if (onReview) {
+      // With the button gone, the keyboard stays in the list.
+      const next = review?.button ?? buttons[tabStop] ?? status;
+      next.focus({ preventScroll: true });
+    } else if (held !== -1) {
+      (buttons[tabStop] ?? status).focus({ preventScroll: samePage });
     } else if (inPart !== undefined) {
       kept?.part.focus(inPart);
     } else if (
@@ -327,7 +462,7 @@ export function createPanelList(
       return;
     }
     if (open === undefined) {
-      const part = createEvidencePart(post);
+      const part = createEvidencePart(post, say);
       part.element.setAttribute("id", PART_ID);
       open = { part, index, flag: sameAs(flag) };
       // Before it is filled: a status is announced when it changes in the page.
@@ -343,10 +478,19 @@ export function createPanelList(
 
   return (message) => {
     switch (message.kind) {
-      case "message":
+      case "message": {
+        const had =
+          focusedIndex() !== -1 ||
+          open?.part.focused() !== undefined ||
+          (review !== undefined && hasKeyboard(review.button));
         clear();
+        say("");
         setStatus(message.text);
+        if (had) {
+          status.focus();
+        }
         break;
+      }
       case "flags":
         showList(message);
         break;

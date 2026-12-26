@@ -9,6 +9,21 @@ import type {
 } from "./worker/messages.js";
 
 export const LEARNING_STATUS = "Tulis: learning your house style...";
+
+/** The status bar text while a folder is learned, with numbers once there are some. */
+export function learningStatus(
+  progress: { readonly done: number; readonly total: number } | undefined,
+): string {
+  if (progress === undefined) return LEARNING_STATUS;
+  const done = progress.done.toLocaleString("en-US");
+  const total = progress.total.toLocaleString("en-US");
+  return `Tulis: learning your house style (${done} / ${total} docs)`;
+}
+
+/** The one notice after a folder is first learned. It names nothing. */
+export function learnedNotice(conventions: number, docs: number): string {
+  return `Tulis learned ${counted(conventions, "convention")} from ${counted(docs, "doc")}.`;
+}
 export const CHECKING_STATUS = "Tulis: checking...";
 export const STATUS_TOOLTIP = "List this page's flags";
 export const PAUSED_MESSAGE = "Tulis is paused until you trust this folder.";
@@ -20,6 +35,7 @@ export const OPEN_FOLDER_MESSAGE =
 export const SHOW_LOG = "Show Log";
 export const RUN_VALIDATE_MESSAGE = "Run Validate first.";
 export const NO_FLAGS_MESSAGE = "No flags on this page.";
+export const NO_FIXES_MESSAGE = "No automatic fixes on this page.";
 
 /** What the hover over a flag says around the flag's own words. */
 export const LEVEL_NAMES = {
@@ -107,6 +123,11 @@ export function resultStatus(
 export function panelSummary(status: string): string {
   const said = status.replace(/^Tulis: /, "");
   return said.charAt(0).toUpperCase() + said.slice(1);
+}
+
+/** `count` is the number of ticks the preview will show. */
+export function reviewFixesButton(count: number): string {
+  return `Review all fixes (${count.toLocaleString("en-US")})`;
 }
 
 export function moreFlagsNote(shown: number, total: number): string {

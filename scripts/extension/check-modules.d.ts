@@ -8,5 +8,9 @@ declare module "tulis:starter" {
     readonly subscriptions: { dispose(): unknown }[];
     readonly extension: { readonly packageJSON: unknown };
     readonly extensionUri: import("vscode").Uri;
+    readonly workspaceState: {
+      get(key: string): unknown;
+      update(key: string, value: unknown): Thenable<void>;
+    };
   }): void;
 }

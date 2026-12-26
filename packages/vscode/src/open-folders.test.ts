@@ -13,7 +13,12 @@ function folder(name: string, scheme = "file"): FakeFolder {
   return { name, uri: { scheme, fsPath: resolve(name) } };
 }
 
-const INDEXED: HostOutcome = { kind: "indexed", docs: 2, ms: 1000 };
+const INDEXED: HostOutcome = {
+  kind: "indexed",
+  docs: 2,
+  conventions: 0,
+  ms: 1000,
+};
 
 /** Requests stay open until the test answers them. */
 function watch(): {
@@ -329,5 +334,90 @@ describe("relearn", () => {
     expect(again()).toBe(true);
     expect(learning("one")).toBeUndefined();
     expect(lines).toEqual(["warn: one: couldn't learn from this folder."]);
+  });
+});
+
+describe("how far each folder has got", () => {
+  function counting() {
+    const asked: {
+      readonly report: (done: number) => void;
+      readonly answer: (outcome: HostOutcome) => Promise<void>;
+    }[] = [];
+    const changes: string[] = [];
+    const learned: string[] = [];
+    state.folders = [folder("one")];
+    const watcher = indexOpenFolders(
+      (_path, onProgress) =>
+        new Promise((done) => {
+          asked.push({
+            report: (number) => {
+              onProgress({ done: number, total: 9 });
+            },
+            answer: async (outcome) => {
+              done(outcome);
+              await new Promise((next) => setImmediate(next));
+            },
+          });
+        }),
+      { info: () => undefined, warn: () => undefined },
+      (uri) => learned.push(uri.fsPath),
+    );
+    const path = resolve("one");
+    watcher.onDidChange((changed) => {
+      changes.push(`${changed === path ? "one" : changed} ${now()}`);
+    });
+    const now = () => String(watcher.progress(path)?.done ?? "-");
+    const at = (number: number) => {
+      const request = asked[number];
+      if (request === undefined) throw new Error("Not asked.");
+      return request;
+    };
+    return { watcher, path, at, changes, learned, now };
+  }
+
+  it("is known from the first number until the learning ends", async () => {
+    const { at, changes, learned, now } = counting();
+    expect(now()).toBe("-");
+    at(0).report(0);
+    at(0).report(5);
+    expect(now()).toBe("5");
+    await at(0).answer(INDEXED);
+    expect(changes).toEqual(["one 0", "one 5", "one -"]);
+    expect(learned).toEqual([resolve("one")]);
+  });
+
+  it("drops the late numbers of an older learning", async () => {
+    const { watcher, path, at, changes, learned, now } = counting();
+    at(0).report(5);
+    void watcher.relearn(path);
+    expect(now()).toBe("-");
+    at(0).report(7);
+    expect(now()).toBe("-");
+    at(1).report(1);
+    at(0).report(8);
+    await at(0).answer(INDEXED);
+    expect(now()).toBe("1");
+    expect(learned).toEqual([]);
+    expect(changes).toEqual(["one 5", "one -", "one 1"]);
+  });
+
+  it("is gone with a removed folder", async () => {
+    const { at, learned, now } = counting();
+    at(0).report(5);
+    changeFolders({ removed: state.folders?.slice() ?? [] });
+    expect(now()).toBe("-");
+    at(0).report(6);
+    expect(now()).toBe("-");
+    await at(0).answer(INDEXED);
+    expect(learned).toEqual([]);
+  });
+
+  it.each<HostOutcome>([
+    { kind: "stopped" },
+    { kind: "failed", problem: "no-git", errorName: undefined },
+  ])("tells of no learning that $kind", async (outcome) => {
+    const { at, learned } = counting();
+    await at(0).answer(outcome);
+    expect(learned).toEqual([]);
   });
 });

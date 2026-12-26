@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it } from "vitest";
 import { Uri } from "vscode";
 import { activate } from "./extension.js";
-import { registered, reset } from "./test-support/vscode.js";
+import { createMemento, registered, reset } from "./test-support/vscode.js";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -124,11 +124,17 @@ describe("the manifest", () => {
         category: "Tulis",
       },
       { command: "tulis.showFlags", title: "Show Flags", category: "Tulis" },
+      {
+        command: "tulis.reviewAllFixes",
+        title: "Review All Fixes",
+        category: "Tulis",
+      },
     ]);
     activate({
       subscriptions: [],
       extension: { packageJSON: manifest },
       extensionUri: Uri.file("installed/tulis"),
+      workspaceState: createMemento(),
     });
     // The ones run by a quick fix and by a hover's link are left out, so no
     // menu shows them.
@@ -158,6 +164,7 @@ describe("the manifest", () => {
         "tulis.validate",
         "tulis.nextDrift",
         "tulis.previousDrift",
+        "tulis.reviewAllFixes",
       ].map((command) => ({
         command,
         when: `(editorLangId == markdown || editorLangId == mdx) && ${schemes}`,

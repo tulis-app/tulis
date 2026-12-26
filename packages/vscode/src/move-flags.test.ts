@@ -226,6 +226,8 @@ function edits(...spans: readonly Span[]): FlagFix {
     kind: "edits",
     title: "Fix",
     edits: spans.map((span) => pageEdit(span)),
+    order: 3,
+    check: "term.login.verb",
   };
 }
 
@@ -293,6 +295,8 @@ describe("moveFlags and the fix", () => {
       kind: "edits",
       title: "Fix",
       edits: [pageEdit([1, 6, 1, 9]), pageEdit([1, 17, 1, 17])],
+      order: 3,
+      check: "term.login.verb",
     });
   });
 
@@ -499,6 +503,8 @@ describe("moveFlags on random edits", () => {
       ): FlagFix => ({
         kind: "edits",
         title: "Fix",
+        order: 3,
+        check: undefined,
         edits: cut.map(([from, to]): PageEdit => {
           const before = page.slice(from, to).map(({ value }) => value);
           return {

@@ -12,6 +12,7 @@ import { activate } from "./extension.js";
 import { createHighlights } from "./highlights.js";
 import { makeFlag } from "./test-support/flags.js";
 import {
+  createMemento,
   channels,
   changeFolders,
   changeLineEndings,
@@ -33,6 +34,8 @@ import {
   showPages,
   state,
   statusBarItems,
+  createWebviewView,
+  webviewProviders,
   Uri,
   window,
   type Disposable,
@@ -62,6 +65,8 @@ class FakeWorker extends EventEmitter {
     if (request === undefined) throw new Error("Not a request.");
     if (request.kind === "check") {
       this.checks.push(request);
+    } else if (request.kind === "pairs") {
+      // The panel asks for these; no test here needs them.
     } else if (request.kind !== "index") {
       throw new Error("Not an index or check request.");
     } else if (this.slow.has(request.folder)) {
@@ -74,8 +79,15 @@ class FakeWorker extends EventEmitter {
   }
 
   private indexed(id: number): void {
-    const outcome = { kind: "indexed", docs: 3, ms: 500 };
+    const outcome = { kind: "indexed", docs: 3, conventions: 0, ms: 500 };
     this.emit("message", { kind: "index-reply", id, outcome });
+  }
+
+  /** Says how far the learning of every held folder has got. */
+  step(done: number, total: number): void {
+    for (const { id } of this.held) {
+      this.emit("message", { kind: "index-progress", id, done, total });
+    }
   }
 
   /** Finishes learning every held folder. */
@@ -115,6 +127,7 @@ function start(): Started {
       subscriptions,
       extension: { packageJSON: {} },
       extensionUri: RealUri.file(resolve("installed/tulis")),
+      workspaceState: createMemento(),
     },
     (): EngineWorker => {
       const worker = new FakeWorker();
@@ -846,6 +859,37 @@ describe("createValidator", () => {
     return validator;
   }
 
+  it("says when a learning's numbers start and end, not each step", () => {
+    let progress: { done: number; total: number } | undefined;
+    let step: (folder: string) => void = () => undefined;
+    const validator = createValidator({
+      check: () => Promise.resolve(undefined),
+      learning: () => undefined,
+      progress: () => progress,
+      onProgress: (listener) => {
+        step = listener;
+        return { dispose: () => undefined };
+      },
+      highlights: createHighlights(),
+      log: window.createOutputChannel("Tulis", { log: true }),
+      isStopped: () => false,
+      showStopped: () => undefined,
+    });
+    let changes = 0;
+    validator.onDidChange(() => {
+      changes += 1;
+    });
+    const at = (done: number | undefined) => {
+      progress = done === undefined ? undefined : { done, total: 9 };
+      step(resolve("docs"));
+      return changes;
+    };
+    expect([at(0), at(4), at(9), at(undefined)]).toEqual([1, 1, 1, 2]);
+    // The same again for a second learning.
+    expect([at(0), at(4), at(undefined)]).toEqual([3, 3, 4]);
+    validator.dispose();
+  });
+
   it("gives a page's status text, and says when it changes", async () => {
     let reply: (outcome: HostCheckOutcome) => void = () => undefined;
     const validator = create(
@@ -1326,5 +1370,232 @@ describe("a re-check after a fix", () => {
     await reply(1, checked([]));
     await expect(done).resolves.toBeUndefined();
     expect(status()).toBeUndefined();
+  });
+});
+
+describe("the numbers while a folder is learned", () => {
+  const COUNTING = "Tulis: learning your house style (240 / 1,200 docs)";
+
+  async function learningDocs() {
+    slow = ["docs"];
+    const started = await ready();
+    const [editor] = showPages(started.page);
+    const worker = started.workers[0];
+    if (editor === undefined || worker === undefined) {
+      throw new Error("Not started.");
+    }
+    return { ...started, editor, worker };
+  }
+
+  function label(): string | undefined {
+    return statusBarItems[0]?.item.accessibilityInformation?.label;
+  }
+
+  function panel() {
+    const provider = webviewProviders.at(-1)?.provider;
+    if (typeof provider !== "object" || provider === null) {
+      throw new Error("No panel.");
+    }
+    const view = createWebviewView();
+    (provider as { resolveWebviewView(v: unknown): void }).resolveWebviewView(
+      view.view,
+    );
+    view.receive({ kind: "ready" });
+    return view;
+  }
+
+  it("show nothing until they come, as with a saved index", async () => {
+    const { worker } = await learningDocs();
+    expect(status()).toBeUndefined();
+    worker.learn();
+    await settle();
+    expect(statusBarItems).toEqual([]);
+  });
+
+  it("are in the status bar, and not in what is read out", async () => {
+    const { worker } = await learningDocs();
+    worker.step(240, 1_200);
+    expect(status()).toBe(COUNTING);
+    expect(label()).toBe(LEARNING);
+    worker.step(1_200, 1_200);
+    expect(status()).toBe(
+      "Tulis: learning your house style (1,200 / 1,200 docs)",
+    );
+    expect(label()).toBe(LEARNING);
+    worker.learn();
+    await settle();
+    expect(status()).toBeUndefined();
+  });
+
+  it("are added to a Validate that waits", async () => {
+    const started = await learningDocs();
+    void validate();
+    expect(status()).toBe(LEARNING);
+    started.worker.step(240, 1_200);
+    expect(status()).toBe(COUNTING);
+    expect(label()).toBe(LEARNING);
+    started.worker.learn();
+    await settle();
+    expect(status()).toBe(CHECKING);
+  });
+
+  it("leave a page's result alone during another learning", async () => {
+    const started = await ready();
+    void validate();
+    await answer(started, 0, checked(both(started.page)));
+    const [worker] = started.workers;
+    if (worker === undefined) throw new Error("No worker.");
+    worker.slow.add(resolve("docs"));
+    changeFolders({ removed: [folder("docs")] });
+    changeFolders({ added: [folder("docs")] });
+    await settle();
+    worker.step(240, 1_200);
+    expect(status()).toBe(TWO_FLAGS);
+  });
+
+  it("are for the pages of that folder only, and Markdown only", async () => {
+    const { worker } = await learningDocs();
+    worker.step(240, 1_200);
+    showPages(guide("elsewhere/guide.md"));
+    expect(status()).toBeUndefined();
+    showPages(guide("docs/notes.txt"));
+    expect(status()).toBeUndefined();
+    showPages(guide("docs/other.mdx"));
+    expect(status()).toBe(COUNTING);
+  });
+
+  it("go when the folder is removed", async () => {
+    const { worker } = await learningDocs();
+    worker.step(240, 1_200);
+    changeFolders({ removed: [state.folders?.[0] ?? folder("docs")] });
+    expect(status()).toBeUndefined();
+  });
+
+  it.each([
+    ["it fails", 0],
+    ["Tulis stops", 2],
+  ])("go when %s", async (_name, crashes) => {
+    const { workers, worker } = await learningDocs();
+    worker.step(240, 1_200);
+    expect(status()).toBe(COUNTING);
+    if (crashes === 0) {
+      const outcome = { kind: "failed", problem: "no-git" };
+      const [request] = worker.held;
+      const reply = { ...outcome, errorName: undefined };
+      worker.emit("message", {
+        kind: "index-reply",
+        id: request?.id,
+        outcome: reply,
+      });
+    }
+    for (let number = 0; number < crashes; number += 1) {
+      workers.at(-1)?.emit("exit", 1);
+    }
+    await settle();
+    expect(workers).toHaveLength(crashes === 0 ? 1 : 2);
+    expect(status()).toBeUndefined();
+  });
+
+  it("start over with the worker that takes over after a crash", async () => {
+    const { workers, worker } = await learningDocs();
+    worker.step(240, 1_200);
+    worker.emit("exit", 1);
+    workers[1]?.step(0, 1_200);
+    expect(status()).toBe("Tulis: learning your house style (0 / 1,200 docs)");
+    // The lost worker has nothing more to say.
+    worker.step(300, 1_200);
+    expect(status()).toBe("Tulis: learning your house style (0 / 1,200 docs)");
+    workers[1]?.learn();
+    await settle();
+    expect(status()).toBeUndefined();
+  });
+
+  it("are not shown for a folder that waits for another one", async () => {
+    state.folders = [folder("docs"), folder("two")];
+    slow = ["docs", "two"];
+    const page = guide("two/guide.md");
+    const { workers } = await ready(page);
+    const [worker] = workers;
+    const [first] = worker?.held ?? [];
+    worker?.emit("message", {
+      kind: "index-progress",
+      id: first?.id,
+      done: 240,
+      total: 1_200,
+    });
+    expect(first?.folder).toBe(resolve("docs"));
+    expect(status()).toBeUndefined();
+    void validate();
+    expect(status()).toBe(LEARNING);
+    showPages(guide("docs/guide.md"));
+    expect(status()).toBe(COUNTING);
+  });
+
+  it("leave the panel with one message for the whole learning", async () => {
+    const { worker } = await learningDocs();
+    const view = panel();
+    view.posted.length = 0;
+    const listed = () =>
+      view.posted.filter((message) =>
+        JSON.stringify(message).includes("house"),
+      );
+    for (let done = 0; done <= 1_200; done += 100) {
+      worker.step(done, 1_200);
+      await new Promise((next) => setTimeout(next, 10));
+    }
+    await new Promise((next) => setTimeout(next, 100));
+    expect(listed()).toEqual([
+      { kind: "message", text: "Learning your house style..." },
+    ]);
+    worker.learn();
+    await vi.waitFor(() => {
+      expect(view.posted.at(-1)).toEqual({
+        kind: "message",
+        text: "Run Validate first.",
+      });
+    });
+    expect(listed()).toHaveLength(1);
+  });
+});
+
+describe("the notice after a folder is learned", () => {
+  function learnedWith(conventions: number) {
+    slow = ["docs", "two"];
+    const started = start();
+    const answerHeld = () => {
+      for (const { id } of started.workers[0]?.held.splice(0) ?? []) {
+        const outcome = { kind: "indexed", docs: 1, conventions, ms: 1 };
+        started.workers[0]?.emit("message", {
+          kind: "index-reply",
+          id,
+          outcome,
+        });
+      }
+    };
+    return { ...started, answerHeld };
+  }
+
+  it("is given once for each folder, and names neither", async () => {
+    state.folders = [folder("docs"), folder("two")].map(({ name, uri }) => ({
+      name,
+      uri: RealUri.file(uri.fsPath),
+    }));
+    const { answerHeld } = learnedWith(1);
+    await settle();
+    answerHeld();
+    await settle();
+    expect(messages()).toEqual([
+      "Tulis learned 1 convention from 1 doc.",
+      "Tulis learned 1 convention from 1 doc.",
+    ]);
+  });
+
+  it("is not given for a folder removed meanwhile", async () => {
+    const { answerHeld } = learnedWith(3);
+    await settle();
+    changeFolders({ removed: [state.folders?.[0] ?? folder("docs")] });
+    answerHeld();
+    await settle();
+    expect(messages()).toEqual([]);
   });
 });

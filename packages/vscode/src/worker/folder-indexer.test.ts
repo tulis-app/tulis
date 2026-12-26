@@ -21,11 +21,14 @@ const builds = vi.hoisted(
     folders: string[];
     groups: string[][];
     error: Error | undefined;
+    /** Makes counting the conventions fail. */
+    uncountable: boolean;
   } => ({
     events: [],
     folders: [],
     groups: [],
     error: undefined,
+    uncountable: false,
   }),
 );
 
@@ -33,6 +36,12 @@ vi.mock("@tulis/pena", async (importOriginal) => {
   const pena = await importOriginal<typeof import("@tulis/pena")>();
   return {
     ...pena,
+    readCommitDate: (
+      ...args: Parameters<typeof pena.readCommitDate>
+    ): Promise<string> =>
+      builds.uncountable
+        ? Promise.reject(new Error("words from the repo"))
+        : pena.readCommitDate(...args),
     buildIndex: async (
       options: Parameters<typeof pena.buildIndex>[0],
     ): ReturnType<typeof pena.buildIndex> => {
@@ -56,6 +65,7 @@ afterEach(() => {
   builds.folders.length = 0;
   builds.groups.length = 0;
   builds.error = undefined;
+  builds.uncountable = false;
   for (const repo of repos.splice(0)) repo.cleanup();
 });
 
@@ -79,6 +89,7 @@ function indexer(gitPath?: string): FolderIndexer {
 const indexed = (docs: number): object => ({
   kind: "indexed",
   docs,
+  conventions: expect.any(Number) as unknown,
   ms: expect.any(Number) as unknown,
 });
 
@@ -289,4 +300,25 @@ describe("createFolderIndexer", () => {
       expect(existsSync(mark)).toBe(false);
     },
   );
+});
+
+describe("what an indexing tells besides", { timeout: 30_000 }, () => {
+  it("is learned although the conventions can't be counted", async () => {
+    const repo = await repoWithDocs();
+    builds.uncountable = true;
+    const outcome = await indexer().index(repo.dir);
+    expect(outcome).toMatchObject({
+      kind: "indexed",
+      docs: 3,
+      conventions: 0,
+    });
+  });
+
+  it("passes on how far it has got", async () => {
+    const repo = await repoWithDocs();
+    const seen: number[] = [];
+    await indexer().index(repo.dir, ({ done }) => seen.push(done));
+    expect(seen[0]).toBe(0);
+    expect(seen.at(-1)).toBe(3);
+  });
 });

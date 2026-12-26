@@ -3,14 +3,11 @@ import {
   DISMISSALS_TO_HIDE,
   chosenTermFor,
   dismissCheck,
-  findCacheLocation,
   loadDecisions,
   localDay,
-  recordStats,
   sumDismissals,
-  type PageCheckRepo,
-  type VariantGroup,
 } from "@tulis/pena";
+import { recordCount } from "./fix-counter.js";
 import { SAVES_KEY, type FolderTurns } from "./folder-turns.js";
 import type { WorkerSetup } from "./messages.js";
 import { failed, failureFor, openFolder } from "./open-folder.js";
@@ -33,24 +30,6 @@ async function teamTotal(root: string, check: string): Promise<number> {
     return Math.max(1, sumDismissals(writers).get(check) ?? 0);
   } catch {
     return 1;
-  }
-}
-
-/** Never rejects: a problem with the stats must change nothing else. */
-async function countDismissal(
-  repo: PageCheckRepo,
-  seeds: readonly VariantGroup[],
-  check: string,
-): Promise<void> {
-  try {
-    await recordStats({
-      location: await findCacheLocation(repo.runner),
-      seeds,
-      day: localDay(new Date()),
-      event: { kind: "dismiss", check },
-    });
-  } catch {
-    // Stats are a side note.
   }
 }
 
@@ -83,7 +62,9 @@ async function dismissOnce(
     const total = await teamTotal(repo.root, check);
     // Stats are counted in the folder's turn, like a check's, but the answer
     // does not wait: a turn can be long while the folder is learned.
-    void turns.run(folder, () => countDismissal(repo, seeds, check));
+    void turns.run(folder, () =>
+      recordCount(repo.runner, seeds, { kind: "dismiss", check }),
+    );
     return { kind: "saved", total, hiddenFrom: DISMISSALS_TO_HIDE };
   } catch (error) {
     return failureFor(error);

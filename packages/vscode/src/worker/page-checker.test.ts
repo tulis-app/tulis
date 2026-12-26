@@ -322,6 +322,8 @@ describe("the flags of a page", SLOW, () => {
             after: "widget",
           },
         ],
+        order: 2,
+        check: "term.team-widget",
       },
       evidence: {
         subject: {

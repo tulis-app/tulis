@@ -16,6 +16,7 @@ import {
   flagPlace,
   moreFlagsNote,
   panelSummary,
+  reviewFixesButton,
 } from "./validate-text.js";
 import type { PageFlag } from "./worker/messages.js";
 
@@ -114,7 +115,11 @@ function panelFlag({ level, start, details }: PageFlag): PanelFlag {
   return { name, about: flagPlace(level, start.line), rows };
 }
 
-export function listMessage(list: number, listing: Listing): ToPanel {
+export function listMessage(
+  list: number,
+  listing: Listing,
+  fixes: number,
+): ToPanel {
   const { page, flags, summary, current } = listing;
   const name = page.uri.path.split("/").at(-1) ?? "";
   return {
@@ -126,6 +131,7 @@ export function listMessage(list: number, listing: Listing): ToPanel {
       flags.length > MAX_PANEL_FLAGS
         ? moreFlagsNote(MAX_PANEL_FLAGS, flags.length)
         : undefined,
+    review: fixes === 0 ? undefined : reviewFixesButton(fixes),
     flags: flags.slice(0, MAX_PANEL_FLAGS).map(panelFlag),
     current,
   };
