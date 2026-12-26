@@ -8,6 +8,7 @@ import {
   checkKeptApart,
   checkLogs,
   readTulisLog,
+  type DebugPipe,
   runProgram,
   waitForTulisLog,
   writeTimedStarter,
@@ -129,6 +130,67 @@ describe.skipIf(isWindows)("runProgram", () => {
     const pid = await childPid();
     await waitFor(() => !isRunning(pid));
     expect(isRunning(pid)).toBe(false);
+  });
+});
+
+describe.skipIf(isWindows)("runProgram with a pipe", () => {
+  function runPiped(code: string, pipe: (pipe: DebugPipe) => void) {
+    return runProgram({
+      program: process.execPath,
+      args: ["-e", code],
+      env: {},
+      signal: new AbortController().signal,
+      pipe,
+    });
+  }
+
+  it("gives the program file descriptors 3 and 4", async () => {
+    const echo = `const fs = require("node:fs");
+      const read = Buffer.alloc(100);
+      fs.writeSync(4, read.subarray(0, fs.readSync(3, read)));`;
+    let answer = "";
+    const row = await runPiped(echo, ({ commands, answers }) => {
+      answers.on("data", (chunk: Buffer) => (answer += chunk.toString()));
+      commands.write("hello");
+    });
+    expect(row).toMatchObject({ ok: true });
+    expect(answer).toBe("hello");
+  });
+
+  it("gives it neither of them when no pipe is asked for", async () => {
+    const code = `const fs = require("node:fs");
+      for (const fd of [3, 4]) {
+        try { if (fs.fstatSync(fd).isSocket()) process.exit(1); } catch {}
+      }`;
+    expect(await runCode(code)).toMatchObject({ ok: true });
+  });
+
+  it("closes both when something that left the group still holds them", async () => {
+    const holder = `require("node:child_process").spawn(
+      process.execPath, ["-e", "setTimeout(() => {}, 2000)"],
+      { detached: true, stdio: ["ignore", "ignore", "ignore", 3, 4] },
+    ).unref();`;
+    let streams: DebugPipe | undefined;
+    const row = await runPiped(holder, (pipe) => (streams = pipe));
+    expect(row).toMatchObject({ ok: true });
+    expect(streams?.commands.destroyed).toBe(true);
+    expect(streams?.answers.destroyed).toBe(true);
+  });
+
+  it("survives a program that closes its end early", async () => {
+    let failed: Error | undefined;
+    const row = await runPiped(
+      'require("node:fs").closeSync(3); setTimeout(() => {}, 200)',
+      ({ commands }) => {
+        // More than fits, so it is still being written when the end closes.
+        commands.write("x".repeat(5_000_000), (error) => {
+          failed = error ?? undefined;
+        });
+      },
+    );
+    expect(row).toMatchObject({ ok: true });
+    await waitFor(() => failed !== undefined);
+    expect(failed).toBeDefined();
   });
 });
 

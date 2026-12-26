@@ -5,6 +5,17 @@ import {
   APPLIED,
   canKeepApart,
   cleanEnv,
+  CLICK_CHECKS,
+  CLICK_FIXED_TEXT,
+  CLICK_TEXT,
+  clickRows,
+  judgeApplied,
+  judgeHighlight,
+  judgeListed,
+  judgeUndone,
+  judgeWent,
+  parseClickState,
+  type Mark,
   COMMANDS,
   DRIFT_FLAGS,
   DRIFT_TEXT,
@@ -146,6 +157,16 @@ describe("launchArgs", () => {
       "--disable-workspace-trust",
       "/t/repo",
     ]);
+  });
+
+  it("asks for DevTools on file descriptors, never on a port", () => {
+    expect(args).not.toContain("--remote-debugging-pipe");
+    for (const trust of ["untrusted", "trusted"] as const) {
+      const piped = launchArgs({ ...paths, trust, pipe: true });
+      expect(piped).toContain("--remote-debugging-pipe");
+      expect(piped.join(" ")).not.toMatch(/debugging-port|inspect/);
+      expect(piped.at(-1)).toBe("/t/repo");
+    }
   });
 });
 
@@ -1077,5 +1098,180 @@ describe("judgeFolders", () => {
     { noMain: { kind: "indexed" } },
   ])("fails %j", (changed) => {
     expect(judgeFolders({ notRepo, noMain, ...changed }).ok).toBe(false);
+  });
+});
+
+const failedNames = (rows: readonly { name: string; ok: boolean }[]) =>
+  rows.filter((row) => !row.ok).map((row) => row.name);
+
+describe("the rows of the clicked window", () => {
+  const reported = CLICK_CHECKS.map((name) => ({ name, ok: true, detail: "" }));
+
+  it("has these rows, in this order", () => {
+    expect(clickRows(reported).map((row) => row.name)).toEqual([
+      "Clicking Validate draws a highlight",
+      "The panel lists the flag",
+      "Clicking the flag goes to its line",
+      "Clicking Apply puts the fix in",
+      "The undo key takes the fix back",
+    ]);
+    expect(exitCodeFor(clickRows(reported))).toBe(0);
+  });
+
+  it("fails each row that was not reported", () => {
+    expect(failedNames(clickRows([]))).toEqual([...CLICK_CHECKS]);
+    expect(failedNames(clickRows(reported.slice(1)))).toEqual([
+      CLICK_CHECKS[0],
+    ]);
+  });
+
+  it("keeps a failure as reported", () => {
+    const failed = { name: CLICK_CHECKS[2], ok: false, detail: "why" };
+    const rows = clickRows([
+      ...reported.slice(0, 2),
+      failed,
+      ...reported.slice(3),
+    ]);
+    expect(rows[2]).toEqual(failed);
+  });
+});
+
+describe("the clicked window's state", () => {
+  const state = { vscode: "1.0.0", line: 4, text: "a" };
+
+  it("reads a whole state", () => {
+    expect(parseClickState(JSON.stringify(state))).toEqual(state);
+  });
+
+  it.each([
+    ["is cut short", JSON.stringify(state).slice(0, -2)],
+    ["is not an object", "null"],
+    ["has no line", JSON.stringify({ ...state, line: undefined })],
+    ["has no text", JSON.stringify({ ...state, text: 1 })],
+    ["has no version", JSON.stringify({ ...state, vscode: undefined })],
+  ])("is nothing when it %s", (_why, text) => {
+    expect(parseClickState(text)).toBeUndefined();
+  });
+});
+
+const word = { x: 100, y: 52, width: 40, height: 15 };
+const mark: Mark = {
+  x: 101,
+  y: 50,
+  width: 39,
+  height: 19,
+  background: "rgba(159, 176, 214, 0.2)",
+};
+const drawn = { marks: [mark], word };
+
+describe("judgeHighlight", () => {
+  const judge = (after: Partial<typeof drawn> | { word: undefined }) =>
+    judgeHighlight({ before: [], after: { ...drawn, ...after } });
+
+  it("passes a highlight drawn over the word", () => {
+    expect(judge({})).toEqual({ ok: true, detail: "" });
+    const solid = { ...mark, background: "rgb(1, 2, 3)" };
+    expect(judge({ marks: [solid] }).ok).toBe(true);
+  });
+
+  it("fails when one was drawn before the click", () => {
+    expect(judgeHighlight({ before: [mark], after: drawn })).toEqual({
+      ok: false,
+      detail: "A highlight was drawn before Validate was clicked.",
+    });
+  });
+
+  it.each([
+    ["there is none", { marks: [] }, "No highlight is drawn."],
+    ["the word is gone", { word: undefined }, "not on the page"],
+    ["it has no width", { marks: [{ ...mark, width: 0 }] }, "no size"],
+    ["it has no height", { marks: [{ ...mark, height: 0 }] }, "no size"],
+    [
+      "it is see-through",
+      { marks: [{ ...mark, background: "rgba(0, 0, 0, 0)" }] },
+      "no background that can be seen",
+    ],
+    [
+      "its colour is not one",
+      { marks: [{ ...mark, background: "none" }] },
+      "no background that can be seen",
+    ],
+    ["it starts elsewhere", { marks: [{ ...mark, x: 60 }] }, "not over"],
+    ["it ends elsewhere", { marks: [{ ...mark, width: 80 }] }, "not over"],
+    ["it is on another line", { marks: [{ ...mark, y: 68 }] }, "not over"],
+    ["there is another one", { marks: [mark, { ...mark, y: 68 }] }, "not over"],
+  ])("fails when %s", (_why, after, detail) => {
+    const judgement = judge(after);
+    expect(judgement.ok).toBe(false);
+    expect(judgement.detail).toContain(detail);
+  });
+});
+
+describe("judgeListed", () => {
+  it("passes the one flag for the word", () => {
+    expect(judgeListed(["Wording: e-mail"]).ok).toBe(true);
+  });
+
+  it.each([
+    ["there is no panel", undefined, "not showing"],
+    ["nothing is listed", [], "no flag"],
+    ["two are listed", ["e-mail", "e-mail"], "2 flags"],
+    ["it is about something else", ["Headings"], '"Headings"'],
+  ])("fails when %s", (_why, flags, detail) => {
+    const judgement = judgeListed(flags);
+    expect(judgement.ok).toBe(false);
+    expect(judgement.detail).toContain(detail);
+  });
+});
+
+describe("judgeWent", () => {
+  it("passes a move to the flag's line", () => {
+    expect(judgeWent({ from: 0, to: 4 }).ok).toBe(true);
+  });
+
+  it.each([
+    ["the cursor was there already", 4, 4, "before the click"],
+    ["it did not move", 0, 0, "on line 1, not line 5"],
+  ])("fails when %s", (_why, from, to, detail) => {
+    const judgement = judgeWent({ from, to });
+    expect(judgement.ok).toBe(false);
+    expect(judgement.detail).toContain(detail);
+  });
+});
+
+describe("judgeApplied", () => {
+  it("passes the fixed page with nothing drawn", () => {
+    expect(judgeApplied({ text: CLICK_FIXED_TEXT, marks: [] }).ok).toBe(true);
+  });
+
+  it.each([
+    ["the page is unchanged", CLICK_TEXT, [], "The page reads"],
+    ["a highlight stays", CLICK_FIXED_TEXT, [mark], "still drawn"],
+  ])("fails when %s", (_why, text, marks, detail) => {
+    const judgement = judgeApplied({ text, marks });
+    expect(judgement.ok).toBe(false);
+    expect(judgement.detail).toContain(detail);
+  });
+});
+
+describe("judgeUndone", () => {
+  const facts = { applied: true, text: CLICK_TEXT, drawn };
+
+  it("passes the old page with its highlight back", () => {
+    expect(judgeUndone(facts).ok).toBe(true);
+  });
+
+  it.each([
+    ["no fix went in", { applied: false }, "no fix to take back"],
+    ["the page stays fixed", { text: CLICK_FIXED_TEXT }, "The page reads"],
+    [
+      "the highlight is not back",
+      { drawn: { marks: [], word } },
+      "No highlight",
+    ],
+  ])("fails when %s", (_why, change, detail) => {
+    const judgement = judgeUndone({ ...facts, ...change });
+    expect(judgement.ok).toBe(false);
+    expect(judgement.detail).toContain(detail);
   });
 });
