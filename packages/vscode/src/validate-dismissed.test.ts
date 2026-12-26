@@ -78,6 +78,7 @@ beforeEach(() => {
     log: window.createOutputChannel("Tulis", { log: true }),
     isStopped: () => false,
     showStopped: () => undefined,
+    chooseBranch: () => undefined,
   });
 });
 
@@ -94,7 +95,7 @@ function reply(number: number, outcome: HostCheckOutcome): void {
 }
 
 function found(flags: readonly PageFlag[]): HostCheckOutcome {
-  return { kind: "checked", lines: "all", flags };
+  return { kind: "checked", lines: "all", flags, notes: [] };
 }
 
 /** Validates the page and answers with these flags. */

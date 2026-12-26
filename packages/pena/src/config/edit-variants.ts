@@ -29,7 +29,7 @@ export type ConfirmedGroup =
     };
 
 /** What a file looks like when Tulis creates it. */
-const NEW_FILE_TEXT = `# Team word groups for Tulis.
+export const NEW_FILE_TEXT = `# Team word groups for Tulis.
 # A group with the same id as a built-in group replaces it.
 # An entry with only an id and \`enabled: false\` switches a group off.
 version: ${String(VARIANTS_FORMAT_VERSION)}

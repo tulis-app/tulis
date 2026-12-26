@@ -157,8 +157,8 @@ describe("notCheckedMessage", () => {
     [{ kind: "not-markdown" }, "Not checked: not a Markdown page."],
     [{ kind: "missing" }, "Not checked: save the page first."],
     [
-      { kind: "not-in-docs-set" },
-      "Not checked: outside your docs set (include and exclude in .tulis/config.yaml).",
+      { kind: "not-in-docs-set", settings: undefined },
+      "Not checked: outside your docs set.",
     ],
     [
       { kind: "too-large", size: 1_258_291, limit: 1_048_576 },
@@ -183,22 +183,24 @@ describe("notCheckedMessage", () => {
 
 describe("failedMessage", () => {
   it.each<[FolderProblem, string]>([
-    [
-      "not-a-repo",
-      "Not checked: this folder isn't a git repo, so there are no docs to learn from.",
-    ],
+    ["not-a-repo", "Not checked: this folder isn't a git repo."],
     [
       "no-git",
       "Not checked: Tulis needs Git 2.25 or later and couldn't use one.",
     ],
-    ["no-prod-branch", "Not checked: couldn't find the main branch."],
+    ["no-prod-branch", "Not checked: can't find the main branch."],
+    ["folder-gone", "Not checked: this folder was moved or deleted."],
+    [
+      "no-branches",
+      "Not checked: this repo has no branches yet. Commit your docs first.",
+    ],
     [
       "team-file",
       'Not checked: a file in .tulis needs fixing. Run "tulis index" in a terminal to see what\'s wrong.',
     ],
     ["other", "Not checked: something went wrong. See the Tulis log."],
   ])("explains %s", (problem, text) => {
-    expect(failedMessage(problem)).toBe(text);
+    expect(failedMessage({ problem })).toBe(text);
   });
 });
 

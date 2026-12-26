@@ -475,3 +475,126 @@ describe("parseTeamReply for an answer", () => {
     }
   });
 });
+
+describe("the messages about branches", () => {
+  const base = { id: 1, folder: "/docs" };
+
+  it("accepts both requests", () => {
+    for (const value of [
+      { kind: "branches", ...base },
+      { kind: "choose-branch", ...base, branch: "main" },
+    ]) {
+      expect(parseTeamRequest(value)).toStrictEqual(value);
+    }
+  });
+
+  it.each([undefined, 1, "", "a b", "[x](command:y)", "a".repeat(256)])(
+    "refuses the chosen branch %j",
+    (branch) => {
+      const value = { kind: "choose-branch", ...base, branch };
+      expect(parseTeamRequest(value)).toBeUndefined();
+    },
+  );
+
+  const failed = { kind: "failed", problem: "other", errorName: undefined };
+  const many = (count: number) => Array.from({ length: count }, () => "a");
+
+  it.each<[string, unknown]>([
+    ["branches-reply", { kind: "branches", names: [] }],
+    ["branches-reply", { kind: "branches", names: many(1_000) }],
+    ["branches-reply", failed],
+    ["choose-branch-reply", { kind: "saved" }],
+    ["choose-branch-reply", { kind: "refused" }],
+    ["choose-branch-reply", failed],
+  ])("accepts a %s of %j", (kind, outcome) => {
+    expect(parseTeamReply(kind, 1, outcome)).toStrictEqual({
+      kind,
+      id: 1,
+      outcome,
+    });
+  });
+
+  it.each<[string, unknown]>([
+    ["branches-reply", {}],
+    ["branches-reply", { kind: "branches" }],
+    ["branches-reply", { kind: "branches", names: "main" }],
+    ["branches-reply", { kind: "branches", names: [1] }],
+    ["branches-reply", { kind: "branches", names: ["a b"] }],
+    ["branches-reply", { kind: "branches", names: many(1_001) }],
+    ["branches-reply", { kind: "saved" }],
+    ["choose-branch-reply", {}],
+    ["choose-branch-reply", { kind: "gone" }],
+    ["choose-branch-reply", { kind: "failed" }],
+  ])("refuses a %s of %j", (kind, outcome) => {
+    expect(parseTeamReply(kind, 1, outcome)).toBeUndefined();
+  });
+});
+
+describe("the messages about terms", () => {
+  const base = { id: 1, folder: "/docs" };
+
+  it("accepts the requests", () => {
+    for (const value of [
+      { kind: "terms", ...base, group: undefined },
+      { kind: "terms", ...base, group: "log-in" },
+      { kind: "choose-term", ...base, group: "a", word: "b" },
+      { kind: "choose-term", ...base, group: "a", word: undefined },
+    ]) {
+      expect(parseTeamRequest(value)).toStrictEqual(value);
+    }
+  });
+
+  it.each([
+    { kind: "terms", group: "A" },
+    { kind: "terms", group: "a".repeat(65) },
+    { kind: "choose-term", word: "b" },
+    { kind: "choose-term", group: "a.b", word: "b" },
+    { kind: "choose-term", group: "a", word: "" },
+    { kind: "choose-term", group: "a", word: 1 },
+    { kind: "choose-term", group: "a", word: "b".repeat(1_001) },
+  ])("refuses the request %#", (value) => {
+    expect(parseTeamRequest({ ...base, ...value })).toBeUndefined();
+  });
+
+  const word = { word: "a", docs: 0 };
+  const group = { id: "a", words: [word], chosen: undefined };
+  const groups = (value: unknown) => ({ kind: "terms", groups: value });
+  const failed = { kind: "failed", problem: "other", errorName: undefined };
+  const many = <T>(count: number, item: T) =>
+    Array.from({ length: count }, () => item);
+
+  it.each<[string, unknown]>([
+    ["terms-reply", groups([])],
+    ["terms-reply", groups(many(1_000, group))],
+    ["terms-reply", groups([{ ...group, chosen: "a" }])],
+    ["terms-reply", failed],
+    ["choose-term-reply", { kind: "saved" }],
+    ["choose-term-reply", { kind: "unchanged" }],
+    ["choose-term-reply", { kind: "refused" }],
+    ["choose-term-reply", failed],
+  ])("accepts a %s %#", (kind, outcome) => {
+    expect(parseTeamReply(kind, 1, outcome)).toStrictEqual({
+      kind,
+      id: 1,
+      outcome,
+    });
+  });
+
+  it.each<[string, unknown]>([
+    ["terms-reply", {}],
+    ["terms-reply", groups(many(1_001, group))],
+    ["terms-reply", groups([{ ...group, id: "A" }])],
+    ["terms-reply", groups([{ ...group, words: many(41, word) }])],
+    ["terms-reply", groups([{ ...group, words: [{ word: "", docs: 1 }] }])],
+    ["terms-reply", groups([{ ...group, words: [{ word: "a", docs: -1 }] }])],
+    [
+      "terms-reply",
+      groups([{ ...group, words: [{ word: "a".repeat(1_001), docs: 1 }] }]),
+    ],
+    ["terms-reply", groups([{ ...group, chosen: 1 }])],
+    ["choose-term-reply", { kind: "gone" }],
+    ["choose-term-reply", { kind: "failed" }],
+  ])("refuses a %s %#", (kind, outcome) => {
+    expect(parseTeamReply(kind, 1, outcome)).toBeUndefined();
+  });
+});

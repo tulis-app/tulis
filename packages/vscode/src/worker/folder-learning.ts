@@ -17,6 +17,8 @@ export interface FolderLearning {
   ): Promise<IndexOutcome>;
   /** Settles when the last look for word pairs in this folder has ended; at once when there is none. */
   discovered(folder: string): Promise<void>;
+  /** The same for the last look in every folder. */
+  allDiscovered(): Promise<void>;
 }
 
 export function createFolderLearning(options: {
@@ -56,6 +58,9 @@ export function createFolderLearning(options: {
 
   return {
     discovered,
+    async allDiscovered() {
+      await Promise.all(looks.values());
+    },
     learn(folder, onProgress) {
       return turns.run(folder, async () => {
         // A look that still runs could save its older index over the new one.

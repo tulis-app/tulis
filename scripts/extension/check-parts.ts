@@ -51,6 +51,12 @@ export const WINDOW_CHECKS = {
     "Reviewed fixes are counted",
     "The flag panel opens",
     "Dismissals and answers are saved",
+    "A chosen term turns the flag round",
+    "A folder that can't be checked says why",
+    "The report page opens and answers",
+    "The Problems panel lists the flags when asked",
+    "The whole page is flagged when asked",
+    "The cache is cleared and rebuilt",
     "Engine indexes the sample pages",
     "Starts within 200 ms",
   ],
@@ -311,6 +317,10 @@ export const COMMANDS = [
   "tulis.previousDrift",
   "tulis.showFlags",
   "tulis.reviewAllFixes",
+  "tulis.chooseTerm",
+  "tulis.rebuildIndex",
+  "tulis.clearCache",
+  "tulis.openReport",
   "tulis.recheckAfterFix",
   "tulis.showEvidence",
 ] as const;
@@ -331,7 +341,11 @@ export function renameCommands(starter: string): string {
   }
   // A view can be given a provider once only. If this name is missed, the
   // copy fails to start and the timing row says so.
-  return renamed.split('"tulis.flags"').join('"tulis.flagsTimed"');
+  return renamed
+    .split('"tulis.flags"')
+    .join('"tulis.flagsTimed"')
+    .split('"tulis.report"')
+    .join('"tulis.reportTimed"');
 }
 
 /** One row for every expected check: anything not reported has failed. */
@@ -1066,4 +1080,160 @@ export function judgeQuiet(facts: QuietFacts): Judgement {
   if (cursorMoved) wrong.push("The cursor moved.");
   if (evidence !== undefined) wrong.push("Tulis showed evidence.");
   return { ok: wrong.length === 0, detail: wrong.join(" ") };
+}
+
+/** The title of the report's tab. */
+export const REPORT_TITLE = "House style report";
+
+export interface ReportFacts {
+  /** What the command answered: true once the page has shown a report. */
+  readonly answer: unknown;
+  /** The titles of the tabs that hold a page of an extension's own. */
+  readonly tabs: readonly string[];
+}
+
+export function judgeReport({ answer, tabs }: ReportFacts): Judgement {
+  const wrong: string[] = [];
+  if (answer !== true) wrong.push("The page did not show a report.");
+  if (!tabs.includes(REPORT_TITLE)) {
+    wrong.push(`No tab is titled "${REPORT_TITLE}": ${JSON.stringify(tabs)}.`);
+  }
+  return { ok: wrong.length === 0, detail: wrong.join(" ") };
+}
+
+/** How VS Code numbers the severity "Information". */
+const INFORMATION = 2;
+
+export interface Problem {
+  readonly start: Place;
+  readonly end: Place;
+  readonly severity: number;
+}
+
+export interface ProblemFacts {
+  /** The flags Validate returned for the page. */
+  readonly flags: readonly ReturnedFlag[] | undefined;
+  /** Tulis's diagnostics of the page with the setting on, and then off. */
+  readonly listed: readonly Problem[];
+  readonly after: readonly Problem[];
+}
+
+function sayRange({ start, end }: { start: Place; end: Place }): string {
+  return `${sayPlace(start)}-${sayPlace(end)}`;
+}
+
+export function judgeProblems(facts: ProblemFacts): Judgement {
+  const { flags, listed, after } = facts;
+  if (flags === undefined || flags.length === 0) {
+    return { ok: false, detail: "The page has no flags to list." };
+  }
+  const wrong: string[] = [];
+  const wanted = flags.map(sayRange).sort().join(", ");
+  const found = listed.map(sayRange).sort().join(", ");
+  if (found !== wanted) {
+    wrong.push(`Listed at ${found || "nowhere"}, not ${wanted}.`);
+  }
+  if (listed.some(({ severity }) => severity !== INFORMATION)) {
+    wrong.push("Not all are Information.");
+  }
+  if (after.length > 0) {
+    wrong.push(`${String(after.length)} still listed with the setting off.`);
+  }
+  return wrong.length === 0
+    ? { ok: true, detail: `${String(listed.length)} listed` }
+    : { ok: false, detail: wrong.join(" ") };
+}
+
+export interface WholePageFacts {
+  /** How many flags the page has without the setting, and with it. */
+  readonly changedOnly: number | undefined;
+  readonly whole: number | undefined;
+}
+
+export function judgeWholePage({
+  changedOnly,
+  whole,
+}: WholePageFacts): Judgement {
+  const said = `${String(changedOnly)} flags on the changed line, ${String(whole)} on the whole page`;
+  const ok =
+    changedOnly !== undefined &&
+    whole !== undefined &&
+    changedOnly > 0 &&
+    whole > changedOnly;
+  return { ok, detail: said };
+}
+
+export interface CacheFacts {
+  /** What the two commands answered. */
+  readonly cleared: unknown;
+  readonly rebuilt: unknown;
+  /** The names in .git/tulis after clearing, and after rebuilding. */
+  readonly left: readonly string[];
+  readonly back: readonly string[];
+}
+
+export function judgeCache(facts: CacheFacts): Judgement {
+  const { cleared, rebuilt, left, back } = facts;
+  const wrong: string[] = [];
+  if (cleared !== true) wrong.push("Clear Cache did not answer true.");
+  if (left.join(", ") !== "stats.json") {
+    wrong.push(`After clearing: ${left.join(", ") || "nothing"}.`);
+  }
+  if (rebuilt !== true) wrong.push("Rebuild Index did not answer true.");
+  if (!back.includes("cache")) wrong.push("No cache after rebuilding.");
+  return { ok: wrong.length === 0, detail: wrong.join(" ") };
+}
+
+/** Typed for the term row: one page that writes the word both ways. */
+export const TERM_TEXT =
+  "# Set up the term\n\nCheck your email first.\n\nThen open your e-mail.\n";
+
+export interface TermFacts {
+  /** The words flagged before the choice, after it, and after taking back. */
+  readonly before: readonly string[];
+  readonly chosen: readonly string[];
+  readonly after: readonly string[];
+  /** What the worker said to the two choices. */
+  readonly saved: unknown;
+  readonly takenBack: unknown;
+  /** The team's words file before the choice and after taking it back. */
+  readonly oldFile: string;
+  readonly newFile: string;
+}
+
+export function judgeTerm(facts: TermFacts): Judgement {
+  const { before, chosen, after, saved, takenBack } = facts;
+  const wrong: string[] = [];
+  const said = (words: readonly string[]) => words.join(", ") || "nothing";
+  if (said(before) !== "e-mail") wrong.push(`Before: ${said(before)}.`);
+  if (!isSaved(saved)) wrong.push(`Choosing gave ${JSON.stringify(saved)}.`);
+  if (said(chosen) !== "email") wrong.push(`Chosen: ${said(chosen)}.`);
+  if (!isSaved(takenBack)) {
+    wrong.push(`Taking back gave ${JSON.stringify(takenBack)}.`);
+  }
+  if (said(after) !== "e-mail") wrong.push(`After: ${said(after)}.`);
+  if (facts.newFile !== facts.oldFile) {
+    wrong.push(".tulis/variants.yaml is not as it was.");
+  }
+  return { ok: wrong.length === 0, detail: wrong.join(" ") };
+}
+
+export interface FolderFacts {
+  /** What the worker said to learning each folder. */
+  readonly notRepo: unknown;
+  readonly noMain: unknown;
+}
+
+function problemOf(outcome: unknown): string {
+  return typeof outcome === "object" &&
+    outcome !== null &&
+    "problem" in outcome &&
+    typeof outcome.problem === "string"
+    ? outcome.problem
+    : JSON.stringify(outcome);
+}
+
+export function judgeFolders({ notRepo, noMain }: FolderFacts): Judgement {
+  const found = `${problemOf(notRepo)}, ${problemOf(noMain)}`;
+  return { ok: found === "not-a-repo, no-prod-branch", detail: found };
 }

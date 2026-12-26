@@ -1,9 +1,15 @@
-import { mkdirSync } from "node:fs";
+import { mkdirSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { GitSetupError, NoProdRefError, TeamFileUseError } from "@tulis/pena";
+import {
+  GitSetupError,
+  NoProdRefError,
+  TeamFileUseError,
+  createGitRunner,
+  findGit,
+} from "@tulis/pena";
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
 import { afterEach, describe, expect, it } from "vitest";
-import { failureFor, openFolder } from "./open-folder.js";
+import { failureFor, failureIn, openFolder } from "./open-folder.js";
 
 const repos: TestRepo[] = [];
 
@@ -55,16 +61,61 @@ describe("openFolder", () => {
   });
 });
 
+describe("failureIn", () => {
+  it("says the folder is gone, whatever git said", async () => {
+    const repo = await repoWithDocs();
+    const runner = createGitRunner(await findGit(), repo.dir);
+    const gone = join(repo.dir, "docs");
+    rmSync(gone, { recursive: true });
+    const error: unknown = await createGitRunner(runner.git, gone)
+      .run("rev-parse", ["--git-common-dir"])
+      .catch((thrown: unknown) => thrown);
+    expect(error).toBeInstanceOf(Error);
+    expect(await failureIn(setup, gone, error)).toMatchObject({
+      problem: "folder-gone",
+    });
+  });
+
+  it("says the main branch is missing when branches can't be listed", async () => {
+    const repo = await repoWithDocs();
+    const outcome = await failureIn(
+      { gitPath: join(repo.dir, "no-such-git") },
+      repo.dir,
+      new NoProdRefError("main", []),
+    );
+    expect(outcome).toMatchObject({
+      problem: "no-prod-branch",
+      branch: "main",
+    });
+  });
+});
+
 describe("failureFor", () => {
   it.each([
     [new GitSetupError("not-found", "words"), "no-git"],
-    [new NoProdRefError("main", []), "no-prod-branch"],
-    [new TeamFileUseError(".tulis/config.yaml", []), "team-file"],
+    [new NoProdRefError("a b", []), "no-prod-branch"],
+    [new TeamFileUseError(".tulis/other.yaml", []), "team-file"],
   ])("names %s without its message", (error, problem) => {
     expect(failureFor(error)).toStrictEqual({
       kind: "failed",
       problem,
       errorName: undefined,
+    });
+  });
+
+  it("adds the branch, and the file and line of a team file", () => {
+    expect(failureFor(new NoProdRefError("main", []))).toMatchObject({
+      branch: "main",
+    });
+    const issue = { key: "", line: 3, message: "words" };
+    expect(
+      failureFor(new TeamFileUseError(".tulis/config.yaml", [issue])),
+    ).toStrictEqual({
+      kind: "failed",
+      problem: "team-file",
+      errorName: undefined,
+      file: ".tulis/config.yaml",
+      line: 3,
     });
   });
 

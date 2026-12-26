@@ -40,7 +40,14 @@ describe("outcomeLine", () => {
     [1200, 65_000, "learned from 1,200 docs in 65.0 s."],
   ])("says how many docs: %i", (docs, ms, text) => {
     expect(
-      outcomeLine("site", { kind: "indexed", docs, conventions: 0, ms }),
+      outcomeLine("site", {
+        kind: "indexed",
+        docs,
+        conventions: 0,
+        ms,
+        tooFewDocs: undefined,
+        shallow: false,
+      }),
     ).toEqual({
       level: "info",
       text: `site: ${text}`,
@@ -61,6 +68,8 @@ describe("outcomeLine", () => {
       "Tulis needs Git 2.25 or later and couldn't use one.",
     ],
     ["no-prod-branch", undefined, "warn", "couldn't find the main branch."],
+    ["folder-gone", undefined, "warn", "the folder was moved or deleted."],
+    ["no-branches", undefined, "warn", "no branches yet."],
     [
       "team-file",
       undefined,

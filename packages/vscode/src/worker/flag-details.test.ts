@@ -153,7 +153,7 @@ async function check(text: string, docs = repo): Promise<Result> {
   );
   control.pages.length = 0;
   const file = join(docs.dir, PAGE);
-  const request = { folder: docs.dir, file, text, count: false };
+  const request = { folder: docs.dir, file, text, count: false, whole: false };
   const outcome = await checker.check(request);
   // The extension's own check accepts the answer, and changes nothing in it.
   const reply = { kind: "check-reply", id: 1, outcome };
@@ -348,9 +348,19 @@ describe("what a flag says and how it is fixed", SLOW, () => {
     expect(under("term.a").map((flag) => flag.dismiss)).toEqual(["term.a"]);
     const flags = under("term.Not an ID");
     expect(flags.map((flag) => flag.dismiss)).toEqual([undefined]);
-    const outcome = { kind: "checked", lines: "all", flags };
+    const outcome = { kind: "checked", lines: "all", flags, notes: [] };
     const reply = { kind: "check-reply", id: 1, outcome };
     expect(parseReply(reply)).toStrictEqual(reply);
+  });
+
+  it("names the group only of words that mean the same", async () => {
+    const { flags } = await check(DRIFT);
+    const term = (name: string) => named(flags, name).term;
+    // Also a term the team has chosen already.
+    expect(term("Wording: Team widget")).toBe("team-widget");
+    expect(term("Wording: Log in (verb)")).toBeUndefined();
+    expect(term("Common sentence pattern")).toBeUndefined();
+    expect(term("Lower heading case")).toBeUndefined();
   });
 
   it("says when each fix is picked, and the check it counts for", async () => {
@@ -475,7 +485,12 @@ describe("hostile text in a page and in the docs", SLOW, () => {
     ]) {
       const end = { line: 0, character: 1 };
       const found = { level: "hint", start: place, end, ...describe(subject) };
-      const outcome = { kind: "checked", lines: "all", flags: [found] };
+      const outcome = {
+        kind: "checked",
+        lines: "all",
+        flags: [found],
+        notes: [],
+      };
       const reply = { kind: "check-reply", id: 1, outcome };
       expect(found.details.youWrote.length).toBeGreaterThan(100);
       expect(parseReply(reply)).toStrictEqual(reply);
@@ -677,7 +692,7 @@ describe("what a flag's evidence starts from", SLOW, () => {
     expect(without(alter("w".repeat(1_000)))).toBe(0);
     const flags = alter("w".repeat(1_001));
     expect(without(flags)).toBe(1);
-    const outcome = { kind: "checked", lines: "all", flags };
+    const outcome = { kind: "checked", lines: "all", flags, notes: [] };
     const reply = { kind: "check-reply", id: 1, outcome };
     expect(parseReply(reply)).toStrictEqual(reply);
   });

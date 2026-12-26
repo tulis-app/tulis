@@ -24,6 +24,7 @@ body {
 }
 
 .note,
+.notes,
 .label {
   color: var(--vscode-descriptionForeground);
 }
@@ -32,6 +33,16 @@ ul {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* The list's own reset has no room around it. */
+ul.notes {
+  padding: 2px 12px 10px;
+}
+
+/* So that two notes read as two. */
+.notes li + li {
+  margin-top: 0.35em;
 }
 
 .flags > li {
@@ -71,6 +82,7 @@ button {
 .example:hover,
 .fix:hover,
 .dismiss:hover,
+.choose:hover,
 .answer:hover {
   outline: 1px dashed var(--vscode-contrastActiveBorder, transparent);
   outline-offset: -1px;
@@ -93,6 +105,7 @@ button {
 .example:focus-visible,
 .fix:focus-visible,
 .dismiss:focus-visible,
+.choose:focus-visible,
 .answer:focus-visible,
 .status:focus-visible,
 summary:focus-visible {
@@ -123,6 +136,7 @@ summary:focus-visible {
 
 .fix,
 .dismiss,
+.choose,
 .answer {
   min-width: 0;
   max-width: 100%;
@@ -142,12 +156,14 @@ summary:focus-visible {
 }
 
 .dismiss,
+.choose,
 .answer {
   background: var(--vscode-button-secondaryBackground);
   color: var(--vscode-button-secondaryForeground);
 }
 
 .dismiss:hover,
+.choose:hover,
 .answer:hover {
   background: var(--vscode-button-secondaryHoverBackground);
 }
@@ -155,6 +171,7 @@ summary:focus-visible {
 /* Outside the button, where it shows against the button's own colour. */
 .fix:focus-visible,
 .dismiss:focus-visible,
+.choose:focus-visible,
 .answer:focus-visible {
   outline-offset: 2px;
 }
@@ -269,20 +286,30 @@ summary {
 
 /* High contrast themes: no softer text, and thicker focus rings. */
 body.vscode-high-contrast
-  :is(.note, .label, .seen, .folder, .count, .examples-note),
+  :is(.note, .notes, .label, .seen, .folder, .count, .examples-note),
 body.vscode-high-contrast-light
-  :is(.note, .label, .seen, .folder, .count, .examples-note) {
+  :is(.note, .notes, .label, .seen, .folder, .count, .examples-note) {
   color: var(--vscode-foreground);
 }
 
 body.vscode-high-contrast
-  :is(.flag, .example, .fix, .dismiss, .answer, .status, summary):focus-visible,
+  :is(
+    .flag,
+    .example,
+    .fix,
+    .dismiss,
+    .choose,
+    .answer,
+    .status,
+    summary
+  ):focus-visible,
 body.vscode-high-contrast-light
   :is(
     .flag,
     .example,
     .fix,
     .dismiss,
+    .choose,
     .answer,
     .status,
     summary
@@ -320,7 +347,9 @@ body.vscode-high-contrast-light
 .place,
 .folder,
 .snippet,
+.notes li,
 .dismiss,
+.choose,
 .answer,
 .words,
 .seen,

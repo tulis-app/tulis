@@ -305,7 +305,7 @@ describe("a question about two words, from the panel to the team file", () => {
         "1 word pair added. Commit .tulis/variants.yaml to share. Reading your docs again.",
       ]);
       expect(requests.filter((request) => request.kind === "check")).toEqual([
-        expect.objectContaining({ count: false }),
+        expect.objectContaining({ count: false, whole: false }),
       ]);
     }, WAIT);
     // The folder is learned with the new pair, which is not asked about again.

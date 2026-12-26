@@ -3,7 +3,7 @@
 import { folderName } from "./log-text.js";
 import type {
   CheckOutcome,
-  FolderProblem,
+  Failed,
   NotCheckedReason,
   PageFlag,
 } from "./worker/messages.js";
@@ -33,6 +33,26 @@ export const SAVE_FIRST_MESSAGE = "Not checked: save the page first.";
 export const OPEN_FOLDER_MESSAGE =
   "Not checked: open the folder this page is in first.";
 export const SHOW_LOG = "Show Log";
+export const OPEN_FILE = "Open File";
+export const OPEN_SETTINGS_FILE = "Open Settings File";
+export const CHOOSE_BRANCH = "Choose Branch";
+export const OPEN_REPORT = "Open House Style Report";
+export const TOO_LONG_MESSAGE = "Not checked: this took too long. Try again.";
+export const SHALLOW_MESSAGE =
+  "Shallow clone: past edits can't be used, so flags are less sure.";
+export const OPEN_A_FOLDER_MESSAGE = "Open a folder first.";
+export const CACHE_CLEARED_MESSAGE =
+  "Cache cleared. Tulis learns your docs again on the next Validate.";
+export const NO_CACHE_MESSAGE = "No cache to clear.";
+export const CLEAR_FAILED_MESSAGE =
+  "Couldn't clear the cache. See the Tulis log.";
+export const REPORT_TITLE = "House style report";
+export const READING_MESSAGE = "Reading your docs...";
+export const OPEN_REPORT_FOLDER_MESSAGE =
+  "Open the folder this report is about first.";
+export const STOPPED_MESSAGE =
+  "Tulis stopped working. Reload the window to start it again.";
+export const BRANCH_QUESTION = "Which branch holds your published docs?";
 export const RUN_VALIDATE_MESSAGE = "Run Validate first.";
 export const NO_FLAGS_MESSAGE = "No flags on this page.";
 export const NO_FIXES_MESSAGE = "No automatic fixes on this page.";
@@ -76,6 +96,58 @@ const sizeFormat = new Intl.NumberFormat("en-US", {
 
 export function counted(n: number, noun: string): string {
   return `${n.toLocaleString("en-US")} ${n === 1 ? noun : `${noun}s`}`;
+}
+
+/** `found` docs were read, and `needed` are needed. */
+export function tooFewDocsMessage({
+  found,
+  needed,
+}: {
+  readonly found: number;
+  readonly needed: number;
+}): string {
+  return `Tulis needs at least ${counted(needed, "doc")} to learn conventions and found ${found.toLocaleString("en-US")}.`;
+}
+
+export function rebuiltMessage(conventions: number, docs: number): string {
+  return `Rebuilt: ${counted(conventions, "convention")} from ${counted(docs, "doc")}.`;
+}
+
+/** The longest branch name a notice holds. */
+const MAX_NAMED_BRANCH = 40;
+// Characters that reorder or break the words around them, or can't be seen.
+const UNSEEN =
+  /[\p{Cc}\u00ad\u061c\u200b-\u200f\u2028\u2029\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/gu;
+/** Characters that break a line or reorder the words around them. */
+export const UNSAFE =
+  /[\p{Cc}\u061c\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069]/gu;
+// What a quick pick draws as an icon.
+const ICON = /\$\([A-Za-z0-9-]+(?:~[A-Za-z]+)?\)/g;
+
+/** True when a branch's name can be part of a notice. */
+export function isNameable(branch: string): boolean {
+  return (
+    branch.length <= MAX_NAMED_BRANCH &&
+    // Also checked on arrival. "[" would let a notice hold a link.
+    !branch.includes("[") &&
+    branch.search(UNSEEN) === -1
+  );
+}
+
+/** A branch's name, or a word, as a quick pick shows it: as written, and all of it seen. */
+export function branchLabel(branch: string): string {
+  return branch
+    .replace(ICON, (icon) => `\\${icon}`)
+    .replace(UNSEEN, (character) => {
+      const code = character.charCodeAt(0).toString(16).toUpperCase();
+      return `<U+${code.padStart(4, "0")}>`;
+    });
+}
+
+/** "<file> has a mistake on line 4." */
+export function mistakeIn(file: string, line: number | undefined): string {
+  const where = line === undefined ? "" : ` on line ${String(line)}`;
+  return `${file} has a mistake${where}.`;
 }
 
 export function docCount(docs: number): string {
@@ -146,7 +218,7 @@ export function notCheckedMessage(reason: NotCheckedReason): string {
     case "missing":
       return SAVE_FIRST_MESSAGE;
     case "not-in-docs-set":
-      return "Not checked: outside your docs set (include and exclude in .tulis/config.yaml).";
+      return "Not checked: outside your docs set.";
     case "too-large":
       return `Not checked: ${formatSize(reason.size)}, over the ${formatSize(reason.limit)} limit (maxFileSize in .tulis/config.yaml).`;
     case "non-english":
@@ -170,19 +242,54 @@ export function notCheckedMessage(reason: NotCheckedReason): string {
   }
 }
 
-export function failedMessage(problem: FolderProblem): string {
+export function failedMessage({
+  problem,
+  branch,
+  file,
+  line,
+}: Pick<Failed, "problem" | "branch" | "file" | "line">): string {
   switch (problem) {
     case "not-a-repo":
-      return "Not checked: this folder isn't a git repo, so there are no docs to learn from.";
+      return "Not checked: this folder isn't a git repo.";
+    case "folder-gone":
+      return "Not checked: this folder was moved or deleted.";
+    case "no-branches":
+      return "Not checked: this repo has no branches yet. Commit your docs first.";
     case "no-git":
       return "Not checked: Tulis needs Git 2.25 or later and couldn't use one.";
     case "no-prod-branch":
-      return "Not checked: couldn't find the main branch.";
+      return branch === undefined || !isNameable(branch)
+        ? "Not checked: can't find the main branch."
+        : `Not checked: can't find the main branch (tried origin/${branch} and ${branch}).`;
     case "team-file":
+      if (file !== undefined) return `Not checked: ${mistakeIn(file, line)}`;
       return 'Not checked: a file in .tulis needs fixing. Run "tulis index" in a terminal to see what\'s wrong.';
     case "other":
       return "Not checked: something went wrong. See the Tulis log.";
   }
+}
+
+/** The log line for a report that could not be built. */
+export function reportFailedLine(
+  folder: string,
+  errorName: string | undefined,
+): string {
+  const name = errorName === undefined ? "" : ` (${errorName})`;
+  return `${folderName(folder)}: couldn't build the report${name}.`;
+}
+
+/** The log line for a cache that could not be cleared. */
+export function clearFailedLine(
+  folder: string,
+  errorName: string | undefined,
+): string {
+  const name = errorName === undefined ? "" : ` (${errorName})`;
+  return `${folderName(folder)}: couldn't clear the cache${name}.`;
+}
+
+/** The log line for a check that was given up. It never names the page. */
+export function checkTooLongLine(folder: string): string {
+  return `${folderName(folder)}: a check of a page took too long.`;
 }
 
 /** The log line for a check that failed. It never names the page. */

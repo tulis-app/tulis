@@ -1,27 +1,41 @@
 // Checks the text of one page for the editor. Runs in the worker.
+import { stat } from "node:fs/promises";
+import { join } from "node:path";
 import {
   checkSessionPage,
   checkStatsEvent,
   createPageLocator,
+  ignoreCommentMessage,
   locatePageFile,
+  moreWarningsMessage,
   openPageCheckSession,
+  prodCopyUnavailableMessage,
   shownLevel,
+  toSafeText,
+  wholePageFallbackMessage,
   type PageCheck,
   type PageNotCheckedReason,
+  type SessionPageCheck,
+  type VariantGroup,
 } from "@tulis/pena";
 import { recordCount } from "./fix-counter.js";
 import { createFlagDescriber, toPlace } from "./flag-details.js";
 import type { FolderTurns } from "./folder-turns.js";
-import type {
-  CheckOutcome,
-  CheckRequest,
-  NotCheckedReason,
-  PageFlag,
-  WorkerSetup,
+import {
+  MAX_NOTES,
+  MAX_SHOWN_LENGTH,
+  type CheckOutcome,
+  type CheckRequest,
+  type NotCheckedReason,
+  type PageFlag,
+  type WorkerSetup,
 } from "./messages.js";
-import { failed, failureFor, openFolder } from "./open-folder.js";
+import { failed, failureIn, openFolder } from "./open-folder.js";
 
-type PageToRead = Pick<CheckRequest, "folder" | "file" | "text" | "count">;
+type PageToRead = Pick<
+  CheckRequest,
+  "folder" | "file" | "text" | "count" | "whole"
+>;
 type CheckedPage = Extract<PageCheck, { kind: "checked" }>;
 
 export interface PageChecker {
@@ -39,8 +53,20 @@ function notChecked(reason: NotCheckedReason): Answer {
   return { outcome: { kind: "not-checked", reason } };
 }
 
+/** The path of the repo's config file, or undefined when it has none. */
+async function settingsFile(root: string): Promise<string | undefined> {
+  const path = join(root, ".tulis", "config.yaml");
+  try {
+    return (await stat(path)).isFile() ? path : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /** Holds no text from the page: an MDX error message can quote it. */
-function toReason(reason: PageNotCheckedReason): NotCheckedReason {
+function toReason(
+  reason: Exclude<PageNotCheckedReason, { kind: "not-in-docs-set" }>,
+): NotCheckedReason {
   if (reason.kind !== "skipped") {
     return reason;
   }
@@ -58,7 +84,11 @@ function toReason(reason: PageNotCheckedReason): NotCheckedReason {
 }
 
 /** The shown flags and rewrites of a page, in page order. */
-export function pageFlags(text: string, page: CheckedPage): PageFlag[] {
+export function pageFlags(
+  text: string,
+  page: CheckedPage,
+  groups?: readonly VariantGroup[],
+): PageFlag[] {
   const found = [
     ...page.outcome.flags.map((flag) => ({
       subject: flag,
@@ -77,6 +107,7 @@ export function pageFlags(text: string, page: CheckedPage): PageFlag[] {
     text,
     docType: docType.from === "none" ? undefined : docType.type,
     locate,
+    ...(groups === undefined ? {} : { groups }),
   });
   return (
     found
@@ -96,10 +127,51 @@ export function pageFlags(text: string, page: CheckedPage): PageFlag[] {
   );
 }
 
+// The cut text gets "..." after it.
+const NOTE_OPTIONS = { maxLength: MAX_SHOWN_LENGTH - 3 };
+// Line breaks that toSafeText leaves alone.
+const SEPARATORS = /[\u2028\u2029]/g;
+
+/**
+ * At most MAX_NOTES lines, each safe to show. When some are left out, or
+ * `more` were never worded, the last line says how many there are.
+ */
+export function shownNotes(notes: readonly string[], more = 0): string[] {
+  const cut = more > 0 || notes.length > MAX_NOTES;
+  const kept = cut ? notes.slice(0, MAX_NOTES - 1) : notes;
+  const lines = kept.map((note) =>
+    toSafeText(note, NOTE_OPTIONS).replace(SEPARATORS, "?"),
+  );
+  if (cut) {
+    lines.push(moreWarningsMessage(notes.length - kept.length + more));
+  }
+  return lines;
+}
+
+/** The warnings about the page itself, in the order the command line shows them. */
+function pageNotes(
+  result: Extract<SessionPageCheck, { kind: "checked" }>,
+  prodBranch: string,
+  path: string,
+): string[] {
+  const { page, changedLines, prodCopyProblem } = result;
+  const notes: string[] = [];
+  if (changedLines?.kind === "whole-file") {
+    notes.push(
+      wholePageFallbackMessage(changedLines.reason, prodBranch, path, false),
+    );
+  }
+  if (prodCopyProblem !== undefined) {
+    notes.push(prodCopyUnavailableMessage(prodCopyProblem, prodBranch, path));
+  }
+  notes.push(...page.ignoreWarnings.map(ignoreCommentMessage));
+  return notes;
+}
+
 /** Never rejects. */
 async function checkOnce(
   setup: WorkerSetup,
-  { folder, file, text, count }: PageToRead,
+  { folder, file, text, count, whole }: PageToRead,
 ): Promise<Answer> {
   try {
     const opened = await openFolder(setup, folder);
@@ -119,16 +191,29 @@ async function checkOnce(
     const result = await checkSessionPage(
       session,
       { path: place.path, content: { kind: "text", text } },
-      { scope: "changed" },
+      { scope: whole ? "file" : "changed" },
     );
     if (result.kind === "not-checked") {
-      return notChecked(toReason(result.reason));
+      const { reason } = result;
+      return notChecked(
+        reason.kind === "not-in-docs-set"
+          ? { kind: reason.kind, settings: await settingsFile(repo.root) }
+          : toReason(reason),
+      );
     }
     const { page, changedLines } = result;
     const outcome: CheckOutcome = {
       kind: "checked",
       lines: changedLines?.kind === "changed" ? "changed" : "all",
-      flags: pageFlags(text, page),
+      flags: pageFlags(text, page, repo.groups),
+      notes: shownNotes(
+        [
+          ...pageNotes(result, session.index.prod.branch, place.path),
+          ...opened.notes,
+          ...session.decisionWarnings,
+        ],
+        page.moreIgnoreWarnings,
+      ),
     };
     return count
       ? {
@@ -137,7 +222,7 @@ async function checkOnce(
         }
       : { outcome };
   } catch (error) {
-    return { outcome: failureFor(error) };
+    return { outcome: await failureIn(setup, folder, error) };
   }
 }
 

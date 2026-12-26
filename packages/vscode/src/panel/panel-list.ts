@@ -169,6 +169,18 @@ function nearestPlace(
   return flags.length === 0 ? undefined : 0;
 }
 
+function noteList(lines: readonly string[]): HTMLUListElement {
+  const list = document.createElement("ul");
+  list.setAttribute("aria-label", "Notes");
+  list.className = "notes";
+  for (const line of lines) {
+    const item = document.createElement("li");
+    item.textContent = line;
+    list.append(item);
+  }
+  return list;
+}
+
 /** Sets up the panel inside `root` and returns what shows each message. */
 export function createPanelList(
   root: HTMLElement,
@@ -186,6 +198,7 @@ export function createPanelList(
   spoken.setAttribute("role", "status");
   let reviewHeld = false;
   const note = textElement("p", "note", "");
+  let notes: HTMLUListElement | undefined;
   let list: HTMLUListElement | undefined;
   let shown: Shown | undefined;
   let open: Open | undefined;
@@ -269,6 +282,8 @@ export function createPanelList(
   function clear(): void {
     heading.remove();
     note.remove();
+    notes?.remove();
+    notes = undefined;
     review?.box.remove();
     review = undefined;
     list?.remove();
@@ -362,6 +377,10 @@ export function createPanelList(
     heading.textContent = message.page;
     status.before(heading);
     setStatus(message.summary);
+    if (message.notes.length > 0) {
+      notes = noteList(message.notes);
+      flagsArea.append(notes);
+    }
     if (message.note !== undefined) {
       note.textContent = message.note;
       flagsArea.append(note);

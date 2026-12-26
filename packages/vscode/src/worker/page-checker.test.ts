@@ -32,7 +32,11 @@ import {
   type EngineReply,
   type PageFlag,
 } from "./messages.js";
-import { createPageChecker, type PageChecker } from "./page-checker.js";
+import {
+  createPageChecker,
+  shownNotes,
+  type PageChecker,
+} from "./page-checker.js";
 
 type Step = "learn" | "open" | "count";
 
@@ -193,6 +197,7 @@ function track(checker: PageChecker): Tracked {
           file: join(folder, "not-there.md"),
           text: "",
           count: true,
+          whole: false,
         });
       }
     },
@@ -219,6 +224,7 @@ function check(
     file: join(repo.dir, path),
     text,
     count: true,
+    whole: false,
   });
 }
 
@@ -290,6 +296,72 @@ const DRIFT_FLAGS = [
   "strong: gizmo",
 ];
 
+describe("the notes about how a page was checked", SLOW, () => {
+  const alter = (changed: object): void => {
+    control.alter = (result) =>
+      result.kind === "checked" ? { ...result, ...changed } : result;
+  };
+  const notesOf = (outcome: CheckOutcome): unknown =>
+    outcome.kind === "checked" ? outcome.notes : outcome;
+
+  it("say why the whole page was checked, then the prod copy", async () => {
+    alter({
+      changedLines: { kind: "whole-file", reason: "base-too-large" },
+      prodCopyProblem: "too-large",
+    });
+    const text = "# New page\n\n<!-- tulis-ignore-end -->\n";
+    expect(notesOf(await check(shared, text))).toEqual([
+      "Whole page checked: the version on main is over the size limit.",
+      `Note: ${PAGE} on main still counts toward your house style, because that version is over the size limit.`,
+      "Line 3: tulis-ignore-end has no start, no effect.",
+    ]);
+  });
+
+  it("say nothing of a new page", async () => {
+    alter({ changedLines: { kind: "new-file" } });
+    expect(notesOf(await check(shared, CLEAN))).toEqual([]);
+  });
+});
+
+describe("200 ignore comment problems", SLOW, () => {
+  it("end with how many were not shown", async () => {
+    const text = `# New page\n${"\n<!-- tulis-ignore-end -->\n".repeat(200)}`;
+    const outcome = await check(shared, text);
+    const notes = outcome.kind === "checked" ? outcome.notes : [];
+    expect(notes).toHaveLength(20);
+    expect(notes[19]).toBe("+ 181 more warnings");
+  });
+});
+
+describe("shownNotes", () => {
+  it("counts those never worded, also in a short list", () => {
+    expect(shownNotes(["a"], 1)).toEqual(["a", "+ 1 more warning"]);
+  });
+
+  it("makes a hostile note one safe short line", () => {
+    const hostile = [0x202e, 0x2066, 0x2028, 0x2029, 0x0a, 0x0d]
+      .map((code) => String.fromCodePoint(code))
+      .join("");
+    const [note] = shownNotes([hostile + "x".repeat(10_000)]);
+    expect(note).toBe(`??????${"x".repeat(991)}...`);
+    const reply = {
+      kind: "check-reply",
+      id: 1,
+      outcome: { kind: "checked", lines: "all", flags: [], notes: [note] },
+    };
+    expect(parseReply(reply)).toStrictEqual(reply);
+  });
+
+  it("cuts the list only when there are more than 20", () => {
+    const notes = Array.from({ length: 21 }, (_, i) => String(i));
+    expect(shownNotes(notes.slice(0, 20))).toEqual(notes.slice(0, 20));
+    expect(shownNotes(notes)).toEqual([
+      ...notes.slice(0, 19),
+      "+ 2 more warnings",
+    ]);
+  });
+});
+
 describe("the flags of a page", SLOW, () => {
   it.each([
     ["LF", DRIFT],
@@ -299,6 +371,7 @@ describe("the flags of a page", SLOW, () => {
     expect(outcome).toMatchObject({ kind: "checked", lines: "all" });
     expect(covered(text, flagsOf(outcome))).toEqual(DRIFT_FLAGS);
     expect(flagsOf(outcome)[2]).toEqual({
+      term: "team-widget",
       level: "strong",
       start: { line: 6, character: 9 },
       end: { line: 6, character: 14 },
@@ -347,6 +420,7 @@ describe("the flags of a page", SLOW, () => {
     expect(await check(shared, CLEAN)).toEqual({
       kind: "checked",
       lines: "all",
+      notes: [],
       flags: [],
     });
   });
@@ -459,7 +533,11 @@ describe("a page that is not checked", SLOW, () => {
 
   it.each([
     ["docs/notes.txt", "x", { kind: "not-markdown" }],
-    ["node_modules/pkg/readme.md", "x", { kind: "not-in-docs-set" }],
+    [
+      "node_modules/pkg/readme.md",
+      "x",
+      { kind: "not-in-docs-set", settings: undefined },
+    ],
     [
       PAGE,
       tooLarge,
@@ -544,19 +622,28 @@ describe("a folder that can't be checked", SLOW, () => {
         file: join(plain, "a.md"),
         text: "x",
         count: true,
+        whole: false,
       }),
     ).toStrictEqual(failed("not-a-repo"));
   });
 
   it("has no main branch", async () => {
     const repo = await ownRepo({}, "trunk");
-    expect(await check(repo, DRIFT)).toStrictEqual(failed("no-prod-branch"));
+    expect(await check(repo, DRIFT)).toStrictEqual({
+      ...failed("no-prod-branch"),
+      branch: "main",
+    });
   });
 
   it("has a broken team file", async () => {
     const repo = await ownRepo();
     repo.writeFile(".tulis/config.yaml", "version: [\n");
-    expect(await check(repo, DRIFT)).toStrictEqual(failed("team-file"));
+    expect(await check(repo, DRIFT)).toStrictEqual({
+      ...failed("team-file"),
+      file: ".tulis/config.yaml",
+      path: join(repo.dir, ".tulis", "config.yaml"),
+      line: 2,
+    });
   });
 });
 
@@ -668,6 +755,7 @@ describe("the local stats", SLOW, () => {
       file: join(repo.dir, "gone.md"),
       text: "x",
       count: true,
+      whole: false,
     });
     await check(repo, "---\nlang: de\n---\n", PAGE, checker);
     await checkers[0]?.drain();
@@ -720,15 +808,23 @@ describe("the local stats", SLOW, () => {
       file: join(repo.dir, PAGE),
       text: DRIFT,
     };
-    const counted = await checker.check({ ...request, count: true });
+    const counted = await checker.check({
+      ...request,
+      count: true,
+      whole: false,
+    });
     await checker.drain();
     const before = readFileSync(statsPath(repo));
     expect(stats(repo)).toMatchObject({ checkRuns: 1, pagesChecked: 1 });
-    const quiet = await checker.check({ ...request, count: false });
+    const quiet = await checker.check({
+      ...request,
+      count: false,
+      whole: false,
+    });
     expect(quiet).toEqual(counted);
     await checker.drain();
     expect(readFileSync(statsPath(repo)).equals(before)).toBe(true);
-    await checker.check({ ...request, count: true });
+    await checker.check({ ...request, count: true, whole: false });
     await checker.drain();
     expect(stats(repo)).toMatchObject({ checkRuns: 2, pagesChecked: 2 });
   });
@@ -820,7 +916,15 @@ describe("in the worker thread", SLOW, () => {
       kind: "index-reply",
       outcome: { kind: "indexed", docs: 8 },
     });
-    const check2 = { kind: "check", id: 2, folder, file, text, count: true };
+    const check2 = {
+      kind: "check",
+      id: 2,
+      folder,
+      file,
+      text,
+      count: true,
+      whole: false,
+    };
     const reply = await ask(check2);
     expect(reply).toMatchObject({ kind: "check-reply", id: 2 });
     if (reply?.kind !== "check-reply") {
@@ -839,6 +943,7 @@ describe("in the worker thread", SLOW, () => {
       file: gone,
       text: "",
       count: true,
+      whole: false,
     });
     expect(last).toMatchObject({
       kind: "check-reply",

@@ -148,7 +148,14 @@ vi.mock("./folder-indexer.js", () => ({
         await state.learned;
         return state.indexFails
           ? { kind: "failed", problem: "no-git", errorName: undefined }
-          : { kind: "indexed", docs: folder.length, conventions: 0, ms: 1 };
+          : {
+              kind: "indexed",
+              docs: folder.length,
+              conventions: 0,
+              ms: 1,
+              tooFewDocs: undefined,
+              shallow: false,
+            };
       },
       settled: () => state.learned,
     };
@@ -193,12 +200,26 @@ describe("the worker entry", () => {
       {
         kind: "index-reply",
         id: 3,
-        outcome: { kind: "indexed", docs: 2, conventions: 0, ms: 1 },
+        outcome: {
+          kind: "indexed",
+          docs: 2,
+          conventions: 0,
+          ms: 1,
+          tooFewDocs: undefined,
+          shallow: false,
+        },
       },
       {
         kind: "index-reply",
         id: 4,
-        outcome: { kind: "indexed", docs: 3, conventions: 0, ms: 1 },
+        outcome: {
+          kind: "indexed",
+          docs: 3,
+          conventions: 0,
+          ms: 1,
+          tooFewDocs: undefined,
+          shallow: false,
+        },
       },
     ]);
     expect(state.setups).toEqual([{ gitPath: "/usr/bin/git" }]);
@@ -234,6 +255,7 @@ describe("the worker entry", () => {
       file: "ab.md",
       text: "word",
       count: true,
+      whole: false,
     });
     await vi.waitFor(() => {
       expect(port.posted).toHaveLength(1);
@@ -346,7 +368,7 @@ describe("the worker entry", () => {
 
   const page = { folder: "ab", file: "ab.md" };
   it.each([
-    { ...page, kind: "check", text: "word", count: true },
+    { ...page, kind: "check", text: "word", count: true, whole: false },
     { ...page, kind: "evidence", subject: { kind: "template", hash: "abc" } },
     { kind: "example", folder: "ab", file: "a.md", blob: "a".repeat(40) },
     { kind: "dismiss", folder: "ab", check: "term.sign-in" },

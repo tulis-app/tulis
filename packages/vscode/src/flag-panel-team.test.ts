@@ -27,6 +27,9 @@ import {
 } from "./test-support/vscode.js";
 import type { PageFlag } from "./worker/messages.js";
 
+// The same list each time, as the validator gives it.
+const NO_NOTES: readonly string[] = [];
+
 interface TestPanel extends Pick<FlagPanel, "showPairs" | "dispose"> {
   start(source: unknown): void;
   readonly provider: {
@@ -76,6 +79,7 @@ function createSource() {
     answers,
     evidence: createEvidenceSource(() => Promise.resolve(undefined)),
     openExample: () => Promise.resolve(),
+    chooseTerm: () => Promise.resolve(),
     dismiss,
     fixes: {
       fixCount: () => 0,
@@ -94,6 +98,7 @@ function createSource() {
     flags: (page: { uri: { toString(): string } }) =>
       flags.get(page.uri.toString()),
     status: () => undefined,
+    notes: () => NO_NOTES,
     onDidChange(listener: () => void) {
       listeners.add(listener);
       return { dispose: () => listeners.delete(listener) };

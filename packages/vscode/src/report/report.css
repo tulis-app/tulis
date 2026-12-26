@@ -1,0 +1,96 @@
+body {
+  margin: 0;
+  padding: 0 24px 24px;
+  color: var(--vscode-foreground);
+  background: var(--vscode-editor-background);
+  font-family: var(--vscode-font-family);
+  font-size: var(--vscode-font-size);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* Wide tables scroll inside themselves, not the whole page. */
+.table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 4px 8px;
+  border: 1px solid var(--vscode-contrastBorder, var(--vscode-panel-border));
+  text-align: left;
+  vertical-align: top;
+  /* A word is broken only when a column can't be narrower otherwise. */
+  overflow-wrap: break-word;
+}
+
+th {
+  white-space: nowrap;
+}
+
+.number {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/*
+ * Wide enough for a file's name and line, so the table scrolls in its box
+ * when the page is narrow. The gap tells one example from the next.
+ */
+.examples {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  min-width: 18em;
+}
+
+code {
+  font-family: var(--vscode-editor-font-family);
+  color: var(--vscode-textPreformat-foreground);
+  /* White on white in a light high contrast theme without it. */
+  background: var(--vscode-textPreformat-background);
+}
+
+.example {
+  display: block;
+  min-height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--vscode-textLink-foreground);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.example:hover {
+  color: var(--vscode-textLink-activeForeground);
+}
+
+.example:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 1px;
+}
+
+body.vscode-high-contrast .example:focus-visible,
+body.vscode-high-contrast-light .example:focus-visible {
+  outline-width: 2px;
+}
+
+h1,
+h2,
+h3,
+p,
+li,
+td,
+th,
+.example,
+code {
+  unicode-bidi: isolate;
+}

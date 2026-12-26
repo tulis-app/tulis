@@ -21,14 +21,32 @@ export interface FolderTurns {
   ): Promise<T>;
 }
 
+export interface ExclusiveTurns extends FolderTurns {
+  /**
+   * Runs `work` once all work asked for before it, in every folder, is done.
+   * Work asked for after it, in any folder, waits for it.
+   */
+  alone<T>(work: () => Promise<T>): Promise<T>;
+}
+
 export function createFolderTurns(
   learning: Pick<FolderIndexer, "settled">,
-): FolderTurns {
+): ExclusiveTurns {
   // For each folder, what its next piece of work has to wait for.
   const turns = new Map<string, Promise<unknown>>();
+  // The last work that runs alone, which all later work waits for.
+  let barrier: Promise<unknown> = Promise.resolve();
   return {
+    alone(work) {
+      const result = Promise.all([barrier, ...turns.values()]).then(work);
+      barrier = result.catch(() => {
+        // Already handled by the caller.
+      });
+      return result;
+    },
     run(folder, work, after) {
-      const result = (turns.get(folder) ?? Promise.resolve()).then(async () => {
+      const before = Promise.all([turns.get(folder), barrier]);
+      const result = before.then(async () => {
         // Learning the folder and working in it at once would build its index
         // twice.
         await learning.settled(folder);

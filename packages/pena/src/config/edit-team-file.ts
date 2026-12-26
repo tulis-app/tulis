@@ -101,6 +101,24 @@ function explainSerializeFailure(
   }
 }
 
+/** Writes new text for a team file, refusing when it changed since it was read. */
+export async function writeText(
+  repoRoot: string,
+  path: TeamPath,
+  text: string,
+  options: { readonly maxBytes: number; readonly expected: string | null },
+): Promise<TeamFileEditOutcome> {
+  try {
+    await writeTeamFile(repoRoot, path, text, options);
+  } catch (error) {
+    if (error instanceof TeamFileError) {
+      return refused(error.reason);
+    }
+    throw error;
+  }
+  return { status: "written" };
+}
+
 /**
  * Serializes an edited document in the file's own style (line endings, byte
  * order mark, list indentation) and writes it, refusing when the file changed
@@ -130,13 +148,5 @@ export async function writeEditedDocument(
     return refused(explainSerializeFailure(parsed, style, options.maxBytes));
   }
 
-  try {
-    await writeTeamFile(repoRoot, path, text, options);
-  } catch (error) {
-    if (error instanceof TeamFileError) {
-      return refused(error.reason);
-    }
-    throw error;
-  }
-  return { status: "written" };
+  return writeText(repoRoot, path, text, options);
 }

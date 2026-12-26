@@ -14,6 +14,13 @@ import {
   FIX_FLAGS,
   FIX_TEXT,
   judgeActions,
+  judgeCache,
+  judgeFolders,
+  judgeProblems,
+  judgeReport,
+  judgeTerm,
+  judgeWholePage,
+  REPORT_TITLE,
   judgeFix,
   judgeHovers,
   judgeMoves,
@@ -304,6 +311,12 @@ describe("the result file", () => {
       "Discarding the review changes nothing",
       "Reviewed fixes are counted",
       "Dismissals and answers are saved",
+      "A chosen term turns the flag round",
+      "A folder that can't be checked says why",
+      "The report page opens and answers",
+      "The Problems panel lists the flags when asked",
+      "The whole page is flagged when asked",
+      "The cache is cleared and rebuilt",
       "Engine indexes the sample pages",
       "VS Code says the folder is trusted",
       "Window finished its checks",
@@ -923,5 +936,146 @@ describe("the counts of fixes", () => {
     ["fixed", { saved: 2, previews: 1, fixed: 4 }],
   ])("fail when another number is %s", (_what, after) => {
     expect(judgeCounted(before, after).ok).toBe(false);
+  });
+});
+
+describe("judgeReport", () => {
+  const facts = { answer: true, tabs: ["Other", REPORT_TITLE] };
+
+  it("passes a page that showed a report under its title", () => {
+    expect(judgeReport(facts)).toEqual({ ok: true, detail: "" });
+  });
+
+  it.each([{ answer: false }, { answer: undefined }, { tabs: ["Other"] }])(
+    "fails %j",
+    (changed) => {
+      expect(judgeReport({ ...facts, ...changed }).ok).toBe(false);
+    },
+  );
+});
+
+describe("judgeProblems", () => {
+  const place = (line: number) => ({ line, character: 0 });
+  const range = (line: number) => ({
+    start: place(line),
+    end: place(line + 1),
+  });
+  const facts = {
+    flags: [
+      { level: "strong", ...range(1) },
+      { level: "hint", ...range(3) },
+    ],
+    listed: [
+      { ...range(3), severity: 2 },
+      { ...range(1), severity: 2 },
+    ],
+    after: [],
+  };
+
+  it("passes the flags' places, all of one level, and none after", () => {
+    expect(judgeProblems(facts)).toEqual({ ok: true, detail: "2 listed" });
+  });
+
+  it.each<[string, object]>([
+    ["no flags", { flags: [], listed: [] }],
+    ["nothing checked", { flags: undefined }],
+    ["none listed", { listed: [] }],
+    ["another place", { listed: [{ ...range(5), severity: 2 }] }],
+    [
+      "another level",
+      {
+        listed: [
+          { ...range(1), severity: 2 },
+          { ...range(3), severity: 3 },
+        ],
+      },
+    ],
+    ["some left after", { after: [{ ...range(1), severity: 2 }] }],
+  ])("fails %s", (_name, changed) => {
+    expect(judgeProblems({ ...facts, ...changed }).ok).toBe(false);
+  });
+});
+
+describe("judgeWholePage", () => {
+  it("passes more flags on the whole page", () => {
+    expect(judgeWholePage({ changedOnly: 1, whole: 2 }).ok).toBe(true);
+  });
+
+  it.each([
+    [1, 1],
+    [2, 1],
+    [0, 2],
+    [undefined, 2],
+    [1, undefined],
+  ])("fails %s flags and then %s", (changedOnly, whole) => {
+    expect(judgeWholePage({ changedOnly, whole }).ok).toBe(false);
+  });
+});
+
+describe("judgeCache", () => {
+  const facts = {
+    cleared: true,
+    rebuilt: true,
+    left: ["stats.json"],
+    back: ["cache", "stats.json"],
+  };
+
+  it("passes stats only, then a cache again", () => {
+    expect(judgeCache(facts)).toEqual({ ok: true, detail: "" });
+  });
+
+  it.each<[string, object]>([
+    ["clear saying no", { cleared: false }],
+    ["rebuild saying nothing", { rebuilt: undefined }],
+    ["the cache left", { left: ["cache", "stats.json"] }],
+    ["the stats gone", { left: [] }],
+    ["no cache after", { back: ["stats.json"] }],
+  ])("fails %s", (_name, changed) => {
+    expect(judgeCache({ ...facts, ...changed }).ok).toBe(false);
+  });
+});
+
+describe("judgeTerm", () => {
+  const facts = {
+    before: ["e-mail"],
+    chosen: ["email"],
+    after: ["e-mail"],
+    saved: { kind: "saved" },
+    takenBack: { kind: "saved" },
+    oldFile: "version: 1\n",
+    newFile: "version: 1\n",
+  };
+
+  it("passes a flag that turns round and back", () => {
+    expect(judgeTerm(facts)).toEqual({ ok: true, detail: "" });
+  });
+
+  it.each<[string, object]>([
+    ["no flag before", { before: [] }],
+    ["a choice refused", { saved: { kind: "refused" } }],
+    ["a flag that stayed", { chosen: ["e-mail"] }],
+    ["taking back refused", { takenBack: undefined }],
+    ["no flag after", { after: ["email"] }],
+    ["a changed file", { newFile: "version: 1\ngroups:\n" }],
+  ])("fails %s", (_name, changed) => {
+    expect(judgeTerm({ ...facts, ...changed }).ok).toBe(false);
+  });
+});
+
+describe("judgeFolders", () => {
+  const notRepo = { kind: "failed", problem: "not-a-repo" };
+  const noMain = { kind: "failed", problem: "no-prod-branch" };
+
+  it("passes the two problems", () => {
+    expect(judgeFolders({ notRepo, noMain }).ok).toBe(true);
+  });
+
+  it.each([
+    { notRepo: noMain },
+    { noMain: notRepo },
+    { notRepo: undefined },
+    { noMain: { kind: "indexed" } },
+  ])("fails %j", (changed) => {
+    expect(judgeFolders({ notRepo, noMain, ...changed }).ok).toBe(false);
   });
 });

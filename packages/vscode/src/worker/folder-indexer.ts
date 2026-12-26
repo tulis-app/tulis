@@ -6,7 +6,7 @@ import {
   type PageCheckRepo,
 } from "@tulis/pena";
 import type { IndexOutcome, WorkerSetup } from "./messages.js";
-import { failed, failureFor, openFolder } from "./open-folder.js";
+import { failed, failureIn, openFolder } from "./open-folder.js";
 import type { Progress } from "./progress-throttle.js";
 
 export interface FolderIndexer {
@@ -18,20 +18,23 @@ export interface FolderIndexer {
   settled(folder: string): Promise<void>;
 }
 
+type Indexed = Extract<IndexOutcome, { kind: "indexed" }>;
+
 /**
- * The number of conventions the report would give; 0 when it can't be worked
- * out, because the folder is learned either way.
+ * What the report would say was learned. When it can't be worked out, there
+ * are no conventions to count, because the folder is learned either way.
  */
-async function countConventions(
+async function summarise(
   { runner, config, groups }: PageCheckRepo,
   built: Awaited<ReturnType<typeof buildIndex>>,
-): Promise<number> {
+): Promise<Pick<Indexed, "conventions" | "tooFewDocs">> {
   try {
     const committedAt = await readCommitDate(runner, built.prod.commit);
     const report = buildHouseStyleReport(built, config, committedAt, groups);
-    return report.conventionCount;
+    const { conventionCount: conventions, tooFewDocs } = report;
+    return { conventions, tooFewDocs };
   } catch {
-    return 0;
+    return { conventions: 0, tooFewDocs: undefined };
   }
 }
 
@@ -54,11 +57,14 @@ async function indexFolder(
       ...(onProgress === undefined ? {} : { onProgress }),
     });
     const docs = built.docs.filter((doc) => doc.outcome === "analysed").length;
-    const conventions = await countConventions(opened.repo, built);
+    const found = await summarise(opened.repo, built);
+    const shallow =
+      built.recency.kind === "equal" &&
+      built.recency.reason === "shallow-clone";
     const ms = performance.now() - started;
-    return { kind: "indexed", docs, conventions, ms };
+    return { kind: "indexed", docs, ...found, shallow, ms };
   } catch (error) {
-    return failureFor(error);
+    return failureIn(setup, folder, error);
   }
 }
 

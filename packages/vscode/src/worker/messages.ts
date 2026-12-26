@@ -7,15 +7,23 @@ import {
   type CountRequest,
 } from "./count-messages.js";
 import {
+  isBlobId,
   isCount,
   isPath,
   isShown,
+  isTeamPath,
   parseFailed,
   parseList,
   type Failed,
 } from "./message-parts.js";
 import {
+  parseReportOutcome,
+  type ReportReply,
+  type ReportRequest,
+} from "./report-messages.js";
+import {
   isCheck,
+  isId,
   parseTeamReply,
   parseTeamRequest,
   type TeamReply,
@@ -23,7 +31,7 @@ import {
 } from "./team-messages.js";
 
 export { isErrorName, isPath, MAX_SHOWN_LENGTH } from "./message-parts.js";
-export type { FolderProblem } from "./message-parts.js";
+export type { Failed, FolderProblem } from "./message-parts.js";
 
 /** Handed to the worker when it starts. */
 export interface WorkerSetup {
@@ -43,6 +51,11 @@ export type IndexOutcome =
       /** How many conventions the docs have; 0 when that isn't known. */
       readonly conventions: number;
       readonly ms: number;
+      /** Set when the docs are too few to learn from. */
+      readonly tooFewDocs:
+        { readonly found: number; readonly needed: number } | undefined;
+      /** True when the clone is shallow, so doc ages are not used. */
+      readonly shallow: boolean;
     }
   | Failed;
 
@@ -71,6 +84,8 @@ export interface CheckRequest {
   readonly text: string;
   /** False for a check Tulis started by itself, which the local stats leave out. */
   readonly count: boolean;
+  /** True to flag the whole page, not only the changed lines. */
+  readonly whole: boolean;
 }
 
 /** A place in the page as VS Code counts it: both numbers start at 0. */
@@ -164,6 +179,11 @@ export interface PageFlag {
    * Undefined when the team chose the term, which no dismissal changes.
    */
   readonly dismiss: string | undefined;
+  /**
+   * The ID of the word group a term can be chosen for. Undefined for any
+   * other flag.
+   */
+  readonly term: string | undefined;
 }
 
 /** Asks for examples of one flag's house style. */
@@ -237,7 +257,11 @@ export interface ExampleReply {
 /** Why a page was not checked. Holds no text from the page or the repo. */
 export type NotCheckedReason =
   | { readonly kind: "not-markdown" }
-  | { readonly kind: "not-in-docs-set" }
+  | {
+      readonly kind: "not-in-docs-set";
+      /** Where .tulis/config.yaml is; undefined when there is none. */
+      readonly settings: string | undefined;
+    }
   | {
       readonly kind: "too-large";
       readonly size: number;
@@ -261,6 +285,11 @@ export type CheckOutcome =
       readonly lines: "changed" | "all";
       /** In page order. */
       readonly flags: readonly PageFlag[];
+      /**
+       * Smaller warnings about the page and the team files, one safe line
+       * each, ready to show. They can hold words from the page or the repo.
+       */
+      readonly notes: readonly string[];
     }
   | { readonly kind: "not-checked"; readonly reason: NotCheckedReason }
   | Failed;
@@ -271,7 +300,26 @@ export interface CheckReply {
   readonly outcome: CheckOutcome;
 }
 
+/** Asks for the folder's saved cache to be deleted. */
+export interface ClearRequest {
+  readonly kind: "clear";
+  readonly id: number;
+  readonly folder: string;
+}
+
+export type ClearOutcome =
+  /** `had` is false when there was no cache to delete. */
+  { readonly kind: "cleared"; readonly had: boolean } | Failed;
+
+export interface ClearReply {
+  readonly kind: "clear-reply";
+  readonly id: number;
+  readonly outcome: ClearOutcome;
+}
+
 export type EngineRequest =
+  | ReportRequest
+  | ClearRequest
   | IndexRequest
   | CheckRequest
   | EvidenceRequest
@@ -279,6 +327,8 @@ export type EngineRequest =
   | CountRequest
   | TeamRequest;
 export type EngineReply =
+  | ReportReply
+  | ClearReply
   | IndexReply
   | IndexProgress
   | CheckReply
@@ -293,12 +343,12 @@ export const MAX_EDIT_LENGTH = 20_000;
 export const MAX_EDITS = 5_000;
 /** The most examples one flag has. */
 export const MAX_EXAMPLES = 5;
+/** The most notes one checked page has. */
+export const MAX_NOTES = 20;
 /** The most counts one flag has. */
 export const MAX_COUNTS = 5;
 
 const MAX_SUBJECT_LENGTH = 1_000;
-// A SHA-1 or SHA-256 object ID, so that nothing else can reach git.
-const BLOB_ID = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
 
 export function parseSetup(value: unknown): WorkerSetup | undefined {
   if (typeof value !== "object" || value === null || !("gitPath" in value)) {
@@ -364,10 +414,6 @@ function parseEvidenceRequest(
   return { kind: "evidence", id, folder, file, subject };
 }
 
-function isBlobId(value: unknown): value is string {
-  return typeof value === "string" && BLOB_ID.test(value);
-}
-
 function parseExampleRequest(
   value: object,
   id: number,
@@ -388,18 +434,23 @@ function parseCheckRequest(
   id: number,
   folder: string,
 ): CheckRequest | undefined {
-  if (!("file" in value) || !("text" in value) || !("count" in value)) {
+  if (
+    !("file" in value) ||
+    !("text" in value) ||
+    !("count" in value) ||
+    !("whole" in value)
+  ) {
     return undefined;
   }
-  const { file, text, count } = value;
+  const { file, text, count, whole } = value;
   // The text has no limit here: the worker answers for a page that is too big.
   if (!isPath(file) || typeof text !== "string") {
     return undefined;
   }
-  if (typeof count !== "boolean") {
+  if (typeof count !== "boolean" || typeof whole !== "boolean") {
     return undefined;
   }
-  return { kind: "check", id, folder, file, text, count };
+  return { kind: "check", id, folder, file, text, count, whole };
 }
 
 export function parseRequest(value: unknown): EngineRequest | undefined {
@@ -416,7 +467,7 @@ export function parseRequest(value: unknown): EngineRequest | undefined {
   if (!isCount(id) || !isPath(folder)) {
     return undefined;
   }
-  if (kind === "index") {
+  if (kind === "index" || kind === "clear" || kind === "report") {
     return { kind, id, folder };
   }
   switch (kind) {
@@ -433,8 +484,39 @@ export function parseRequest(value: unknown): EngineRequest | undefined {
   }
 }
 
+type TooFewDocs = Extract<IndexOutcome, { kind: "indexed" }>["tooFewDocs"];
+
+function parseTooFewDocs(value: unknown): TooFewDocs {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("found" in value) ||
+    !("needed" in value)
+  ) {
+    return undefined;
+  }
+  const { found, needed } = value;
+  return isCount(found) && isCount(needed) && found < needed
+    ? { found, needed }
+    : undefined;
+}
+
 function parseIndexed(value: object): IndexOutcome | undefined {
-  if (!("docs" in value) || !("conventions" in value) || !("ms" in value)) {
+  if (
+    !("docs" in value) ||
+    !("conventions" in value) ||
+    !("ms" in value) ||
+    !("tooFewDocs" in value) ||
+    !("shallow" in value)
+  ) {
+    return undefined;
+  }
+  const { shallow } = value;
+  const tooFewDocs = parseTooFewDocs(value.tooFewDocs);
+  if (value.tooFewDocs !== undefined && tooFewDocs === undefined) {
+    return undefined;
+  }
+  if (typeof shallow !== "boolean") {
     return undefined;
   }
   const { docs, conventions, ms } = value;
@@ -444,7 +526,7 @@ function parseIndexed(value: object): IndexOutcome | undefined {
   if (!Number.isFinite(ms) || ms < 0) {
     return undefined;
   }
-  return { kind: "indexed", docs, conventions, ms };
+  return { kind: "indexed", docs, conventions, ms, tooFewDocs, shallow };
 }
 
 function parseIndexOutcome(value: unknown): IndexOutcome | undefined {
@@ -664,9 +746,13 @@ function parseFlag(value: unknown): PageFlag | undefined {
   if (dismiss !== undefined && !isCheck(dismiss)) {
     return undefined;
   }
+  const term = "term" in value ? value.term : undefined;
+  if (term !== undefined && !isId(term)) {
+    return undefined;
+  }
   // An empty flag can't be shown, so the end has to come after the start.
   return isBefore(start, end)
-    ? { level, start, end, details, fix, evidence, dismiss }
+    ? { level, start, end, details, fix, evidence, dismiss, term }
     : undefined;
 }
 
@@ -683,8 +769,12 @@ function parseFlags(values: readonly unknown[]): PageFlag[] | undefined {
   return flags;
 }
 
+function parseNote(value: unknown): string | undefined {
+  return isShown(value) ? value : undefined;
+}
+
 function parseChecked(value: object): CheckOutcome | undefined {
-  if (!("lines" in value) || !("flags" in value)) {
+  if (!("lines" in value) || !("flags" in value) || !("notes" in value)) {
     return undefined;
   }
   const { lines } = value;
@@ -695,7 +785,10 @@ function parseChecked(value: object): CheckOutcome | undefined {
     return undefined;
   }
   const flags = parseFlags(value.flags);
-  return flags === undefined ? undefined : { kind: "checked", lines, flags };
+  const notes = parseList(value.notes, MAX_NOTES, parseNote);
+  return flags === undefined || notes === undefined
+    ? undefined
+    : { kind: "checked", lines, flags, notes };
 }
 
 function parseTooLarge(value: object): NotCheckedReason | undefined {
@@ -720,6 +813,17 @@ function parseInvalidMdx(value: object): NotCheckedReason | undefined {
   return { kind: "invalid-mdx", line };
 }
 
+function parseOutside(value: object): NotCheckedReason | undefined {
+  if (!("settings" in value)) {
+    return undefined;
+  }
+  const { settings } = value;
+  if (settings !== undefined && !isTeamPath(settings, ".tulis/config.yaml")) {
+    return undefined;
+  }
+  return { kind: "not-in-docs-set", settings };
+}
+
 function parseReason(value: unknown): NotCheckedReason | undefined {
   if (typeof value !== "object" || value === null || !("kind" in value)) {
     return undefined;
@@ -730,8 +834,9 @@ function parseReason(value: unknown): NotCheckedReason | undefined {
       return parseTooLarge(value);
     case "invalid-mdx":
       return parseInvalidMdx(value);
-    case "not-markdown":
     case "not-in-docs-set":
+      return parseOutside(value);
+    case "not-markdown":
     case "non-english":
     case "too-deep":
     case "unreadable":
@@ -850,6 +955,20 @@ function parseProgress(value: object, id: number): IndexProgress | undefined {
   return { kind: "index-progress", id, done, total };
 }
 
+function parseClearOutcome(value: unknown): ClearOutcome | undefined {
+  if (typeof value !== "object" || value === null || !("kind" in value)) {
+    return undefined;
+  }
+  if (value.kind === "failed") {
+    return parseFailed(value);
+  }
+  return value.kind === "cleared" &&
+    "had" in value &&
+    typeof value.had === "boolean"
+    ? { kind: "cleared", had: value.had }
+    : undefined;
+}
+
 export function parseReply(value: unknown): EngineReply | undefined {
   if (
     typeof value !== "object" ||
@@ -872,6 +991,14 @@ export function parseReply(value: unknown): EngineReply | undefined {
   }
   if (!("outcome" in value)) {
     return undefined;
+  }
+  if (kind === "report-reply") {
+    const outcome = parseReportOutcome(value.outcome);
+    return outcome === undefined ? undefined : { kind, id, outcome };
+  }
+  if (kind === "clear-reply") {
+    const outcome = parseClearOutcome(value.outcome);
+    return outcome === undefined ? undefined : { kind, id, outcome };
   }
   if (kind === "index-reply") {
     const outcome = parseIndexOutcome(value.outcome);

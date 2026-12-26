@@ -45,6 +45,7 @@ export {
   checkObjectId,
   parseSingleCommitId,
 } from "./git/ref-name.js";
+export { listBranches } from "./git/list-branches.js";
 export { resolveBaseCommit, BaseCommitError } from "./git/base-commit.js";
 export type { BaseCommitProblem } from "./git/base-commit.js";
 export {
@@ -218,6 +219,8 @@ export type { TeamFileEditOutcome } from "./config/edit-team-file.js";
 export { addConfirmedGroup, addRejectedGroup } from "./config/edit-variants.js";
 export type { ConfirmedGroup } from "./config/edit-variants.js";
 export { recordDismissal } from "./config/edit-decisions.js";
+export { setProdBranch } from "./config/edit-config.js";
+export { setPreferredTerm } from "./config/edit-preferred.js";
 export { sumDismissals } from "./config/sum-dismissals.js";
 export { dismissCheck } from "./config/dismiss-check.js";
 export type { DismissOutcome } from "./config/dismiss-check.js";
@@ -324,7 +327,9 @@ export {
 export { resolveVariantGroups } from "./terms/resolve-groups.js";
 export type { ResolvedGroups } from "./terms/resolve-groups.js";
 export { termKey } from "./terms/term-key.js";
-export { chosenTermFor } from "./terms/chosen-term.js";
+export { chosenTermFor, groupForDimension } from "./terms/chosen-term.js";
+export { listTermChoices } from "./terms/term-choices.js";
+export type { TermChoice } from "./terms/term-choices.js";
 export { inflectedForms } from "./terms/word-forms.js";
 export { createTermMatcher } from "./terms/term-matcher.js";
 export type {
@@ -578,6 +583,15 @@ export type {
   ReadPageFileOptions,
 } from "./checker/read-page-file.js";
 export {
+  ignoreCommentMessage,
+  moreIgnoreCommentsMessage,
+  moreWarningsMessage,
+  prodCopyUnavailableMessage,
+  unmatchedDisabledMessage,
+  unusedPreferenceMessage,
+  wholePageFallbackMessage,
+} from "./checker/check-notes.js";
+export {
   checkSessionPage,
   openPageCheckSession,
 } from "./checker/page-session.js";
@@ -640,6 +654,10 @@ export type { ConventionSettings } from "./report/build-report.js";
 export { collectEvidence } from "./report/collect-evidence.js";
 export type { CollectEvidenceOptions } from "./report/collect-evidence.js";
 export { renderReportMarkdown } from "./report/render-markdown.js";
+export { buildReportBlocks } from "./report/report-blocks.js";
+export type { ReportBlock } from "./report/report-blocks.js";
+export type { ReportPart } from "./report/report-parts.js";
+export { cleanReportText } from "./report/markdown-escape.js";
 export { renderReportJson } from "./report/render-json.js";
 export type { JsonReportMeta } from "./report/render-json.js";
 export {

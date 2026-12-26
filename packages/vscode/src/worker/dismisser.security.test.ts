@@ -75,6 +75,9 @@ describe("a repo that tries to move a dismissal", SLOW, () => {
       kind: "failed",
       problem: "team-file",
       errorName: undefined,
+      file: ".tulis/variants.yaml",
+      path: join(repo.dir, ".tulis", "variants.yaml"),
+      line: 2,
     });
   });
 });

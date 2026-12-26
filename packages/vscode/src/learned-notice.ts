@@ -17,7 +17,12 @@ const MAX_ADDRESS_LENGTH = 65_536;
 
 export type LearnedNotice = (
   folder: string,
-  learned: { readonly conventions: number; readonly docs: number },
+  learned: {
+    readonly conventions: number;
+    readonly docs: number;
+    /** Set when another notice says the docs are too few. */
+    readonly tooFewDocs?: object | undefined;
+  },
 ) => void;
 
 /** The folders already told about; empty when what is saved can't be read. */
@@ -53,7 +58,9 @@ export function createLearnedNotice(
 ): LearnedNotice {
   // Also held here, in case saving fails.
   const told = new Set<string>();
-  return (folder, { conventions, docs }) => {
+  return (folder, { conventions, docs, tooFewDocs }) => {
+    // Only one of the two is said about one learning.
+    if (tooFewDocs !== undefined) return;
     if (conventions === 0 || told.has(folder)) return;
     const before = remembered(memory);
     if (before.includes(folder)) return;

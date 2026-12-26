@@ -51,6 +51,9 @@ import {
   type PageFlag,
 } from "./worker/messages.js";
 
+// The same list each time, as the validator gives it.
+const NO_NOTES: readonly string[] = [];
+
 interface TestPanel extends Pick<
   FlagPanel,
   "start" | "show" | "showEvidence" | "dispose"
@@ -123,6 +126,7 @@ function shown(
   return {
     apply: button === "button" ? APPLY_FIX : undefined,
     dismiss: DISMISS_BUTTON,
+    choose: undefined,
     counts: {
       heading: COUNTS_HEADING,
       rows: [
@@ -172,6 +176,7 @@ function setUp(flags: readonly PageFlag[], { view = true } = {}) {
   panel.start({
     flags: () => current,
     status: () => undefined,
+    notes: () => NO_NOTES,
     onDidChange(listener: () => void): Disposable {
       listeners.add(listener);
       return { dispose: () => listeners.delete(listener) };
@@ -191,6 +196,7 @@ function setUp(flags: readonly PageFlag[], { view = true } = {}) {
     },
     openExample,
     dismiss: () => Promise.resolve(),
+    chooseTerm: () => Promise.resolve(),
     fixes: {
       fixCount: () => 0,
       review: () => Promise.resolve(),

@@ -54,6 +54,8 @@ const INDEXED: IndexOutcome = {
   docs: 1,
   conventions: 0,
   ms: 1,
+  tooFewDocs: undefined,
+  shallow: false,
 };
 const FAILED: IndexOutcome = {
   kind: "failed",
@@ -255,6 +257,7 @@ function checkGuide(repo: TestRepo, turns: FolderTurns): Promise<string> {
       file: join(repo.dir, "docs/guide-1.md"),
       text: PAGE,
       count: false,
+      whole: false,
     })
     .then(({ kind }) => kind);
 }

@@ -1,5 +1,7 @@
 import {
-  MAX_IGNORE_CHECKS,
+  ignoreCommentMessage,
+  moreIgnoreCommentsMessage,
+  prodCopyUnavailableMessage,
   safeValueText,
   toSafeText,
   type BaseCommitProblem,
@@ -12,14 +14,12 @@ import {
   type IndexedDoc,
   type IndexProgress,
   type IndexStats,
-  type IgnoreWarning,
   type IndexWarning,
   type Observation,
   type NoProdRefError,
   type ProdRef,
   type TeamFileUseError,
   type UndecidedCheck,
-  type WholeFileReason,
 } from "@tulis/pena";
 import { commandArgument } from "./command-argument.js";
 import type {
@@ -38,6 +38,13 @@ import {
 } from "./format.js";
 import { labelledLines, type Cell } from "./layout.js";
 import { PLAIN_STYLE, type Style } from "./style.js";
+
+export {
+  moreWarningsMessage,
+  unmatchedDisabledMessage,
+  unusedPreferenceMessage,
+  wholePageFallbackMessage,
+} from "@tulis/pena";
 
 export const REF_OPTIONS = { maxLength: 300 };
 
@@ -165,18 +172,6 @@ export function indexWarningMessage(
     case "extractor-problem":
       return extractorProblemMessage(path, warning);
   }
-}
-
-export function moreWarningsMessage(count: number): string {
-  return `+ ${formatPlural(count, "more warning")}`;
-}
-
-export function unmatchedDisabledMessage(id: string): string {
-  return `Note: .tulis/variants.yaml turns off "${toSafeText(id)}", but there is no built-in group with that name.`;
-}
-
-export function unusedPreferenceMessage(id: string): string {
-  return `Note: .tulis/variants.yaml picks a term for "${toSafeText(id)}", but no built-in group with that name is in use.`;
 }
 
 export function progressMessage(progress: IndexProgress): string {
@@ -534,84 +529,20 @@ function notCheckedReasonText(reason: NotCheckedReason): string {
   }
 }
 
-export function wholePageFallbackMessage(
-  reason: WholeFileReason,
-  prodBranch: string,
-  file: string,
-  baseGiven: boolean,
-): string {
-  const branch = toSafeText(prodBranch, REF_OPTIONS);
-  const compared = baseGiven ? "in the base" : `on ${branch}`;
-  return `Whole page checked: ${wholePageReasonText(reason, branch, compared, safePath(file))}.`;
-}
-
-function wholePageReasonText(
-  reason: WholeFileReason,
-  branch: string,
-  compared: string,
-  page: string,
-): string {
-  switch (reason) {
-    case "no-head":
-      return "your branch has no commits yet";
-    case "no-merge-base":
-      return `can't find where your branch left ${branch} (common in a shallow clone)`;
-    case "base-not-a-file":
-      return `${page} wasn't a normal file ${compared}`;
-    case "base-too-large":
-      return `the version ${compared} is over the size limit`;
-    case "base-missing-object":
-      return `this clone doesn't have the version ${compared}`;
-    case "too-many-changes":
-      return "too many changes to compare";
-  }
-}
-
-function ignoreCommentText(code: IgnoreWarning["code"]): string {
-  switch (code) {
-    case "unknown-form":
-      return "unknown ignore comment, no effect. Use tulis-ignore, tulis-ignore-start or tulis-ignore-end.";
-    case "bad-check-id":
-      return "wrong check name in the ignore comment, no effect. Names look like term.sign-in.";
-    case "too-many-checks":
-      return `ignore comment names more than ${String(MAX_IGNORE_CHECKS)} checks, no effect.`;
-    case "end-with-checks":
-      return "tulis-ignore-end can't name checks, no effect.";
-    case "too-long":
-      return "ignore comment too long, no effect.";
-    case "inline-comment":
-    case "not-alone":
-      return "ignore comment needs its own line, no effect.";
-    case "nothing-to-ignore":
-      return "nothing after the ignore comment to ignore.";
-    case "unclosed-start":
-      return "tulis-ignore-start has no end, so the rest of the page is ignored.";
-    case "stray-end":
-      return "tulis-ignore-end has no start, no effect.";
-  }
-}
-
 export function checkWarningMessage(
   warning: CheckWarning,
   prodBranch: string,
   file: string,
 ): string {
-  const branch = toSafeText(prodBranch, REF_OPTIONS);
   switch (warning.kind) {
-    case "prod-copy-unavailable": {
-      const why = {
-        "missing-object": "this clone doesn't have that version",
-        "too-large": "that version is over the size limit",
-        skipped: "that version was skipped when read",
-      }[warning.problem];
-      return `Note: ${safePath(file)} on ${branch} still counts toward your house style, because ${why}.`;
-    }
+    case "prod-copy-unavailable":
+      return prodCopyUnavailableMessage(warning.problem, prodBranch, file);
     case "evidence-docs-unavailable":
       return `Note: ${formatPlural(warning.count, "doc")} missing from the cache, so some examples may be too. Run tulis index.`;
     case "ignore-comment":
-      return `Line ${formatCount(warning.warning.line)}: ${ignoreCommentText(warning.warning.code)}`;
+      return ignoreCommentMessage(warning.warning);
     case "more-ignore-comments":
-      return `+ ${formatPlural(warning.count, "more ignore comment problem")}`;
+      return moreIgnoreCommentsMessage(warning.count);
   }
 }
 

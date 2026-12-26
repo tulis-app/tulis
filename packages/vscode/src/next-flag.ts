@@ -14,7 +14,7 @@ import {
   NO_PAGE_MESSAGE,
   RUN_VALIDATE_MESSAGE,
 } from "./validate-text.js";
-import { tell } from "./validate.js";
+import { tell } from "./notices.js";
 import type { PageFlag } from "./worker/messages.js";
 
 /** Puts the cursor on a flag and scrolls to it. */

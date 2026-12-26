@@ -50,7 +50,8 @@ describe("the panel's style", () => {
     const soft = rules
       .filter(({ body }) => body.includes("--vscode-descriptionForeground"))
       .flatMap(({ selectors }) => selectors.split(", "));
-    const covered = ".note, .label, .seen, .folder, .count, .examples-note";
+    const covered =
+      ".note, .notes, .label, .seen, .folder, .count, .examples-note";
     expect(soft.sort()).toEqual(covered.split(", ").sort());
     expect(declared(contrast(`:is(${covered})`))).toBe(
       "color: var(--vscode-foreground);",
@@ -59,7 +60,7 @@ describe("the panel's style", () => {
 
   it("has thicker rings in high contrast", () => {
     const all =
-      ":is(.flag, .example, .fix, .dismiss, .answer, .status, summary):focus-visible";
+      ":is(.flag, .example, .fix, .dismiss, .choose, .answer, .status, summary):focus-visible";
     expect(declared(contrast(all))).toBe("outline-width: 2px;");
     const inside = ":is(.flag, .example, .status, summary):focus-visible";
     expect(declared(contrast(inside))).toBe("outline-offset: -2px;");

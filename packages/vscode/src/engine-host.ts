@@ -5,6 +5,8 @@ import {
   parseReply,
   type CheckOutcome,
   type CheckRequest,
+  type ClearOutcome,
+  type ClearRequest,
   type EngineReply,
   type EngineRequest,
   type EvidenceOutcome,
@@ -19,14 +21,23 @@ import {
   type CountEvent,
   type CountRequest,
 } from "./worker/count-messages.js";
+import type { ReportOutcome, ReportRequest } from "./worker/report-messages.js";
 import type { Progress } from "./worker/progress-throttle.js";
 import type {
   AnswerOutcome,
   AnswerRequest,
+  BranchesOutcome,
+  BranchesRequest,
+  ChooseBranchOutcome,
+  ChooseBranchRequest,
+  ChooseTermOutcome,
+  ChooseTermRequest,
   DismissOutcome,
   DismissRequest,
   PairsOutcome,
   PairsRequest,
+  TermsOutcome,
+  TermsRequest,
 } from "./worker/team-messages.js";
 
 /** What the host needs of a worker thread; a node:worker_threads Worker fits. */
@@ -57,6 +68,8 @@ export interface PageToCheck {
   readonly text: string;
   /** False for a check Tulis started by itself. */
   readonly count: boolean;
+  /** True to flag the whole page. */
+  readonly whole: boolean;
 }
 
 /** One flag's house style, on the page at `file`; both paths are absolute. */
@@ -86,6 +99,10 @@ export type AnswerToSave = Pick<
   "folder" | "pair" | "words" | "answer"
 >;
 
+export type BranchToChoose = Pick<ChooseBranchRequest, "folder" | "branch">;
+
+export type TermToChoose = Pick<ChooseTermRequest, "folder" | "group" | "word">;
+
 export interface EngineHost {
   /** `onProgress` starts over when the request is sent again after a crash. */
   indexFolder(
@@ -93,12 +110,26 @@ export interface EngineHost {
     onProgress?: (progress: Progress) => void,
   ): Promise<HostOutcome>;
   checkPage(page: PageToCheck): Promise<HostCheckOutcome>;
+  /** Safe to repeat, as `clearCache` is. */
+  buildReport(folder: string): Promise<ReportOutcome | Stopped>;
+  /** Safe to repeat, so it is sent again after a crash. */
+  clearCache(folder: string): Promise<ClearOutcome | Stopped>;
   findEvidence(wanted: EvidenceToFind): Promise<EvidenceOutcome | Stopped>;
   readExample(example: ExampleToRead): Promise<ExampleOutcome | Stopped>;
   /** Sent to a worker at most once, as `answerPair` is. */
   dismiss(wanted: DismissalToSave): Promise<DismissOutcome | Stopped | Unsure>;
   findPairs(wanted: PairsToFind): Promise<PairsOutcome | Stopped>;
   answerPair(wanted: AnswerToSave): Promise<AnswerOutcome | Stopped | Unsure>;
+  listTerms(folder: string, group?: string): Promise<TermsOutcome | Stopped>;
+  /** Sent to a worker at most once, as `answerPair` is. */
+  chooseTerm(
+    wanted: TermToChoose,
+  ): Promise<ChooseTermOutcome | Stopped | Unsure>;
+  findBranches(folder: string): Promise<BranchesOutcome | Stopped>;
+  /** Sent to a worker at most once, as `answerPair` is. */
+  chooseBranch(
+    wanted: BranchToChoose,
+  ): Promise<ChooseBranchOutcome | Stopped | Unsure>;
   /** Sent to a worker at most once. Resolves whether it was counted or not. */
   countFixes(wanted: FixesToCount): Promise<void>;
   close(): Promise<void>;
@@ -312,7 +343,19 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
         onProgress,
       );
     },
-    checkPage({ folder, file, text, count }) {
+    buildReport(folder) {
+      const request: ReportRequest = { kind: "report", id: nextId++, folder };
+      return outcomeFor(request, (reply) =>
+        reply.kind === "report-reply" ? reply.outcome : undefined,
+      );
+    },
+    clearCache(folder) {
+      const request: ClearRequest = { kind: "clear", id: nextId++, folder };
+      return outcomeFor(request, (reply) =>
+        reply.kind === "clear-reply" ? reply.outcome : undefined,
+      );
+    },
+    checkPage({ folder, file, text, count, whole }) {
       const request: CheckRequest = {
         kind: "check",
         id: nextId++,
@@ -320,6 +363,7 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
         file,
         text,
         count,
+        whole,
       };
       return outcomeFor(request, (reply) =>
         reply.kind === "check-reply" ? reply.outcome : undefined,
@@ -385,6 +429,56 @@ export function createEngineHost(options: EngineHostOptions): EngineHost {
       return outcomeFor(
         request,
         (reply) => (reply.kind === "answer-reply" ? reply.outcome : undefined),
+        UNSURE,
+      );
+    },
+    listTerms(folder, group) {
+      const request: TermsRequest = {
+        kind: "terms",
+        id: nextId++,
+        folder,
+        group,
+      };
+      return outcomeFor(request, (reply) =>
+        reply.kind === "terms-reply" ? reply.outcome : undefined,
+      );
+    },
+    chooseTerm({ folder, group, word }) {
+      const request: ChooseTermRequest = {
+        kind: "choose-term",
+        id: nextId++,
+        folder,
+        group,
+        word,
+      };
+      return outcomeFor(
+        request,
+        (reply) =>
+          reply.kind === "choose-term-reply" ? reply.outcome : undefined,
+        UNSURE,
+      );
+    },
+    findBranches(folder) {
+      const request: BranchesRequest = {
+        kind: "branches",
+        id: nextId++,
+        folder,
+      };
+      return outcomeFor(request, (reply) =>
+        reply.kind === "branches-reply" ? reply.outcome : undefined,
+      );
+    },
+    chooseBranch({ folder, branch }) {
+      const request: ChooseBranchRequest = {
+        kind: "choose-branch",
+        id: nextId++,
+        folder,
+        branch,
+      };
+      return outcomeFor(
+        request,
+        (reply) =>
+          reply.kind === "choose-branch-reply" ? reply.outcome : undefined,
         UNSURE,
       );
     },

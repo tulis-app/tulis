@@ -105,3 +105,20 @@ describe("the notice of what was learned", () => {
     expect(told).toEqual([SAID]);
   });
 });
+
+describe("too few docs", () => {
+  it("leaves the learned notice unsaid, and unmarked", () => {
+    const told: string[] = [];
+    const notice = createLearnedNotice(createMemento(), (message) =>
+      told.push(message),
+    );
+    notice("a", {
+      conventions: 2,
+      docs: 3,
+      tooFewDocs: { found: 3, needed: 5 },
+    });
+    expect(told).toEqual([]);
+    notice("a", { conventions: 2, docs: 6, tooFewDocs: undefined });
+    expect(told).toEqual(["Tulis learned 2 conventions from 6 docs."]);
+  });
+});

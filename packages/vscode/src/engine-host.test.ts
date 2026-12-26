@@ -26,7 +26,14 @@ class FakeWorker extends EventEmitter {
 }
 
 const outcome = (docs: number) =>
-  ({ kind: "indexed", docs, conventions: 0, ms: 1 }) as const;
+  ({
+    kind: "indexed",
+    docs,
+    conventions: 0,
+    ms: 1,
+    tooFewDocs: undefined,
+    shallow: false,
+  }) as const;
 const reply = (id: number, docs = id) => ({
   kind: "index-reply",
   id,
@@ -43,11 +50,13 @@ const page = (name: string) => ({
   file: `/docs/${name}.md`,
   text: `# ${name}\r\n\r\nNot saved yet.\n`,
   count: true,
+  whole: false,
 });
 const checked = (line: number) =>
   ({
     kind: "checked",
     lines: "all",
+    notes: [],
     flags: [
       makeFlag({
         start: { line, character: 0 },
@@ -426,10 +435,10 @@ describe("checking a page", () => {
   it("sends only the page's own fields", () => {
     const { host, workers } = setup();
     void host.checkPage({ ...page("a"), ...{ more: 1 } });
-    void host.checkPage({ ...page("b"), count: false });
+    void host.checkPage({ ...page("b"), count: false, whole: false });
     expect(workerAt(workers, 0).sent).toStrictEqual([
       checkRequest(1, "a"),
-      { ...checkRequest(2, "b"), count: false },
+      { ...checkRequest(2, "b"), count: false, whole: false },
     ]);
   });
 
@@ -596,7 +605,28 @@ const saves = {
       outcome: { kind: "saved", switchedOff: [] },
     }),
   },
+  chooseTerm: {
+    call: (host: EngineHost) => host.chooseTerm({ ...term, ...{ more: 1 } }),
+    sent: (id: number) => ({ kind: "choose-term", id, ...term }),
+    reply: (id: number) => ({
+      kind: "choose-term-reply",
+      id,
+      outcome: { kind: "saved" },
+    }),
+  },
+  chooseBranch: {
+    call: (host: EngineHost) =>
+      host.chooseBranch({ ...chosen, ...{ more: 1 } }),
+    sent: (id: number) => ({ kind: "choose-branch", id, ...chosen }),
+    reply: (id: number) => ({
+      kind: "choose-branch-reply",
+      id,
+      outcome: { kind: "saved" },
+    }),
+  },
 };
+const chosen = { folder: "/docs", branch: "main" };
+const term = { folder: "/docs", group: "folder", word: "directory" };
 const UNSURE = { kind: "unsure" };
 
 /** A count has no outcome to give back. */
@@ -614,6 +644,33 @@ function everyReply(): { readonly kind: string }[] {
 }
 
 const examples = {
+  listTerms: {
+    call: (host: EngineHost) => host.listTerms("/docs", "folder"),
+    sent: { kind: "terms", id: 1, folder: "/docs", group: "folder" },
+    reply: {
+      kind: "terms-reply",
+      id: 1,
+      outcome: { kind: "terms", groups: [] },
+    },
+  },
+  clearCache: {
+    call: (host: EngineHost) => host.clearCache("/docs"),
+    sent: { kind: "clear", id: 1, folder: "/docs" },
+    reply: {
+      kind: "clear-reply",
+      id: 1,
+      outcome: { kind: "cleared", had: true },
+    },
+  },
+  findBranches: {
+    call: (host: EngineHost) => host.findBranches("/docs"),
+    sent: { kind: "branches", id: 1, folder: "/docs" },
+    reply: {
+      kind: "branches-reply",
+      id: 1,
+      outcome: { kind: "branches", names: ["main"] },
+    },
+  },
   findPairs: {
     call: (host: EngineHost) =>
       host.findPairs({ ...pairsWanted, ...{ more: 1 } }),
@@ -668,7 +725,7 @@ describe.each(Object.entries(examples))(
 
     it("treats an answer of any other kind as a crash", async () => {
       const others = everyReply().filter((other) => other.kind !== reply.kind);
-      expect(others).toHaveLength(7);
+      expect(others).toHaveLength(12);
       for (const other of others) {
         const { host, workers, calls } = setup();
         const answer = call(host);
@@ -727,7 +784,7 @@ describe.each(Object.entries(saves))(
       const others = everyReply().filter(
         (other) => other.kind !== saved(1).kind,
       );
-      expect(others).toHaveLength(7);
+      expect(others).toHaveLength(12);
       for (const other of others) {
         const { host, workers, calls } = setup();
         const answer = call(host);
@@ -975,7 +1032,7 @@ describe("counting fixes", () => {
 const ANSWERS = `
 const { parentPort } = require("node:worker_threads");
 parentPort.on("message", ({ id }) => {
-  parentPort.postMessage({ kind: "index-reply", id, outcome: { kind: "indexed", docs: 7, conventions: 0, ms: 1 } });
+  parentPort.postMessage({ kind: "index-reply", id, outcome: { kind: "indexed", docs: 7, conventions: 0, ms: 1, tooFewDocs: undefined, shallow: false } });
 });
 `;
 

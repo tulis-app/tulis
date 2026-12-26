@@ -7,10 +7,10 @@ import {
   workspace,
   type TextDocument,
   type TextEditor,
-  type Webview,
   type WebviewView,
   type WebviewViewProvider,
 } from "vscode";
+import type { TermChooser } from "./choose-term.js";
 import type { Dismissals } from "./dismiss-flag.js";
 import type { EvidenceSource } from "./evidence-source.js";
 import { flagsTouching } from "./hover.js";
@@ -41,6 +41,7 @@ import {
 import { applyFix } from "./quick-fix.js";
 import type { FixReview } from "./review-fixes.js";
 import { FINDING_EXAMPLES } from "./validate-text.js";
+import { webviewHtml } from "./webview-html.js";
 import type { PageFlag } from "./worker/messages.js";
 
 /** From the validator and highlights, once the folder is trusted. */
@@ -49,6 +50,7 @@ export interface FlagSource extends PageResults {
   readonly evidence: EvidenceSource;
   readonly openExample: ExampleOpener["open"];
   readonly dismiss: Dismissals["dismiss"];
+  readonly chooseTerm: TermChooser["fromFlag"];
   readonly fixes: Pick<FixReview, "fixCount" | "review"> & {
     /** Counts one fix that went in by itself. */
     readonly applied: (page: TextDocument, check: string | undefined) => void;
@@ -116,31 +118,6 @@ export function showPage(page: TextDocument): Thenable<TextEditor> {
 function isOn(editor: TextEditor, flag: PageFlag): boolean {
   const cursor = editor.selection.active;
   return flagsTouching([flag], cursor, cursor).length > 0;
-}
-
-/** The view's HTML. It is the same for every page, apart from the nonce. */
-function viewHtml(webview: Webview, folder: Uri): string {
-  const nonce = crypto.randomUUID();
-  const address = (file: string) =>
-    webview.asWebviewUri(Uri.joinPath(folder, file)).toString();
-  const policy = [
-    "default-src 'none'",
-    `style-src ${webview.cspSource}`,
-    `script-src 'nonce-${nonce}'`,
-    "base-uri 'none'",
-    "form-action 'none'",
-  ].join("; ");
-  return `<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="${policy}">
-<title>Tulis</title>
-<link rel="stylesheet" href="${address("panel.css")}">
-</head>
-<body><main id="panel"></main><script nonce="${nonce}" src="${address("panel.js")}"></script></body>
-</html>
-`;
 }
 
 export function createFlagPanel(extensionUri: Uri): FlagPanel {
@@ -236,7 +213,8 @@ export function createFlagPanel(extensionUri: Uri): FlagPanel {
       sent?.kind === "flags" &&
       sent.page === content.page &&
       sent.flags === content.flags &&
-      sent.summary === content.summary
+      sent.summary === content.summary &&
+      sent.notes === content.notes
     ) {
       if (sent.current === content.current) return;
       const { list } = sent;
@@ -353,6 +331,13 @@ export function createFlagPanel(extensionUri: Uri): FlagPanel {
     }
   }
 
+  async function chooseTerm(list: number, index: number): Promise<void> {
+    const click = clickedOpen(list, index);
+    if (click !== undefined) {
+      await source?.chooseTerm(click.listing.page, click.flag);
+    }
+  }
+
   async function openExample(
     list: number,
     index: number,
@@ -379,6 +364,8 @@ export function createFlagPanel(extensionUri: Uri): FlagPanel {
     switch (received.kind) {
       case "dismiss":
         return dismiss(list, index);
+      case "choose":
+        return chooseTerm(list, index);
       case "go":
         return go(list, index);
       case "apply":
@@ -514,7 +501,7 @@ export function createFlagPanel(extensionUri: Uri): FlagPanel {
         }),
       ];
       // After the listeners, so the page's first message is not missed.
-      webview.html = viewHtml(webview, folder);
+      webview.html = webviewHtml(webview, folder, "panel");
       refresh();
     },
   };

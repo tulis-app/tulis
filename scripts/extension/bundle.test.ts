@@ -101,17 +101,20 @@ function outputsOf(metafile: Metafile) {
 }
 
 describe("the built files", () => {
-  it("are the starter, the engine, the panel's page and the word list", async () => {
+  it("are the starter, the engine, Tulis's own pages and the word list", async () => {
     expect((await readdir(outDir)).sort()).toEqual(["bundle", "seeds"]);
     expect((await readdir(join(outDir, "bundle"))).sort()).toEqual([
       "engine",
       "extension.js",
       "panel",
+      "report",
     ]);
-    expect((await readdir(join(outDir, "bundle", "panel"))).sort()).toEqual([
-      "panel.css",
-      "panel.js",
-    ]);
+    for (const page of ["panel", "report"]) {
+      expect((await readdir(join(outDir, "bundle", page))).sort()).toEqual([
+        `${page}.css`,
+        `${page}.js`,
+      ]);
+    }
     const engine = await readdir(join(outDir, "bundle", "engine"), {
       withFileTypes: true,
     });
@@ -149,6 +152,27 @@ describe("the built files", () => {
     expect(
       inputs.filter((path) => !path.startsWith("packages/vscode/src/panel/")),
     ).toEqual([]);
+  });
+
+  it("do the same for the report's page", async () => {
+    const source = await readFile(
+      join(REPO_ROOT, "packages", "vscode", "src", "report", "report.css"),
+    );
+    const copy = await readFile(join(outDir, "bundle", "report", "report.css"));
+    expect(copy.equals(source)).toBe(true);
+    const [script, ...others] = outputsOf(result.report);
+    expect(others).toEqual([]);
+    expect(script?.imports).toEqual([]);
+    expect(
+      Object.keys(result.report.inputs).filter(
+        (path) => !path.startsWith("packages/vscode/src/report/"),
+      ),
+    ).toEqual([]);
+    const file = join(outDir, "bundle", "report", "report.js");
+    const packed = await readFile(file, "utf8");
+    expect(packed).toMatch(/^(?:"use strict";\s*)?\(\(\) => \{/);
+    expect(matching(FORBIDDEN_IN_SCRIPT, packed)).toEqual([]);
+    expect(matching(FORBIDDEN_IN_STYLES, copy.toString("utf8"))).toEqual([]);
   });
 
   it("can tell when a script or a style sheet does what the panel must not", () => {
@@ -404,6 +428,8 @@ describe("the packed worker", () => {
           docs: 5,
           conventions: expect.any(Number) as unknown,
           ms: expect.any(Number) as unknown,
+          tooFewDocs: undefined,
+          shallow: false,
         },
       });
     } finally {

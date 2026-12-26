@@ -1,5 +1,4 @@
 // What VS Code loads to start Tulis.
-import { basename } from "node:path";
 import { Worker } from "node:worker_threads";
 import {
   commands,
@@ -13,6 +12,9 @@ import {
   type LogOutputChannel,
   type TextDocument,
 } from "vscode";
+import { createCacheCommands, type CacheCommands } from "./cache-commands.js";
+import { createBranchChooser } from "./choose-branch.js";
+import { createTermChooser, type TermChooser } from "./choose-term.js";
 import { createDismissals } from "./dismiss-flag.js";
 import {
   createEngineHost,
@@ -21,6 +23,8 @@ import {
 } from "./engine-host.js";
 import { createEvidenceSource } from "./evidence-source.js";
 import { createFlagPanel, type FlagPanel } from "./flag-panel.js";
+import { folderNameAt } from "./failure-notice.js";
+import { createFolderNotices, OPEN_REPORT_COMMAND } from "./folder-notices.js";
 import { findGitPath } from "./git-path.js";
 import { createHighlights } from "./highlights.js";
 import { createFlagHover, SHOW_EVIDENCE_COMMAND } from "./hover.js";
@@ -30,26 +34,35 @@ import { createExampleOpener, MAIN_BRANCH_SCHEME } from "./open-example.js";
 import { createLearnedNotice, type NoticeMemory } from "./learned-notice.js";
 import { indexOpenFolders } from "./open-folders.js";
 import { createPairQuestions } from "./pair-questions.js";
+import { offer, tell } from "./notices.js";
+import { createProblems } from "./problems.js";
+import {
+  createReportPages,
+  REPORT_VIEW,
+  type ReportPages,
+} from "./report-page.js";
 import {
   createQuickFixes,
   providedCodeActionKinds,
   RECHECK_AFTER_FIX_COMMAND,
 } from "./quick-fix.js";
 import { createFixReview } from "./review-fixes.js";
+import {
+  checksWholePage,
+  onSettingsChange,
+  showsInProblems,
+} from "./settings.js";
 import { saveFailedLine } from "./team-text.js";
 import { startWhenTrusted } from "./trust-gate.js";
 import {
   NO_PAGE_MESSAGE,
   PAUSED_MESSAGE,
   RUN_VALIDATE_MESSAGE,
+  OPEN_REPORT,
   SHOW_LOG,
+  STOPPED_MESSAGE,
 } from "./validate-text.js";
-import {
-  createValidator,
-  tell,
-  type Checked,
-  type Validator,
-} from "./validate.js";
+import { createValidator, type Checked, type Validator } from "./validate.js";
 import type { CountEvent } from "./worker/count-messages.js";
 import {
   isErrorName,
@@ -95,6 +108,8 @@ interface Engine {
   ) => Checked;
   readonly reviewAllFixes: () => Promise<void>;
   readonly goToFlag: (direction: "next" | "previous") => Promise<void>;
+  readonly cache: CacheCommands;
+  readonly terms: TermChooser;
 }
 
 // A version number is short and holds no spaces or line breaks.
@@ -114,10 +129,7 @@ function versionOf(manifest: unknown): string {
 }
 
 async function offerStoppedLog(log: LogOutputChannel): Promise<void> {
-  const choice = await window.showErrorMessage(
-    "Tulis stopped working. Reload the window to start it again.",
-    SHOW_LOG,
-  );
+  const choice = await window.showErrorMessage(STOPPED_MESSAGE, SHOW_LOG);
   if (choice === SHOW_LOG) log.show();
 }
 
@@ -147,10 +159,7 @@ async function loggedSave<
   save: () => Promise<Outcome>,
 ): Promise<Outcome> {
   const warn = (errorName: string | undefined): void => {
-    const open = workspace.workspaceFolders?.find(
-      ({ uri }) => uri.fsPath === folder,
-    );
-    log.warn(saveFailedLine(open?.name ?? basename(folder), what, errorName));
+    log.warn(saveFailedLine(folderNameAt(folder), what, errorName));
   };
   let outcome: Outcome;
   try {
@@ -177,6 +186,7 @@ function startEngine(
   log: LogOutputChannel,
   startWorker: StartWorker,
   panel: FlagPanel,
+  reports: ReportPages,
   memory: NoticeMemory,
 ): Engine {
   const closing = new AbortController();
@@ -218,7 +228,12 @@ function startEngine(
     },
     tell,
   });
-  const notice = createLearnedNotice(memory, tell);
+  const notice = createLearnedNotice(memory, (message) => {
+    offer(message, OPEN_REPORT, () =>
+      commands.executeCommand(OPEN_REPORT_COMMAND),
+    );
+  });
+  const folderNotices = createFolderNotices();
   // Folders are asked for first, so a check never gets ahead of the learning.
   const folders = indexOpenFolders(
     async (folder, onProgress) => {
@@ -230,14 +245,33 @@ function startEngine(
       return outcome;
     },
     log,
-    (folder, outcome) => {
-      notice(folder.toString(), outcome);
+    (folder, outcome, quiet) => {
+      if (!quiet) notice(folder.toString(), outcome);
+      folderNotices(folder.toString(), outcome);
+      reports.learned(folder.fsPath);
     },
   );
   const highlights = createHighlights();
-  const validator = createValidator({
+  const chooseBranch = createBranchChooser({
+    list: async (folder) => (await ready)?.findBranches(folder),
+    save: (wanted) =>
+      loggedSave(log, wanted.folder, "the main branch", async () =>
+        (await ready)?.chooseBranch(wanted),
+      ),
+    relearn: (folder) => {
+      void folders.relearn(folder);
+    },
+    validate: (page) => {
+      void validator.validatePage(page);
+    },
+  });
+  const validator: Validator = createValidator({
+    chooseBranch,
+    wholePage: (page) => checksWholePage(page.uri),
     check: async (page) => (await ready)?.checkPage(page),
     learning: (folder) => folders.learning(folder),
+    // The cache commands are made below, and only asked once a check waits.
+    held: () => folders.learningAny() || cache.clearing(),
     progress: (folder) => folders.progress(folder),
     onProgress: (listener) => folders.onDidChange(listener),
     highlights,
@@ -247,6 +281,19 @@ function startEngine(
       showStopped(log);
     },
   });
+  const problems = createProblems(highlights, showsInProblems);
+  const cache = createCacheCommands({
+    clear: async (folder) => (await ready)?.clearCache(folder),
+    relearn: (folder) => folders.relearn(folder, true),
+    recheck: (folder) => {
+      validator.recheckFolder(folder);
+    },
+    forgetPairs: (folder) => {
+      pairs.learned(folder);
+    },
+    chooseBranch,
+    log,
+  });
   const dismissals = createDismissals({
     save: (wanted) =>
       loggedSave(log, wanted.folder, "a dismissal", async () =>
@@ -255,11 +302,34 @@ function startEngine(
     hideKind: validator.hideKind,
     tell,
   });
+  const terms = createTermChooser({
+    list: async (folder, group) => (await ready)?.listTerms(folder, group),
+    save: (wanted) =>
+      loggedSave(log, wanted.folder, "a term", async () =>
+        (await ready)?.chooseTerm(wanted),
+      ),
+    // The same as after a new word pair.
+    relearn: (folder) => {
+      void folders.relearn(folder);
+      validator.recheckFolder(folder);
+    },
+    chooseBranch,
+    log,
+  });
   const evidence = createEvidenceSource(async (query) =>
     (await ready)?.findEvidence(query),
   );
   const examples = createExampleOpener({
     read: async (request) => (await ready)?.readExample(request),
+  });
+  reports.start({
+    load: async (folder) => (await ready)?.buildReport(folder),
+    openExample: (folder, example) => examples.open(folder, example),
+    chooseBranch,
+    showStopped: () => {
+      showStopped(log);
+    },
+    log,
   });
   const countFixes = (page: TextDocument, event: CountEvent): void => {
     const folder = workspace.getWorkspaceFolder(page.uri)?.uri.fsPath;
@@ -295,14 +365,21 @@ function startEngine(
     examples,
     fixReview,
     ...providers,
+    problems,
+    onSettingsChange({
+      wholePage: validator.recheckChangedScope,
+      problems: problems.refresh,
+    }),
   );
   panel.start({
     flags: (page) => highlights.flags(page),
     status: validator.status,
+    notes: validator.notes,
     onDidChange: validator.onDidChange,
     evidence,
     openExample: (folder, example) => examples.open(folder, example),
     dismiss: (page, flag) => dismissals.dismiss(page, flag),
+    chooseTerm: terms.fromFlag,
     fixes: {
       fixCount: fixReview.fixCount,
       review: fixReview.review,
@@ -314,6 +391,8 @@ function startEngine(
     pairs,
   });
   return {
+    cache,
+    terms,
     validate: validator.validate,
     recheckAfterFix(address, offered, check) {
       const page =
@@ -382,11 +461,14 @@ export function activate(
 
   // Made before trust, so that it can say Tulis is paused.
   const panel = createFlagPanel(context.extensionUri);
+  const reports = createReportPages(context.extensionUri);
 
   context.subscriptions.push(
     log,
     panel,
     window.registerWebviewViewProvider("tulis.flags", panel.provider),
+    reports,
+    window.registerWebviewPanelSerializer(REPORT_VIEW, reports),
     commands.registerCommand("tulis.showLog", () => {
       log.show();
     }),
@@ -402,6 +484,18 @@ export function activate(
     commands.registerCommand("tulis.showFlags", () => panel.show()),
     commands.registerCommand("tulis.reviewAllFixes", () =>
       withEngine((started) => started.reviewAllFixes()),
+    ),
+    commands.registerCommand("tulis.chooseTerm", () =>
+      withEngine((started) => started.terms.fromCommand()),
+    ),
+    commands.registerCommand("tulis.rebuildIndex", () =>
+      withEngine((started) => started.cache.rebuild()),
+    ),
+    commands.registerCommand("tulis.clearCache", () =>
+      withEngine((started) => started.cache.clear()),
+    ),
+    commands.registerCommand(OPEN_REPORT_COMMAND, () =>
+      withEngine(() => reports.open()),
     ),
     // Run by the link in a hover, never by hand. VS Code hands the link's list
     // over as separate arguments.
@@ -423,6 +517,7 @@ export function activate(
       log,
       startWorker,
       panel,
+      reports,
       context.workspaceState,
     );
   });

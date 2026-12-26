@@ -37,6 +37,7 @@ async function openPanel() {
     listed: (place: number) => items()[place]?.all().filter(isButton) ?? [],
     details: () => byTag("details")[0],
     summary: () => byTag("summary")[0],
+    notes: [],
   };
 }
 
@@ -77,6 +78,7 @@ const flagList = {
   list: 1,
   page: "guide.md",
   summary: "1 flag",
+  notes: [],
   flags: [{ name: "Flag", about: "line 1", rows: [{ label: "a", text: "b" }] }],
 };
 

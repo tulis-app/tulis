@@ -1,4 +1,4 @@
-// Packs the extension's starter file, the engine and the side panel's page into
+// Packs the extension's starter file, the engine and Tulis's own pages into
 // plain files that VS Code can load.
 import { copyFile, mkdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -27,6 +27,7 @@ export interface BundleResult {
   readonly extension: Metafile;
   readonly engine: Metafile;
   readonly panel: Metafile;
+  readonly report: Metafile;
 }
 
 const SHARED: BuildOptions & { metafile: true } = {
@@ -80,18 +81,24 @@ export async function bundleExtension(
     banner: { js: REQUIRE_BANNER },
   });
 
-  // The side panel's page runs in a browser inside VS Code, as one plain script.
-  const panelSource = join(VSCODE, "src", "panel");
-  const panelDir = join(bundleDir, "panel");
-  const panel = await build({
-    ...SHARED,
-    entryPoints: [join(panelSource, "panel.ts")],
-    outfile: join(panelDir, "panel.js"),
-    platform: "browser",
-    format: "iife",
-    target: "chrome132",
-  });
-  await copyFile(join(panelSource, "panel.css"), join(panelDir, "panel.css"));
+  // Tulis's own pages run in a browser inside VS Code, each as one plain
+  // script with its style sheet.
+  async function bundlePage(name: "panel" | "report") {
+    const source = join(VSCODE, "src", name);
+    const out = join(bundleDir, name);
+    const built = await build({
+      ...SHARED,
+      entryPoints: [join(source, `${name}.ts`)],
+      outfile: join(out, `${name}.js`),
+      platform: "browser",
+      format: "iife",
+      target: "chrome132",
+    });
+    await copyFile(join(source, `${name}.css`), join(out, `${name}.css`));
+    return built.metafile;
+  }
+  const panel = await bundlePage("panel");
+  const report = await bundlePage("report");
 
   await mkdir(seedsDir, { recursive: true });
   await copyFile(
@@ -102,6 +109,7 @@ export async function bundleExtension(
   return {
     extension: extension.metafile,
     engine: engine.metafile,
-    panel: panel.metafile,
+    panel,
+    report,
   };
 }

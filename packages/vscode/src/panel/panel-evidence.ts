@@ -3,8 +3,8 @@
 
 import type { FromPanel, PanelEvidence } from "./panel-messages.js";
 
-/** A button of the part: fix, dismiss, or an example by its number. */
-export type PartPlace = "fix" | "dismiss" | number;
+/** A button of the part: fix, dismiss, choose a term, or an example by its number. */
+export type PartPlace = "fix" | "dismiss" | "choose" | number;
 
 export interface EvidencePart {
   readonly element: HTMLDivElement;
@@ -94,6 +94,9 @@ export function createEvidencePart(
   let dismiss: HTMLButtonElement | undefined;
   // Set from a click on Dismiss, so that a second click does not count twice.
   let dismissing: ReturnType<typeof setTimeout> | undefined;
+  let choose: HTMLButtonElement | undefined;
+  // The same for Choose a term, which opens a list.
+  let asking: ReturnType<typeof setTimeout> | undefined;
   let counts: HTMLDivElement | undefined;
   // Kept by number, so the keyboard stays on an example that changes.
   const buttons: ExampleButton[] = [];
@@ -126,6 +129,23 @@ export function createEvidencePart(
     dismissing = undefined;
   }
 
+  function chooseButton(): HTMLButtonElement {
+    const button = element("button", "choose");
+    button.type = "button";
+    button.addEventListener("click", () => {
+      if (target !== undefined && asking === undefined) {
+        asking = setTimeout(releaseChoose, DISMISS_HOLD_MS);
+        post({ kind: "choose", ...target });
+      }
+    });
+    return button;
+  }
+
+  function releaseChoose(): void {
+    clearTimeout(asking);
+    asking = undefined;
+  }
+
   function exampleButton(example: number): ExampleButton {
     const button = element("button", "example");
     button.type = "button";
@@ -143,11 +163,16 @@ export function createEvidencePart(
     return { item, button, place, folder, snippet };
   }
 
-  /** Apply and Dismiss, side by side. A button that stays is not remade. */
+  /** The flag's buttons, side by side. A button that stays is not remade. */
   function showActions(
     fixWords: string | undefined,
     dismissWords: string | undefined,
+    chooseWords: string | undefined,
   ): void {
+    if (chooseWords === undefined) {
+      choose?.remove();
+      choose = undefined;
+    }
     if (fixWords === undefined) {
       fix?.remove();
       fix = undefined;
@@ -156,7 +181,11 @@ export function createEvidencePart(
       dismiss?.remove();
       dismiss = undefined;
     }
-    if (fixWords === undefined && dismissWords === undefined) {
+    if (
+      fixWords === undefined &&
+      dismissWords === undefined &&
+      chooseWords === undefined
+    ) {
       actions?.remove();
       actions = undefined;
       return;
@@ -166,20 +195,32 @@ export function createEvidencePart(
       // The counts are put back after this, so they end up below it.
       examples.before(actions);
     }
+    if (chooseWords !== undefined) {
+      if (choose === undefined) {
+        choose = chooseButton();
+        actions.append(choose);
+      }
+      choose.textContent = chooseWords;
+    }
     if (dismissWords !== undefined) {
       if (dismiss === undefined) {
         dismiss = dismissButton();
-        actions.append(dismiss);
+        if (choose === undefined) {
+          actions.append(dismiss);
+        } else {
+          choose.before(dismiss);
+        }
       }
       dismiss.textContent = dismissWords;
     }
     if (fixWords !== undefined) {
       if (fix === undefined) {
         fix = fixButton();
-        if (dismiss === undefined) {
+        const next = dismiss ?? choose;
+        if (next === undefined) {
           actions.append(fix);
         } else {
-          dismiss.before(fix);
+          next.before(fix);
         }
       }
       fix.textContent = fixWords;
@@ -213,7 +254,10 @@ export function createEvidencePart(
     if (place === "fix") {
       return fix;
     }
-    return place === "dismiss" ? dismiss : buttons[place]?.button;
+    if (place === "dismiss") {
+      return dismiss;
+    }
+    return place === "choose" ? choose : buttons[place]?.button;
   }
 
   return {
@@ -221,7 +265,8 @@ export function createEvidencePart(
     show(evidence, flag) {
       target = flag;
       releaseDismiss();
-      showActions(evidence.apply, evidence.dismiss);
+      releaseChoose();
+      showActions(evidence.apply, evidence.dismiss, evidence.choose);
       counts?.remove();
       counts = undefined;
       if (evidence.counts.rows.length > 0) {
@@ -247,6 +292,9 @@ export function createEvidencePart(
       }
       if (dismiss !== undefined && active === dismiss) {
         return "dismiss";
+      }
+      if (choose !== undefined && active === choose) {
+        return "choose";
       }
       const number = buttons.findIndex((entry) => entry.button === active);
       return number === -1 ? undefined : number;

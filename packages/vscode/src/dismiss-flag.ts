@@ -2,6 +2,7 @@
 // then the page's flags of that kind are hidden.
 import { workspace, type TextDocument } from "vscode";
 import type { DismissalToSave, Stopped, Unsure } from "./engine-host.js";
+import { tellAboutFile } from "./notices.js";
 import { dismissProblem, dismissedMessage } from "./team-text.js";
 import type { PageFlag } from "./worker/messages.js";
 import type { DismissOutcome } from "./worker/team-messages.js";
@@ -45,7 +46,7 @@ export function createDismissals(options: DismissalsOptions): Dismissals {
       // Stopping has its own message, shown when it happened.
       if (outcome === undefined || outcome.kind === "stopped") return;
       if (outcome.kind !== "saved") {
-        options.tell(dismissProblem(outcome));
+        tellAboutFile(dismissProblem(outcome), outcome, options.tell);
         return;
       }
       let hidden = 0;

@@ -24,6 +24,8 @@ import type { PageFlag } from "./worker/messages.js";
 export interface PageResults {
   readonly flags: (page: TextDocument) => readonly PageFlag[] | undefined;
   readonly status: (page: TextDocument) => string | undefined;
+  /** The warnings of the page's last check. The same list until it changes. */
+  readonly notes: (page: TextDocument) => readonly string[];
 }
 
 /** The flags of a page, as they are to be listed. */
@@ -33,6 +35,8 @@ export interface Listing {
   /** All of the page's flags, also those past the most that are listed. */
   readonly flags: readonly PageFlag[];
   readonly summary: string;
+  /** Smaller warnings about the page and the team files. */
+  readonly notes: readonly string[];
   /** The flag at the cursor, by its place in the list. */
   readonly current: number | undefined;
 }
@@ -100,7 +104,8 @@ export function contentFor(
   // Of flags that overlap, the one the writer chose stays the open one.
   const here = touching.find((flag) => flag === chosen) ?? touching[0];
   const current = here === undefined ? undefined : listed.indexOf(here);
-  return { kind: "flags", page, flags, summary, current };
+  const notes = source.notes(page);
+  return { kind: "flags", page, flags, summary, notes, current };
 }
 
 function panelFlag({ level, start, details }: PageFlag): PanelFlag {
@@ -120,13 +125,14 @@ export function listMessage(
   listing: Listing,
   fixes: number,
 ): ToPanel {
-  const { page, flags, summary, current } = listing;
+  const { page, flags, summary, notes, current } = listing;
   const name = page.uri.path.split("/").at(-1) ?? "";
   return {
     kind: "flags",
     list,
     page: name.slice(0, MAX_NAME_LENGTH),
     summary,
+    notes,
     note:
       flags.length > MAX_PANEL_FLAGS
         ? moreFlagsNote(MAX_PANEL_FLAGS, flags.length)

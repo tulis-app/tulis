@@ -16,7 +16,7 @@ import {
   EXAMPLE_FROM_MAIN_MESSAGE,
   EXAMPLE_NOT_OPENED_MESSAGE,
 } from "./validate-text.js";
-import { tell } from "./validate.js";
+import { tell } from "./notices.js";
 import type { EvidenceExample, ExampleOutcome } from "./worker/messages.js";
 
 /** The scheme of the main branch's read-only text. */
