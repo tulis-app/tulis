@@ -2,11 +2,9 @@ import { execFile } from "node:child_process";
 import { accessSync, constants, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, isAbsolute, join } from "node:path";
-import { promisify } from "node:util";
 import { buildGitEnv } from "./git-env.js";
+import { runToWholeOutput, type WholeRun } from "./output-end.js";
 import { toSafeText } from "./safe-text.js";
-
-const execFileAsync = promisify(execFile);
 
 export interface GitVersion {
   readonly major: number;
@@ -47,6 +45,7 @@ export interface FindGitOptions {
 }
 
 const MAX_VERSION_LINE_LENGTH = 200;
+const VERSION_TIMEOUT_MS = 10_000;
 const VERSION_PATTERN = /^git version (\d{1,5})\.(\d{1,5})(?:\.(\d{1,5}))?/;
 
 /** Parses the first line of `git --version` output. undefined when it is not recognised. */
@@ -162,31 +161,47 @@ export async function findGit(
   const path = resolveGitPath(options);
   const safePath = toSafeText(path, { maxLength: 300 });
 
-  let stdout: string;
-  try {
-    const result = await execFileAsync(path, ["--version"], {
-      env: buildGitEnv(env),
-      cwd: tmpdir(),
-      timeout: 10_000,
-      killSignal: "SIGKILL",
-      maxBuffer: 64 * 1024,
-      windowsHide: true,
-    });
-    stdout = result.stdout;
-  } catch (error) {
-    throw new GitSetupError(
+  const unreadable = (cause?: unknown): GitSetupError =>
+    new GitSetupError(
       "unreadable-version",
       `Tulis couldn't run the git program at "${safePath}", so it can't read your repo.`,
-      { cause: error },
+      { cause },
     );
+  let result: WholeRun;
+  try {
+    result = await runToWholeOutput({
+      timeoutMs: VERSION_TIMEOUT_MS,
+      stop: (child) => {
+        child.kill("SIGKILL");
+      },
+      start: (done) =>
+        execFile(
+          path,
+          ["--version"],
+          {
+            env: buildGitEnv(env),
+            cwd: tmpdir(),
+            killSignal: "SIGKILL",
+            maxBuffer: 64 * 1024,
+            encoding: "utf8",
+            windowsHide: true,
+          },
+          done,
+        ),
+    });
+  } catch (error) {
+    throw unreadable(error);
+  }
+  if (result.kind === "unfinished") {
+    throw unreadable();
+  }
+  if (result.error !== null) {
+    throw unreadable(result.error);
   }
 
-  const version = parseGitVersion(stdout);
+  const version = parseGitVersion(result.stdout);
   if (version === undefined) {
-    throw new GitSetupError(
-      "unreadable-version",
-      `Tulis couldn't run the git program at "${safePath}", so it can't read your repo.`,
-    );
+    throw unreadable();
   }
   if (!isSupportedGitVersion(version)) {
     throw new GitSetupError(

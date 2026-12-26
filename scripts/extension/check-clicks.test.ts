@@ -3,18 +3,40 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { PassThrough } from "node:stream";
 import { setImmediate as turn } from "node:timers/promises";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   connect,
   createMessageReader,
   driveClicks,
+  type ClickLimits,
   lookUntil,
   parseDrawn,
   stillSpot,
   undoKey,
   type Spot,
 } from "./check-clicks.ts";
-import { CLICK_CHECKS, CLICK_FIXED_TEXT, CLICK_TEXT } from "./check-parts.ts";
+import {
+  CLICK_CHECKS,
+  CLICK_FIXED_TEXT,
+  CLICK_TEXT,
+  inLineEndings,
+} from "./check-parts.ts";
+
+/** Stands in for reads that fail while the window replaces its file. */
+const reads = vi.hoisted(() => ({ failEverySecond: false, count: 0 }));
+
+vi.mock("./check-run.ts", async (importOriginal) => {
+  const real = await importOriginal<typeof import("./check-run.ts")>();
+  return {
+    ...real,
+    readSmallFile: (path: string) => {
+      reads.count += 1;
+      return reads.failEverySecond && reads.count % 2 === 1
+        ? Promise.resolve(undefined)
+        : real.readSmallFile(path);
+    },
+  };
+});
 
 function readAll(chunks: readonly Buffer[], maxBytes?: number) {
   const messages: string[] = [];
@@ -246,6 +268,7 @@ let temp: string;
 
 beforeEach(() => {
   temp = mkdtempSync(join(tmpdir(), "tulis-clicks-"));
+  Object.assign(reads, { failEverySecond: false, count: 0 });
 });
 
 afterEach(() => {
@@ -256,15 +279,41 @@ const word = { x: 100, y: 52, width: 40, height: 15 };
 const mark = { ...word, background: "rgb(1, 2, 3)" };
 
 /** A window that answers as VS Code would, and reacts to the clicks. */
-function fakeWindow(options: { applyWorks: boolean }) {
-  let text = CLICK_TEXT;
+function fakeWindow(options: {
+  applyWorks: boolean;
+  /** The page's line ending, "\n" when left out. */
+  eol?: string;
+  /** What the page holds after Apply and after the undo key. */
+  applied?: string;
+  undone?: string;
+  /** What moving the pointer over a thing does to the layout. */
+  onMove?: (
+    name: string,
+    moves: number,
+  ) => "shift" | "cover" | "new-frame" | "";
+  /** The click's last event is refused. */
+  failsRelease?: boolean;
+}) {
+  const { eol = "\n" } = options;
+  // As VS Code does, the window says the ending that the page has now.
+  const eolNow = (): string => (text.includes("\r\n") ? "\r\n" : "\n");
+  const typed = inLineEndings(CLICK_TEXT, eol);
+  let text = typed;
   let line = 0;
   let drawn = false;
   const clicked: string[] = [];
+  /** Every press: what was under it, where and in which frame. */
+  const presses: { name: string; y: number; session: string | undefined }[] =
+    [];
+  /** How far down a thing has moved, and what something else now covers. */
+  const shifts = new Map<string, number>();
+  const covered = new Set<string>();
+  let panel = "session-panel";
+  let moves = 0;
   const save = (): void => {
     writeFileSync(
       join(temp, "state.json"),
-      JSON.stringify({ vscode: "1.2.3", line, text }),
+      JSON.stringify({ vscode: "1.2.3", line, text, eol: eolNow() }),
     );
   };
   save();
@@ -280,29 +329,38 @@ function fakeWindow(options: { applyWorks: boolean }) {
           : code.includes('"button.flag"')
             ? "flag"
             : "heading";
-    return { x: places.indexOf(name), y: 0 };
+    if (covered.has(name)) return "covered";
+    return { x: places.indexOf(name), y: shifts.get(name) ?? 0 };
   };
   const react = (name: string): void => {
     clicked.push(name);
     if (name === "Validate") drawn = true;
     if (name === "flag") line = 4;
     if (name === "Apply" && options.applyWorks) {
-      text = CLICK_FIXED_TEXT;
+      text = options.applied ?? inLineEndings(CLICK_FIXED_TEXT, eol);
       drawn = false;
     }
     save();
   };
   const evaluate = (code: string, sessionId: string | undefined): unknown => {
     if (code.includes('getElementById("active-frame")')) {
-      if (sessionId !== "session-panel") return null;
+      if (sessionId !== panel) return null;
       return code.includes("querySelectorAll") ? ["e-mail"] : spotOf(code);
     }
     return code.includes("createRange")
       ? { marks: drawn ? [mark] : [], word }
       : spotOf(code);
   };
+  const moved = (name: string): void => {
+    moves += 1;
+    const what = options.onMove?.(name, moves);
+    if (what === "shift") shifts.set(name, (shifts.get(name) ?? 0) + 30);
+    if (what === "cover") covered.add(name);
+    if (what === "new-frame") panel = "session-other";
+  };
   const end = fakeEnd(({ id, method, params, sessionId }) => {
     let result: unknown = {};
+    const under = places[Number(params["x"])] ?? "";
     if (method === "Target.getTargets") {
       result = {
         targetInfos: [
@@ -316,21 +374,48 @@ function fakeWindow(options: { applyWorks: boolean }) {
     } else if (method === "Runtime.evaluate") {
       const value = evaluate(String(params["expression"]), sessionId);
       result = { result: { value } };
+    } else if (params["type"] === "mouseMoved") {
+      moved(under);
+    } else if (params["type"] === "mousePressed") {
+      presses.push({ name: under, y: Number(params["y"]), session: sessionId });
     } else if (params["type"] === "mouseReleased") {
-      react(places[Number(params["x"])] ?? "");
+      if (options.failsRelease === true) {
+        end.say({ id, error: { message: "gone" } });
+        return;
+      }
+      // A press where the thing no longer is hits its neighbour.
+      if (Number(params["y"]) === (shifts.get(under) ?? 0)) react(under);
     } else if (params["type"] === "keyDown") {
-      text = CLICK_TEXT;
+      text = options.undone ?? typed;
       drawn = true;
       save();
     }
     end.say({ id, result });
   });
-  return { ...end, clicked };
+  return { ...end, clicked, presses };
 }
 
-const limits = { answerMs: 500, readyMs: 500, validateMs: 50, stepMs: 50 };
+/** For steps that should work: a slow machine must not run out of time. */
+const PLENTY = {
+  answerMs: 5000,
+  readyMs: 5000,
+  validateMs: 5000,
+  stepMs: 5000,
+};
 
-function drive(end: ReturnType<typeof fakeEnd>, signal?: AbortSignal) {
+/**
+ * For tests that wait until the time is up. Still long enough for several
+ * looks on Windows, whose timers can take 16 ms.
+ */
+const SHORT = { answerMs: 500, readyMs: 500, validateMs: 400, stepMs: 400 };
+
+function drive(
+  end: ReturnType<typeof fakeEnd>,
+  {
+    limits = PLENTY,
+    signal,
+  }: { limits?: ClickLimits; signal?: AbortSignal } = {},
+) {
   return driveClicks({
     pipe: end.pipe,
     stateFile: join(temp, "state.json"),
@@ -361,23 +446,155 @@ describe("driveClicks", () => {
   });
 
   it("fails the last two rows when Apply does nothing", async () => {
-    const { rows } = await drive(fakeWindow({ applyWorks: false }));
+    const { rows } = await drive(fakeWindow({ applyWorks: false }), {
+      limits: SHORT,
+    });
     expect(rows.map((row) => row.ok)).toEqual([true, true, true, false, false]);
     expect(rows[4]?.detail).toBe("There was no fix to take back.");
+  });
+
+  it("passes each step on a page with CRLF line endings", async () => {
+    const end = fakeWindow({ applyWorks: true, eol: "\r\n" });
+    const { rows } = await drive(end);
+    expect(rows.filter((row) => !row.ok)).toEqual([]);
+    expect(rows).toHaveLength(CLICK_CHECKS.length);
+  });
+
+  it("sees that Apply did nothing to a CRLF page", async () => {
+    const end = fakeWindow({ applyWorks: false, eol: "\r\n" });
+    const { rows } = await drive(end, { limits: SHORT });
+    expect(rows[4]?.detail).toBe("There was no fix to take back.");
+  });
+
+  it.each([
+    ["the fix", { applied: CLICK_FIXED_TEXT }, 3],
+    ["the undo", { undone: CLICK_TEXT }, 4],
+  ])("fails when %s loses a CRLF page's endings", async (_why, lost, row) => {
+    const options = { applyWorks: true, eol: "\r\n", ...lost };
+    const { rows } = await drive(fakeWindow(options), { limits: SHORT });
+    expect(rows[row]?.detail).toContain("The page reads");
+  });
+
+  const ALL = ["Validate", "Tulis", "flag", "Apply", "heading"];
+  const pressed = (end: ReturnType<typeof fakeWindow>) =>
+    end.presses.map(({ name }) => name);
+
+  it("finds a thing again that moved as the pointer got there", async () => {
+    // Each thing moves once, under the pointer.
+    const seen = new Set<string>();
+    const end = fakeWindow({
+      applyWorks: true,
+      onMove: (name) => {
+        if (seen.has(name)) return "";
+        seen.add(name);
+        return "shift";
+      },
+    });
+    const { rows } = await drive(end);
+    expect(rows.filter((row) => !row.ok)).toEqual([]);
+    expect(end.presses.map(({ name, y }) => [name, y])).toEqual(
+      ALL.map((name) => [name, 30]),
+    );
+  });
+
+  it.each([
+    ["never stops moving", "shift", "The Validate button kept moving."],
+    ["is covered once the pointer is there", "cover", "was covered"],
+  ] as const)("never presses a thing that %s", async (_why, what, said) => {
+    const end = fakeWindow({
+      applyWorks: true,
+      onMove: (name) => (name === "Validate" ? what : ""),
+    });
+    const { rows } = await drive(end, { limits: SHORT });
+    expect(rows[0]?.ok).toBe(false);
+    expect(rows[0]?.detail).toContain(said);
+    expect(pressed(end)).not.toContain("Validate");
+  });
+
+  it("says it kept moving once the time is up", async () => {
+    const end = fakeWindow({
+      applyWorks: true,
+      onMove: (name) => {
+        if (name !== "Validate") return "";
+        // The limit passes while the pointer is on its way.
+        const until = Date.now() + SHORT.stepMs + 10;
+        while (Date.now() < until);
+        return "cover";
+      },
+    });
+    const { rows } = await drive(end, { limits: SHORT });
+    expect(rows[0]?.detail).toBe("The Validate button kept moving.");
+    expect(pressed(end)).not.toContain("Validate");
+  });
+
+  it("presses in the frame that has the point now", async () => {
+    const end = fakeWindow({
+      applyWorks: true,
+      onMove: (name) => (name === "flag" ? "new-frame" : ""),
+    });
+    const { rows } = await drive(end);
+    expect(rows.filter((row) => !row.ok)).toEqual([]);
+    const flag = end.presses.filter(({ name }) => name === "flag");
+    expect(flag).toEqual([{ name: "flag", y: 0, session: "session-other" }]);
+  });
+
+  it("never clicks again once the button went down", async () => {
+    const end = fakeWindow({ applyWorks: true, failsRelease: true });
+    const { rows } = await drive(end, { limits: SHORT });
+    expect(rows[0]?.detail).toContain("gone");
+    expect(pressed(end).filter((name) => name === "Validate")).toHaveLength(1);
+  });
+
+  it("looks only at the spot between moving there and pressing", async () => {
+    const window = fakeWindow({ applyWorks: true });
+    const sent: string[] = [];
+    const read = createMessageReader((text) => {
+      const { method, params } = JSON.parse(text) as Command;
+      if (method === "Runtime.evaluate") {
+        sent.push(String(params["expression"]));
+      }
+      if (method === "Input.dispatchMouseEvent") {
+        sent.push(String(params["type"]));
+      }
+    });
+    window.pipe.commands.on("data", read);
+    await drive(window);
+    const moved = sent.indexOf("mouseMoved");
+    const down = sent.indexOf("mousePressed");
+    const between = sent.slice(moved + 1, down);
+    expect(between).toHaveLength(1);
+    expect(between[0]).toContain('includes("Validate")');
+    // The highlights are read before the button is looked for.
+    const first = sent.findIndex((code) => code.includes("createRange"));
+    const button = sent.findIndex((code) =>
+      code.includes('includes("Validate")'),
+    );
+    expect(first).toBeGreaterThanOrEqual(0);
+    expect(first).toBeLessThan(button);
+  });
+
+  it("looks again when the window's file can't be read", async () => {
+    // The first look of every step fails, and the next one works.
+    reads.failEverySecond = true;
+    const { rows } = await drive(fakeWindow({ applyWorks: true }));
+    expect(rows.filter((row) => !row.ok)).toEqual([]);
+    expect(rows).toHaveLength(CLICK_CHECKS.length);
   });
 
   it("fails every row, and still asks to close, when VS Code closes", async () => {
     const end = fakeEnd(() => {
       end.pipe.answers.destroy();
     });
-    const { rows } = await drive(end);
+    const { rows } = await drive(end, { limits: SHORT });
     expect(rows.map((row) => row.name)).toEqual([...CLICK_CHECKS]);
     expect(rows.every((row) => !row.ok && row.detail !== "")).toBe(true);
     expect(existsSync(join(temp, "stop"))).toBe(true);
   });
 
   it("waits for nothing once the check is stopped", async () => {
-    const { rows } = await drive(fakeEnd(), AbortSignal.abort());
+    const { rows } = await drive(fakeEnd(), {
+      signal: AbortSignal.abort(),
+    });
     expect(rows.every((row) => row.detail.includes("you stopped"))).toBe(true);
     expect(rows).toHaveLength(CLICK_CHECKS.length);
   });

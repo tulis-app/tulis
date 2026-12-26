@@ -1,3 +1,4 @@
+import { EventEmitter } from "node:events";
 import {
   chmodSync,
   mkdirSync,
@@ -6,7 +7,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { delimiter, isAbsolute, join, relative } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { PassThrough } from "node:stream";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   findGit,
   GitSetupError,
@@ -15,6 +17,30 @@ import {
   resolveGitPath,
 } from "./find-git.js";
 import { createTempFolders } from "../test-support/temp-folders.js";
+
+/** When set, stands in for a program run by execFile. */
+const standIn = vi.hoisted(
+  (): {
+    run:
+      | ((
+          done: (error: Error | null, stdout: string, stderr: string) => void,
+        ) => object)
+      | undefined;
+  } => ({ run: undefined }),
+);
+
+vi.mock("node:child_process", async (importOriginal) => {
+  const real = await importOriginal<typeof import("node:child_process")>();
+  return {
+    ...real,
+    execFile: (
+      file: string,
+      args: string[],
+      options: object,
+      done: (error: Error | null, stdout: string, stderr: string) => void,
+    ) => standIn.run?.(done) ?? real.execFile(file, args, options, done),
+  };
+});
 
 const isWindows = process.platform === "win32";
 const gitName = isWindows ? "git.exe" : "git";
@@ -26,6 +52,8 @@ const temp = createTempFolders("tulis-find-git-");
 const cwdDirs: string[] = [];
 
 afterEach(() => {
+  standIn.run = undefined;
+  vi.useRealTimers();
   temp.removeAll();
   for (const dir of cwdDirs.splice(0)) {
     rmSync(dir, { recursive: true, force: true });
@@ -350,5 +378,73 @@ describe("findGit", () => {
     const result = await findGit();
     expect(isAbsolute(result.path)).toBe(true);
     expect(isSupportedGitVersion(result.version)).toBe(true);
+  });
+});
+
+describe("findGit when the version's output does not end", () => {
+  /**
+   * Each run exits at once. Its output is held for the first `held` runs, and
+   * then, as Node does, the callback is answered as if all were well.
+   */
+  function versionRuns(held: number): { count: number } {
+    const runs = { count: 0 };
+    standIn.run = (done) => {
+      runs.count += 1;
+      const child = Object.assign(new EventEmitter(), {
+        stdout: new PassThrough(),
+        stderr: new PassThrough(),
+        stdin: null,
+        exitCode: null as number | null,
+        signalCode: null,
+      });
+      const isHeld = runs.count <= held;
+      setTimeout(() => {
+        child.exitCode = 0;
+        child.emit("exit", 0, null);
+        if (isHeld) {
+          child.stdout.once("close", () => {
+            done(null, "git version 2.3", "");
+          });
+        } else {
+          done(null, "git version 2.50.1\n", "");
+          child.emit("close", 0, null);
+        }
+      }, 10);
+      return child;
+    };
+    return runs;
+  }
+
+  function find() {
+    vi.useFakeTimers({
+      toFake: [
+        "setTimeout",
+        "clearTimeout",
+        "setImmediate",
+        "clearImmediate",
+        "performance",
+      ],
+    });
+    const found = findGit({ gitPath: makeDirWithGit().git }).then(
+      (git) => git.version,
+      (error: unknown) => error,
+    );
+    return found;
+  }
+
+  it("asks again and takes the whole answer", async () => {
+    const runs = versionRuns(1);
+    const found = find();
+    await vi.advanceTimersByTimeAsync(5000);
+    expect(await found).toEqual({ major: 2, minor: 50, patch: 1 });
+    expect(runs.count).toBe(2);
+  });
+
+  it("never takes a part of an answer", async () => {
+    const runs = versionRuns(3);
+    const found = find();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(await found).toMatchObject({ problem: "unreadable-version" });
+    expect(runs.count).toBe(3);
   });
 });

@@ -77,9 +77,10 @@ const FILE_LINE = /^(?:name: \w+|(?:on|permissions|concurrency|jobs):)$/;
 const PATH_KEY = /\bpath\b["']? *:/;
 const CACHED_PATH = "path: .cache/git-2.25.0.tar.xz";
 
-// YAML ends a line at a lone \r too, so text after one is not hidden here.
+// YAML ends a line at a lone \r too, and YAML 1.1 at three more characters, so
+// text after one of them is not hidden here.
 function splitLines(text: string): string[] {
-  return text.split(/\r\n|\r|\n/);
+  return text.split(/\r\n|[\r\n\x85\u2028\u2029]/);
 }
 
 function indentOf(line: string): number {
@@ -145,6 +146,18 @@ function findJob(lines: readonly string[], name: string): string[] | null {
   return jobAt === -1 ? null : blockUnder(lines, jobAt);
 }
 
+/**
+ * What is not a plain setting under the file's `concurrency:`. Its group can be
+ * a text of many lines, which could hold a copy of a removed job.
+ */
+function findHiddenText(lines: readonly string[]): string[] {
+  const at = lines.findIndex((line) => line.startsWith("concurrency:"));
+  if (at === -1) return [];
+  return blockUnder(lines, at)
+    .filter((line) => indentOf(line) !== 2)
+    .map((line) => `can hide a removed job: ${line.trim()}`);
+}
+
 /** The trimmed lines with exactly this indent. */
 function linesAt(lines: readonly string[], indent: number): string[] {
   return lines
@@ -189,9 +202,12 @@ export function findAuditProblems(text: string): string[] {
   const job = findJob(lines, AUDIT_JOB);
   if (job === null) return [`no job named "${AUDIT_JOB}"`];
 
-  const problems = [...linesAt(lines, 0), ...linesAt(job, 4)]
-    .filter((line) => LETS_FAILURE_PASS.test(line))
-    .map((line) => `can let a failed audit pass: ${line}`);
+  const problems = [
+    ...findHiddenText(lines),
+    ...[...linesAt(lines, 0), ...linesAt(job, 4)]
+      .filter((line) => LETS_FAILURE_PASS.test(line))
+      .map((line) => `can let a failed audit pass: ${line}`),
+  ];
   for (const { name, command } of AUDIT_STEPS) {
     const at = job.findIndex((line) => line.trim() === `- name: ${name}`);
     const problem =
@@ -227,9 +243,12 @@ function findStepListProblem(
 
 /** Settings for the whole file that reach into every job's steps. */
 function findFileOverrides(lines: readonly string[]): string[] {
-  return linesAt(lines, 0)
-    .filter((line) => !FILE_LINE.test(line))
-    .map((line) => `can change or hide the test run: ${line}`);
+  return [
+    ...linesAt(lines, 0)
+      .filter((line) => !FILE_LINE.test(line))
+      .map((line) => `can change or hide the test run: ${line}`),
+    ...findHiddenText(lines),
+  ];
 }
 
 /** Paths, other than the download's, that the job would keep or restore. */
@@ -275,28 +294,32 @@ export function findOldestGitProblems(text: string): string[] {
   ];
 }
 
-// The job that loads the extension in a real VS Code.
-const SMOKE_JOB = "Smoke tests (${{ matrix.label }} VS Code)";
-const SMOKE_JOB_KEYS: readonly string[] = [
-  `name: ${SMOKE_JOB}`,
-  "runs-on: ubuntu-latest",
-  "timeout-minutes: 15",
-  "strategy:",
-  "steps:",
-];
-const SMOKE_VERSIONS = [
-  {
-    label: "oldest",
-    version: "1.107.0",
-    sha256: "9cf13545117c297dce550eb187795c608a6bdad1d6acbc8450daceb6e06cbdbd",
-  },
-  {
-    label: "newer",
-    version: "1.151.1",
-    sha256: "c1deb877948ed2fc6245ed022871e965c75111387ca7a379006008d5386e8255",
-  },
-];
-const SMOKE_CACHED_PATH = "path: .cache/vscode.tar.gz";
+// The jobs that load the extension in a real VS Code: one on Linux and one on
+// Windows, described alike.
+
+interface Step {
+  readonly name: string;
+  /** Everything the step holds. */
+  readonly body: readonly (string | RegExp)[];
+}
+
+interface Version {
+  readonly label: string;
+  readonly version: string;
+  readonly sha256: string;
+}
+
+interface SmokeJob {
+  readonly name: string;
+  /** How the messages call the job. */
+  readonly called: string;
+  readonly keys: readonly string[];
+  /** What the job's `defaults:` holds, for a job that has one. */
+  readonly defaults?: readonly string[];
+  readonly versions: readonly Version[];
+  readonly cachedPath: string;
+  readonly steps: readonly Step[];
+}
 
 /** Any commit of this action: the pin itself is checked for every workflow. */
 const action = (name: string): RegExp =>
@@ -304,100 +327,182 @@ const action = (name: string): RegExp =>
 
 const versionEnv = ["env:", "VERSION: ${{ matrix.version }}"];
 
-// All its steps, in order, with everything each one holds.
-const SMOKE_STEPS: readonly {
-  name: string;
-  body: readonly (string | RegExp)[];
-}[] = [
-  {
-    name: "Check out the code",
-    body: [action("actions/checkout"), "with:", "persist-credentials: false"],
-  },
-  {
-    name: "Set up pnpm (version from package.json)",
-    body: [action("pnpm/action-setup")],
-  },
-  {
-    name: "Set up Node (version from .node-version)",
-    body: [
-      action("actions/setup-node"),
-      "with:",
-      "node-version-file: .node-version",
-      "package-manager-cache: false",
-    ],
-  },
-  {
-    name: "Install dependencies",
-    body: ["run: pnpm install --frozen-lockfile"],
-  },
-  {
-    name: "Type check (also builds what the window check needs)",
-    body: ["run: pnpm typecheck"],
-  },
-  {
-    name: "Cache the VS Code download",
-    body: [
-      action("actions/cache"),
-      "with:",
-      SMOKE_CACHED_PATH,
-      "key: vscode-${{ matrix.sha256 }}",
-    ],
-  },
-  {
-    name: "Download VS Code (does nothing when cached)",
-    body: [
-      ...versionEnv,
-      "run: |",
-      "mkdir -p .cache",
-      "test -f .cache/vscode.tar.gz || curl --fail --silent --show-error " +
-        "--location --proto '=https' --proto-redir '=https' --retry 5 " +
-        "--retry-all-errors --max-time 300 --output .cache/vscode.tar.gz " +
-        '"https://update.code.visualstudio.com/$VERSION/linux-x64/stable"',
-    ],
-  },
-  {
-    name: "Check the VS Code download",
-    body: [
-      "env:",
-      "SHA256: ${{ matrix.sha256 }}",
-      'run: echo "$SHA256  .cache/vscode.tar.gz" | sha256sum --check --strict',
-    ],
-  },
-  {
-    name: "Unpack VS Code",
-    body: [
-      "run: |",
-      'mkdir "$RUNNER_TEMP/vscode"',
-      'tar -xzf .cache/vscode.tar.gz -C "$RUNNER_TEMP/vscode" --strip-components=1',
-    ],
-  },
-  {
-    name: "Let Chrome's sandbox work",
-    body: [
-      "run: |",
-      'sudo chown root:root "$RUNNER_TEMP/vscode/chrome-sandbox"',
-      'sudo chmod 4755 "$RUNNER_TEMP/vscode/chrome-sandbox"',
-    ],
-  },
-  {
-    name: "Check that VS Code is the pinned version",
-    body: [
-      ...versionEnv,
-      'run: test "$(jq -r .version "$RUNNER_TEMP/vscode/resources/app/product.json")" = "$VERSION"',
-    ],
-  },
-  {
-    name: "Check the extension in VS Code",
-    body: [
-      'run: TULIS_VSCODE="$RUNNER_TEMP/vscode/code" xvfb-run --auto-servernum ' +
-        "--server-args='-screen 0 1280x960x24' pnpm check:extension",
-    ],
-  },
-];
+/** The steps up to the unpacked download, which both jobs take alike. */
+function downloadSteps(file: string, platform: string): Step[] {
+  return [
+    {
+      name: "Check out the code",
+      body: [action("actions/checkout"), "with:", "persist-credentials: false"],
+    },
+    {
+      name: "Set up pnpm (version from package.json)",
+      body: [action("pnpm/action-setup")],
+    },
+    {
+      name: "Set up Node (version from .node-version)",
+      body: [
+        action("actions/setup-node"),
+        "with:",
+        "node-version-file: .node-version",
+        "package-manager-cache: false",
+      ],
+    },
+    {
+      name: "Install dependencies",
+      body: ["run: pnpm install --frozen-lockfile"],
+    },
+    {
+      name: "Type check (also builds what the window check needs)",
+      body: ["run: pnpm typecheck"],
+    },
+    {
+      name: "Cache the VS Code download",
+      body: [
+        action("actions/cache"),
+        "with:",
+        `path: ${file}`,
+        "key: vscode-${{ matrix.sha256 }}",
+      ],
+    },
+    {
+      name: "Download VS Code (does nothing when cached)",
+      body: [
+        ...versionEnv,
+        "run: |",
+        "mkdir -p .cache",
+        `test -f ${file} || curl --fail --silent --show-error ` +
+          "--location --proto '=https' --proto-redir '=https' --retry 5 " +
+          `--retry-all-errors --max-time 300 --output ${file} ` +
+          `"https://update.code.visualstudio.com/$VERSION/${platform}/stable"`,
+      ],
+    },
+    {
+      name: "Check the VS Code download",
+      body: [
+        "env:",
+        "SHA256: ${{ matrix.sha256 }}",
+        `run: echo "$SHA256  ${file}" | sha256sum --check --strict`,
+      ],
+    },
+  ];
+}
 
-/** What is wrong with the two versions the job runs on. */
-function findSmokeMatrixProblems(strategy: readonly string[]): string[] {
-  const entries = SMOKE_VERSIONS.map(({ label, version, sha256 }) => [
+const LINUX_SMOKE: SmokeJob = {
+  name: "Smoke tests (${{ matrix.label }} VS Code)",
+  called: "smoke job",
+  keys: ["runs-on: ubuntu-latest", "timeout-minutes: 15"],
+  versions: [
+    {
+      label: "oldest",
+      version: "1.107.0",
+      sha256:
+        "9cf13545117c297dce550eb187795c608a6bdad1d6acbc8450daceb6e06cbdbd",
+    },
+    {
+      label: "newer",
+      version: "1.151.1",
+      sha256:
+        "c1deb877948ed2fc6245ed022871e965c75111387ca7a379006008d5386e8255",
+    },
+  ],
+  cachedPath: ".cache/vscode.tar.gz",
+  steps: [
+    ...downloadSteps(".cache/vscode.tar.gz", "linux-x64"),
+    {
+      name: "Unpack VS Code",
+      body: [
+        "run: |",
+        'mkdir "$RUNNER_TEMP/vscode"',
+        'tar -xzf .cache/vscode.tar.gz -C "$RUNNER_TEMP/vscode" --strip-components=1',
+      ],
+    },
+    {
+      name: "Let Chrome's sandbox work",
+      body: [
+        "run: |",
+        'sudo chown root:root "$RUNNER_TEMP/vscode/chrome-sandbox"',
+        'sudo chmod 4755 "$RUNNER_TEMP/vscode/chrome-sandbox"',
+      ],
+    },
+    {
+      name: "Check that VS Code is the pinned version",
+      body: [
+        ...versionEnv,
+        'run: test "$(jq -r .version "$RUNNER_TEMP/vscode/resources/app/product.json")" = "$VERSION"',
+      ],
+    },
+    {
+      name: "Check the extension in VS Code",
+      body: [
+        'run: TULIS_VSCODE="$RUNNER_TEMP/vscode/code" xvfb-run --auto-servernum ' +
+          "--server-args='-screen 0 1280x960x24' pnpm check:extension",
+      ],
+    },
+  ],
+};
+
+const HEX = "$hex".repeat(10);
+
+// The check starts on Windows only on GitHub's own machines, which it knows by
+// settings GitHub makes. Every line of the job is pinned, so none sets them.
+const WINDOWS_SMOKE: SmokeJob = {
+  name: "Smoke tests on Windows (${{ matrix.label }} VS Code)",
+  called: "Windows smoke job",
+  keys: ["runs-on: windows-latest", "timeout-minutes: 20", "defaults:"],
+  defaults: ["run:", "shell: bash"],
+  versions: [
+    {
+      label: "oldest",
+      version: "1.107.0",
+      sha256:
+        "9ff926a0cabc98e356f66d64c0e068cf1252caa841215e4d951c2301f7e74fa1",
+    },
+    {
+      label: "newer",
+      version: "1.151.1",
+      sha256:
+        "4e6ab3d7468ea9c0aeb743c81a38af44031605be9e410f62d6f830ed5e46d75a",
+    },
+  ],
+  cachedPath: ".cache/vscode.zip",
+  steps: [
+    ...downloadSteps(".cache/vscode.zip", "win32-x64-archive"),
+    {
+      name: "Unpack VS Code",
+      body: [
+        "run: |",
+        'mkdir "$RUNNER_TEMP/vscode"',
+        '/c/Windows/System32/tar.exe -xf .cache/vscode.zip -C "$(cygpath -w "$RUNNER_TEMP/vscode")"',
+      ],
+    },
+    {
+      name: "Check that VS Code is the pinned version",
+      body: [
+        ...versionEnv,
+        "run: |",
+        "shopt -s nullglob",
+        'root="$(cygpath -u "$RUNNER_TEMP/vscode")"',
+        'hex="[0-9a-fA-F]"',
+        `files=("$root"/resources/app/product.jso[n] "$root"/${HEX}/resources/app/product.json)`,
+        'test "${#files[@]}" -eq 1',
+        'test "$(jq -j .version "${files[0]}")" = "$VERSION"',
+      ],
+    },
+    {
+      name: "Check the extension in VS Code",
+      body: [
+        'run: TULIS_VSCODE="$(cygpath -w "$RUNNER_TEMP/vscode/Code.exe")" pnpm check:extension',
+      ],
+    },
+  ],
+};
+
+/** What is wrong with the two versions a job runs on. */
+function findSmokeMatrixProblems(
+  { versions }: SmokeJob,
+  strategy: readonly string[],
+): string[] {
+  const entries = versions.map(({ label, version, sha256 }) => [
     `- label: ${label}`,
     `version: "${version}"`,
     `sha256: ${sha256}`,
@@ -407,7 +512,7 @@ function findSmokeMatrixProblems(strategy: readonly string[]): string[] {
     found.includes(entry.join("\n"))
       ? []
       : [
-          `the matrix must keep the ${SMOKE_VERSIONS[at]?.label ?? ""} entry:\n${entry.join("\n")}`,
+          `the matrix must keep the ${versions[at]?.label ?? ""} entry:\n${entry.join("\n")}`,
         ],
   );
   if (missing.length > 0) return missing;
@@ -440,29 +545,48 @@ function findEngineProblems(
       ];
 }
 
-/** What is wrong with the steps of the smoke job. */
-function findSmokeStepProblems(job: readonly string[]): string[] {
+/** What is wrong with the steps of a smoke job. */
+function findSmokeStepProblems(
+  { steps: expected }: SmokeJob,
+  job: readonly string[],
+): string[] {
   const steps = stepsOf(job);
-  const order = findStepListProblem(steps, SMOKE_STEPS);
+  const order = findStepListProblem(steps, expected);
   if (order !== null) return [order];
-  return SMOKE_STEPS.flatMap(({ name, body }, at) => {
+  return expected.flatMap(({ name, body }, at) => {
     return findBodyProblem(steps[at]?.body ?? [], name, body) ?? [];
   });
 }
 
-/**
- * Why the extension might not be checked in the pinned VS Code versions, or
- * might fail without failing the build.
- */
-export function findSmokeProblems(text: string, engines: string): string[] {
+/** The trimmed lines under the job's key, none when it has no such key. */
+function underKey(job: readonly string[], key: string): string[] {
+  const at = job.indexOf(`    ${key}`);
+  return at === -1 ? [] : blockUnder(job, at).map((line) => line.trim());
+}
+
+/** What is wrong with the job's `defaults:`, where it may have one. */
+function findDefaultsProblems(
+  { defaults, called }: SmokeJob,
+  job: readonly string[],
+): string[] {
+  if (defaults === undefined) return [];
+  const expected = defaults.join("\n");
+  return underKey(job, "defaults:").join("\n") === expected
+    ? []
+    : [`the defaults of the ${called} must be exactly:\n${expected}`];
+}
+
+function findSmokeJobProblems(
+  description: SmokeJob,
+  text: string,
+  engines: string,
+): string[] {
+  const { name, called, keys, cachedPath } = description;
   const lines = codeLines(text);
-  const job = findJob(lines, SMOKE_JOB);
-  if (job === null) return [`no job named "${SMOKE_JOB}"`];
-  const strategyAt = job.indexOf("    strategy:");
-  const strategy =
-    strategyAt === -1
-      ? []
-      : blockUnder(job, strategyAt).map((line) => line.trim());
+  const job = findJob(lines, name);
+  if (job === null) return [`no job named "${name}"`];
+  const strategy = underKey(job, "strategy:");
+  const allowed = [`name: ${name}`, ...keys, "strategy:", "steps:"];
 
   return [
     ...findFileOverrides(lines),
@@ -470,11 +594,28 @@ export function findSmokeProblems(text: string, engines: string): string[] {
       .filter((line) => line.includes("--no-sandbox"))
       .map((line) => `the sandbox must stay on: ${line.trim()}`),
     ...linesAt(job, 4)
-      .filter((line) => !SMOKE_JOB_KEYS.includes(line))
-      .map((line) => `not allowed in the smoke job: ${line}`),
-    ...findSmokeMatrixProblems(strategy),
+      .filter((line) => !allowed.includes(line))
+      .map((line) => `not allowed in the ${called}: ${line}`),
+    ...findDefaultsProblems(description, job),
+    ...findSmokeMatrixProblems(description, strategy),
     ...findEngineProblems(strategy, engines),
-    ...findSmokeStepProblems(job),
-    ...findOtherPaths(job, SMOKE_CACHED_PATH, "file"),
+    ...findSmokeStepProblems(description, job),
+    ...findOtherPaths(job, `path: ${cachedPath}`, "file"),
   ];
+}
+
+/**
+ * Why the extension might not be checked in the pinned VS Code versions, or
+ * might fail without failing the build.
+ */
+export function findSmokeProblems(text: string, engines: string): string[] {
+  return findSmokeJobProblems(LINUX_SMOKE, text, engines);
+}
+
+/** The same for the job on Windows. */
+export function findWindowsSmokeProblems(
+  text: string,
+  engines: string,
+): string[] {
+  return findSmokeJobProblems(WINDOWS_SMOKE, text, engines);
 }

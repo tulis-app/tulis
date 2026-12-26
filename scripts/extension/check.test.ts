@@ -61,7 +61,9 @@ import {
   parseReport,
   PAUSED_LINE,
   renameCommands,
-  productFile,
+  findProductFile,
+  inLineEndings,
+  windowsStopCommand,
   PROFILE_SETTINGS,
   renderTable,
   WINDOW_CHECKS,
@@ -223,28 +225,143 @@ describe("canKeepApart", () => {
   });
 
   it("allows a macOS or Linux build that keeps to the portable folder", () => {
-    expect(canKeepApart("darwin", product)).toBe(true);
-    expect(canKeepApart("linux", product)).toBe(true);
+    expect(canKeepApart("darwin", product, {})).toBe(true);
+    expect(canKeepApart("linux", product, {})).toBe(true);
+  });
+
+  const github = {
+    GITHUB_ACTIONS: "true",
+    RUNNER_ENVIRONMENT: "github-hosted",
+  };
+
+  it("allows Windows on GitHub's own machines", () => {
+    expect(canKeepApart("win32", product, github)).toBe(true);
   });
 
   it.each([
-    ["Windows", "win32", product],
+    ["neither setting", {}],
+    ["GITHUB_ACTIONS alone", { GITHUB_ACTIONS: "true" }],
+    ["RUNNER_ENVIRONMENT alone", { RUNNER_ENVIRONMENT: "github-hosted" }],
+    ["GITHUB_ACTIONS as TRUE", { ...github, GITHUB_ACTIONS: "TRUE" }],
+    ["GITHUB_ACTIONS as 1", { ...github, GITHUB_ACTIONS: "1" }],
+    ["GITHUB_ACTIONS empty", { ...github, GITHUB_ACTIONS: "" }],
+    ["a space after true", { ...github, GITHUB_ACTIONS: "true " }],
+    ["a person's own runner", { ...github, RUNNER_ENVIRONMENT: "self-hosted" }],
+    [
+      "RUNNER_ENVIRONMENT in another case",
+      { ...github, RUNNER_ENVIRONMENT: "GitHub-Hosted" },
+    ],
+    ["RUNNER_ENVIRONMENT empty", { ...github, RUNNER_ENVIRONMENT: "" }],
+  ])("refuses Windows with %s", (_name, env) => {
+    expect(canKeepApart("win32", product, env)).toBe(false);
+  });
+
+  it.each([
     ["a build that ignores the portable folder", "linux", installed],
+    ["one on GitHub's Windows machines", "win32", installed],
     ["a program with no product file", "darwin", undefined],
+    ["no product file on GitHub's Windows machines", "win32", undefined],
     ["a product file that can't be read", "darwin", "{"],
     ["a product file of something else", "darwin", "{}"],
   ] as const)("refuses %s", (_name, platform, text) => {
-    expect(canKeepApart(platform, text)).toBe(false);
+    expect(canKeepApart(platform, text, github)).toBe(false);
   });
+});
 
-  it("looks for the product file next to the program", () => {
-    expect(productFile(`${MAC}/Code`, "darwin").replaceAll("\\", "/")).toBe(
+describe("findProductFile", () => {
+  const none = () => [];
+  const find = (program: string, platform: NodeJS.Platform) =>
+    findProductFile({
+      program,
+      platform,
+      foldersIn: none,
+      exists: () => false,
+    })?.replaceAll("\\", "/");
+
+  it("looks next to the program on macOS and Linux", () => {
+    expect(find(`${MAC}/Code`, "darwin")).toBe(
       "/Applications/Visual Studio Code.app/Contents/Resources/app/product.json",
     );
-    expect(
-      productFile("/usr/share/code/code", "linux").replaceAll("\\", "/"),
-    ).toBe("/usr/share/code/resources/app/product.json");
+    expect(find("/usr/share/code/code", "linux")).toBe(
+      "/usr/share/code/resources/app/product.json",
+    );
   });
+
+  const folder = "C:\\vscode";
+  const fileIn = (...build: string[]): string =>
+    win32.join(folder, ...build, "resources", "app", "product.json");
+
+  /** On Windows, with these folders beside the program and these files. */
+  const onWindows = (folders: readonly string[], files: readonly string[]) => {
+    const looked: string[] = [];
+    const found = findProductFile({
+      program: win32.join(folder, "Code.exe"),
+      platform: "win32",
+      foldersIn: (asked) => {
+        looked.push(asked);
+        return folders;
+      },
+      exists: (path) => files.includes(path),
+    });
+    expect(looked).toEqual([folder]);
+    return found;
+  };
+
+  it("finds it in the program's own folder", () => {
+    expect(onWindows(["resources", "bin"], [fileIn()])).toBe(fileIn());
+  });
+
+  it.each(["5333c1dd67", "ABCDEF0123"])(
+    "finds it in the build folder %s",
+    (build) => {
+      expect(onWindows(["bin", build], [fileIn(build)])).toBe(fileIn(build));
+    },
+  );
+
+  it.each([
+    [
+      "the program's folder and a build's",
+      ["5333c1dd67"],
+      [[], ["5333c1dd67"]],
+    ],
+    [
+      "two builds",
+      ["5333c1dd67", "0123456789"],
+      [["5333c1dd67"], ["0123456789"]],
+    ],
+  ])("chooses none of those in %s", (_name, folders, places) => {
+    const files = places.map((build) => fileIn(...build));
+    expect(onWindows(folders, files)).toBeUndefined();
+  });
+
+  it.each(["5333c1dd6", "5333c1dd678", "5333c1dd6g", "resources.old"])(
+    "does not look in a folder named %s",
+    (name) => {
+      expect(onWindows([name], [fileIn(name)])).toBeUndefined();
+    },
+  );
+
+  it("is nothing when there is no product file", () => {
+    expect(onWindows(["5333c1dd67"], [])).toBeUndefined();
+  });
+});
+
+describe("windowsStopCommand", () => {
+  it.each(["SystemRoot", "SYSTEMROOT"])("finds Windows through %s", (name) => {
+    expect(windowsStopCommand(42, { [name]: "D:\\Win" })).toEqual({
+      file: "D:\\Win\\System32\\taskkill.exe",
+      args: ["/PID", "42", "/T", "/F"],
+    });
+  });
+
+  it.each([{}, { SystemRoot: "" }, { SystemRoot: "Windows" }])(
+    "never takes a program from a relative place: %j",
+    (env) => {
+      expect(windowsStopCommand(1, env).file).toBe(
+        "C:\\Windows\\System32\\taskkill.exe",
+      );
+    },
+  );
 });
 
 describe("findLogErrors", () => {
@@ -765,6 +882,7 @@ describe("a fix and its undo", () => {
   const good = {
     fixed: FIX_TEXT.replace(APPLIED.before, APPLIED.after),
     undone: FIX_TEXT,
+    eol: "\n",
     flaggedAfterFix: false,
     flaggedAfterUndo: true,
     rechecked: 2,
@@ -772,6 +890,29 @@ describe("a fix and its undo", () => {
 
   it("passes when all of it happened", () => {
     expect(judgeFix(good)).toEqual({ ok: true, detail: "" });
+  });
+
+  const crlf = (text: string): string => inLineEndings(text, "\r\n");
+  const onCrlf = {
+    ...good,
+    fixed: crlf(good.fixed),
+    undone: crlf(good.undone),
+    eol: "\r\n",
+  };
+
+  it("passes on a page with CRLF line endings", () => {
+    expect(judgeFix(onCrlf)).toEqual({ ok: true, detail: "" });
+  });
+
+  it.each([
+    ["the fixed page is mixed", { fixed: onCrlf.fixed.replace("\r\n", "\n") }],
+    [
+      "the undone page is mixed",
+      { undone: onCrlf.undone.replace("\r\n", "\n") },
+    ],
+    ["the fixed page has other endings", { fixed: good.fixed }],
+  ])("fails on a CRLF page when %s", (_why, change) => {
+    expect(judgeFix({ ...onCrlf, ...change }).ok).toBe(false);
   });
 
   it.each([
@@ -891,7 +1032,7 @@ describe("the reviewed set of fixes", () => {
   );
 
   it("passes when the page holds the ticked fixes only", () => {
-    expect(judgeReview(true, ticked)).toEqual({ ok: true, detail: "" });
+    expect(judgeReview(true, ticked, "\n")).toEqual({ ok: true, detail: "" });
   });
 
   it.each([
@@ -903,14 +1044,26 @@ describe("the reviewed set of fixes", () => {
     ],
     ["something else changed", `${ticked}x`, "something else changed"],
   ])("fails when %s, without the page's words", (_why, text, seen) => {
-    expect(judgeReview(true, text)).toEqual({
+    expect(judgeReview(true, text, "\n")).toEqual({
       ok: false,
       detail: `The page should hold fixes 1, 3: ${seen}.`,
     });
   });
 
+  it("passes on a page with CRLF line endings", () => {
+    const text = inLineEndings(ticked, "\r\n");
+    expect(judgeReview(true, text, "\r\n")).toEqual({ ok: true, detail: "" });
+  });
+
+  it.each([
+    ["is mixed", inLineEndings(ticked, "\r\n").replace("\r\n", "\n")],
+    ["has other line endings", ticked],
+  ])("fails on a CRLF page that %s", (_why, text) => {
+    expect(judgeReview(true, text, "\r\n").ok).toBe(false);
+  });
+
   it("fails when the preview never showed", () => {
-    expect(judgeReview(false, ticked).ok).toBe(false);
+    expect(judgeReview(false, ticked, "\n").ok).toBe(false);
     expect(judgeDiscard({ opened: false, unchanged: true }).ok).toBe(false);
   });
 
@@ -1137,7 +1290,7 @@ describe("the rows of the clicked window", () => {
 });
 
 describe("the clicked window's state", () => {
-  const state = { vscode: "1.0.0", line: 4, text: "a" };
+  const state = { vscode: "1.0.0", line: 4, text: "a", eol: "\r\n" };
 
   it("reads a whole state", () => {
     expect(parseClickState(JSON.stringify(state))).toEqual(state);
@@ -1148,6 +1301,8 @@ describe("the clicked window's state", () => {
     ["is not an object", "null"],
     ["has no line", JSON.stringify({ ...state, line: undefined })],
     ["has no text", JSON.stringify({ ...state, text: 1 })],
+    ["has no line ending", JSON.stringify({ ...state, eol: undefined })],
+    ["has another line ending", JSON.stringify({ ...state, eol: "\r" })],
     ["has no version", JSON.stringify({ ...state, vscode: undefined })],
   ])("is nothing when it %s", (_why, text) => {
     expect(parseClickState(text)).toBeUndefined();
@@ -1239,31 +1394,52 @@ describe("judgeWent", () => {
   });
 });
 
+// The click page on each system, and one whose line endings were mixed up.
+const CRLF = "\r\n";
+const mixed = (text: string): string =>
+  inLineEndings(text, CRLF).replace(CRLF, "\n");
+
 describe("judgeApplied", () => {
-  it("passes the fixed page with nothing drawn", () => {
-    expect(judgeApplied({ text: CLICK_FIXED_TEXT, marks: [] }).ok).toBe(true);
-  });
+  it.each(["\n", CRLF])(
+    "passes the fixed page with %j, nothing drawn",
+    (eol) => {
+      const text = inLineEndings(CLICK_FIXED_TEXT, eol);
+      expect(judgeApplied({ text, eol, marks: [] }).ok).toBe(true);
+    },
+  );
 
   it.each([
-    ["the page is unchanged", CLICK_TEXT, [], "The page reads"],
-    ["a highlight stays", CLICK_FIXED_TEXT, [mark], "still drawn"],
-  ])("fails when %s", (_why, text, marks, detail) => {
-    const judgement = judgeApplied({ text, marks });
+    ["the page is unchanged", CLICK_TEXT, "\n", [], "The page reads"],
+    ["a highlight stays", CLICK_FIXED_TEXT, "\n", [mark], "still drawn"],
+    ["the page is mixed", mixed(CLICK_FIXED_TEXT), CRLF, [], "The page reads"],
+    ["a CRLF page lost them", CLICK_FIXED_TEXT, CRLF, [], "The page reads"],
+  ])("fails when %s", (_why, text, eol, marks, detail) => {
+    const judgement = judgeApplied({ text, eol, marks });
     expect(judgement.ok).toBe(false);
     expect(judgement.detail).toContain(detail);
   });
 });
 
 describe("judgeUndone", () => {
-  const facts = { applied: true, text: CLICK_TEXT, drawn };
+  const facts = { applied: true, text: CLICK_TEXT, eol: "\n", drawn };
 
-  it("passes the old page with its highlight back", () => {
-    expect(judgeUndone(facts).ok).toBe(true);
-  });
+  it.each(["\n", CRLF])(
+    "passes the old page with %j and a highlight",
+    (eol) => {
+      const text = inLineEndings(CLICK_TEXT, eol);
+      expect(judgeUndone({ ...facts, text, eol }).ok).toBe(true);
+    },
+  );
 
   it.each([
     ["no fix went in", { applied: false }, "no fix to take back"],
     ["the page stays fixed", { text: CLICK_FIXED_TEXT }, "The page reads"],
+    [
+      "the page is mixed",
+      { text: mixed(CLICK_TEXT), eol: CRLF },
+      "The page reads",
+    ],
+    ["a CRLF page lost them", { eol: CRLF }, "The page reads"],
     [
       "the highlight is not back",
       { drawn: { marks: [], word } },

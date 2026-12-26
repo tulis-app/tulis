@@ -1,9 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { tmpdir } from "node:os";
-import { existsSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { cloneTestRepo, createTestRepo, type TestRepo } from "@tulis/testkit";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 import { findGit, type GitExecutable } from "./find-git.js";
 import {
   GIT_COMMANDS,
@@ -15,6 +23,93 @@ import {
   isGitCommand,
   type GitCommand,
 } from "./git-runner.js";
+
+/** A git with this path is played by a Node process that follows a plan. */
+const standIn = vi.hoisted(
+  (): {
+    readonly path: string;
+    /** One entry for each run, the last one repeating. */
+    plans: {
+      /** The outputs that something else keeps open. */
+      hold?: ("stdout" | "stderr")[];
+      out?: string;
+      code?: number;
+    }[];
+    /** Where each holder of an output notes its number. */
+    notes: string;
+    /** The arguments of each run. */
+    runs: string[][];
+    /** Unset, the product's own. */
+    graceMs: number | undefined;
+  } => ({
+    path: "stand-in-git",
+    plans: [],
+    notes: "",
+    runs: [],
+    graceMs: undefined,
+  }),
+);
+
+vi.mock("./output-end.js", async (importOriginal) => {
+  const real = await importOriginal<typeof import("./output-end.js")>();
+  return {
+    ...real,
+    watchOutputEnd: (
+      ...[child, onEnd]: Parameters<typeof real.watchOutputEnd>
+    ) => real.watchOutputEnd(child, onEnd, standIn.graceMs),
+    runToWholeOutput: (options: Parameters<typeof real.runToWholeOutput>[0]) =>
+      real.runToWholeOutput(
+        standIn.graceMs === undefined
+          ? options
+          : { ...options, graceMs: standIn.graceMs },
+      ),
+  };
+});
+
+vi.mock("node:child_process", async (importOriginal) => {
+  const real = await importOriginal<typeof import("node:child_process")>();
+  // The program ends at once; a holder is a process of its own that lives on.
+  const program = `
+    const { hold = [], out = "", code = 0 } = JSON.parse(process.argv[1]);
+    if (hold.length > 0) {
+      const holder = require("node:child_process").spawn(
+        process.execPath, ["-e", "setTimeout(() => {}, 60000)"],
+        {
+          detached: true,
+          stdio: ["ignore", hold.includes("stdout") ? 1 : "ignore",
+            hold.includes("stderr") ? 2 : "ignore"],
+        },
+      );
+      holder.unref();
+      require("node:fs").appendFileSync(process.argv[2], holder.pid + " ");
+    }
+    process.stdout.write(out);
+    process.stderr.write("said");
+    process.exitCode = code;
+  `;
+  const instead = (args: readonly string[]): string[] => {
+    const plan =
+      standIn.plans[standIn.runs.length] ?? standIn.plans.at(-1) ?? {};
+    standIn.runs.push([...args]);
+    return ["-e", program, "--", JSON.stringify(plan), standIn.notes];
+  };
+  return {
+    ...real,
+    execFile: (
+      file: string,
+      args: string[],
+      options: object,
+      done: (error: Error | null, stdout: string, stderr: string) => void,
+    ) =>
+      file === standIn.path
+        ? real.execFile(process.execPath, instead(args), options, done)
+        : real.execFile(file, args, options, done),
+    spawn: (file: string, args: string[], options: object) =>
+      file === standIn.path
+        ? real.spawn(process.execPath, instead(args), options)
+        : real.spawn(file, args, options),
+  };
+});
 
 const HARDENING = [
   "--no-pager",
@@ -453,4 +548,127 @@ describe("GitRunner.run", () => {
       await runner.run("config", [...GIT_CONFIG_QUERIES.partialCloneExtension]),
     ).toContain("origin");
   });
+});
+
+describe("a git whose output does not end", () => {
+  let folder: string;
+
+  beforeEach(() => {
+    folder = mkdtempSync(join(tmpdir(), "tulis-held-"));
+    standIn.notes = join(folder, "holders");
+    standIn.runs = [];
+  });
+
+  afterEach(() => {
+    standIn.graceMs = undefined;
+    if (existsSync(standIn.notes)) {
+      for (const pid of readFileSync(standIn.notes, "utf8").trim().split(" ")) {
+        try {
+          process.kill(Number(pid));
+        } catch {
+          // It has ended already.
+        }
+      }
+    }
+    rmSync(folder, { recursive: true, force: true });
+  });
+
+  /** A runner that waits only a short while for output after the exit. */
+  function runnerWith(graceMs = 300): ReturnType<typeof createGitRunner> {
+    const git: GitExecutable = {
+      path: standIn.path,
+      version: { major: 2, minor: 50, patch: 0 },
+    };
+    standIn.graceMs = graceMs;
+    return createGitRunner(git, tmpdir());
+  }
+
+  async function failureOf(promise: Promise<string>): Promise<GitCommandError> {
+    const error: unknown = await promise.then(
+      (out) => new Error(`Gave ${out}`),
+      (rejected: unknown) => rejected,
+    );
+    if (error instanceof GitCommandError) return error;
+    throw error;
+  }
+
+  it.each(["stdout", "stderr"] as const)(
+    "runs again when %s is held, and gives the whole answer",
+    async (name) => {
+      standIn.plans = [{ hold: [name], out: "part" }, { out: "whole" }];
+      expect(await runnerWith().run("rev-parse", ["HEAD"])).toBe("whole");
+      const args = buildGitArgs("rev-parse", ["HEAD"]);
+      expect(standIn.runs).toEqual([args, args]);
+    },
+  );
+
+  it.each([0, 1])(
+    "gives up after three tries with exit code %i, never the part",
+    async (code) => {
+      standIn.plans = [{ hold: ["stdout"], out: "part", code }];
+      const error = await failureOf(runnerWith().run("rev-parse", ["HEAD"]));
+      expect(error.failure).toBe("timeout");
+      expect(error.message).toBe(
+        "git rev-parse did not finish sending its output.",
+      );
+      expect(standIn.runs).toHaveLength(3);
+    },
+  );
+
+  it("counts the time limit over all the tries", async () => {
+    standIn.plans = [{ hold: ["stdout"] }];
+    const error = await failureOf(
+      runnerWith(600).run("rev-parse", ["HEAD"], { timeoutMs: 900 }),
+    );
+    expect(error.failure).toBe("timeout");
+    expect(error.message).toBe(
+      "git rev-parse took longer than 900 ms and was stopped.",
+    );
+    expect(standIn.runs.length).toBeLessThan(3);
+  });
+
+  it("resolves exited soon after stop() when the output is held", async () => {
+    standIn.plans = [{ hold: ["stdout"] }];
+    // Without the stop it would take 4 seconds.
+    const proc = runnerWith(4000).start("rev-parse", ["HEAD"]);
+    await vi.waitFor(() => {
+      expect(readFileSync(standIn.notes, "utf8")).not.toBe("");
+    });
+    const before = performance.now();
+    proc.stop();
+    proc.stop();
+    expect((await proc.exited).exitCode).toBeNull();
+    expect(performance.now() - before).toBeLessThan(3500);
+  });
+
+  it("keeps a failing exit that was heard in full", async () => {
+    standIn.plans = [{ code: 1 }];
+    const error = await failureOf(runnerWith().run("rev-parse", ["HEAD"]));
+    expect(error.failure).toBe("exit");
+    expect(error.exitCode).toBe(1);
+    expect(standIn.runs).toHaveLength(1);
+  });
+
+  it.each([
+    [[], 0, 0],
+    [[], 3, 3],
+    [["stdout"], 0, null],
+    [["stderr"], 0, null],
+    [["stdout"], 1, null],
+  ] as const)(
+    "start(): with %j held after exit code %i, gives %j",
+    async (hold, code, exitCode) => {
+      standIn.plans = [{ hold: [...hold], code, out: "part" }];
+      const proc = runnerWith().start("rev-parse", ["HEAD"]);
+      let out = "";
+      proc.stdout.on("data", (chunk: Buffer) => (out += chunk.toString()));
+      expect(await proc.exited).toEqual({
+        exitCode,
+        signal: null,
+        stderr: "said",
+      });
+      expect(out).toBe("part");
+      expect(standIn.runs).toHaveLength(1);
+    },
+  );
 });

@@ -2,13 +2,18 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createTestRepo, type TestRepo } from "@tulis/testkit";
+import { PassThrough } from "node:stream";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import {
   MAX_REVERTED_IDS,
   type RevertCommit,
 } from "../history/history-model.js";
 import { findGit, type GitExecutable } from "./find-git.js";
-import { createGitRunner, GitCommandError } from "./git-runner.js";
+import {
+  createGitRunner,
+  GitCommandError,
+  type GitRunner,
+} from "./git-runner.js";
 import { MAX_TOKEN_BYTES } from "./nul-tokens.js";
 import { findRevertedIds, listRevertCommits } from "./revert-log.js";
 
@@ -68,6 +73,36 @@ describe("findRevertedIds", () => {
     expect(findRevertedIds(message, 40, false)).toEqual(
       ids.slice(0, MAX_REVERTED_IDS),
     );
+  });
+});
+
+describe("listRevertCommits with output that was let go", () => {
+  it("rejects, although what arrived reads well", async () => {
+    const stdout = new PassThrough();
+    const runner: GitRunner = {
+      ...createGitRunner(await findGit(), process.cwd()),
+      start: () => {
+        stdout.write(`${ID_A}\0Revert "x"\n\0`);
+        stdout.end();
+        return {
+          stdin: new PassThrough(),
+          stdout,
+          // What start() reports then: no exit code.
+          exited: Promise.resolve({
+            exitCode: null,
+            signal: null,
+            stderr: "",
+          }),
+          stop: () => undefined,
+        };
+      },
+    };
+    await expect(
+      listRevertCommits(runner, { prodCommit: ID_B, maxCommits: 7 }),
+    ).rejects.toMatchObject({
+      name: "GitCommandError",
+      message: "Reading the history failed.",
+    });
   });
 });
 

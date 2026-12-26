@@ -189,27 +189,59 @@ export function launchEnv(
   };
 }
 
-/** Where a VS Code program keeps the facts about its own build. */
-export function productFile(
-  program: string,
-  platform: NodeJS.Platform,
-): string {
-  const folder = dirname(program);
-  return platform === "darwin"
-    ? join(folder, "..", "Resources", "app", "product.json")
-    : join(folder, "resources", "app", "product.json");
+// A Windows build may keep its files in a folder named after the first ten
+// characters of its commit.
+const BUILD_FOLDER = /^[0-9a-f]{10}$/i;
+
+export interface FindProductFileOptions {
+  readonly program: string;
+  readonly platform: NodeJS.Platform;
+  /** The names of the folders directly inside a folder. */
+  readonly foldersIn: (folder: string) => readonly string[];
+  readonly exists: (path: string) => boolean;
+}
+
+/**
+ * Where a VS Code program keeps the facts about its own build. Undefined on
+ * Windows when there is no such file, or more than one to choose from.
+ */
+export function findProductFile(
+  options: FindProductFileOptions,
+): string | undefined {
+  const { program, platform, foldersIn, exists } = options;
+  if (platform !== "win32") {
+    const folder = dirname(program);
+    return platform === "darwin"
+      ? join(folder, "..", "Resources", "app", "product.json")
+      : join(folder, "resources", "app", "product.json");
+  }
+  const folder = win32.dirname(program);
+  const builds = foldersIn(folder).filter((name) => BUILD_FOLDER.test(name));
+  const found = ["", ...builds]
+    .map((build) =>
+      win32.join(folder, build, "resources", "app", "product.json"),
+    )
+    .filter(exists);
+  return found.length === 1 ? found[0] : undefined;
 }
 
 /**
  * True when VS Code is certain to use the portable folder. It drops that
- * folder when its product.json has a "target", as installed Windows builds
- * do. No Windows build has been tried, so none is started there.
+ * folder when its product.json has a "target", as installed builds do. On
+ * Windows it still writes to the home folder, so there it is only started on
+ * GitHub's own machines, which are thrown away afterwards. GITHUB_ACTIONS alone
+ * does not say that: a person's own computer can run GitHub's jobs too.
  */
 export function canKeepApart(
   platform: NodeJS.Platform,
   product: string | undefined,
+  env: NodeJS.ProcessEnv,
 ): boolean {
-  if (platform === "win32" || product === undefined) return false;
+  const thrownAway =
+    env["GITHUB_ACTIONS"] === "true" &&
+    env["RUNNER_ENVIRONMENT"] === "github-hosted";
+  if (platform === "win32" && !thrownAway) return false;
+  if (product === undefined) return false;
   let value: unknown;
   try {
     value = JSON.parse(product);
@@ -222,6 +254,32 @@ export function canKeepApart(
     "dataFolderName" in value &&
     !("target" in value)
   );
+}
+
+export interface StopCommand {
+  readonly file: string;
+  readonly args: readonly string[];
+}
+
+/**
+ * How to stop a program on Windows, with all it started. The engine has the
+ * same rule for git, but does not export it, and its public names are for the
+ * product only.
+ */
+export function windowsStopCommand(
+  pid: number,
+  env: NodeJS.ProcessEnv,
+): StopCommand {
+  const key = Object.keys(env).find(
+    (name) => name.toLowerCase() === "systemroot",
+  );
+  const value = key === undefined ? undefined : env[key];
+  const root =
+    value !== undefined && win32.isAbsolute(value) ? value : "C:\\Windows";
+  return {
+    file: win32.join(root, "System32", "taskkill.exe"),
+    args: ["/PID", String(pid), "/T", "/F"],
+  };
 }
 
 export const PROFILE_SETTINGS = {
@@ -769,10 +827,20 @@ export function judgeMoves(places: readonly Place[]): Judgement {
 /** The quick fix that is applied. */
 export const APPLIED = { flag: 1, before: "e-mail", after: "email" } as const;
 
+/**
+ * A text of this file, which has "\n" line endings, as a page with `eol`
+ * holds it. A page with mixed line endings never equals it.
+ */
+export function inLineEndings(text: string, eol: string): string {
+  return text.replaceAll("\n", eol);
+}
+
 export interface FixFacts {
   /** The page's text once the fix is in, and after one undo. */
   readonly fixed: string;
   readonly undone: string;
+  /** The line ending the page has. */
+  readonly eol: string;
   /** Whether Tulis flags the fixed place after the new check, and after the undo. */
   readonly flaggedAfterFix: boolean;
   readonly flaggedAfterUndo: boolean;
@@ -782,14 +850,15 @@ export interface FixFacts {
 
 export function judgeFix(facts: FixFacts): Judgement {
   const wrong: string[] = [];
-  if (facts.fixed !== FIX_TEXT.replace(APPLIED.before, APPLIED.after)) {
+  const typed = inLineEndings(FIX_TEXT, facts.eol);
+  if (facts.fixed !== typed.replace(APPLIED.before, APPLIED.after)) {
     wrong.push("The fix did not change the text as expected.");
   }
   if (facts.rechecked !== FIX_FLAGS.length - 1) {
     wrong.push(`The new check gave ${String(facts.rechecked)} flags.`);
   }
   if (facts.flaggedAfterFix) wrong.push("The fixed word is still flagged.");
-  if (facts.undone !== FIX_TEXT) {
+  if (facts.undone !== typed) {
     wrong.push("One undo did not give the old text back.");
   }
   if (!facts.flaggedAfterUndo) wrong.push("The flag did not come back.");
@@ -818,7 +887,7 @@ export const REVIEW_PLACES: readonly Place[] = [
 export const UNTICKED_FIX = 1;
 
 /** Which fixes the text holds, counted from 1; undefined for another change. */
-function fixesIn(text: string): number[] | undefined {
+function fixesIn(text: string, eol: string): number[] | undefined {
   for (let ticks = 0; ticks < 2 ** REVIEW_FIXES.length; ticks += 1) {
     let made = REVIEW_TEXT;
     const held: number[] = [];
@@ -827,15 +896,19 @@ function fixesIn(text: string): number[] | undefined {
       made = made.replace(before, after);
       held.push(index + 1);
     });
-    if (made === text) return held;
+    if (inLineEndings(made, eol) === text) return held;
   }
   return undefined;
 }
 
-/** `text` is the page after Apply. */
-export function judgeReview(opened: boolean, text: string): Judgement {
+/** `text` is the page after Apply, and `eol` the line ending the page has. */
+export function judgeReview(
+  opened: boolean,
+  text: string,
+  eol: string,
+): Judgement {
   if (!opened) return { ok: false, detail: "The preview did not show." };
-  const held = fixesIn(text);
+  const held = fixesIn(text, eol);
   const wanted = REVIEW_FIXES.flatMap((_fix, index) =>
     index === UNTICKED_FIX ? [] : [index + 1],
   );
@@ -1281,6 +1354,8 @@ export interface ClickState {
   readonly vscode: string;
   readonly line: number;
   readonly text: string;
+  /** The line ending the page has. */
+  readonly eol: string;
 }
 
 /** Undefined when it isn't a whole, sound state. */
@@ -1299,11 +1374,14 @@ export function parseClickState(text: string): ClickState | undefined {
     !("line" in value) ||
     typeof value.line !== "number" ||
     !("text" in value) ||
-    typeof value.text !== "string"
+    typeof value.text !== "string" ||
+    !("eol" in value) ||
+    (value.eol !== "\n" && value.eol !== "\r\n")
   ) {
     return undefined;
   }
-  return { vscode: value.vscode, line: value.line, text: value.text };
+  const { vscode, line, text: held, eol } = value;
+  return { vscode, line, text: held, eol };
 }
 
 /** A place on screen, in the window's own pixels. */
@@ -1423,12 +1501,13 @@ export function judgeWent({ from, to }: WentFacts): Judgement {
 
 export interface AppliedFacts {
   readonly text: string;
+  readonly eol: string;
   readonly marks: readonly Mark[];
 }
 
-export function judgeApplied({ text, marks }: AppliedFacts): Judgement {
+export function judgeApplied({ text, eol, marks }: AppliedFacts): Judgement {
   return judged([
-    ...(text === CLICK_FIXED_TEXT
+    ...(text === inLineEndings(CLICK_FIXED_TEXT, eol)
       ? []
       : [`The page reads ${JSON.stringify(text)}.`]),
     ...(marks.length > 0 ? ["A highlight is still drawn."] : []),
@@ -1439,13 +1518,21 @@ export interface UndoneFacts {
   /** False when the fix never went in, so there was nothing to undo. */
   readonly applied: boolean;
   readonly text: string;
+  readonly eol: string;
   readonly drawn: Drawn;
 }
 
-export function judgeUndone({ applied, text, drawn }: UndoneFacts): Judgement {
+export function judgeUndone({
+  applied,
+  text,
+  eol,
+  drawn,
+}: UndoneFacts): Judgement {
   if (!applied) return judged(["There was no fix to take back."]);
   return judged([
-    ...(text === CLICK_TEXT ? [] : [`The page reads ${JSON.stringify(text)}.`]),
+    ...(text === inLineEndings(CLICK_TEXT, eol)
+      ? []
+      : [`The page reads ${JSON.stringify(text)}.`]),
     ...highlightProblems(drawn),
   ]);
 }

@@ -224,6 +224,24 @@ groups:
     );
   });
 
+  it.each([
+    [
+      "after the entries of a CRLF file",
+      'version: 1\nrejected:\n  - variants: ["open", "close"]\n',
+      'version: 1\nrejected:\n  - variants: ["open", "close"]\n  - variants: ["save", "store"]\n',
+    ],
+    [
+      "in a new list in a CRLF file",
+      "version: 1\n",
+      'version: 1\nrejected:\n  - variants: ["save", "store"]\n',
+    ],
+  ])("adds a CRLF rejected group %s", async (_name, before, after) => {
+    const repo = makeRepo();
+    writeVariants(repo, before.replaceAll("\n", "\r\n"));
+    await addRejectedGroup(repo, ["save", "store"]);
+    expect(readVariants(repo)).toBe(after.replaceAll("\n", "\r\n"));
+  });
+
   it("keeps a byte order mark", async () => {
     const repo = makeRepo();
     writeVariants(
