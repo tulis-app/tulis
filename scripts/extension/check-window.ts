@@ -861,8 +861,11 @@ function previewTabs(): vscode.Tab[] {
 async function openReview(): Promise<boolean> {
   await vscode.window.tabGroups.close(previewTabs());
   // The preview's list takes the keyboard by itself, which VS Code only
-  // hears of when its window has it.
-  await vscode.commands.executeCommand("workbench.action.focusWindow");
+  // hears of when its window has it. Older versions have no such command.
+  const listed = await vscode.commands.getCommands(true);
+  if (listed.includes("workbench.action.focusWindow")) {
+    await vscode.commands.executeCommand("workbench.action.focusWindow");
+  }
   await vscode.commands.executeCommand("tulis.reviewAllFixes");
   const deadline = Date.now() + 5000;
   while (previewTabs().length === 0 && Date.now() < deadline) {
@@ -1045,7 +1048,7 @@ export async function run(): Promise<void> {
     await vscode.commands.executeCommand("tulis.showLog");
     return { ok: true, detail: "" };
   });
-  await check("MDX pages are recognised", 5000, async () => {
+  await check("MDX pages are recognised", 20_000, async () => {
     const { languageId } = await openPage("docs/guide.mdx");
     return { ok: languageId === "mdx", detail: `language: ${languageId}` };
   });

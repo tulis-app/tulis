@@ -149,3 +149,70 @@ jobs:
         run: test "$(git --version)" = "git version 2.25.0"
       - name: Run the engine and command tests
         run: pnpm exec vitest run packages
+
+  smoke:
+    # The extension is loaded and clicked in a real VS Code, on the oldest
+    # version it accepts and on a newer one. The names stay the same when the
+    # versions change, because branch rules use them.
+    name: Smoke tests (${{ matrix.label }} VS Code)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: oldest
+            version: "1.107.0"
+            sha256: 9cf13545117c297dce550eb187795c608a6bdad1d6acbc8450daceb6e06cbdbd
+          - label: newer
+            version: "1.151.1"
+            sha256: c1deb877948ed2fc6245ed022871e965c75111387ca7a379006008d5386e8255
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up pnpm (version from package.json)
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - name: Set up Node (version from .node-version)
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+      - name: Type check (also builds what the window check needs)
+        run: pnpm typecheck
+      # Only the download is kept, never the unpacked program, so the file is
+      # checked again on every run.
+      - name: Cache the VS Code download
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .cache/vscode.tar.gz
+          key: vscode-${{ matrix.sha256 }}
+      - name: Download VS Code (does nothing when cached)
+        env:
+          VERSION: ${{ matrix.version }}
+        run: |
+          mkdir -p .cache
+          test -f .cache/vscode.tar.gz || curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 5 --retry-all-errors --max-time 300 --output .cache/vscode.tar.gz "https://update.code.visualstudio.com/$VERSION/linux-x64/stable"
+      - name: Check the VS Code download
+        env:
+          SHA256: ${{ matrix.sha256 }}
+        run: echo "$SHA256  .cache/vscode.tar.gz" | sha256sum --check --strict
+      - name: Unpack VS Code
+        run: |
+          mkdir "$RUNNER_TEMP/vscode"
+          tar -xzf .cache/vscode.tar.gz -C "$RUNNER_TEMP/vscode" --strip-components=1
+      # Ubuntu blocks the sandbox that needs no special rights, so Chrome's
+      # sandbox helper has to belong to root.
+      - name: Let Chrome's sandbox work
+        run: |
+          sudo chown root:root "$RUNNER_TEMP/vscode/chrome-sandbox"
+          sudo chmod 4755 "$RUNNER_TEMP/vscode/chrome-sandbox"
+      - name: Check that VS Code is the pinned version
+        env:
+          VERSION: ${{ matrix.version }}
+        run: test "$(jq -r .version "$RUNNER_TEMP/vscode/resources/app/product.json")" = "$VERSION"
+      - name: Check the extension in VS Code
+        run: TULIS_VSCODE="$RUNNER_TEMP/vscode/code" xvfb-run --auto-servernum --server-args='-screen 0 1280x960x24' pnpm check:extension

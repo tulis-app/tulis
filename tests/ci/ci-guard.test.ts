@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import {
   findAuditProblems,
   findOldestGitProblems,
+  findSmokeProblems,
   findUnpinnedActions,
   findWritePermissions,
   hasTopLevelReadPermissions,
@@ -47,6 +48,17 @@ function collect(
   return problems;
 }
 
+/** `engines.vscode` of a package.json, or "" when it says nothing. */
+function enginesOf(manifest: unknown): string {
+  if (typeof manifest !== "object" || manifest === null) return "";
+  if (!("engines" in manifest)) return "";
+  const { engines } = manifest;
+  if (typeof engines !== "object" || engines === null) return "";
+  return "vscode" in engines && typeof engines.vscode === "string"
+    ? engines.vscode
+    : "";
+}
+
 describe("CI guard", () => {
   it("finds the workflow files", () => {
     expect(files.length).toBeGreaterThan(0);
@@ -67,6 +79,15 @@ describe("CI guard", () => {
 
   it("runs the tests on the oldest git that is accepted", () => {
     expect(findOldestGitProblems(readWorkflow("ci.yml"))).toEqual([]);
+  });
+
+  it("checks the extension in the pinned VS Code versions", () => {
+    const manifest: unknown = JSON.parse(
+      readFileSync(join(repoRoot, "packages/vscode/package.json"), "utf8"),
+    );
+    expect(
+      findSmokeProblems(readWorkflow("ci.yml"), enginesOf(manifest)),
+    ).toEqual([]);
   });
 
   it("sets read-only permissions at the top level", () => {

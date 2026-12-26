@@ -134,6 +134,11 @@ export interface LaunchPaths {
   readonly agentPlugins: string;
   readonly folder: string;
   readonly trust: Trust;
+  /**
+   * Has VS Code take DevTools commands on file descriptor 3 and answer on 4.
+   * Nothing listens on the network.
+   */
+  readonly pipe?: boolean;
 }
 
 export function launchArgs(paths: LaunchPaths): string[] {
@@ -150,6 +155,7 @@ export function launchArgs(paths: LaunchPaths): string[] {
     "--disable-updates",
     "--skip-welcome",
     "--skip-release-notes",
+    ...(paths.pipe === true ? ["--remote-debugging-pipe"] : []),
     // VS Code then reports every folder as trusted.
     ...(paths.trust === "trusted" ? ["--disable-workspace-trust"] : []),
     // Always an absolute path, so it can't be read as an option.
@@ -1236,4 +1242,210 @@ function problemOf(outcome: unknown): string {
 export function judgeFolders({ notRepo, noMain }: FolderFacts): Judgement {
   const found = `${problemOf(notRepo)}, ${problemOf(noMain)}`;
   return { ok: found === "not-a-repo, no-prod-branch", detail: found };
+}
+
+export const CLICK_HEADING = "Real clicks";
+
+/** Every check of the window that is clicked in, in the order shown. */
+export const CLICK_CHECKS = [
+  "Clicking Validate draws a highlight",
+  "The panel lists the flag",
+  "Clicking the flag goes to its line",
+  "Clicking Apply puts the fix in",
+  "The undo key takes the fix back",
+] as const;
+
+/** One row for every expected check: anything not reported has failed. */
+export function clickRows(found: readonly Row[]): Row[] {
+  return CLICK_CHECKS.map(
+    (name) =>
+      found.find((row) => row.name === name) ?? {
+        name,
+        ok: false,
+        detail: "No result from the window.",
+      },
+  );
+}
+
+/** A new page with one thing to flag. It is never committed. */
+export const CLICK_PAGE = "docs/clicked-page.md";
+export const CLICK_TEXT =
+  "# Set up the new page\n\n## Before you begin\n\nCheck your e-mail first.\n\n1. Open the menu.\n2. Click the button.\n";
+export const CLICK_WORD = "e-mail";
+export const CLICK_FIXED_TEXT = CLICK_TEXT.replace(CLICK_WORD, "email");
+/** Where the word is, counted from 0 as VS Code does. */
+export const CLICK_LINE = 4;
+
+/** What the window says about the page, written over and over. */
+export interface ClickState {
+  readonly vscode: string;
+  readonly line: number;
+  readonly text: string;
+}
+
+/** Undefined when it isn't a whole, sound state. */
+export function parseClickState(text: string): ClickState | undefined {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return undefined;
+  }
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("vscode" in value) ||
+    typeof value.vscode !== "string" ||
+    !("line" in value) ||
+    typeof value.line !== "number" ||
+    !("text" in value) ||
+    typeof value.text !== "string"
+  ) {
+    return undefined;
+  }
+  return { vscode: value.vscode, line: value.line, text: value.text };
+}
+
+/** A place on screen, in the window's own pixels. */
+export interface Box {
+  readonly x: number;
+  readonly y: number;
+  readonly width: number;
+  readonly height: number;
+}
+
+/** A highlight as drawn, with the CSS colour behind it. */
+export interface Mark extends Box {
+  readonly background: string;
+}
+
+export interface Drawn {
+  readonly marks: readonly Mark[];
+  /** Where the word itself is drawn, when the page shows it. */
+  readonly word: Box | undefined;
+}
+
+const LEEWAY_PX = 3;
+
+function canBeSeen(color: string): boolean {
+  const parts = /^rgba?\(([^()]*)\)$/.exec(color)?.[1]?.split(",");
+  if (parts === undefined) return false;
+  return parts.length === 3 || Number(parts[3]) > 0;
+}
+
+/** Same left and right edges, and the same middle height. */
+function liesOver(mark: Box, word: Box): boolean {
+  const near = (a: number, b: number) => Math.abs(a - b) <= LEEWAY_PX;
+  return (
+    near(mark.x, word.x) &&
+    near(mark.x + mark.width, word.x + word.width) &&
+    near(mark.y + mark.height / 2, word.y + word.height / 2)
+  );
+}
+
+function sayBox({ x, y, width, height }: Box): string {
+  const say = (pixels: number) => String(Math.round(pixels));
+  return `${say(x)},${say(y)} (${say(width)} by ${say(height)})`;
+}
+
+function highlightProblems({ marks, word }: Drawn): string[] {
+  if (marks.length === 0) return ["No highlight is drawn."];
+  if (word === undefined) {
+    return [`The word "${CLICK_WORD}" is not on the page.`];
+  }
+  const sized = marks.filter((mark) => mark.width > 0 && mark.height > 0);
+  if (sized.length === 0) return ["The highlight has no size."];
+  const seen = sized.filter((mark) => canBeSeen(mark.background));
+  if (seen.length === 0) {
+    const colors = sized.map((mark) => mark.background).join(", ");
+    return [`The highlight has no background that can be seen: ${colors}.`];
+  }
+  const astray = seen.filter((mark) => !liesOver(mark, word));
+  if (astray.length > 0) {
+    const places = astray.map(sayBox).join(" and ");
+    return [`The highlight is at ${places}, not over ${sayBox(word)}.`];
+  }
+  return [];
+}
+
+function judged(wrong: readonly string[]): Judgement {
+  return { ok: wrong.length === 0, detail: wrong.join(" ") };
+}
+
+export interface HighlightFacts {
+  /** The highlights drawn before the click. */
+  readonly before: readonly Mark[];
+  readonly after: Drawn;
+}
+
+export function judgeHighlight({ before, after }: HighlightFacts): Judgement {
+  return judged([
+    ...(before.length > 0
+      ? ["A highlight was drawn before Validate was clicked."]
+      : []),
+    ...highlightProblems(after),
+  ]);
+}
+
+/** `flags` holds the words of each listed flag. */
+export function judgeListed(flags: readonly string[] | undefined): Judgement {
+  if (flags === undefined) return judged(["The Tulis panel is not showing."]);
+  const [first] = flags;
+  if (first === undefined) return judged(["The panel lists no flag."]);
+  if (flags.length > 1) {
+    return judged([`The panel lists ${String(flags.length)} flags, not one.`]);
+  }
+  return judged(
+    first.includes(CLICK_WORD)
+      ? []
+      : [`The panel lists "${first}", with no "${CLICK_WORD}".`],
+  );
+}
+
+export interface WentFacts {
+  /** The cursor's line before the click and after it, counted from 0. */
+  readonly from: number;
+  readonly to: number;
+}
+
+export function judgeWent({ from, to }: WentFacts): Judgement {
+  if (from === CLICK_LINE) {
+    return judged(["The cursor was on the flag's line before the click."]);
+  }
+  return judged(
+    to === CLICK_LINE
+      ? []
+      : [
+          `The cursor is on line ${String(to + 1)}, not line ${String(CLICK_LINE + 1)}.`,
+        ],
+  );
+}
+
+export interface AppliedFacts {
+  readonly text: string;
+  readonly marks: readonly Mark[];
+}
+
+export function judgeApplied({ text, marks }: AppliedFacts): Judgement {
+  return judged([
+    ...(text === CLICK_FIXED_TEXT
+      ? []
+      : [`The page reads ${JSON.stringify(text)}.`]),
+    ...(marks.length > 0 ? ["A highlight is still drawn."] : []),
+  ]);
+}
+
+export interface UndoneFacts {
+  /** False when the fix never went in, so there was nothing to undo. */
+  readonly applied: boolean;
+  readonly text: string;
+  readonly drawn: Drawn;
+}
+
+export function judgeUndone({ applied, text, drawn }: UndoneFacts): Judgement {
+  if (!applied) return judged(["There was no fix to take back."]);
+  return judged([
+    ...(text === CLICK_TEXT ? [] : [`The page reads ${JSON.stringify(text)}.`]),
+    ...highlightProblems(drawn),
+  ]);
 }

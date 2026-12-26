@@ -1,7 +1,9 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   findAuditProblems,
   findOldestGitProblems,
+  findSmokeProblems,
   findUnpinnedActions,
   findWritePermissions,
   hasTopLevelReadPermissions,
@@ -554,5 +556,229 @@ describe("findOldestGitProblems", () => {
     expect(changed).toContain("run: true");
     expect(changed).toContain(decoy);
     expect(findOldestGitProblems(changed)).toEqual([onlyTests]);
+  });
+});
+
+describe("findSmokeProblems", () => {
+  const real = readFileSync(
+    new URL("../../.github/workflows/ci.yml", import.meta.url),
+    "utf8",
+  ).replace(/\r\n/g, "\n");
+  const at = real.indexOf("  smoke:\n");
+  const [before, job] = [real.slice(0, at), real.slice(at)];
+  const engines = "^1.107.0";
+
+  const oldHash =
+    "9cf13545117c297dce550eb187795c608a6bdad1d6acbc8450daceb6e06cbdbd";
+  const newHash =
+    "c1deb877948ed2fc6245ed022871e965c75111387ca7a379006008d5386e8255";
+  const name = "name: Smoke tests (${{ matrix.label }} VS Code)";
+
+  /** The first line of what each problem says. */
+  const problemsOf = (text: string, accepted = engines): string[] =>
+    findSmokeProblems(text, accepted).map(
+      (problem) => problem.split("\n")[0] ?? "",
+    );
+  const step = (title: string): string => `step "${title}" must hold only: `;
+  const starts = (problems: string[], wanted: readonly string[]): void => {
+    expect(problems).toHaveLength(wanted.length);
+    wanted.forEach((start, place) => {
+      expect(problems[place]?.startsWith(start), problems[place]).toBe(true);
+    });
+  };
+  const none = 'no job named "Smoke tests (${{ matrix.label }} VS Code)"';
+  const wrongSteps = "the steps must be exactly, in this order:";
+  const keep = (label: string) => `the matrix must keep the ${label} entry:`;
+  const strategy = "the strategy must be exactly:";
+  const notInJob = (line: string) => `not allowed in the smoke job: ${line}`;
+  const fileKey = (line: string) => `can change or hide the test run: ${line}`;
+  const onlyDownload = (line: string) =>
+    `only the downloaded file may be cached: ${line}`;
+  const needs = (lowest: string) =>
+    `engines.vscode is ^${lowest}, so the oldest VS Code in the job must be ${lowest}`;
+
+  const download = step("Download VS Code (does nothing when cached)");
+  const check = step("Check the VS Code download");
+  const windows = step("Check the extension in VS Code");
+
+  it("accepts the workflow as it is, with LF or CRLF", () => {
+    expect(at).toBeGreaterThan(0);
+    expect(findSmokeProblems(real, engines)).toEqual([]);
+    expect(findSmokeProblems(real.replace(/\n/g, "\r\n"), engines)).toEqual([]);
+  });
+
+  const runsOn = "    runs-on: ubuntu-latest\n";
+  const jobWith = (line: string) => `${runsOn}    ${line}\n`;
+  const lastLine = "pnpm check:extension\n";
+  const unpack = "      - name: Unpack VS Code\n";
+
+  const bad: [string, string, string, string[]][] = [
+    ["the job is gone", job, "", [none]],
+    ["the job has another name", name, "name: Smoke tests", [none]],
+    [
+      "the job is conditional",
+      runsOn,
+      jobWith("if: false"),
+      [notInJob("if: false")],
+    ],
+    [
+      "the job may fail",
+      runsOn,
+      jobWith("continue-on-error: true"),
+      [notInJob("continue-on-error: true")],
+    ],
+    [
+      "the job waits for another",
+      runsOn,
+      jobWith("needs: test"),
+      [notInJob("needs: test")],
+    ],
+    [
+      "the job asks for permissions",
+      runsOn,
+      jobWith("permissions: write-all"),
+      [notInJob("permissions: write-all")],
+    ],
+    [
+      "the job changes the shell",
+      runsOn,
+      jobWith("defaults: { run: { shell: 'bash {0} || true' } }"),
+      [notInJob("defaults: { run: { shell: 'bash {0} || true' } }")],
+    ],
+    [
+      "the job runs elsewhere",
+      runsOn,
+      "    runs-on: self-hosted\n",
+      [notInJob("runs-on: self-hosted")],
+    ],
+    [
+      "the oldest version is dropped",
+      `          - label: oldest\n            version: "1.107.0"\n            sha256: ${oldHash}\n`,
+      "",
+      [keep("oldest"), needs("1.107.0")],
+    ],
+    [
+      "the newer version is dropped",
+      `          - label: newer\n            version: "1.151.1"\n            sha256: ${newHash}\n`,
+      "",
+      [keep("newer")],
+    ],
+    ["a version is changed", '"1.151.1"', '"1.150.0"', [keep("newer")]],
+    ["a hash is changed", newHash, oldHash, [keep("newer")]],
+    ["a label is changed", "label: newer", "label: latest", [keep("newer")]],
+    [
+      "an entry is left out of the runs",
+      "        include:",
+      "        exclude: [{ label: oldest }]\n        include:",
+      [strategy],
+    ],
+    [
+      "one failure stops the other run",
+      "fail-fast: false",
+      "fail-fast: true",
+      [strategy],
+    ],
+    ["a step is gone", unpack, "      - name: Unpack\n", [wrongSteps]],
+    ["a step is added", unpack, `      - run: echo\n${unpack}`, [wrongSteps]],
+    [
+      "the download allows other protocols",
+      " --proto-redir '=https'",
+      "",
+      [download],
+    ],
+    [
+      "the download is not checked",
+      "--check --strict",
+      "--check --strict || true",
+      [check],
+    ],
+    [
+      "the window check ignores failure",
+      lastLine,
+      "pnpm check:extension || true\n",
+      [windows],
+    ],
+    [
+      "the window check is conditional",
+      lastLine,
+      `${lastLine}        if: false\n`,
+      [windows],
+    ],
+    [
+      "the window check may fail",
+      lastLine,
+      `${lastLine}        continue-on-error: true\n`,
+      [windows],
+    ],
+    [
+      "the unpacked program is cached",
+      "path: .cache/vscode.tar.gz",
+      "path: ${{ runner.temp }}/vscode",
+      [
+        step("Cache the VS Code download"),
+        onlyDownload("path: ${{ runner.temp }}/vscode"),
+      ],
+    ],
+    [
+      "another action does the caching",
+      "uses: actions/cache@",
+      "uses: other/cache@",
+      [step("Cache the VS Code download")],
+    ],
+    [
+      "the checkout keeps its token",
+      "persist-credentials: false",
+      "persist-credentials: true",
+      [step("Check out the code")],
+    ],
+    [
+      "the sandbox is turned off",
+      "xvfb-run --auto-servernum",
+      "xvfb-run --no-sandbox --auto-servernum",
+      ["the sandbox must stay on: ", windows],
+    ],
+  ];
+  it.each(bad)("reports when %s", (_why, from, to, wanted) => {
+    // A function keeps `$` in the new text as it is.
+    const changed = before + job.replace(from, () => to);
+    expect(changed).not.toBe(real);
+    starts(problemsOf(changed), wanted);
+  });
+
+  it.each([
+    "env:",
+    "defaults:",
+    "? env",
+    "&a env:",
+    "!!str env:",
+    '"\\x65nv":',
+    "---",
+  ])("reports %s for the whole file", (line) => {
+    const changed = real.replace("jobs:\n", `${line}\n  A: b\njobs:\n`);
+    starts(problemsOf(changed), [fileKey(line)]);
+  });
+
+  it.each(["run-name: |", "name: |"])(
+    "reports a removed job that is only left as text under %s",
+    (line) => {
+      starts(problemsOf(`${line}\n${job}${before}`), [fileKey(line)]);
+    },
+  );
+
+  it("reports a key hidden behind a comment that ends in a lone CR", () => {
+    const line = "continue-on-error: true";
+    const hidden = `${runsOn}    # note\r    ${line}\n`;
+    const changed = before + job.replace(runsOn, () => hidden);
+    starts(problemsOf(changed), [notInJob(line)]);
+  });
+
+  it("reports a sandbox turned off in another job", () => {
+    const changed = real.replace("run: pnpm lint", "run: code --no-sandbox");
+    starts(problemsOf(changed), ["the sandbox must stay on: "]);
+  });
+
+  it("reports when the extension accepts another lowest version", () => {
+    starts(problemsOf(real, "^1.108.0"), [needs("1.108.0")]);
+    starts(problemsOf(real, ">=1.0.0"), ["engines.vscode must be ^"]);
   });
 });

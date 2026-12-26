@@ -4,6 +4,7 @@ import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
 import { cp, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
+import { Readable, Writable } from "node:stream";
 import { setTimeout as sleep } from "node:timers/promises";
 import {
   findLogErrors,
@@ -14,6 +15,12 @@ import {
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
+/** The program's file descriptors 3 and 4, seen from this side. */
+export interface DebugPipe {
+  readonly commands: Writable;
+  readonly answers: Readable;
+}
+
 export interface RunOptions {
   readonly program: string;
   readonly args: readonly string[];
@@ -23,6 +30,8 @@ export interface RunOptions {
   readonly signal: AbortSignal;
   /** How long a stopped program may take to close before it is forced. */
   readonly graceMs?: number;
+  /** When set, the program gets the two pipes and they are handed to this. */
+  readonly pipe?: (pipe: DebugPipe) => void;
 }
 
 /**
@@ -30,7 +39,7 @@ export interface RunOptions {
  * of its own, so what it started can be stopped with it, and nothing else.
  */
 export function runProgram(options: RunOptions): Promise<Row> {
-  const { program, args, env, signal, graceMs = 5000 } = options;
+  const { program, args, env, signal, graceMs = 5000, pipe } = options;
   const name = "VS Code closed cleanly";
   const stopped = "Stopped: time ran out, or by you.";
   if (signal.aborted) {
@@ -39,9 +48,23 @@ export function runProgram(options: RunOptions): Promise<Row> {
   return new Promise((resolve) => {
     const child = spawn(program, args, {
       env,
-      stdio: "ignore",
+      stdio:
+        pipe === undefined
+          ? "ignore"
+          : ["ignore", "ignore", "ignore", "pipe", "pipe"],
       detached: true,
     });
+    const [, , , commands, answers] = child.stdio;
+    if (
+      pipe !== undefined &&
+      commands instanceof Writable &&
+      answers instanceof Readable
+    ) {
+      // A program that closes its end early must not stop this one.
+      commands.on("error", () => undefined);
+      answers.on("error", () => undefined);
+      pipe({ commands, answers });
+    }
     const stopGroup = (how: NodeJS.Signals): void => {
       if (child.pid === undefined) return;
       try {
@@ -69,6 +92,9 @@ export function runProgram(options: RunOptions): Promise<Row> {
     child.once("exit", (code, killedBy) => {
       // Whatever it started and left behind goes too.
       stopGroup("SIGKILL");
+      // Something that left the group could still hold them open.
+      commands?.destroy();
+      answers?.destroy();
       if (signal.aborted) finish(false, stopped);
       else if (code === 0) finish(true, "");
       else finish(false, `code ${String(code ?? killedBy)}`);

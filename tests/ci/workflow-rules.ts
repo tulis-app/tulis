@@ -70,13 +70,16 @@ const OLDEST_GIT_STEPS: readonly { name: string; command?: string }[] = [
 ];
 const OLDEST_GIT_JOB_KEY =
   /^(?:name: .*|runs-on: ubuntu-latest|timeout-minutes: .*|steps:)$/;
-const ENV_KEY = /^["']?env["']? *:/;
+// A list of what may be there, because YAML can write a key such as `env` in
+// many ways. A block of text (`name: |`) could hold a copy of a removed job.
+const FILE_LINE = /^(?:name: \w+|(?:on|permissions|concurrency|jobs):)$/;
 // Any mention counts, so one-line `with: { path: ... }` is caught too.
 const PATH_KEY = /\bpath\b["']? *:/;
 const CACHED_PATH = "path: .cache/git-2.25.0.tar.xz";
 
+// YAML ends a line at a lone \r too, so text after one is not hidden here.
 function splitLines(text: string): string[] {
-  return text.split(/\r?\n/);
+  return text.split(/\r\n|\r|\n/);
 }
 
 function indentOf(line: string): number {
@@ -149,15 +152,31 @@ function linesAt(lines: readonly string[], indent: number): string[] {
     .map((line) => line.trim());
 }
 
+/** What is wrong when a step holds more or less than these lines. */
+function findBodyProblem(
+  body: readonly string[],
+  name: string,
+  expected: readonly (string | RegExp)[],
+): string | null {
+  const same =
+    body.length === expected.length &&
+    expected.every((wanted, at) => {
+      const line = body[at]?.trim() ?? "";
+      return typeof wanted === "string" ? line === wanted : wanted.test(line);
+    });
+  const shown = expected.map((wanted) =>
+    typeof wanted === "string" ? wanted : wanted.source,
+  );
+  return same ? null : `step "${name}" must hold only: ${shown.join("\n")}`;
+}
+
 /** What is wrong when a step holds more or less than its command. */
 function findCommandProblem(
   body: readonly string[],
   name: string,
   command: string,
 ): string | null {
-  return body.length === 1 && body[0]?.trim() === `run: ${command}`
-    ? null
-    : `step "${name}" must hold only: run: ${command}`;
+  return findBodyProblem(body, name, [`run: ${command}`]);
 }
 
 /**
@@ -195,15 +214,41 @@ function stepsOf(job: readonly string[]): { title: string; body: string[] }[] {
   );
 }
 
+/** What is wrong when the job's steps are not these, in this order. */
+function findStepListProblem(
+  steps: readonly { title: string }[],
+  names: readonly { name: string }[],
+): string | null {
+  const expected = names.map(({ name }) => `- name: ${name}`);
+  return steps.map(({ title }) => title).join("\n") === expected.join("\n")
+    ? null
+    : `the steps must be exactly, in this order:\n${expected.join("\n")}`;
+}
+
+/** Settings for the whole file that reach into every job's steps. */
+function findFileOverrides(lines: readonly string[]): string[] {
+  return linesAt(lines, 0)
+    .filter((line) => !FILE_LINE.test(line))
+    .map((line) => `can change or hide the test run: ${line}`);
+}
+
+/** Paths, other than the download's, that the job would keep or restore. */
+function findOtherPaths(
+  job: readonly string[],
+  cached: string,
+  download: string,
+): string[] {
+  return job
+    .map((line) => line.trim())
+    .filter((line) => PATH_KEY.test(line) && line !== cached)
+    .map((line) => `only the downloaded ${download} may be cached: ${line}`);
+}
+
 /** What is wrong with the steps of the oldest git job. */
 function findOldestGitStepProblems(job: readonly string[]): string[] {
   const steps = stepsOf(job);
-  const expected = OLDEST_GIT_STEPS.map(({ name }) => `- name: ${name}`);
-  if (steps.map(({ title }) => title).join("\n") !== expected.join("\n")) {
-    return [
-      `the steps must be exactly, in this order:\n${expected.join("\n")}`,
-    ];
-  }
+  const order = findStepListProblem(steps, OLDEST_GIT_STEPS);
+  if (order !== null) return [order];
   return OLDEST_GIT_STEPS.flatMap(({ name, command }, at) => {
     if (command === undefined) return [];
     return findCommandProblem(steps[at]?.body ?? [], name, command) ?? [];
@@ -221,16 +266,215 @@ export function findOldestGitProblems(text: string): string[] {
   if (job === null) return [`no job named "${OLDEST_GIT_JOB}"`];
 
   return [
-    ...linesAt(lines, 0)
-      .filter((line) => LETS_FAILURE_PASS.test(line) || ENV_KEY.test(line))
-      .map((line) => `can change or hide the test run: ${line}`),
+    ...findFileOverrides(lines),
     ...linesAt(job, 4)
       .filter((line) => !OLDEST_GIT_JOB_KEY.test(line))
       .map((line) => `not allowed in the oldest git job: ${line}`),
     ...findOldestGitStepProblems(job),
-    ...job
-      .map((line) => line.trim())
-      .filter((line) => PATH_KEY.test(line) && line !== CACHED_PATH)
-      .map((line) => `only the downloaded source may be cached: ${line}`),
+    ...findOtherPaths(job, CACHED_PATH, "source"),
+  ];
+}
+
+// The job that loads the extension in a real VS Code.
+const SMOKE_JOB = "Smoke tests (${{ matrix.label }} VS Code)";
+const SMOKE_JOB_KEYS: readonly string[] = [
+  `name: ${SMOKE_JOB}`,
+  "runs-on: ubuntu-latest",
+  "timeout-minutes: 15",
+  "strategy:",
+  "steps:",
+];
+const SMOKE_VERSIONS = [
+  {
+    label: "oldest",
+    version: "1.107.0",
+    sha256: "9cf13545117c297dce550eb187795c608a6bdad1d6acbc8450daceb6e06cbdbd",
+  },
+  {
+    label: "newer",
+    version: "1.151.1",
+    sha256: "c1deb877948ed2fc6245ed022871e965c75111387ca7a379006008d5386e8255",
+  },
+];
+const SMOKE_CACHED_PATH = "path: .cache/vscode.tar.gz";
+
+/** Any commit of this action: the pin itself is checked for every workflow. */
+const action = (name: string): RegExp =>
+  new RegExp(`^uses: ${name}@[0-9a-f]{40}(?: +#.*)?$`);
+
+const versionEnv = ["env:", "VERSION: ${{ matrix.version }}"];
+
+// All its steps, in order, with everything each one holds.
+const SMOKE_STEPS: readonly {
+  name: string;
+  body: readonly (string | RegExp)[];
+}[] = [
+  {
+    name: "Check out the code",
+    body: [action("actions/checkout"), "with:", "persist-credentials: false"],
+  },
+  {
+    name: "Set up pnpm (version from package.json)",
+    body: [action("pnpm/action-setup")],
+  },
+  {
+    name: "Set up Node (version from .node-version)",
+    body: [
+      action("actions/setup-node"),
+      "with:",
+      "node-version-file: .node-version",
+      "package-manager-cache: false",
+    ],
+  },
+  {
+    name: "Install dependencies",
+    body: ["run: pnpm install --frozen-lockfile"],
+  },
+  {
+    name: "Type check (also builds what the window check needs)",
+    body: ["run: pnpm typecheck"],
+  },
+  {
+    name: "Cache the VS Code download",
+    body: [
+      action("actions/cache"),
+      "with:",
+      SMOKE_CACHED_PATH,
+      "key: vscode-${{ matrix.sha256 }}",
+    ],
+  },
+  {
+    name: "Download VS Code (does nothing when cached)",
+    body: [
+      ...versionEnv,
+      "run: |",
+      "mkdir -p .cache",
+      "test -f .cache/vscode.tar.gz || curl --fail --silent --show-error " +
+        "--location --proto '=https' --proto-redir '=https' --retry 5 " +
+        "--retry-all-errors --max-time 300 --output .cache/vscode.tar.gz " +
+        '"https://update.code.visualstudio.com/$VERSION/linux-x64/stable"',
+    ],
+  },
+  {
+    name: "Check the VS Code download",
+    body: [
+      "env:",
+      "SHA256: ${{ matrix.sha256 }}",
+      'run: echo "$SHA256  .cache/vscode.tar.gz" | sha256sum --check --strict',
+    ],
+  },
+  {
+    name: "Unpack VS Code",
+    body: [
+      "run: |",
+      'mkdir "$RUNNER_TEMP/vscode"',
+      'tar -xzf .cache/vscode.tar.gz -C "$RUNNER_TEMP/vscode" --strip-components=1',
+    ],
+  },
+  {
+    name: "Let Chrome's sandbox work",
+    body: [
+      "run: |",
+      'sudo chown root:root "$RUNNER_TEMP/vscode/chrome-sandbox"',
+      'sudo chmod 4755 "$RUNNER_TEMP/vscode/chrome-sandbox"',
+    ],
+  },
+  {
+    name: "Check that VS Code is the pinned version",
+    body: [
+      ...versionEnv,
+      'run: test "$(jq -r .version "$RUNNER_TEMP/vscode/resources/app/product.json")" = "$VERSION"',
+    ],
+  },
+  {
+    name: "Check the extension in VS Code",
+    body: [
+      'run: TULIS_VSCODE="$RUNNER_TEMP/vscode/code" xvfb-run --auto-servernum ' +
+        "--server-args='-screen 0 1280x960x24' pnpm check:extension",
+    ],
+  },
+];
+
+/** What is wrong with the two versions the job runs on. */
+function findSmokeMatrixProblems(strategy: readonly string[]): string[] {
+  const entries = SMOKE_VERSIONS.map(({ label, version, sha256 }) => [
+    `- label: ${label}`,
+    `version: "${version}"`,
+    `sha256: ${sha256}`,
+  ]);
+  const found = strategy.join("\n");
+  const missing = entries.flatMap((entry, at) =>
+    found.includes(entry.join("\n"))
+      ? []
+      : [
+          `the matrix must keep the ${SMOKE_VERSIONS[at]?.label ?? ""} entry:\n${entry.join("\n")}`,
+        ],
+  );
+  if (missing.length > 0) return missing;
+  const expected = [
+    "fail-fast: false",
+    "matrix:",
+    "include:",
+    ...entries.flat(),
+  ].join("\n");
+  return found === expected
+    ? []
+    : [`the strategy must be exactly:\n${expected}`];
+}
+
+/** `engines` is what the extension's `engines.vscode` says. */
+function findEngineProblems(
+  strategy: readonly string[],
+  engines: string,
+): string[] {
+  const lowest = /^\^(\d+\.\d+\.\d+)$/.exec(engines)?.[1];
+  if (lowest === undefined) {
+    return [`engines.vscode must be ^ and a whole version, not ${engines}`];
+  }
+  const at = strategy.indexOf("- label: oldest");
+  const oldest = at === -1 ? undefined : strategy[at + 1];
+  return oldest === `version: "${lowest}"`
+    ? []
+    : [
+        `engines.vscode is ${engines}, so the oldest VS Code in the job must be ${lowest}`,
+      ];
+}
+
+/** What is wrong with the steps of the smoke job. */
+function findSmokeStepProblems(job: readonly string[]): string[] {
+  const steps = stepsOf(job);
+  const order = findStepListProblem(steps, SMOKE_STEPS);
+  if (order !== null) return [order];
+  return SMOKE_STEPS.flatMap(({ name, body }, at) => {
+    return findBodyProblem(steps[at]?.body ?? [], name, body) ?? [];
+  });
+}
+
+/**
+ * Why the extension might not be checked in the pinned VS Code versions, or
+ * might fail without failing the build.
+ */
+export function findSmokeProblems(text: string, engines: string): string[] {
+  const lines = codeLines(text);
+  const job = findJob(lines, SMOKE_JOB);
+  if (job === null) return [`no job named "${SMOKE_JOB}"`];
+  const strategyAt = job.indexOf("    strategy:");
+  const strategy =
+    strategyAt === -1
+      ? []
+      : blockUnder(job, strategyAt).map((line) => line.trim());
+
+  return [
+    ...findFileOverrides(lines),
+    ...lines
+      .filter((line) => line.includes("--no-sandbox"))
+      .map((line) => `the sandbox must stay on: ${line.trim()}`),
+    ...linesAt(job, 4)
+      .filter((line) => !SMOKE_JOB_KEYS.includes(line))
+      .map((line) => `not allowed in the smoke job: ${line}`),
+    ...findSmokeMatrixProblems(strategy),
+    ...findEngineProblems(strategy, engines),
+    ...findSmokeStepProblems(job),
+    ...findOtherPaths(job, SMOKE_CACHED_PATH, "file"),
   ];
 }
