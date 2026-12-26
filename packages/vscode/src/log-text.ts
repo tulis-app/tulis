@@ -43,6 +43,10 @@ function failure(outcome: Extract<IndexOutcome, { kind: "failed" }>): LogLine {
         level: "warn",
         text: "Tulis needs Git 2.25 or later and couldn't use one.",
       };
+    case "folder-gone":
+      return { level: "warn", text: "the folder was moved or deleted." };
+    case "no-branches":
+      return { level: "warn", text: "no branches yet." };
     case "no-prod-branch":
       return { level: "warn", text: "couldn't find the main branch." };
     case "team-file":

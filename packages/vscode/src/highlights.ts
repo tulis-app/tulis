@@ -23,6 +23,13 @@ export interface Highlights {
   readonly onDidChange: (listener: (page: TextDocument) => void) => {
     dispose(): void;
   };
+  /** Called with each change to a page's flags; undefined when it has none. */
+  readonly onDidShow: (
+    listener: (
+      page: TextDocument,
+      flags: readonly PageFlag[] | undefined,
+    ) => void,
+  ) => { dispose(): void };
   dispose(): void;
 }
 
@@ -68,6 +75,16 @@ export function createHighlights(): Highlights {
   // By page address, so a result outlives the editors that show it.
   const results = new Map<string, Result>();
   const listeners = new Set<(page: TextDocument) => void>();
+  const showing = new Set<
+    (page: TextDocument, flags: readonly PageFlag[] | undefined) => void
+  >();
+
+  function show(
+    page: TextDocument,
+    flags: readonly PageFlag[] | undefined,
+  ): void {
+    for (const listener of [...showing]) listener(page, flags);
+  }
 
   function draw(editor: TextEditor): void {
     const flags = results.get(editor.document.uri.toString())?.flags ?? [];
@@ -83,7 +100,9 @@ export function createHighlights(): Highlights {
   }
 
   function clear(page: TextDocument): void {
-    if (results.delete(page.uri.toString())) drawPage(page);
+    if (!results.delete(page.uri.toString())) return;
+    drawPage(page);
+    show(page, undefined);
   }
 
   const subscriptions = [
@@ -101,6 +120,7 @@ export function createHighlights(): Highlights {
       results.set(document.uri.toString(), { flags, eol });
       if (flags === before.flags) return;
       drawPage(document);
+      show(document, flags);
       for (const listener of [...listeners]) listener(document);
     }),
     workspace.onDidCloseTextDocument(clear),
@@ -110,6 +130,7 @@ export function createHighlights(): Highlights {
     set(page, flags) {
       results.set(page.uri.toString(), { flags, eol: page.eol });
       drawPage(page);
+      show(page, flags);
     },
     clear,
     flags(page) {
@@ -123,10 +144,19 @@ export function createHighlights(): Highlights {
         },
       };
     },
+    onDidShow(listener) {
+      showing.add(listener);
+      return {
+        dispose: () => {
+          showing.delete(listener);
+        },
+      };
+    },
     dispose() {
       for (const subscription of subscriptions) subscription.dispose();
       results.clear();
       listeners.clear();
+      showing.clear();
     },
   };
 }

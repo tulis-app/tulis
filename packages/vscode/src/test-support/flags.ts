@@ -13,6 +13,7 @@ export function makeFlag(parts: Partial<PageFlag> = {}): PageFlag {
       usedIn: "5 of 5 docs",
     },
     fix: { kind: "none" },
+    term: undefined,
     evidence: {
       subject: {
         kind: "value",

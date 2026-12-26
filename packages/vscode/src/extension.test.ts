@@ -11,6 +11,7 @@ import {
   appliedEdits,
   changeExtensions,
   changeFolders,
+  changeSettings,
   channels,
   closePage,
   CodeAction,
@@ -20,6 +21,7 @@ import {
   moveCursor,
   previews,
   decorationTypes,
+  diagnosticCollections,
   editPage,
   errorMessages,
   executed,
@@ -36,10 +38,12 @@ import {
   Range,
   registered,
   reset,
+  serializers,
   showPages,
   shownDocuments,
   state,
   statusBarItems,
+  webviewPanels,
   webviewProviders,
   window,
   workspace,
@@ -60,6 +64,7 @@ import {
 import type {
   TeamReply,
   TeamRequest,
+  TermGroup,
   WordPair,
 } from "./worker/team-messages.js";
 
@@ -113,6 +118,14 @@ const EXAMPLE: EvidenceExample = {
 
 function teamReply(request: TeamRequest): TeamReply {
   const { id } = request;
+  if (request.kind === "branches") {
+    const outcome = { kind: "branches", names: FakeWorker.branches } as const;
+    return { kind: "branches-reply", id, outcome };
+  }
+  if (request.kind === "choose-branch") {
+    const outcome = { kind: "saved" } as const;
+    return { kind: "choose-branch-reply", id, outcome };
+  }
   if (FakeWorker.failure !== undefined && request.kind !== "pairs") {
     const outcome =
       FakeWorker.failure === "refused"
@@ -126,6 +139,14 @@ function teamReply(request: TeamRequest): TeamReply {
     return request.kind === "dismiss"
       ? { kind: "dismiss-reply", id, outcome }
       : { kind: "answer-reply", id, outcome };
+  }
+  if (request.kind === "terms") {
+    const outcome = { kind: "terms", groups: FakeWorker.terms } as const;
+    return { kind: "terms-reply", id, outcome };
+  }
+  if (request.kind === "choose-term") {
+    const outcome = { kind: "saved" } as const;
+    return { kind: "choose-term-reply", id, outcome };
   }
   if (request.kind === "dismiss") {
     const outcome = { kind: "saved", total: 1, hiddenFrom: 5 } as const;
@@ -143,9 +164,13 @@ function teamReply(request: TeamRequest): TeamReply {
 
 /** Answers each request, unless told to stay quiet. */
 class FakeWorker extends EventEmitter {
+  /** The word groups this worker lists. */
+  static terms: TermGroup[] = [];
   readonly folders: string[] = [];
   /** For each check, whether it was to be counted. */
   readonly checks: boolean[] = [];
+  /** For each check, whether the whole page was asked for. */
+  readonly wholes: boolean[] = [];
   /** The requests about evidence, in order. */
   readonly asked: ("evidence" | "example")[] = [];
   /** What was given to count, in order. */
@@ -154,6 +179,15 @@ class FakeWorker extends EventEmitter {
   readonly kinds: string[] = [];
   /** The requests about what the writer decides, in order. */
   readonly team: TeamRequest[] = [];
+  /** The conventions a learning finds. */
+  static conventions = 0;
+  /** What a learning adds to the count of docs. */
+  static found: {
+    tooFewDocs: { found: number; needed: number } | undefined;
+    shallow: boolean;
+  } = { tooFewDocs: undefined, shallow: false };
+  /** The branches this worker lists. */
+  static branches: string[] = [];
   /** The word pairs this worker finds in each folder. */
   static pairs: (folder: string) => readonly WordPair[] = () => [];
   /** When set, what every save answers with. */
@@ -169,12 +203,13 @@ class FakeWorker extends EventEmitter {
     this.kinds.push(request.kind);
     if (request.kind === "check") {
       this.checks.push(request.count);
+      this.wholes.push(request.whole);
       const flags = loginFlags(request.text);
       setImmediate(() => {
         this.emit("message", {
           kind: "check-reply",
           id: request.id,
-          outcome: { kind: "checked", lines: "all", flags },
+          outcome: { kind: "checked", lines: "all", flags, notes: [] },
         });
       });
       return;
@@ -212,6 +247,27 @@ class FakeWorker extends EventEmitter {
       });
       return;
     }
+    if (request.kind === "clear") {
+      const outcome = { kind: "cleared", had: true } as const;
+      setImmediate(() => {
+        this.emit("message", {
+          kind: "clear-reply",
+          id: request.id,
+          outcome,
+        });
+      });
+      return;
+    }
+    if (request.kind === "report") {
+      setImmediate(() => {
+        this.emit("message", {
+          kind: "report-reply",
+          id: request.id,
+          outcome: { kind: "report", blocks: [] },
+        });
+      });
+      return;
+    }
     if (request.kind !== "index") {
       this.team.push(request);
       setImmediate(() => {
@@ -225,7 +281,13 @@ class FakeWorker extends EventEmitter {
       this.emit("message", {
         kind: "index-reply",
         id: request.id,
-        outcome: { kind: "indexed", docs: 3, conventions: 0, ms: 500 },
+        outcome: {
+          kind: "indexed",
+          docs: 3,
+          conventions: FakeWorker.conventions,
+          ms: 500,
+          ...FakeWorker.found,
+        },
       });
     });
   }
@@ -258,7 +320,10 @@ afterEach(() => {
 });
 
 /** A context that notes which of its parts were read, and fake workers. */
-function start(packageJSON: unknown = { version: "1.2.3" }): Started {
+function start(
+  packageJSON: unknown = { version: "1.2.3" },
+  workspaceState = createMemento(),
+): Started {
   const subscriptions: Disposable[] = [];
   const read: string[] = [];
   const workers: FakeWorker[] = [];
@@ -268,7 +333,7 @@ function start(packageJSON: unknown = { version: "1.2.3" }): Started {
     subscriptions,
     extension: { packageJSON },
     extensionUri: EXTENSION_URI,
-    workspaceState: createMemento(),
+    workspaceState,
   };
   activate(
     new Proxy(context, {
@@ -317,6 +382,8 @@ beforeEach(() => {
   reset();
   FakeWorker.pairs = () => [];
   FakeWorker.failure = undefined;
+  FakeWorker.conventions = 0;
+  FakeWorker.found = { tooFewDocs: undefined, shallow: false };
   saves.error = undefined;
   // Listed, but with no path to give. Without one Tulis waits for it.
   state.extension = {
@@ -347,6 +414,10 @@ describe("activate", () => {
       "tulis.previousDrift",
       "tulis.showFlags",
       "tulis.reviewAllFixes",
+      "tulis.chooseTerm",
+      "tulis.rebuildIndex",
+      "tulis.clearCache",
+      "tulis.openReport",
       "tulis.showEvidence",
       "tulis.recheckAfterFix",
     ]);
@@ -395,7 +466,7 @@ describe("activate", () => {
   ])("still starts with %s", (_name, manifest) => {
     start(manifest);
     expect(channels[0]?.lines).toEqual(["Tulis (unknown version) started"]);
-    expect(registered).toHaveLength(8);
+    expect(registered).toHaveLength(12);
   });
 });
 
@@ -1695,5 +1766,159 @@ describe("reviewing all fixes", () => {
     await run("tulis.recheckAfterFix", page.uri.toString());
     await settle();
     expect(workers[0]?.counts).toEqual([saved(CHECK)]);
+  });
+});
+
+describe("what Tulis says after learning", () => {
+  it("says that the docs are too few, and that the clone is shallow", async () => {
+    FakeWorker.found = { tooFewDocs: { found: 3, needed: 5 }, shallow: true };
+    state.folders = [folder("docs")];
+    start();
+    await settle();
+    expect(informationMessages.map(({ message }) => message)).toEqual([
+      "Tulis needs at least 5 docs to learn conventions and found 3.",
+      "Shallow clone: past edits can't be used, so flags are less sure.",
+    ]);
+  });
+});
+
+describe("the settings and the cache commands, wired up", () => {
+  async function checkedPage() {
+    state.folders = [folder("docs")];
+    const started = start();
+    const page = openPage("Please login.\n", resolve("docs/page.md"));
+    showPages(page);
+    await settle();
+    await registered.find(({ id }) => id === "tulis.validate")?.run();
+    await settle();
+    return { started, worker: () => started.workers[0] };
+  }
+
+  it("check the whole page once the setting is on", async () => {
+    const { worker } = await checkedPage();
+    state.settings = { "tulis.checkWholePage": true };
+    changeSettings("tulis.checkWholePage");
+    await settle();
+    expect(worker()?.wholes).toEqual([false, true]);
+    expect(worker()?.checks).toEqual([true, false]);
+  });
+
+  it("list the flags as problems while the setting is on", async () => {
+    await checkedPage();
+    expect(diagnosticCollections).toEqual([]);
+    state.settings = { "tulis.showInProblems": true };
+    changeSettings("tulis.showInProblems");
+    expect(diagnosticCollections[0]?.listed.size).toBe(1);
+    state.settings = {};
+    changeSettings("tulis.showInProblems");
+    expect(diagnosticCollections[0]?.disposed).toBe(true);
+  });
+
+  it("clear, learn and check again for a rebuild", async () => {
+    const { worker } = await checkedPage();
+    await registered.find(({ id }) => id === "tulis.rebuildIndex")?.run();
+    await settle();
+    const kinds = worker()?.kinds.filter((kind) => kind !== "pairs") ?? [];
+    expect(kinds.slice(2)).toEqual(["clear", "index", "check"]);
+    expect(informationMessages.at(-1)?.message).toBe(
+      "Rebuilt: 0 conventions from 3 docs.",
+    );
+  });
+
+  it("say only that it was rebuilt, and keep the learned notice for later", async () => {
+    const memory = createMemento();
+    state.folders = [folder("docs")];
+    const started = start(undefined, memory);
+    await settle();
+    // The first learning found nothing, so nothing has been said yet.
+    FakeWorker.conventions = 5;
+    await registered.find(({ id }) => id === "tulis.rebuildIndex")?.run();
+    await settle();
+    expect(informationMessages.map(({ message }) => message)).toEqual([
+      "Rebuilt: 5 conventions from 3 docs.",
+    ]);
+    expect([...memory.saved]).toEqual([]);
+    expect(started.workers).toHaveLength(1);
+  });
+
+  it("clear without learning again", async () => {
+    const { worker } = await checkedPage();
+    await registered.find(({ id }) => id === "tulis.clearCache")?.run();
+    await settle();
+    expect(worker()?.kinds.filter((kind) => kind === "index")).toHaveLength(1);
+    expect(informationMessages.at(-1)?.message).toBe(
+      "Cache cleared. Tulis learns your docs again on the next Validate.",
+    );
+  });
+});
+
+describe("the house style report, wired up", () => {
+  it("opens from its command, for the folder", async () => {
+    state.folders = [folder("docs")];
+    const started = start();
+    await settle();
+    void registered.find(({ id }) => id === "tulis.openReport")?.run();
+    await settle();
+    expect(webviewPanels.map(({ viewType }) => viewType)).toEqual([
+      "tulis.report",
+    ]);
+    expect(started.workers[0]?.kinds).toContain("report");
+    expect([...serializers.keys()]).toEqual(["tulis.report"]);
+  });
+
+  it("is offered with what was learned", async () => {
+    FakeWorker.conventions = 5;
+    state.folders = [folder("docs")];
+    state.answer = "Open House Style Report";
+    start();
+    await settle();
+    expect(informationMessages).toEqual([
+      {
+        message: "Tulis learned 5 conventions from 3 docs.",
+        buttons: ["Open House Style Report"],
+      },
+    ]);
+    expect(executed.map(({ id }) => id)).toContain("tulis.openReport");
+  });
+
+  it("is not opened before trust", async () => {
+    state.trusted = false;
+    start();
+    await registered.find(({ id }) => id === "tulis.openReport")?.run();
+    expect(webviewPanels).toEqual([]);
+    expect(informationMessages.at(-1)?.message).toBe(
+      "Tulis is paused until you trust this folder.",
+    );
+  });
+});
+
+describe("choosing a term, wired up", () => {
+  it("lists, saves, learns again and checks again", async () => {
+    FakeWorker.terms = [
+      {
+        id: "folder",
+        words: [
+          { word: "folder", docs: 2 },
+          { word: "directory", docs: 1 },
+        ],
+        chosen: undefined,
+      },
+    ];
+    state.folders = [folder("docs")];
+    state.pick = 0;
+    const started = start();
+    const page = openPage("Please login.\n", resolve("docs/page.md"));
+    showPages(page);
+    await settle();
+    await registered.find(({ id }) => id === "tulis.validate")?.run();
+    await settle();
+    await registered.find(({ id }) => id === "tulis.chooseTerm")?.run();
+    await settle();
+    const kinds =
+      started.workers[0]?.kinds.filter((kind) => kind !== "pairs") ?? [];
+    expect(kinds.slice(2)).toEqual(["terms", "choose-term", "index", "check"]);
+    expect(informationMessages.map(({ message }) => message)).toContain(
+      "Term saved. Commit .tulis/variants.yaml to share.",
+    );
   });
 });

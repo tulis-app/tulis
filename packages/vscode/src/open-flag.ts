@@ -5,7 +5,7 @@ import type { EvidenceQuery, EvidenceSource } from "./evidence-source.js";
 import type { PanelEvidence, PanelExample } from "./panel/panel-messages.js";
 import { MAX_COUNT_ROWS, MAX_EXAMPLE_LINES } from "./panel/panel-messages.js";
 import { canApply } from "./quick-fix.js";
-import { DISMISS_BUTTON } from "./team-text.js";
+import { CHOOSE_TERM_BUTTON, DISMISS_BUTTON } from "./team-text.js";
 import {
   APPLY_FIX,
   COUNTS_HEADING,
@@ -129,6 +129,7 @@ export function createOpenFlagEvidence(
     const evidence: PanelEvidence = {
       apply: canApply(page, flag.fix) ? APPLY_FIX : undefined,
       dismiss: flag.dismiss === undefined ? undefined : DISMISS_BUTTON,
+      choose: flag.term === undefined ? undefined : CHOOSE_TERM_BUTTON,
       counts: {
         heading: COUNTS_HEADING,
         rows: counts.map(({ text, docs }) => ({

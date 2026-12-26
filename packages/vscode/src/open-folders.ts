@@ -15,10 +15,14 @@ export type IndexFolder = (
   onProgress: (progress: Progress) => void,
 ) => Promise<HostOutcome | undefined>;
 
-/** A learning that ended well, of a folder that is still open. */
+/**
+ * A learning that ended well, of a folder that is still open. `quiet` when
+ * whoever asked for it says what there is to say.
+ */
 export type Learned = (
   folder: WorkspaceFolder["uri"],
   outcome: Extract<HostOutcome, { kind: "indexed" }>,
+  quiet: boolean,
 ) => void;
 
 export type OpenFolders = Pick<Disposable, "dispose"> & {
@@ -26,12 +30,17 @@ export type OpenFolders = Pick<Disposable, "dispose"> & {
    * Settles when the folder's learning ends. Undefined when none is running.
    */
   readonly learning: (folder: string) => Promise<void> | undefined;
+  /** True while any folder is being learned. */
+  readonly learningAny: () => boolean;
   /**
    * Asks for an open folder to be learned again, even while it is being
    * learned: the team's files may have changed since that began. Undefined for
    * a folder that isn't open.
    */
-  readonly relearn: (folder: string) => Promise<void> | undefined;
+  readonly relearn: (
+    folder: string,
+    quiet?: boolean,
+  ) => Promise<HostOutcome | undefined> | undefined;
   /**
    * How far the folder's learning has got. Undefined unless it is being learned
    * and numbers have come.
@@ -69,8 +78,9 @@ export function indexOpenFolders(
     request: {
       readonly name: string;
       readonly uri: WorkspaceFolder["uri"];
+      readonly quiet: boolean;
     },
-  ): Promise<void> {
+  ): Promise<HostOutcome | undefined> {
     let outcome: HostOutcome | undefined;
     try {
       outcome = await index(path, (progress) => {
@@ -82,11 +92,14 @@ export function indexOpenFolders(
     } catch {
       outcome = { kind: "failed", problem: "other", errorName: undefined };
     }
-    if (latest.get(path) !== request) return;
-    if (outcome === undefined || outcome.kind === "stopped") return;
+    if (latest.get(path) !== request) return outcome;
+    if (outcome === undefined || outcome.kind === "stopped") return outcome;
     const line = outcomeLine(request.name, outcome);
     log[line.level](line.text);
-    if (outcome.kind === "indexed") learned?.(request.uri, outcome);
+    if (outcome.kind === "indexed") {
+      learned?.(request.uri, outcome, request.quiet);
+    }
+    return outcome;
   }
 
   function add(folder: WorkspaceFolder): void {
@@ -101,21 +114,25 @@ export function indexOpenFolders(
     path: string,
     name: string,
     uri: WorkspaceFolder["uri"],
-  ): Promise<void> {
-    const request = { name, uri };
+    quiet = false,
+  ): Promise<HostOutcome | undefined> {
+    const request = { name, uri, quiet };
     latest.set(path, request);
     const hadNumbers = numbers.delete(path);
-    const done: Promise<void> = learn(path, request).finally(() => {
-      // A newer request may have taken this one's place.
-      if (running.get(path) !== done) return;
-      running.delete(path);
-      numbers.delete(path);
-      changed(path);
-    });
+    const learning = learn(path, request);
+    const done: Promise<void> = learning
+      .then(() => undefined)
+      .finally(() => {
+        // A newer request may have taken this one's place.
+        if (running.get(path) !== done) return;
+        running.delete(path);
+        numbers.delete(path);
+        changed(path);
+      });
     running.set(path, done);
     // After the new request is in place, for the listeners to see it.
     if (hadNumbers) changed(path);
-    return done;
+    return done.then(() => learning);
   }
 
   const listener = workspace.onDidChangeWorkspaceFolders((change) => {
@@ -133,11 +150,12 @@ export function indexOpenFolders(
 
   return {
     learning: (folder) => running.get(folder),
-    relearn: (folder) => {
+    learningAny: () => running.size > 0,
+    relearn: (folder, quiet) => {
       const open = latest.get(folder);
       return open === undefined
         ? undefined
-        : begin(folder, open.name, open.uri);
+        : begin(folder, open.name, open.uri, quiet);
     },
     progress: (folder) => numbers.get(folder),
     onDidChange(listener) {

@@ -78,7 +78,7 @@ function breakAutolinks(text: string): string {
  * Cuts the text at 200 code points and replaces control characters, bidi
  * controls, the BOM and lone surrogates, so it is one safe line.
  */
-function cleanText(text: string): string {
+export function cleanReportText(text: string): string {
   let clean = "";
   let count = 0;
   for (const char of text) {
@@ -104,7 +104,7 @@ function cleanText(text: string): string {
  * item or table cell: it can't become a link, HTML, an image or a table break.
  */
 export function escapeMarkdownText(text: string): string {
-  return escapeSyntax(breakAutolinks(cleanText(text)));
+  return escapeSyntax(breakAutolinks(cleanReportText(text)));
 }
 
 function isDigit(char: string): boolean {
@@ -203,6 +203,6 @@ export function codeSpan(text: string): string {
  * fence is longer than any run inside).
  */
 export function safeCodeSpan(text: string, inTable = true): string {
-  const clean = cleanText(text);
+  const clean = cleanReportText(text);
   return codeSpan(inTable ? clean.replaceAll("|", "\\|") : clean);
 }

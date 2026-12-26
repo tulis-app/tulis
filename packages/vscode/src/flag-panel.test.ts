@@ -33,6 +33,9 @@ import {
 } from "./test-support/vscode.js";
 import type { PageFlag } from "./worker/messages.js";
 
+// The same list each time, as the validator gives it.
+const NO_NOTES: readonly string[] = [];
+
 /** createFlagPanel, taking the stand-in's kinds of value. */
 interface TestPanel extends Pick<FlagPanel, "start" | "show" | "dispose"> {
   readonly provider: Provider;
@@ -89,6 +92,7 @@ function createSource() {
     evidence: createEvidenceSource(() => Promise.resolve(undefined)),
     openExample: () => Promise.resolve(),
     dismiss: () => Promise.resolve(),
+    chooseTerm: () => Promise.resolve(),
     fixes: {
       // One tick for each flag with a fix, which is enough for the panel.
       fixCount: (_page: TextDocument, found: readonly PageFlag[]) =>
@@ -99,6 +103,7 @@ function createSource() {
     pairs: { show: () => undefined, answer: () => Promise.resolve() },
     flags: (page: TextDocument) => flags.get(page.uri.toString()),
     status: (page: TextDocument) => statuses.get(page.uri.toString()),
+    notes: () => NO_NOTES,
     onDidChange(listener: () => void): Disposable {
       listeners.add(listener);
       return {
@@ -263,6 +268,7 @@ describe("what the panel shows", () => {
         page: "guide.md",
         summary: SUMMARY,
         note: undefined,
+        notes: [],
         current: 0,
         flags: [
           {
@@ -298,6 +304,7 @@ describe("what the panel shows", () => {
         page: "guide.md",
         summary: "",
         note: undefined,
+        notes: [],
         flags: [],
         current: undefined,
       },

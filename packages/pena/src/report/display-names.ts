@@ -4,10 +4,11 @@
  * Lookups use Map and switch, never a plain object indexed by report text.
  */
 import {
-  codeSpan,
-  escapeMarkdownText,
-  safeCodeSpan,
-} from "./markdown-escape.js";
+  partsMarkdown,
+  partsPlain,
+  words,
+  type ReportPart,
+} from "./report-parts.js";
 
 export type ReportCategory =
   | "terminology"
@@ -103,17 +104,13 @@ export function upperFirst(text: string): string {
     : first.toUpperCase() + text.slice(first.length);
 }
 
-/** The words of a dimension label; `text` and `code` mark the parts up. */
-function dimensionWords(
-  dimension: string,
-  text: (plain: string) => string,
-  code: (plain: string) => string,
-): string {
+/** The words of a dimension label. */
+export function dimensionParts(dimension: string): ReportPart[] {
   const known = DIMENSION_LABELS.get(dimension);
-  if (known !== undefined) return known;
+  if (known !== undefined) return [words(known)];
   if (dimension.startsWith(LANG_NAME_PREFIX)) {
     const group = dimension.slice(LANG_NAME_PREFIX.length);
-    return `Language name for ${code(group)}`;
+    return [words("Language name for "), { code: group }];
   }
   if (dimension.startsWith(TERM_PREFIX)) {
     let group = dimension.slice(TERM_PREFIX.length);
@@ -131,14 +128,15 @@ function dimensionWords(
       group = group.slice(0, -".elsewhere".length);
       suffix = " (elsewhere)";
     }
-    return text(upperFirst(group.replaceAll("-", " "))) + suffix;
+    const name = { text: upperFirst(group.replaceAll("-", " ")) };
+    return suffix === "" ? [name] : [name, words(suffix)];
   }
-  return text(dimension);
+  return [{ text: dimension }];
 }
 
 /** Markdown-ready (already escaped) label for a dimension. */
 export function dimensionLabel(dimension: string): string {
-  return dimensionWords(dimension, escapeMarkdownText, safeCodeSpan);
+  return partsMarkdown(dimensionParts(dimension));
 }
 
 /** The words of a style value: a name and, optionally, an example in code. */
@@ -151,14 +149,11 @@ function style(name: string, example?: string): ValueWords {
   return { name, example };
 }
 
-/** The name, then the example in parentheses; `wrap` marks the example up. */
-function wordsText(
-  words: ValueWords,
-  wrap: (example: string) => string,
-): string {
-  return words.example === undefined
-    ? words.name
-    : `${words.name} (${wrap(words.example)})`;
+/** The name, then the example in parentheses. */
+function styleParts({ name, example }: ValueWords): ReportPart[] {
+  return example === undefined
+    ? [words(name)]
+    : [words(`${name} (`), { code: example, fixed: true }, words(")")];
 }
 
 const VALUE_LABELS = new Map<string, ReadonlyMap<string, ValueWords>>([
@@ -293,23 +288,32 @@ const SPELLING_LABELS = new Map<string, string>([
 ]);
 
 /**
- * Markdown-ready (already escaped, or a code span) display of a value.
- * `spelling` is the marker as the repo writes it, for note syntaxes.
+ * The words of a value. `spelling` is the marker as the repo writes it, for
+ * note syntaxes.
  */
+export function valueParts(
+  dimension: string,
+  value: string,
+  spelling?: string,
+): ReportPart[] {
+  if (dimension.startsWith(LANG_NAME_PREFIX)) return [{ code: value }];
+  if (dimension === "admonition.syntax" && spelling !== undefined) {
+    const prefix = SPELLING_LABELS.get(value);
+    if (prefix !== undefined) {
+      return [words(`${prefix} (`), { code: spelling }, words(")")];
+    }
+  }
+  const known = VALUE_LABELS.get(dimension)?.get(value);
+  return known === undefined ? [{ text: value }] : styleParts(known);
+}
+
+/** Markdown-ready (already escaped, or a code span) display of a value. */
 export function valueLabel(
   dimension: string,
   value: string,
   spelling?: string,
 ): string {
-  if (dimension.startsWith(LANG_NAME_PREFIX)) return safeCodeSpan(value);
-  if (dimension === "admonition.syntax" && spelling !== undefined) {
-    const prefix = SPELLING_LABELS.get(value);
-    if (prefix !== undefined) return `${prefix} (${safeCodeSpan(spelling)})`;
-  }
-  const known = VALUE_LABELS.get(dimension)?.get(value);
-  return known === undefined
-    ? escapeMarkdownText(value)
-    : wordsText(known, codeSpan);
+  return partsMarkdown(valueParts(dimension, value, spelling));
 }
 
 const HEADING_PLACEHOLDER_START = '{{% heading "';
@@ -325,11 +329,16 @@ export function isHeadingPlaceholder(name: string): boolean {
   );
 }
 
+/** The words of a common section's display name. */
+export function sectionParts(displayName: string): ReportPart[] {
+  return isHeadingPlaceholder(displayName)
+    ? [{ code: displayName }]
+    : [{ text: displayName }];
+}
+
 /** Markdown-ready display of a common section's display name. */
 export function sectionLabel(displayName: string): string {
-  return isHeadingPlaceholder(displayName)
-    ? safeCodeSpan(displayName, false)
-    : escapeMarkdownText(displayName);
+  return partsMarkdown(sectionParts(displayName), false);
 }
 
 /**
@@ -338,7 +347,7 @@ export function sectionLabel(displayName: string): string {
  * pass it through toSafeText.
  */
 export function plainDimensionLabel(dimension: string): string {
-  return dimensionWords(dimension, identity, identity);
+  return partsPlain(dimensionParts(dimension));
 }
 
 /**
@@ -348,10 +357,6 @@ export function plainDimensionLabel(dimension: string): string {
 export function plainDimensionName(dimension: string): string {
   const label = plainDimensionLabel(dimension);
   return dimension.startsWith(TERM_PREFIX) ? `Wording: ${label}` : label;
-}
-
-function identity(text: string): string {
-  return text;
 }
 
 /**
@@ -367,5 +372,5 @@ export function plainValueLabel(
     ? undefined
     : VALUE_LABELS.get(dimension)?.get(value);
   if (known === undefined) return { text: value, quoted: true };
-  return { text: wordsText(known, identity), quoted: false };
+  return { text: partsPlain(styleParts(known)), quoted: false };
 }

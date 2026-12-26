@@ -107,6 +107,10 @@ async function addSamplePages(repo: TestRepo): Promise<number> {
     "# Set up the words\n\n## Before you begin\n\nPress the big round button.\n\nTap the big round button.\n\nPress the small side handle.\n\nTap the small side handle.\n";
   files["docs/words-1.md"] = words;
   files["docs/words-2.md"] = words;
+  // One page numbers its steps its own way, so the whole-page setting has
+  // something to find on a line nobody changed.
+  files["docs/changed-page.md"] =
+    "# Set up the changed page\n\n## Before you begin\n\nCheck your email first.\n\n1. Open the menu.\n1. Click the button.\n";
   await repo.commit({ message: "Add docs", files });
   // A dismissal is saved under the writer's git name.
   await repo.git(["config", "user.name", "Sam Lee"]);
@@ -132,9 +136,14 @@ async function checkWindow(options: WindowRun): Promise<Row[]> {
   // A short name: macOS limits how long a socket path inside it can be.
   const temp = realpathSync.native(await mkdtemp(join(tmpdir(), "tc-")));
   let repo: TestRepo | undefined;
+  let noMain: TestRepo | undefined;
   try {
     repo = await createTestRepo();
     const pages = await addSamplePages(repo);
+    noMain = await createTestRepo({ branch: "trunk" });
+    await noMain.commit({ message: "Add docs", files: { "a.md": "# A\n" } });
+    const notRepo = join(temp, "plain");
+    await mkdir(notRepo);
     // The names VS Code itself uses inside a portable folder.
     const userData = join(temp, "user-data");
     const settings: WindowSettings = {
@@ -142,6 +151,8 @@ async function checkWindow(options: WindowRun): Promise<Row[]> {
       workerFile: join(temp, "worker.mjs"),
       folder: repo.dir,
       pages,
+      notRepo,
+      noMain: noMain.dir,
       userData,
       trust,
     };
@@ -196,6 +207,7 @@ async function checkWindow(options: WindowRun): Promise<Row[]> {
       if (repo !== undefined) console.log(`Kept: ${repo.dir}`);
     } else {
       try {
+        noMain?.cleanup();
         repo?.cleanup();
       } finally {
         await rm(temp, { recursive: true, force: true, maxRetries: 10 });

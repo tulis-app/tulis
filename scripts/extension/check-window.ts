@@ -20,6 +20,13 @@ import {
   FIX_FLAGS,
   FIX_TEXT,
   judgeActions,
+  judgeCache,
+  judgeFolders,
+  judgeProblems,
+  judgeReport,
+  judgeTerm,
+  judgeWholePage,
+  TERM_TEXT,
   judgeFix,
   judgeHovers,
   judgeMoves,
@@ -54,6 +61,9 @@ export interface WindowSettings {
   readonly workerFile: string;
   readonly folder: string;
   readonly pages: number;
+  /** A folder in no repo, and a repo with no main branch. */
+  readonly notRepo: string;
+  readonly noMain: string;
   readonly userData: string;
   readonly trust: Trust;
 }
@@ -234,13 +244,8 @@ function textOf(file: string): string {
   return existsSync(file) ? readFileSync(file, "utf8") : "";
 }
 
-/**
- * Has the packed worker save a dismissal and an answer in the sample repo,
- * and reads the team's files it wrote.
- */
-async function savesDecisions(): Promise<Judgement> {
-  const { folder } = CHECK_SETTINGS;
-  const worker = new Worker(
+function packedWorker(): Worker {
+  return new Worker(
     join(
       extension().extensionUri.fsPath,
       "dist",
@@ -250,6 +255,199 @@ async function savesDecisions(): Promise<Judgement> {
     ),
     { workerData: { gitPath: undefined } },
   );
+}
+
+/** The words flagged for the team's word choice in the text. */
+async function termWords(worker: Worker, id: number): Promise<string[]> {
+  const { folder } = CHECK_SETTINGS;
+  const checked = await outcomeOf(worker, {
+    kind: "check",
+    id,
+    folder,
+    file: join(folder, "docs/page-3.md"),
+    text: TERM_TEXT,
+    count: false,
+    whole: true,
+  });
+  const lines = TERM_TEXT.split("\n");
+  return itemsOf(checked, "flags").flatMap((flag) => {
+    if (partOf(flag, "term") !== "email") return [];
+    const start = partOf(flag, "start");
+    const line = lines[Number(partOf(start, "line"))] ?? "";
+    return [
+      line.slice(
+        Number(partOf(start, "character")),
+        Number(partOf(partOf(flag, "end"), "character")),
+      ),
+    ];
+  });
+}
+
+async function choosesTerm(): Promise<Judgement> {
+  const variants = join(CHECK_SETTINGS.folder, ".tulis", "variants.yaml");
+  const { folder } = CHECK_SETTINGS;
+  const worker = packedWorker();
+  try {
+    await outcomeOf(worker, { kind: "index", id: 1, folder });
+    const oldFile = textOf(variants);
+    const before = await termWords(worker, 2);
+    const choice = { kind: "choose-term", folder, group: "email" };
+    const saved = await outcomeOf(worker, {
+      ...choice,
+      id: 3,
+      word: "e-mail",
+    });
+    await outcomeOf(worker, { kind: "index", id: 4, folder });
+    const chosen = await termWords(worker, 5);
+    const takenBack = await outcomeOf(worker, { ...choice, id: 6 });
+    const newFile = textOf(variants);
+    await outcomeOf(worker, { kind: "index", id: 7, folder });
+    const after = await termWords(worker, 8);
+    // Answered once the looks for word pairs are over.
+    await outcomeOf(worker, { kind: "pairs", id: 9, folder });
+    return judgeTerm({
+      before,
+      chosen,
+      after,
+      saved,
+      takenBack,
+      oldFile,
+      newFile,
+    });
+  } finally {
+    await worker.terminate();
+  }
+}
+
+async function saysWhyNot(): Promise<Judgement> {
+  const worker = packedWorker();
+  try {
+    const { notRepo, noMain } = CHECK_SETTINGS;
+    return judgeFolders({
+      notRepo: await outcomeOf(worker, {
+        kind: "index",
+        id: 1,
+        folder: notRepo,
+      }),
+      noMain: await outcomeOf(worker, { kind: "index", id: 2, folder: noMain }),
+    });
+  } finally {
+    await worker.terminate();
+  }
+}
+
+function openSample(name: string): Thenable<vscode.TextDocument> {
+  return vscode.workspace.openTextDocument(join(CHECK_SETTINGS.folder, name));
+}
+
+async function opensReport(): Promise<Judgement> {
+  await closePanel();
+  await showPage(await openSample("docs/page-1.md"), vscode.ViewColumn.One);
+  const answer: unknown =
+    await vscode.commands.executeCommand("tulis.openReport");
+  const tabs = vscode.window.tabGroups.all
+    .flatMap(({ tabs: group }) => group)
+    .filter(({ input }) => input instanceof vscode.TabInputWebview);
+  const judged = judgeReport({ answer, tabs: tabs.map(({ label }) => label) });
+  await vscode.window.tabGroups.close(tabs);
+  return judged;
+}
+
+/** A setting of the throwaway profile's own, never the sample repo's. */
+function setSetting(name: string, value: boolean | undefined) {
+  return vscode.workspace
+    .getConfiguration("tulis")
+    .update(name, value, vscode.ConfigurationTarget.Global);
+}
+
+function problemsOf(document: vscode.TextDocument): vscode.Diagnostic[] {
+  return vscode.languages
+    .getDiagnostics(document.uri)
+    .filter(({ source }) => source === "Tulis");
+}
+
+// Committed with a habit of its own; the row changes one of its lines.
+const CHANGED_PAGE = "docs/changed-page.md";
+
+/** The committed page, open with one line changed and not saved. */
+async function openChangedPage(): Promise<vscode.TextDocument> {
+  await closePanel();
+  const document = await openSample(CHANGED_PAGE);
+  const editor = await showPage(document, vscode.ViewColumn.One);
+  const line = document
+    .getText()
+    .split(/\r?\n/)
+    .findIndex((text) => text.includes("email"));
+  await editor.edit((edit) => {
+    edit.replace(document.lineAt(line).range, "Check your e-mail first.");
+  });
+  return document;
+}
+
+async function listsProblems(): Promise<Judgement> {
+  const document = await openChangedPage();
+  const returned: unknown = await vscode.commands.executeCommand(
+    "tulis.validate",
+    document.uri,
+  );
+  const flags = parseFlags(returned);
+  await setSetting("showInProblems", true);
+  await until(() => problemsOf(document).length > 0, 5000);
+  const listed = problemsOf(document).map(({ range, severity }) => ({
+    start: range.start,
+    end: range.end,
+    severity,
+  }));
+  await setSetting("showInProblems", undefined);
+  await until(() => problemsOf(document).length === 0, 5000);
+  const after = problemsOf(document).map(({ range, severity }) => ({
+    start: range.start,
+    end: range.end,
+    severity,
+  }));
+  return judgeProblems({ flags, listed, after });
+}
+
+async function flagsWholePage(): Promise<Judgement> {
+  const document = await openSample(CHANGED_PAGE);
+  await showPage(document, vscode.ViewColumn.One);
+  const count = async () =>
+    (await validate(document, document.uri)).found?.length;
+  const changedOnly = await count();
+  await setSetting("checkWholePage", true);
+  const whole = await count();
+  await setSetting("checkWholePage", undefined);
+  await vscode.commands.executeCommand(
+    "workbench.action.revertAndCloseActiveEditor",
+  );
+  return judgeWholePage({ changedOnly, whole });
+}
+
+/** What Tulis has saved in the sample repo. */
+function savedNames(): string[] {
+  const folder = join(CHECK_SETTINGS.folder, ".git", "tulis");
+  return existsSync(folder) ? readdirSync(folder).sort() : [];
+}
+
+async function clearsAndRebuilds(): Promise<Judgement> {
+  await closePanel();
+  // A page of the folder that is meant, with nothing on it that asks for more.
+  await showPage(await openSample("docs/page-3.md"), vscode.ViewColumn.One);
+  const cleared: unknown =
+    await vscode.commands.executeCommand("tulis.clearCache");
+  const left = savedNames();
+  const rebuilt: unknown =
+    await vscode.commands.executeCommand("tulis.rebuildIndex");
+  return judgeCache({ cleared, rebuilt, left, back: savedNames() });
+}
+
+/**
+ * Has the packed worker save a dismissal and an answer in the sample repo,
+ * and reads the team's files it wrote.
+ */
+async function savesDecisions(): Promise<Judgement> {
+  const { folder } = CHECK_SETTINGS;
+  const worker = packedWorker();
   try {
     const file = join(folder, "docs/page-1.md");
     await outcomeOf(worker, { kind: "index", id: 1, folder });
@@ -260,6 +458,7 @@ async function savesDecisions(): Promise<Judgement> {
       file,
       text: FIX_TEXT,
       count: false,
+      whole: false,
     });
     const check = itemsOf(checked, "flags")
       .map((flag) => partOf(flag, "dismiss"))
@@ -901,6 +1100,16 @@ export async function run(): Promise<void> {
     await discardFixPage().catch(() => undefined);
     // These two write into the repo, so never in an untrusted one.
     await check("Dismissals and answers are saved", 60_000, savesDecisions);
+    await check("A chosen term turns the flag round", 90_000, choosesTerm);
+    await check("A folder that can't be checked says why", 30_000, saysWhyNot);
+    await check("The report page opens and answers", 60_000, opensReport);
+    await check(
+      "The Problems panel lists the flags when asked",
+      60_000,
+      listsProblems,
+    );
+    await check("The whole page is flagged when asked", 60_000, flagsWholePage);
+    await check("The cache is cleared and rebuilt", 90_000, clearsAndRebuilds);
     await check("Engine indexes the sample pages", 60_000, engineIndexes);
   }
   await check("Starts within 200 ms", 10_000, async () => {

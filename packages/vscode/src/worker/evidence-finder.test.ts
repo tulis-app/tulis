@@ -467,6 +467,7 @@ describe("the order of the work", SLOW, () => {
       file,
       text: DRIFT,
       count: false,
+      whole: false,
     });
     const second = find(LOG_IN, repo, finder);
     await Promise.all([first, check, second]);

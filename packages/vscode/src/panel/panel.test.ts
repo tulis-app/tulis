@@ -56,6 +56,7 @@ function flags(count: number, extra: object = {}) {
     list: 1,
     page: "guide.md",
     summary: `${String(count)} flags`,
+    notes: [],
     note: undefined,
     flags: Array.from({ length: count }, (_, i) => flag(`Flag ${String(i)}`)),
     current: undefined,
@@ -160,6 +161,7 @@ describe("the list", () => {
       ...flags(0),
       page: words,
       summary: words,
+      notes: [],
       note: words,
       flags: [
         { name: words, about: words, rows: [{ label: words, text: words }] },
@@ -1218,5 +1220,81 @@ describe("a second click on Review all fixes", () => {
   it("leaves other held keys alone", async () => {
     const { button } = await shown();
     expect(press(button(), { key: "ArrowDown", repeat: true })).toBe(false);
+  });
+});
+
+describe("the notes of a list", () => {
+  const notes = (panel: Awaited<ReturnType<typeof openPanel>>) =>
+    panel.all("ul").find((ul) => ul.attributes.get("aria-label") === "Notes");
+
+  it("shows each as text, before the flags", async () => {
+    const panel = await openPanel();
+    const lines = ["<b>one</b>", "two"];
+    panel.send(flags(1, { notes: lines }));
+    const list = notes(panel);
+    expect(list?.children.map((item) => item.textContent)).toEqual(lines);
+    const area = panel.flagsArea()?.children ?? [];
+    const flagList = panel
+      .all("ul")
+      .find((ul) => ul.attributes.get("aria-label") === "Flags");
+    expect(list && area.indexOf(list)).toBeLessThan(
+      flagList ? area.indexOf(flagList) : -1,
+    );
+    expect(list?.attributes.get("role")).toBeUndefined();
+  });
+
+  it("shows nothing when there are none", async () => {
+    const panel = await openPanel();
+    panel.send(flags(1, { notes: ["one"] }));
+    panel.send(flags(1, { list: 2 }));
+    expect(notes(panel)).toBeUndefined();
+  });
+
+  it("goes when a message takes the list's place", async () => {
+    const panel = await openPanel();
+    panel.send(flags(1, { notes: ["one"] }));
+    panel.send({ kind: "message", text: "Run Validate first." });
+    expect(notes(panel)).toBeUndefined();
+  });
+
+  it("leaves the Tab stops as they are", async () => {
+    const panel = await openPanel();
+    panel.send(flags(2, { notes: ["one"] }));
+    expect(tabStops(panel.buttons())).toEqual([0, -1]);
+  });
+});
+
+describe("the button that chooses a term", () => {
+  const words = { apply: "Apply", dismiss: "Dismiss", choose: "Choose a term" };
+  const rowOf = (panel: Awaited<ReturnType<typeof openFlag>>) =>
+    panel.byClass("actions")[0]?.children.map((button) => button.textContent);
+  const buttonOf = (panel: Awaited<ReturnType<typeof openFlag>>) =>
+    panel.byClass("choose")[0];
+
+  it("comes after Dismiss, and only when the flag has it", async () => {
+    const panel = await openFlag(words);
+    expect(rowOf(panel)).toEqual(["Apply", "Dismiss", "Choose a term"]);
+    panel.send(about(1, { apply: "Apply", dismiss: "Dismiss" }));
+    expect(rowOf(panel)).toEqual(["Apply", "Dismiss"]);
+    panel.send(about(1, { choose: "Choose a term" }));
+    panel.send(about(1, words));
+    expect(rowOf(panel)).toEqual(["Apply", "Dismiss", "Choose a term"]);
+  });
+
+  it("asks once for two quick clicks", async () => {
+    const panel = await openFlag(words);
+    buttonOf(panel)?.fire("click");
+    buttonOf(panel)?.fire("click");
+    expect(
+      panel.posted.filter((message) =>
+        JSON.stringify(message).includes('"choose"'),
+      ),
+    ).toEqual([{ kind: "choose", list: 1, index: 1 }]);
+  });
+
+  it("does nothing for a held key", async () => {
+    const panel = await openFlag(words);
+    const press = { key: "Enter", repeat: true };
+    expect(buttonOf(panel)?.fire("keydown", press)).toBe(true);
   });
 });

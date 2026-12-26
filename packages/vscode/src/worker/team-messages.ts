@@ -2,6 +2,7 @@
 // flag, and saying whether two words mean the same. Nothing is imported here
 // but the message checks, because the file VS Code loads first uses it too.
 import {
+  isBranch,
   isCount,
   isPath,
   isShown,
@@ -122,20 +123,126 @@ export interface AnswerReply {
   readonly outcome: AnswerOutcome;
 }
 
-export type TeamRequest = DismissRequest | PairsRequest | AnswerRequest;
-export type TeamReply = DismissReply | PairsReply | AnswerReply;
+/** Asks for the repo's branches. */
+export interface BranchesRequest {
+  readonly kind: "branches";
+  readonly id: number;
+  readonly folder: string;
+}
 
+export type BranchesOutcome =
+  { readonly kind: "branches"; readonly names: readonly string[] } | Failed;
+
+export interface BranchesReply {
+  readonly kind: "branches-reply";
+  readonly id: number;
+  readonly outcome: BranchesOutcome;
+}
+
+/** Asks for a branch to be saved as the team's main branch. */
+export interface ChooseBranchRequest {
+  readonly kind: "choose-branch";
+  readonly id: number;
+  readonly folder: string;
+  readonly branch: string;
+}
+
+export type ChooseBranchOutcome =
+  | { readonly kind: "saved" }
+  /** The config file can't be changed. Nothing was saved. */
+  | { readonly kind: "refused" }
+  | Failed;
+
+export interface ChooseBranchReply {
+  readonly kind: "choose-branch-reply";
+  readonly id: number;
+  readonly outcome: ChooseBranchOutcome;
+}
+
+/** Asks for the word groups a term can be chosen for. */
+export interface TermsRequest {
+  readonly kind: "terms";
+  readonly id: number;
+  readonly folder: string;
+  /** Only this group; undefined asks for every group that a doc uses. */
+  readonly group: string | undefined;
+}
+
+/** A word group, ready for the writer to choose from. */
+export interface TermGroup {
+  readonly id: string;
+  /** In the group's order, each with the docs that use it. */
+  readonly words: readonly { readonly word: string; readonly docs: number }[];
+  /** The word the team chose. */
+  readonly chosen: string | undefined;
+}
+
+export type TermsOutcome =
+  { readonly kind: "terms"; readonly groups: readonly TermGroup[] } | Failed;
+
+export interface TermsReply {
+  readonly kind: "terms-reply";
+  readonly id: number;
+  readonly outcome: TermsOutcome;
+}
+
+/** Asks for the team's term for a group to be saved, or taken back. */
+export interface ChooseTermRequest {
+  readonly kind: "choose-term";
+  readonly id: number;
+  readonly folder: string;
+  readonly group: string;
+  /** Undefined lets the counts decide again. */
+  readonly word: string | undefined;
+}
+
+export type ChooseTermOutcome =
+  | { readonly kind: "saved" }
+  /** That was the choice already. Nothing was saved. */
+  | { readonly kind: "unchanged" }
+  /** The team's file can't be changed. Nothing was saved. */
+  | { readonly kind: "refused" }
+  | Failed;
+
+export interface ChooseTermReply {
+  readonly kind: "choose-term-reply";
+  readonly id: number;
+  readonly outcome: ChooseTermOutcome;
+}
+
+export type TeamRequest =
+  | DismissRequest
+  | PairsRequest
+  | AnswerRequest
+  | BranchesRequest
+  | ChooseBranchRequest
+  | TermsRequest
+  | ChooseTermRequest;
+export type TeamReply =
+  | DismissReply
+  | PairsReply
+  | AnswerReply
+  | BranchesReply
+  | ChooseBranchReply
+  | TermsReply
+  | ChooseTermReply;
+
+/** The most branches one reply may hold. */
+export const MAX_BRANCHES = 1_000;
+/** The most word groups one reply may hold. */
+export const MAX_TERM_GROUPS = 1_000;
 /** The most word pairs one reply may hold. */
 export const MAX_PAIRS = 500;
 /** The most built-in groups one answer may switch off. */
 export const MAX_SWITCHED_OFF = 20;
 
-const MAX_GROUP_WORDS = 40;
+export const MAX_GROUP_WORDS = 40;
 const MAX_CHECK_LENGTH = 128;
 const MAX_ID_LENGTH = 64;
 const ID = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-function isId(value: unknown): value is string {
+/** True for the ID of a word group. */
+export function isId(value: unknown): value is string {
   return (
     typeof value === "string" && value.length <= MAX_ID_LENGTH && ID.test(value)
   );
@@ -152,6 +259,10 @@ export function isCheck(value: unknown): value is string {
     parts.length <= 4 &&
     parts.every((part) => ID.test(part))
   );
+}
+
+function isWord(value: unknown): value is string {
+  return isShown(value) && value !== "";
 }
 
 function parseTwo(value: unknown): readonly [string, string] | undefined {
@@ -185,6 +296,27 @@ export function parseTeamRequest(value: object): TeamRequest | undefined {
   const { kind, id, folder } = value;
   if (!isCount(id) || !isPath(folder)) {
     return undefined;
+  }
+  if (kind === "terms") {
+    const group = "group" in value ? value.group : undefined;
+    return group === undefined || isId(group)
+      ? { kind, id, folder, group }
+      : undefined;
+  }
+  if (kind === "choose-term") {
+    if (!("group" in value) || !isId(value.group)) return undefined;
+    const word = "word" in value ? value.word : undefined;
+    return word === undefined || isWord(word)
+      ? { kind, id, folder, group: value.group, word }
+      : undefined;
+  }
+  if (kind === "branches") {
+    return { kind, id, folder };
+  }
+  if (kind === "choose-branch") {
+    return "branch" in value && isBranch(value.branch)
+      ? { kind, id, folder, branch: value.branch }
+      : undefined;
   }
   if (kind === "dismiss") {
     return "check" in value && isCheck(value.check)
@@ -355,6 +487,88 @@ function parseAnswerOutcome(value: object): AnswerOutcome | undefined {
   }
 }
 
+function parseBranchesOutcome(value: object): BranchesOutcome | undefined {
+  if (!("kind" in value)) {
+    return undefined;
+  }
+  if (value.kind === "failed") {
+    return parseFailed(value);
+  }
+  if (value.kind !== "branches" || !("names" in value)) {
+    return undefined;
+  }
+  const names = parseList(value.names, MAX_BRANCHES, (name) =>
+    isBranch(name) ? name : undefined,
+  );
+  return names === undefined ? undefined : { kind: "branches", names };
+}
+
+function parseChooseOutcome(value: object): ChooseBranchOutcome | undefined {
+  if (!("kind" in value)) {
+    return undefined;
+  }
+  switch (value.kind) {
+    case "saved":
+    case "refused":
+      return { kind: value.kind };
+    case "failed":
+      return parseFailed(value);
+    default:
+      return undefined;
+  }
+}
+
+function parseTermWord(value: unknown): TermGroup["words"][number] | undefined {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("word" in value) ||
+    !("docs" in value)
+  ) {
+    return undefined;
+  }
+  const { word, docs } = value;
+  return isWord(word) && isCount(docs) ? { word, docs } : undefined;
+}
+
+function parseTermGroup(value: unknown): TermGroup | undefined {
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("id" in value) ||
+    !("words" in value)
+  ) {
+    return undefined;
+  }
+  const { id } = value;
+  const words = parseList(value.words, MAX_GROUP_WORDS, parseTermWord);
+  const chosen = "chosen" in value ? value.chosen : undefined;
+  if (chosen !== undefined && !isWord(chosen)) return undefined;
+  return isId(id) && words !== undefined ? { id, words, chosen } : undefined;
+}
+
+function parseTermsOutcome(value: object): TermsOutcome | undefined {
+  if (!("kind" in value)) return undefined;
+  if (value.kind === "failed") return parseFailed(value);
+  if (value.kind !== "terms" || !("groups" in value)) return undefined;
+  const groups = parseList(value.groups, MAX_TERM_GROUPS, parseTermGroup);
+  return groups === undefined ? undefined : { kind: "terms", groups };
+}
+
+function parseChooseTermOutcome(value: object): ChooseTermOutcome | undefined {
+  if (!("kind" in value)) return undefined;
+  switch (value.kind) {
+    case "saved":
+    case "unchanged":
+    case "refused":
+      return { kind: value.kind };
+    case "failed":
+      return parseFailed(value);
+    default:
+      return undefined;
+  }
+}
+
 /** Undefined for a reply of another kind too. */
 export function parseTeamReply(
   kind: unknown,
@@ -374,6 +588,22 @@ export function parseTeamReply(
   }
   if (kind === "answer-reply") {
     const parsed = parseAnswerOutcome(outcome);
+    return parsed === undefined ? undefined : { kind, id, outcome: parsed };
+  }
+  if (kind === "terms-reply") {
+    const parsed = parseTermsOutcome(outcome);
+    return parsed === undefined ? undefined : { kind, id, outcome: parsed };
+  }
+  if (kind === "choose-term-reply") {
+    const parsed = parseChooseTermOutcome(outcome);
+    return parsed === undefined ? undefined : { kind, id, outcome: parsed };
+  }
+  if (kind === "branches-reply") {
+    const parsed = parseBranchesOutcome(outcome);
+    return parsed === undefined ? undefined : { kind, id, outcome: parsed };
+  }
+  if (kind === "choose-branch-reply") {
+    const parsed = parseChooseOutcome(outcome);
     return parsed === undefined ? undefined : { kind, id, outcome: parsed };
   }
   return undefined;

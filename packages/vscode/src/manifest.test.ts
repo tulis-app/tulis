@@ -75,6 +75,7 @@ describe("the manifest", () => {
     expect(manifest["activationEvents"]).toEqual([
       "onLanguage:markdown",
       "onLanguage:mdx",
+      "onWebviewPanel:tulis.report",
     ]);
   });
 
@@ -91,15 +92,37 @@ describe("the manifest", () => {
     });
   });
 
-  it("contributes no settings or keybindings", () => {
+  it("contributes no keybindings", () => {
     expect(Object.keys(contributes).sort()).toEqual([
       "colors",
       "commands",
+      "configuration",
       "languages",
       "menus",
       "views",
       "viewsContainers",
     ]);
+  });
+
+  it("has two settings, both off unless the writer says so", () => {
+    expect(contributes["configuration"]).toEqual({
+      title: "Tulis",
+      properties: {
+        "tulis.checkWholePage": {
+          type: "boolean",
+          default: false,
+          scope: "resource",
+          description: "Flag the whole page, not only the lines you changed.",
+        },
+        "tulis.showInProblems": {
+          type: "boolean",
+          default: false,
+          scope: "window",
+          description:
+            "Also list flags in the Problems panel, where screen readers can announce them.",
+        },
+      },
+    });
   });
 
   it("tells VS Code what an MDX page is", () => {
@@ -129,6 +152,23 @@ describe("the manifest", () => {
         title: "Review All Fixes",
         category: "Tulis",
       },
+      {
+        command: "tulis.chooseTerm",
+        title: "Choose a Term",
+        category: "Tulis",
+      },
+      {
+        command: "tulis.rebuildIndex",
+        title: "Rebuild Index",
+        category: "Tulis",
+      },
+      { command: "tulis.clearCache", title: "Clear Cache", category: "Tulis" },
+      {
+        command: "tulis.openReport",
+        title: "Open House Style Report",
+        category: "Tulis",
+        icon: "$(book)",
+      },
     ]);
     activate({
       subscriptions: [],
@@ -153,6 +193,13 @@ describe("the manifest", () => {
     const schemes =
       "(resourceScheme == file || resourceScheme == untitled) && isWorkspaceTrusted";
     expect(contributes["menus"]).toEqual({
+      "view/title": [
+        {
+          command: "tulis.openReport",
+          when: "view == tulis.flags && isWorkspaceTrusted",
+          group: "navigation",
+        },
+      ],
       "editor/title": [
         {
           command: "tulis.validate",
@@ -161,14 +208,25 @@ describe("the manifest", () => {
         },
       ],
       commandPalette: [
-        "tulis.validate",
-        "tulis.nextDrift",
-        "tulis.previousDrift",
-        "tulis.reviewAllFixes",
-      ].map((command) => ({
-        command,
-        when: `(editorLangId == markdown || editorLangId == mdx) && ${schemes}`,
-      })),
+        ...[
+          "tulis.validate",
+          "tulis.nextDrift",
+          "tulis.previousDrift",
+          "tulis.reviewAllFixes",
+        ].map((command) => ({
+          command,
+          when: `(editorLangId == markdown || editorLangId == mdx) && ${schemes}`,
+        })),
+        ...[
+          "tulis.chooseTerm",
+          "tulis.rebuildIndex",
+          "tulis.clearCache",
+          "tulis.openReport",
+        ].map((command) => ({
+          command,
+          when: "isWorkspaceTrusted",
+        })),
+      ],
     });
   });
 

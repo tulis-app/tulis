@@ -2,6 +2,7 @@ import { expectLinearTime } from "@tulis/testkit";
 import { describe, expect, it } from "vitest";
 import { makeFlag } from "../test-support/flags.js";
 import {
+  MAX_SHOWN_LENGTH,
   parseReply,
   parseRequest,
   parseSetup,
@@ -95,7 +96,14 @@ describe("parseRequest", () => {
 });
 
 describe("parseReply", () => {
-  const indexed = { kind: "indexed", docs: 2, conventions: 0, ms: 1.5 };
+  const indexed = {
+    kind: "indexed",
+    docs: 2,
+    conventions: 0,
+    ms: 1.5,
+    tooFewDocs: { found: 2, needed: 5 },
+    shallow: true,
+  };
   const failed = { kind: "failed", problem: "other", errorName: "TypeError" };
   const reply = (outcome: unknown): object => ({
     kind: "index-reply",
@@ -106,7 +114,14 @@ describe("parseReply", () => {
   it("accepts both outcomes, at the limits too", () => {
     for (const outcome of [
       indexed,
-      { kind: "indexed", docs: 0, conventions: 0, ms: 0 },
+      {
+        kind: "indexed",
+        docs: 0,
+        conventions: 0,
+        ms: 0,
+        tooFewDocs: undefined,
+        shallow: false,
+      },
       failed,
       { ...failed, errorName: "a".repeat(64) },
       { ...failed, errorName: undefined },
@@ -118,13 +133,37 @@ describe("parseReply", () => {
   it("accepts every problem", () => {
     for (const problem of [
       "not-a-repo",
+      "folder-gone",
       "no-git",
       "no-prod-branch",
+      "no-branches",
       "team-file",
       "other",
     ]) {
       const outcome = { kind: "failed", problem, errorName: undefined };
       expect(parseReply(reply(outcome))).toStrictEqual(reply(outcome));
+    }
+  });
+
+  it("refuses bad counts of too few docs, and a bad shallow", () => {
+    for (const tooFewDocs of [
+      null,
+      {},
+      { found: 1 },
+      { needed: 1 },
+      { found: "1", needed: 5 },
+      { found: 1, needed: "5" },
+      { found: -1, needed: 5 },
+      { found: 5, needed: 5 },
+      { found: 6, needed: 5 },
+    ]) {
+      expect(parseReply(reply({ ...indexed, tooFewDocs }))).toBeUndefined();
+    }
+    for (const shallow of [undefined, "true", 1]) {
+      expect(parseReply(reply({ ...indexed, shallow }))).toBeUndefined();
+    }
+    for (const key of ["tooFewDocs", "shallow"]) {
+      expect(parseReply(reply(without(indexed, key)))).toBeUndefined();
     }
   });
 
@@ -195,6 +234,7 @@ describe("parseRequest for a check", () => {
     file: "/docs/page.md",
     text: "# Title\n",
     count: true,
+    whole: false,
   };
 
   it("accepts a request, at the limits too", () => {
@@ -209,7 +249,7 @@ describe("parseRequest for a check", () => {
   });
 
   it("takes count as true or false, and nothing else", () => {
-    const uncounted = { ...good, count: false };
+    const uncounted = { ...good, count: false, whole: false };
     expect(parseRequest(uncounted)).toStrictEqual(uncounted);
     for (const count of [undefined, null, 0, 1, "false", {}]) {
       expect(parseRequest({ ...good, count })).toBeUndefined();
@@ -250,13 +290,19 @@ describe("parseRequest for a check", () => {
 describe("parseReply for a check", () => {
   const place = (line: number, character: number) => ({ line, character });
   const flag = makeFlag({ end: place(0, 1) });
-  const checked = { kind: "checked", lines: "changed", flags: [flag] };
+  const checked = {
+    kind: "checked",
+    lines: "changed",
+    flags: [flag],
+    notes: ["a note"],
+  };
   const tooLarge = { kind: "too-large", size: 2, limit: 1 };
   const badMdx = { kind: "invalid-mdx", line: 1 };
   const failed = { kind: "failed", problem: "other", errorName: "TypeError" };
   const REASONS = [
     { kind: "not-markdown" },
-    { kind: "not-in-docs-set" },
+    { kind: "not-in-docs-set", settings: undefined },
+    { kind: "not-in-docs-set", settings: "/repo/.tulis/config.yaml" },
     tooLarge,
     { kind: "non-english" },
     badMdx,
@@ -282,9 +328,32 @@ describe("parseReply for a check", () => {
     expect(parseReply(reply(outcome))).toStrictEqual(reply(outcome));
   };
 
+  it("refuses missing, wrong, long or too many notes", () => {
+    refused(without(checked, "notes"));
+    const long = "x".repeat(MAX_SHOWN_LENGTH + 1);
+    const many = Array.from({ length: 21 }, () => "a");
+    for (const notes of [undefined, "a", [1], [long], many]) {
+      refused({ ...checked, notes });
+    }
+    accepted({ ...checked, notes: many.slice(0, 20) });
+  });
+
+  it("refuses a settings file that is not the config file", () => {
+    for (const settings of [
+      1,
+      "",
+      ".tulis/config.yaml",
+      "/repo/.tulis/variants.yaml",
+      "/repo/config.yaml",
+      "/etc/passwd",
+    ]) {
+      refused(notChecked({ kind: "not-in-docs-set", settings }));
+    }
+  });
+
   it("accepts a checked page, with and without flags", () => {
     accepted(checked);
-    accepted({ kind: "checked", lines: "all", flags: [] });
+    accepted({ kind: "checked", lines: "all", flags: [], notes: [] });
     const hint = makeFlag({
       level: "hint",
       start: place(0, 9),
@@ -431,7 +500,14 @@ describe("parseReply for a check", () => {
   });
 
   it("refuses the outcome of the other kind of request", () => {
-    refused({ kind: "indexed", docs: 1, conventions: 0, ms: 1 });
+    refused({
+      kind: "indexed",
+      docs: 1,
+      conventions: 0,
+      ms: 1,
+      tooFewDocs: undefined,
+      shallow: false,
+    });
     for (const outcome of [checked, notChecked({ kind: "link" })]) {
       const value = { ...reply(outcome), kind: "index-reply" };
       expect(parseReply(value)).toBeUndefined();
@@ -501,7 +577,7 @@ describe("parseReply for a flag's details and fix", () => {
   const reply = (value: unknown): object => ({
     kind: "check-reply",
     id: 1,
-    outcome: { kind: "checked", lines: "all", flags: [value] },
+    outcome: { kind: "checked", lines: "all", flags: [value], notes: [] },
   });
   const accepted = (value: unknown) => {
     expect(parseReply(reply(value))).toStrictEqual(reply(value));
@@ -811,6 +887,7 @@ describe("parseReply for a flag's evidence", () => {
     outcome: {
       kind: "checked",
       lines: "all",
+      notes: [],
       flags: [{ ...makeFlag(), evidence: value }],
     },
   });
@@ -993,7 +1070,7 @@ describe("parseReply for the check a flag is dismissed under", () => {
   const reply = (value: unknown): object => ({
     kind: "check-reply",
     id: 1,
-    outcome: { kind: "checked", lines: "all", flags: [value] },
+    outcome: { kind: "checked", lines: "all", flags: [value], notes: [] },
   });
 
   it("accepts a check ID, or none", () => {
@@ -1083,5 +1160,74 @@ describe("parseReply for how far an indexing has got", () => {
 
   it("refuses more done than there is", () => {
     expect(parseReply({ ...progress, done: 6 })).toBeUndefined();
+  });
+});
+
+describe("the messages about clearing a cache", () => {
+  const request = { kind: "clear", id: 1, folder: "/docs" };
+  const reply = (outcome: unknown) => ({ kind: "clear-reply", id: 1, outcome });
+
+  it("accepts the request and both answers", () => {
+    expect(parseRequest(request)).toStrictEqual(request);
+    for (const outcome of [
+      { kind: "cleared", had: true },
+      { kind: "cleared", had: false },
+      { kind: "failed", problem: "folder-gone", errorName: undefined },
+    ]) {
+      expect(parseReply(reply(outcome))).toStrictEqual(reply(outcome));
+    }
+  });
+
+  it.each([
+    undefined,
+    {},
+    { kind: "cleared" },
+    { kind: "cleared", had: "true" },
+    { kind: "cleared", had: 1 },
+    { kind: "saved" },
+    { kind: "failed" },
+  ])("refuses the answer %j", (outcome) => {
+    expect(parseReply(reply(outcome))).toBeUndefined();
+  });
+});
+
+describe("whether a check is of the whole page", () => {
+  const check = {
+    kind: "check",
+    id: 1,
+    folder: "/docs",
+    file: "/docs/a.md",
+    text: "",
+    count: false,
+    whole: true,
+  };
+
+  it("has to be true or false", () => {
+    expect(parseRequest(check)).toStrictEqual(check);
+    for (const whole of [undefined, "true", 1, null]) {
+      expect(parseRequest({ ...check, whole })).toBeUndefined();
+    }
+  });
+});
+
+describe("the group of a flag's words", () => {
+  const reply = (term: unknown) => ({
+    kind: "check-reply",
+    id: 1,
+    outcome: {
+      kind: "checked",
+      lines: "all",
+      flags: [{ ...makeFlag(), term }],
+      notes: [],
+    },
+  });
+
+  it("is an id, or nothing", () => {
+    for (const term of [undefined, "a", "log-in-2", "a".repeat(64)]) {
+      expect(parseReply(reply(term))).toStrictEqual(reply(term));
+    }
+    for (const term of ["", "A", "a b", "a--b", "a".repeat(65), 1, null]) {
+      expect(parseReply(reply(term))).toBeUndefined();
+    }
   });
 });

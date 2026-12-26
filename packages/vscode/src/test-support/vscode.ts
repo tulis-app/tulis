@@ -443,6 +443,56 @@ export const executed: {
 export const statusBarItems: StatusBarRecord[] = [];
 export const errorMessages: ErrorMessageRecord[] = [];
 export const informationMessages: ErrorMessageRecord[] = [];
+/** How often the writer was asked to pick a folder. */
+export let folderPicks = 0;
+const settingListeners = new Set<(change: SettingsChange) => void>();
+
+interface SettingsChange {
+  affectsConfiguration(section: string): boolean;
+}
+
+/** Says that these settings changed, after `state` was given their values. */
+export function changeSettings(...names: string[]): void {
+  const change = {
+    affectsConfiguration: (section: string) => names.includes(section),
+  };
+  for (const listener of [...settingListeners]) listener(change);
+}
+
+export class Diagnostic {
+  source: string | undefined;
+
+  constructor(
+    readonly range: Range,
+    readonly message: string,
+    readonly severity: number,
+  ) {}
+}
+
+export const DiagnosticSeverity = {
+  Error: 0,
+  Warning: 1,
+  Information: 2,
+  Hint: 3,
+} satisfies Record<keyof typeof vscode.DiagnosticSeverity, number>;
+
+export interface DiagnosticsRecord {
+  readonly name: string | undefined;
+  /** What is listed now, by page address. */
+  readonly listed: Map<string, readonly Diagnostic[]>;
+  /** How many times a page's list was set or removed. */
+  changes: number;
+  disposed: boolean;
+}
+
+/** Each collection of diagnostics that was made. */
+export const diagnosticCollections: DiagnosticsRecord[] = [];
+
+/** Each quick pick that was shown. */
+export const quickPicks: {
+  readonly items: readonly vscode.QuickPickItem[];
+  readonly options: vscode.QuickPickOptions;
+}[] = [];
 /** The extensions that were looked up. */
 export const lookups: string[] = [];
 /** Each time the list of open folders was read. */
@@ -454,6 +504,14 @@ interface State {
   extension: FakeExtension | undefined;
   /** The button "pressed" on the next message. */
   answer: string | undefined;
+  /** Settings by their full name; a folder's own go in `folderSettings`. */
+  settings: Record<string, unknown>;
+  /** Settings of a folder, by its path. */
+  folderSettings: Record<string, Record<string, unknown>>;
+  /** The folder picked in the next folder pick; undefined closes it. */
+  pickedFolder: FakeFolder | undefined;
+  /** The row picked in the next quick pick; undefined closes it. */
+  pick: number | undefined;
   /** When true, information messages are never closed. */
   silent: boolean;
   /** When true, information messages can't be shown. */
@@ -468,6 +526,10 @@ export const state: State = {
   folders: undefined,
   extension: undefined,
   answer: undefined,
+  pick: undefined,
+  settings: {},
+  folderSettings: {},
+  pickedFolder: undefined,
   silent: false,
   failing: false,
   refusesEdits: false,
@@ -868,6 +930,9 @@ export function reset(): void {
     webviewProviders,
     appliedEdits,
     previews,
+    quickPicks,
+    diagnosticCollections,
+    webviewPanels,
   ]) {
     list.length = 0;
   }
@@ -876,10 +941,17 @@ export function reset(): void {
     folders: undefined,
     extension: undefined,
     answer: undefined,
+    pick: undefined,
+    settings: {},
+    folderSettings: {},
+    pickedFolder: undefined,
     silent: false,
     failing: false,
     refusesEdits: false,
   } satisfies State);
+  folderPicks = 0;
+  serializers.clear();
+  settingListeners.clear();
   files.clear();
   contentProviders.clear();
   dropPreview = undefined;
@@ -972,6 +1044,37 @@ export const window = {
       ? new Promise<string | undefined>(() => undefined)
       : Promise.resolve(state.answer);
   },
+  showQuickPick<T extends vscode.QuickPickItem>(
+    items: readonly T[],
+    options: vscode.QuickPickOptions,
+  ) {
+    quickPicks.push({ items, options });
+    return Promise.resolve(
+      state.pick === undefined ? undefined : items[state.pick],
+    );
+  },
+  createWebviewPanel(
+    viewType: string,
+    title: string,
+    column: number,
+    options: unknown,
+  ) {
+    const record = createPanel(viewType, title, column, options);
+    webviewPanels.push(record);
+    return record.panel;
+  },
+  registerWebviewPanelSerializer(viewType: string, serializer: unknown) {
+    serializers.set(viewType, serializer);
+    return {
+      dispose: () => {
+        serializers.delete(viewType);
+      },
+    };
+  },
+  showWorkspaceFolderPick() {
+    folderPicks += 1;
+    return Promise.resolve(state.pickedFolder);
+  },
   get activeTextEditor() {
     return activeEditor;
   },
@@ -1048,6 +1151,21 @@ export const window = {
     message: string,
     ...buttons: string[]
   ) => Thenable<string | undefined>;
+  showQuickPick: <T extends vscode.QuickPickItem>(
+    items: readonly T[],
+    options: vscode.QuickPickOptions,
+  ) => Thenable<T | undefined>;
+  createWebviewPanel: (
+    viewType: string,
+    title: string,
+    column: number,
+    options: unknown,
+  ) => FakeWebviewPanel;
+  registerWebviewPanelSerializer: (
+    viewType: string,
+    serializer: unknown,
+  ) => Disposable;
+  showWorkspaceFolderPick: () => Thenable<FakeFolder | undefined>;
   activeTextEditor: FakeEditor | undefined;
   onDidChangeActiveTextEditor: (
     listener: (editor: FakeEditor | undefined) => void,
@@ -1094,6 +1212,22 @@ export const commands = {
 };
 
 export const workspace = {
+  getConfiguration(section: string, scope?: Uri) {
+    const folder = Object.keys(state.folderSettings).find((path) =>
+      scope?.fsPath.startsWith(path + sep),
+    );
+    return {
+      get(name: string): unknown {
+        const key = `${section}.${name}`;
+        const own =
+          folder === undefined ? undefined : state.folderSettings[folder];
+        return own !== undefined && key in own ? own[key] : state.settings[key];
+      },
+    };
+  },
+  onDidChangeConfiguration(listener: (change: SettingsChange) => void) {
+    return listen(settingListeners, listener);
+  },
   get isTrusted() {
     return state.trusted;
   },
@@ -1252,7 +1386,118 @@ function addProvider(
   };
 }
 
+export interface FakeWebviewPanel {
+  title: string;
+  iconPath: Uri | undefined;
+  readonly webview: FakeWebview;
+  readonly visible: boolean;
+  reveal(): void;
+  onDidChangeViewState(listener: () => void): Disposable;
+  onDidDispose(listener: () => void): Disposable;
+  dispose(): void;
+}
+
+export interface WebviewPanelRecord {
+  readonly viewType: string;
+  readonly column: number;
+  readonly options: unknown;
+  readonly panel: FakeWebviewPanel;
+  /** Every message posted to the page. */
+  readonly posted: unknown[];
+  revealed: number;
+  disposed: boolean;
+  /** Says that the page sent a message. */
+  receive(message: unknown): void;
+  setVisible(visible: boolean): void;
+}
+
+export const webviewPanels: WebviewPanelRecord[] = [];
+export const serializers = new Map<string, unknown>();
+
+/** A page in the editor area, on screen. */
+export function createPanel(
+  viewType: string,
+  title: string,
+  column = 1,
+  options: unknown = {},
+): WebviewPanelRecord {
+  const messageListeners = new Set<(message: unknown) => void>();
+  const stateListeners = new Set<() => void>();
+  const disposeListeners = new Set<() => void>();
+  const posted: unknown[] = [];
+  let visible = true;
+  const record: WebviewPanelRecord = {
+    viewType,
+    column,
+    options,
+    posted,
+    revealed: 0,
+    disposed: false,
+    panel: {
+      title,
+      iconPath: undefined,
+      webview: {
+        html: "",
+        options: {},
+        cspSource: "https://webview.test",
+        asWebviewUri: (uri) => new Uri("webview", uri.fsPath),
+        onDidReceiveMessage: (listener) => listen(messageListeners, listener),
+        postMessage: (message) => {
+          posted.push(message);
+          return Promise.resolve(true);
+        },
+      },
+      get visible() {
+        return visible;
+      },
+      reveal: () => {
+        record.revealed += 1;
+        record.setVisible(true);
+      },
+      onDidChangeViewState: (listener) => listen(stateListeners, listener),
+      onDidDispose: (listener) => listen(disposeListeners, listener),
+      dispose: () => {
+        if (record.disposed) return;
+        record.disposed = true;
+        visible = false;
+        for (const listener of [...disposeListeners]) listener();
+      },
+    },
+    receive(message) {
+      for (const listener of [...messageListeners]) listener(message);
+    },
+    setVisible(next) {
+      visible = next;
+      for (const listener of [...stateListeners]) listener();
+    },
+  };
+  return record;
+}
+
 export const languages = {
+  createDiagnosticCollection(name?: string) {
+    const record: DiagnosticsRecord = {
+      name,
+      listed: new Map(),
+      changes: 0,
+      disposed: false,
+    };
+    diagnosticCollections.push(record);
+    return {
+      set(uri: Uri, problems: readonly Diagnostic[]) {
+        record.listed.set(uri.toString(), problems);
+        record.changes += 1;
+      },
+      delete(uri: Uri) {
+        record.listed.delete(uri.toString());
+        record.changes += 1;
+      },
+      dispose() {
+        record.listed.clear();
+        record.disposed = true;
+      },
+    };
+  },
   registerHoverProvider(selector, provider) {
     return addProvider("hover", selector, provider);
   },
@@ -1260,6 +1505,7 @@ export const languages = {
     return addProvider("code actions", selector, provider, metadata);
   },
 } satisfies {
+  createDiagnosticCollection: (name?: string) => unknown;
   registerHoverProvider: (
     ...args: Parameters<typeof vscode.languages.registerHoverProvider>
   ) => Disposable;

@@ -15,6 +15,8 @@ import {
   type PageRange,
   type PagePosition,
   type TemplateRewrite,
+  groupForDimension,
+  type VariantGroup,
 } from "@tulis/pena";
 import {
   MAX_COUNTS,
@@ -27,7 +29,7 @@ import {
   type PageEdit,
   type PagePlace,
 } from "./messages.js";
-import { isCheck } from "./team-messages.js";
+import { isCheck, isId } from "./team-messages.js";
 
 /** A title is one row of a menu, so what it quotes is cut short. */
 const TITLE_VALUE = { maxLength: 60 };
@@ -42,6 +44,8 @@ export interface FlaggedPage {
   readonly docType: string | undefined;
   /** Where a range of the parsed source is in `text`. */
   readonly locate: (range: FixEdit["range"]) => PageRange;
+  /** The word groups the page was checked with. */
+  readonly groups?: readonly VariantGroup[];
 }
 
 export interface Described {
@@ -49,6 +53,7 @@ export interface Described {
   readonly fix: FlagFix;
   readonly evidence: FlagEvidence | undefined;
   readonly dismiss: string | undefined;
+  readonly term: string | undefined;
 }
 
 const BOM = String.fromCodePoint(0xfeff);
@@ -162,10 +167,21 @@ function dismissedCheck(subject: Subject): string | undefined {
   return teamChoice === undefined && isCheck(dimension) ? dimension : undefined;
 }
 
+/** The group a term can be chosen for: only one of words that mean the same. */
+function termGroup(
+  subject: Subject,
+  groups: readonly VariantGroup[],
+): string | undefined {
+  if (!("observation" in subject)) return undefined;
+  const group = groupForDimension(subject.observation.dimension, groups);
+  return group?.kind === "synonym" && isId(group.id) ? group.id : undefined;
+}
+
 export function createFlagDescriber({
   text,
   docType,
   locate,
+  groups = [],
 }: FlaggedPage): (subject: Subject) => Described {
   // Ranges are offsets into the text without its byte order mark.
   const source = text.startsWith(BOM) ? text.slice(BOM.length) : text;
@@ -188,6 +204,7 @@ export function createFlagDescriber({
             },
       evidence: toEvidence(subject),
       dismiss: dismissedCheck(subject),
+      term: termGroup(subject, groups),
     };
   };
 }

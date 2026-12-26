@@ -95,6 +95,9 @@ describe("createPairAnswerer with links out of the repo", () => {
       kind: "failed",
       problem: "team-file",
       errorName: undefined,
+      file: ".tulis/variants.yaml",
+      path: join(repo.dir, ".tulis", "variants.yaml"),
+      line: 3,
     });
   });
 });

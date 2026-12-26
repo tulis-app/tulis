@@ -31,6 +31,8 @@ export interface PanelEvidence {
   readonly apply: string | undefined;
   /** The words on the button that dismisses the flag; undefined when it can't be. */
   readonly dismiss: string | undefined;
+  /** The words on the button that chooses the team's term; undefined when there is none. */
+  readonly choose: string | undefined;
   /** How many docs write it each way. Not shown when there are no rows. */
   readonly counts: {
     readonly heading: string;
@@ -85,6 +87,8 @@ export type ToPanel =
       /** The page's file name. */
       readonly page: string;
       readonly summary: string;
+      /** Smaller warnings about the page, one line each. */
+      readonly notes: readonly string[];
       /** Set when there are more flags than the panel lists. */
       readonly note: string | undefined;
       /** The words on the button that reviews all fixes; undefined when there are none. */
@@ -119,6 +123,8 @@ export type FromPanel =
   | { readonly kind: "review"; readonly list: number }
   /** The writer dismissed a flag. */
   | { readonly kind: "dismiss"; readonly list: number; readonly index: number }
+  /** The writer asked to choose the term for a flag's words. */
+  | { readonly kind: "choose"; readonly list: number; readonly index: number }
   /** The writer answered about a pair, in the question or in the list. */
   | {
       readonly kind: "answer";
@@ -136,6 +142,8 @@ export type FromPanel =
 
 /** The most flags the panel lists. */
 export const MAX_PANEL_FLAGS = 1_000;
+/** The most notes a list shows. */
+const MAX_PANEL_NOTES = 20;
 /** The most counts one flag shows. */
 export const MAX_COUNT_ROWS = 5;
 /** The most word pairs the panel lists. */
@@ -219,6 +227,7 @@ function parseList(value: object): ToPanel | undefined {
     !("list" in value) ||
     !("page" in value) ||
     !("summary" in value) ||
+    !("notes" in value) ||
     !("flags" in value)
   ) {
     return undefined;
@@ -229,7 +238,13 @@ function parseList(value: object): ToPanel | undefined {
   const current = "current" in value ? value.current : undefined;
   const review = "review" in value ? value.review : undefined;
   const flags = parseItems(value.flags, MAX_PANEL_FLAGS, parseFlag);
+  const notes = parseItems(value.notes, MAX_PANEL_NOTES, (line) =>
+    isText(line) ? line : undefined,
+  );
   if (!isCount(list) || !isText(page) || !isText(summary) || !flags) {
+    return undefined;
+  }
+  if (!notes) {
     return undefined;
   }
   if (note !== undefined && !isText(note)) {
@@ -241,7 +256,17 @@ function parseList(value: object): ToPanel | undefined {
   if (review !== undefined && !isWords(review)) {
     return undefined;
   }
-  return { kind: "flags", list, page, summary, note, review, flags, current };
+  return {
+    kind: "flags",
+    list,
+    page,
+    summary,
+    notes,
+    note,
+    review,
+    flags,
+    current,
+  };
 }
 
 function parseExample(value: unknown): PanelExample | undefined {
@@ -317,7 +342,11 @@ function parseEvidence(value: unknown): PanelEvidence | undefined {
   if (dismiss !== undefined && !isWords(dismiss)) {
     return undefined;
   }
-  return { apply, dismiss, counts, examples };
+  const choose = "choose" in value ? value.choose : undefined;
+  if (choose !== undefined && !isWords(choose)) {
+    return undefined;
+  }
+  return { apply, dismiss, choose, counts, examples };
 }
 
 function parseOpenFlag(value: object): ToPanel | undefined {
@@ -475,7 +504,8 @@ export function parseFromPanel(value: unknown): FromPanel | undefined {
   if (
     value.kind === "go" ||
     value.kind === "apply" ||
-    value.kind === "dismiss"
+    value.kind === "dismiss" ||
+    value.kind === "choose"
   ) {
     return { kind: value.kind, list, index };
   }

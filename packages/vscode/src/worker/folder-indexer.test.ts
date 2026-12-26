@@ -91,6 +91,8 @@ const indexed = (docs: number): object => ({
   docs,
   conventions: expect.any(Number) as unknown,
   ms: expect.any(Number) as unknown,
+  tooFewDocs: docs < 5 ? { found: docs, needed: 5 } : undefined,
+  shallow: false,
 });
 
 const failed = (problem: string, errorName?: string): object => ({
@@ -146,18 +148,26 @@ describe("createFolderIndexer", () => {
   it("answers for a folder that does not exist", async () => {
     const repo = await repoWithDocs();
     const outcome = await indexer().index(join(repo.dir, "gone"));
-    expect(outcome).toMatchObject({ kind: "failed", problem: "other" });
+    expect(outcome).toEqual(failed("folder-gone"));
   });
 
   it("reports a repo with no main branch", async () => {
     const repo = await repoWithDocs("trunk");
-    expect(await indexer().index(repo.dir)).toEqual(failed("no-prod-branch"));
+    expect(await indexer().index(repo.dir)).toEqual({
+      ...failed("no-prod-branch"),
+      branch: "main",
+    });
   });
 
   it("reports a broken team file", async () => {
     const repo = await repoWithDocs();
     repo.writeFile(".tulis/config.yaml", "version: [\n");
-    expect(await indexer().index(repo.dir)).toEqual(failed("team-file"));
+    expect(await indexer().index(repo.dir)).toEqual({
+      ...failed("team-file"),
+      file: ".tulis/config.yaml",
+      path: join(resolve(repo.dir), ".tulis", "config.yaml"),
+      line: 2,
+    });
   });
 
   it("reports a git path that is not a git program", async () => {
@@ -311,6 +321,7 @@ describe("what an indexing tells besides", { timeout: 30_000 }, () => {
       kind: "indexed",
       docs: 3,
       conventions: 0,
+      tooFewDocs: undefined,
     });
   });
 

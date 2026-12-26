@@ -17,6 +17,7 @@ const list = {
   list: 1,
   page: "guide.md",
   summary: "1 flag",
+  notes: [],
   note: "Only the first are listed.",
   review: undefined,
   flags: [flag],
@@ -71,6 +72,7 @@ describe("parseToPanel", () => {
       ...list,
       page: longest,
       summary: longest,
+      notes: [],
       note: longest,
       flags: Array.from({ length: MAX_PANEL_FLAGS }, () => ({
         name: longest,
@@ -142,6 +144,7 @@ const example = { place: "a.md:2", folder: "docs", text: "Log in." };
 const evidence = {
   apply: "Apply",
   dismiss: "Dismiss",
+  choose: "Choose a term",
   counts: { heading: "Your docs", rows: [row] },
   examples: { heading: "Examples", note: "Finding...", lines: [example] },
 };
@@ -167,6 +170,7 @@ describe("parseToPanel with evidence", () => {
         more: 1,
         apply: "Apply",
         dismiss: "Dismiss",
+        choose: "Choose a term",
         counts: { ...evidence.counts, more: 1, rows: [{ ...row, more: 1 }] },
         examples: {
           ...evidence.examples,
@@ -186,7 +190,10 @@ describe("parseToPanel with evidence", () => {
     expect(
       parseToPanel({
         ...bare,
-        evidence: without(without(bare.evidence, "apply"), "dismiss"),
+        evidence: without(
+          without(without(bare.evidence, "apply"), "dismiss"),
+          "choose",
+        ),
       }),
     ).toStrictEqual({
       ...open,
@@ -194,6 +201,7 @@ describe("parseToPanel with evidence", () => {
         ...evidence,
         apply: undefined,
         dismiss: undefined,
+        choose: undefined,
         examples: { ...evidence.examples, note: undefined },
       },
     });
@@ -207,6 +215,7 @@ describe("parseToPanel with evidence", () => {
       evidence: {
         apply: longest,
         dismiss: longest,
+        choose: longest,
         counts: {
           heading: longest,
           rows: Array.from({ length: 5 }, () => ({
@@ -243,6 +252,9 @@ describe("parseToPanel with evidence", () => {
     ["long dismiss", withEvidence({ dismiss: long })],
     ["null dismiss", withEvidence({ dismiss: null })],
     ["a number as dismiss", withEvidence({ dismiss: 1 })],
+    ["empty choose", withEvidence({ choose: "" })],
+    ["long choose", withEvidence({ choose: long })],
+    ["a number as choose", withEvidence({ choose: 1 })],
     ["null counts", withEvidence({ counts: null })],
     ["no counts heading", withCounts({ heading: undefined })],
     ["a long counts heading", withCounts({ heading: long })],
@@ -493,6 +505,7 @@ describe("the button that reviews all fixes", () => {
     list: 1,
     page: "guide.md",
     summary: "",
+    notes: [],
     note: undefined,
     review: "Review all fixes (6)",
     flags: [],
@@ -521,5 +534,42 @@ describe("the button that reviews all fixes", () => {
 
   it.each([undefined, -1, 1.5, "1"])("refuses the list %s", (number) => {
     expect(parseFromPanel({ kind: "review", list: number })).toBeUndefined();
+  });
+});
+
+describe("the notes of a list of flags", () => {
+  const list = {
+    kind: "flags",
+    list: 1,
+    page: "guide.md",
+    summary: "",
+    notes: ["one"],
+    note: undefined,
+    review: undefined,
+    flags: [],
+    current: undefined,
+  };
+
+  it("accepts up to 20 lines", () => {
+    const notes = Array.from({ length: 20 }, () => "a".repeat(1_000));
+    expect(parseToPanel({ ...list, notes })).toStrictEqual({ ...list, notes });
+  });
+
+  it.each([
+    undefined,
+    "one",
+    [1],
+    ["a".repeat(1_001)],
+    Array.from({ length: 21 }, () => "a"),
+  ])("refuses the notes %j", (notes) => {
+    expect(parseToPanel({ ...list, notes })).toBeUndefined();
+  });
+});
+
+describe("the message that asks to choose a term", () => {
+  it("holds the list and the flag, and nothing else", () => {
+    const value = { kind: "choose", list: 3, index: 2 };
+    expect(parseFromPanel({ ...value, word: "x" })).toStrictEqual(value);
+    expect(parseFromPanel({ kind: "choose", list: 3 })).toBeUndefined();
   });
 });

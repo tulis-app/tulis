@@ -7,6 +7,7 @@ import type {
   Stopped,
   Unsure,
 } from "./engine-host.js";
+import { tellAboutFile } from "./notices.js";
 import {
   MAX_PANEL_PAIRS,
   type PanelPair,
@@ -301,7 +302,7 @@ export function createPairQuestions(
       if (outcome?.kind !== "gone") folder.answered.delete(key);
       // Stopping has its own message, shown when it happened.
       if (outcome !== undefined && outcome.kind !== "stopped") {
-        options.tell(answerProblem(outcome));
+        tellAboutFile(answerProblem(outcome), outcome, options.tell);
       }
       update();
     }

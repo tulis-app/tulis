@@ -79,7 +79,14 @@ class FakeWorker extends EventEmitter {
   }
 
   private indexed(id: number): void {
-    const outcome = { kind: "indexed", docs: 3, conventions: 0, ms: 500 };
+    const outcome = {
+      kind: "indexed",
+      docs: 3,
+      conventions: 0,
+      ms: 500,
+      tooFewDocs: undefined,
+      shallow: false,
+    };
     this.emit("message", { kind: "index-reply", id, outcome });
   }
 
@@ -210,7 +217,7 @@ function checked(
   flags: readonly PageFlag[],
   lines: "changed" | "all" = "changed",
 ): CheckOutcome {
-  return { kind: "checked", lines, flags };
+  return { kind: "checked", lines, flags, notes: [] };
 }
 
 /** The words highlighted at each level in an editor. */
@@ -359,15 +366,12 @@ describe("a page that can't be checked", () => {
   });
 
   it.each([
-    [
-      "not-a-repo",
-      "Not checked: this folder isn't a git repo, so there are no docs to learn from.",
-    ],
+    ["not-a-repo", "Not checked: this folder isn't a git repo."],
     [
       "no-git",
       "Not checked: Tulis needs Git 2.25 or later and couldn't use one.",
     ],
-    ["no-prod-branch", "Not checked: couldn't find the main branch."],
+    ["no-prod-branch", "Not checked: can't find the main branch."],
     [
       "team-file",
       'Not checked: a file in .tulis needs fixing. Run "tulis index" in a terminal to see what\'s wrong.',
@@ -380,7 +384,8 @@ describe("a page that can't be checked", () => {
       problem,
       errorName: undefined,
     });
-    expect(informationMessages).toEqual([{ message, buttons: [] }]);
+    const buttons = problem === "no-prod-branch" ? ["Choose Branch"] : [];
+    expect(informationMessages).toEqual([{ message, buttons }]);
     expect(logLines()).toEqual(["warn: docs: couldn't check a page."]);
     expect(status()).toBeUndefined();
   });
@@ -854,6 +859,7 @@ describe("createValidator", () => {
       log: window.createOutputChannel("Tulis", { log: true }),
       isStopped: () => false,
       showStopped: () => undefined,
+      chooseBranch: () => undefined,
     });
     showPages(guide());
     return validator;
@@ -874,6 +880,7 @@ describe("createValidator", () => {
       log: window.createOutputChannel("Tulis", { log: true }),
       isStopped: () => false,
       showStopped: () => undefined,
+      chooseBranch: () => undefined,
     });
     let changes = 0;
     validator.onDidChange(() => {
@@ -935,6 +942,7 @@ describe("createValidator", () => {
       log: window.createOutputChannel("Tulis", { log: true }),
       isStopped: () => false,
       showStopped: () => undefined,
+      chooseBranch: () => undefined,
     });
     const page: FakeDocument = guide();
     showPages(page);
@@ -965,6 +973,7 @@ describe("createValidator", () => {
       log: window.createOutputChannel("Tulis", { log: true }),
       isStopped: () => false,
       showStopped: () => undefined,
+      chooseBranch: () => undefined,
     });
     showPages(guide());
     let calls = 0;
@@ -1049,6 +1058,7 @@ describe("a re-check after a fix", () => {
       log: window.createOutputChannel("Tulis", { log: true }),
       isStopped: () => stopped,
       showStopped: () => undefined,
+      chooseBranch: () => undefined,
     });
     page = guide();
     showPages(page);
@@ -1564,7 +1574,14 @@ describe("the notice after a folder is learned", () => {
     const started = start();
     const answerHeld = () => {
       for (const { id } of started.workers[0]?.held.splice(0) ?? []) {
-        const outcome = { kind: "indexed", docs: 1, conventions, ms: 1 };
+        const outcome = {
+          kind: "indexed",
+          docs: 1,
+          conventions,
+          ms: 1,
+          tooFewDocs: undefined,
+          shallow: false,
+        };
         started.workers[0]?.emit("message", {
           kind: "index-reply",
           id,
@@ -1597,5 +1614,32 @@ describe("the notice after a folder is learned", () => {
     answerHeld();
     await settle();
     expect(messages()).toEqual([]);
+  });
+});
+
+describe("the time a check may take", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const LIMIT = 120_000;
+
+  it("does not run while another folder is being learned", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    state.folders = [folder("docs"), folder("two")];
+    slow = ["two"];
+    const started = await ready();
+    void validate();
+    await settle();
+    await vi.advanceTimersByTimeAsync(LIMIT + 60_000);
+    expect(informationMessages).toEqual([]);
+    started.workers[0]?.learn();
+    await settle();
+    await vi.advanceTimersByTimeAsync(LIMIT - 1_000);
+    expect(informationMessages).toEqual([]);
+    await vi.advanceTimersByTimeAsync(1_000);
+    expect(informationMessages.map(({ message }) => message)).toEqual([
+      "Not checked: this took too long. Try again.",
+    ]);
   });
 });

@@ -92,3 +92,58 @@ describe("the turns of a folder", () => {
     await expect(turns.run("a", () => Promise.resolve(2))).resolves.toBe(2);
   });
 });
+
+describe("work that runs alone", () => {
+  it("runs after all earlier work, and before all later work", async () => {
+    const turns = createFolderTurns(settled);
+    const earlier = gate();
+    const own = gate();
+    const events: string[] = [];
+    const note = (event: string) => () => {
+      events.push(event);
+      return Promise.resolve();
+    };
+    const first = turns.run("a", async () => {
+      await earlier.until;
+      events.push("earlier");
+    });
+    const alone = turns.alone(async () => {
+      events.push("alone in");
+      await own.until;
+      events.push("alone out");
+    });
+    const later = turns.run("b", note("later"));
+    await settle();
+    expect(events).toEqual([]);
+    earlier.release();
+    await settle();
+    expect(events).toEqual(["earlier", "alone in"]);
+    own.release();
+    await Promise.all([first, alone, later]);
+    expect(events).toEqual(["earlier", "alone in", "alone out", "later"]);
+  });
+
+  it("runs one at a time, in order", async () => {
+    const turns = createFolderTurns(settled);
+    const { until, release } = gate();
+    const events: string[] = [];
+    const first = turns.alone(async () => {
+      await until;
+      events.push("first");
+    });
+    const second = turns.alone(() => Promise.resolve(events.push("second")));
+    await settle();
+    expect(events).toEqual([]);
+    release();
+    await Promise.all([first, second]);
+    expect(events).toEqual(["first", "second"]);
+  });
+
+  it("does not stop later work when it fails", async () => {
+    const turns = createFolderTurns(settled);
+    const failed = turns.alone(() => Promise.reject(new Error("x")));
+    await expect(failed).rejects.toThrow("x");
+    await expect(turns.run("a", () => Promise.resolve(1))).resolves.toBe(1);
+    await expect(turns.alone(() => Promise.resolve(2))).resolves.toBe(2);
+  });
+});

@@ -18,6 +18,8 @@ const INDEXED: HostOutcome = {
   docs: 2,
   conventions: 0,
   ms: 1000,
+  tooFewDocs: undefined,
+  shallow: false,
 };
 
 /** Requests stay open until the test answers them. */
@@ -63,7 +65,7 @@ function watch(): {
       return settled();
     },
     learning: (path) => watcher.learning(resolve(path)),
-    relearn: (path) => watcher.relearn(resolve(path)),
+    relearn: (path) => watcher.relearn(resolve(path))?.then(() => undefined),
     dispose: () => {
       watcher.dispose();
     },

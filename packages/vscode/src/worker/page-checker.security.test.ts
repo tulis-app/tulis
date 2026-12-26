@@ -51,7 +51,7 @@ afterEach(async () => {
   // A check waits for the counting before it, so nothing writes during cleanup.
   for (const { checker, folder } of checkers.splice(0)) {
     const file = join(folder, "gone.md");
-    await checker.check({ folder, file, text: "", count: true });
+    await checker.check({ folder, file, text: "", count: true, whole: false });
   }
   for (const repo of repos.splice(0)) repo.cleanup();
 });
@@ -82,7 +82,13 @@ function check(
     createFolderTurns({ settled: () => Promise.resolve() }),
   );
   checkers.push({ checker, folder: repo.dir });
-  return checker.check({ folder: repo.dir, file, text, count: true });
+  return checker.check({
+    folder: repo.dir,
+    file,
+    text,
+    count: true,
+    whole: false,
+  });
 }
 
 const notChecked = (reason: object): object => ({
@@ -199,6 +205,8 @@ describe("the answer", SLOW, () => {
       kind: "failed",
       problem: "team-file",
       errorName: undefined,
+      file: ".tulis/config.yaml",
+      path: join(repo.dir, ".tulis", "config.yaml"),
     });
   });
 
@@ -269,6 +277,7 @@ describe("the repo", SLOW, () => {
       file: join(repo.dir, "gone.md"),
       text: "",
       count: true,
+      whole: false,
     });
     expect(existsSync(join(repo.dir, ".git", "tulis", "stats.json"))).toBe(
       true,
